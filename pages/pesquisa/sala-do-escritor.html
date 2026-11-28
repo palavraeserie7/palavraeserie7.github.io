@@ -13890,7 +13890,18 @@ pararAmostra();
     return {abertura: abertura.join("\n").trim(),
       secoes: secoes.map(function(s){ return {titulo:s.titulo, texto:s.corpo.join("\n").trim()}; })};
   }
-  function dividir(texto, modoSel){
+      var GRAV = /^\[GRAVURA:\s*([^\]|]+?)\s*(?:\|\s*([^\]]*?))?\s*\]\s*$/i;
+    function secaoCodigo(s){
+      var img = "", leg = "", resto = [];
+      s.texto.split("\n").forEach(function(l){
+        var m = GRAV.exec(l.trim());
+        if(m && !img){ img = m[1]; leg = (m[2] || "").trim(); } else resto.push(l);
+      });
+      return '    { titulo: ' + crase(s.titulo) +
+        (img ? ', imagem: ' + JSON.stringify("../imagens/" + img) + (leg ? ', legenda: ' + JSON.stringify(leg) : '') : '') +
+        ', texto: ' + crase(resto.join("\n").trim()) + ' }';
+    }
+ function dividir(texto, modoSel){
     if(modoSel === "corrido") return {abertura: texto.trim(), secoes: [], como: "texto corrido"};
     var d = dividirCom(texto, function(l){ return CAP.test(l.trim()); });
     if(d.secoes.length || modoSel === "cap") { d.como = "capítulos"; return d; }
@@ -13922,7 +13933,7 @@ if($("ecTemVideo").value === "sim"){
       '  video: ' + crase(vid) + ',\n' +
       '  abertura: ' + crase(d.abertura) + ',\n' +
       '  secoes: [\n' +
-      d.secoes.map(function(s){ return '    { titulo: ' + crase(s.titulo) + ', texto: ' + crase(s.texto) + ' }'; }).join(",\n") + (d.secoes.length ? '\n' : '') +
+    d.secoes.map(secaoCodigo).join(",\n") + (d.secoes.length ? '\n' : '') +
       '  ]\n' +
       ' },\n';
     $("ecSaida").value = cod;
