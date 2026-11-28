@@ -99,6 +99,14 @@ body{background-image:radial-gradient(ellipse 60% 40% at 50% 0%,rgba(212,161,50,
 .conhecimento h3{color:var(--gold);margin:24px 0 8px}
 .conhecimento .destaque{border-left:3px solid var(--gold);padding:12px 18px;margin:20px 0;background:rgba(216,170,69,.06);font-style:italic}
 @media(max-width:680px){.capa-categoria{grid-template-columns:1fr;gap:0}.capa-categoria img{height:240px;min-height:0}.capa-texto{padding:22px}.capa-texto h1{font-size:2.2rem}.conhecimento{padding:20px}} 
+/* ===== PÁGINA ILUSTRADA ===== */
+.pagina{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;margin:34px 0;padding:22px;border:1px solid var(--line);background:var(--panel)}
+.pagina figure{margin:0}
+.pagina img{width:100%;height:auto;display:block;border:1px solid var(--line)}
+.pagina figcaption{font-family:var(--ui);font-size:.8rem;color:var(--muted);margin-top:8px;text-align:center;font-style:italic}
+.pagina-texto h2{margin-top:0}
+.pagina:nth-of-type(even) figure{order:2}
+@media(max-width:680px){.pagina{grid-template-columns:1fr}.pagina:nth-of-type(even) figure{order:0}}
 </style>
 </head>
 <body>
@@ -249,7 +257,9 @@ function blocos(t){
   fecha();
   return out;
 }
-const secao = s => `<h2>${esc(s.titulo)}</h2>${blocos(s.texto)}`;
+const secao = s => s.imagem
+  ? `<section class="pagina"><figure><img src="${esc(s.imagem)}" alt="${esc(s.legenda || s.titulo)}" loading="lazy">${s.legenda ? `<figcaption>${esc(s.legenda)}</figcaption>` : ""}</figure><div class="pagina-texto"><h2>${esc(s.titulo)}</h2>${blocos(s.texto)}</div></section>`
+  : `<h2>${esc(s.titulo)}</h2>${blocos(s.texto)}`;
 
 function categoria(){
   document.title = CAT.nome + " · Palavra e Série";
