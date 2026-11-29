@@ -1,1 +1,2655 @@
+  <!-- ====DIAGRAMAR===== --> 
+<!-- ======================================================================================================================================================= -->
+                    <!-- ===== DIAGRAMAR — passo 2: escolha de gênero e extensão =====-->
+    
+ 
+<style>
+#dgTela{position:fixed;inset:0;z-index:70;background:var(--paper-card);color:var(--ink);display:flex;flex-direction:column}
+#dgTela[hidden]{display:none}
+.dg-barra{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px;border-bottom:1px solid var(--paper-line)}
+.dg-barra strong{font:600 20px Georgia,"Times New Roman",serif}
+.dg-area{flex:1;overflow:auto;padding:24px 22px 28px}
+.dg-miolo{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:30px}
+.dg-sec h3{margin:0 0 4px;font:600 19px Georgia,"Times New Roman",serif;color:var(--ink)}
+.dg-sec>p{margin:0 0 14px;color:var(--ink-soft);font:14px/1.5 "Segoe UI",Arial,sans-serif}
+ 
+/* gênero: categorias à esquerda, tipos à direita */
+.dg-genero{display:grid;grid-template-columns:minmax(240px,320px) 1fr;gap:18px;align-items:start}
+.dg-cats{display:flex;flex-direction:column;gap:6px}
+.dg-cat{display:flex;gap:10px;align-items:baseline;text-align:left;width:100%;padding:11px 13px;border:1px solid var(--paper-line);border-radius:6px;background:#fffdf6;color:var(--ink);cursor:pointer;font:16px/1.35 Georgia,"Times New Roman",serif}
+.dg-cat:hover{border-color:var(--brass)}
+.dg-cat b{flex:0 0 22px;color:var(--brass-deep);font:700 13px "Segoe UI",Arial,sans-serif}
+.dg-cat[aria-pressed="true"]{background:var(--brass-wash);border-color:var(--brass);box-shadow:inset 4px 0 0 var(--brass)}
+.dg-cat.tem small{display:block;color:var(--brass-deep);font:12px "Segoe UI",Arial,sans-serif;margin-top:2px}
+.dg-tipos-box{border:1px solid var(--paper-line);border-radius:8px;background:#fffdf6;padding:16px}
+.dg-tipos-box h4{margin:0;font:600 18px Georgia,"Times New Roman",serif}
+.dg-tipos-box p{margin:3px 0 14px;color:var(--ink-soft);font:13.5px/1.5 "Segoe UI",Arial,sans-serif}
+.dg-tipos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.dg-tipo{display:flex;gap:10px;align-items:baseline;text-align:left;padding:12px 13px;border:1px solid var(--paper-line);border-radius:6px;background:#fff;color:var(--ink);cursor:pointer;font:15.5px/1.35 Georgia,"Times New Roman",serif}
+.dg-tipo:hover{border-color:var(--brass)}
+.dg-tipo b{flex:0 0 auto;color:var(--brass-deep);font:700 12.5px "Segoe UI",Arial,sans-serif}
+.dg-tipo[aria-pressed="true"]{background:var(--brass);border-color:var(--brass);color:#fffdf6}
+.dg-tipo[aria-pressed="true"] b{color:#f6e6b8}
+ 
+/* extensão */
+.dg-exts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.dg-ext{text-align:left;padding:11px 13px;border:1px solid var(--paper-line);border-radius:6px;background:#fffdf6;color:var(--ink);cursor:pointer;font:15.5px/1.3 Georgia,"Times New Roman",serif}
+.dg-ext:hover{border-color:var(--brass)}
+.dg-ext b{display:block;color:var(--brass-deep);font:700 12px "Segoe UI",Arial,sans-serif;margin-bottom:2px}
+.dg-ext small{display:block;color:var(--ink-soft);font:12.5px "Segoe UI",Arial,sans-serif;margin-top:3px}
+.dg-ext[aria-pressed="true"]{background:var(--brass);border-color:var(--brass);color:#fffdf6}
+.dg-ext[aria-pressed="true"] b,.dg-ext[aria-pressed="true"] small{color:#f6e6b8}
+ 
+/* rodapé com resumo */
+.dg-rodape{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:13px 22px;border-top:1px solid var(--paper-line);background:var(--paper)}
+.dg-resumo{flex:1 1 280px;font:14px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink-soft)}
+.dg-resumo strong{color:var(--ink);font-family:Georgia,"Times New Roman",serif;font-size:15.5px}
+@media(max-width:800px){.dg-genero{grid-template-columns:1fr}}
+</style>
+ 
+<div id="dgTela" hidden role="dialog" aria-modal="true" aria-labelledby="dgTitulo">
+  <div class="dg-barra">
+    <strong id="dgTitulo">Diagramador</strong>
+    <button id="dgFechar" class="at-btn" type="button">FECHAR</button>
+  </div>
+  <div class="dg-area" id="dgArea">
+    <div class="dg-miolo">
+      <section class="dg-sec">
+        <h3>1. Que tipo de publicação é esta?</h3>
+        <p>Escolha o gênero e, depois, o tipo exato. Isso vai definir a diagramação mais adequada.</p>
+        <div class="dg-genero">
+          <div class="dg-cats" id="dgCats"></div>
+          <div class="dg-tipos-box" id="dgTiposBox"></div>
+        </div>
+      </section>
+      <section class="dg-sec">
+        <h3>2. Qual o tamanho da obra?</h3>
+        <p>A extensão é independente do gênero: um sermão e um romance podem ter qualquer tamanho.</p>
+        <div class="dg-exts" id="dgExts"></div>
+      </section>
+    </div>
+  </div>
+  <div class="dg-rodape">
+    <div class="dg-resumo" id="dgResumo" role="status"></div>
+    <button id="dgLimpar" class="at-btn" type="button">LIMPAR ESCOLHA</button>
+    <button id="dgConfirmar" class="at-btn gold" type="button" disabled>CONFIRMAR ESCOLHA</button>
+  </div>
+</div>
+ 
+<script>
+(function(){
+  /* ---------- ÍNDICE GERAL (conforme enviado) ---------- */
+  var GENEROS = [
+    {n:1, nome:"Textos breves", desc:"", tipos:["Microtextos","Pensamentos e frases comentadas","Mensagens e notas","Reflexões curtas","Meditações","Cartas breves"]},
+    {n:2, nome:"Artigos e ensaios", desc:"", tipos:["Artigos informativos","Artigos de opinião","Ensaios literários","Ensaios filosóficos","Estudos temáticos","Resenhas e críticas"]},
+    {n:3, nome:"Literatura e poesia", desc:"", tipos:["Poemas","Prosa poética","Contos e microcontos","Crônicas","Fábulas e parábolas","Romances e novelas","Peças teatrais e roteiros"]},
+    {n:4, nome:"Devocionais e espiritualidade", desc:"Leituras individuais ou coleções", tipos:["Devocionais diários","Meditações bíblicas","Orações e mensagens de fé","Estudos bíblicos","Sermões e esboços","Testemunhos","Planos de leitura","Estudos teológicos"]},
+    {n:5, nome:"Estudos e educação", desc:"Materiais didáticos e de aprendizagem", tipos:["Apostilas","Cadernos de estudo","Lições e exercícios","Resumos didáticos","Pesquisas e trabalhos acadêmicos","Estudos de caso"]},
+    {n:6, nome:"Dicionários e glossários", desc:"Obras de consulta por assunto ou idioma", tipos:["Mini glossários","Glossários temáticos","Vocabulários especializados","Dicionários de termos","Dicionários de idiomas","Dicionários técnicos","Léxicos e concordâncias"]},
+    {n:7, nome:"Enciclopédias e referências", desc:"Conteúdo organizado para consulta", tipos:["Enciclopédias","Compêndios","Atlas e cronologias","Biografias de referência","Catálogos e repertórios","Índices e bibliografias"]},
+    {n:8, nome:"Guias e manuais", desc:"Orientações práticas e técnicas", tipos:["Guias práticos","Manuais de instrução","Tutoriais escritos","Procedimentos e checklists","Modelos de documentos","Cadernos de ferramentas"]},
+    {n:9, nome:"Livros e e-books", desc:"Obras curtas, médias e extensas", tipos:["Livros curtos","Livros digitais completos","Biografias e autobiografias","Livros técnicos","Coletâneas e antologias","Livros por capítulos"]},
+    {n:10, nome:"Coleções e periódicos", desc:"Publicações seriadas e conjuntos de obras", tipos:["Séries de textos","Revistas digitais","Boletins e informativos","Coleções temáticas","Livros em fascículos","Anais e atas de eventos"]}
+  ];
+  var EXTENSOES = [
+    ["E01","Micro","1 página"],["E02","Breve","2–5 páginas"],["E03","Curta","6–10 páginas"],
+    ["E04","Compacta","11–20 páginas"],["E05","Intermediária","21–50 páginas"],["E06","Livro curto","51–100 páginas"],
+    ["E07","Livro médio","101–200 páginas"],["E08","Livro extenso","201–500 páginas"],
+    ["E09","Obra volumosa","501–1.000 páginas"],["E10","Obra de referência","Mais de 1.000 páginas"]
+  ];
+ 
+  /* ---------- estado ---------- */
+  var CHAVE = "ps_diagramador";
+  var cat = 1, tipo = null, ext = null;
+  try{
+    var s = JSON.parse(localStorage.getItem(CHAVE) || "null");
+    if(s){ tipo = s.tipo || null; ext = s.ext || null; if(tipo) cat = Number(String(tipo).split(".")[0]) || 1; }
+  }catch(e){}
+ 
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); };
+  var tela = $("dgTela");
+ 
+  function nomeTipo(cod){
+    if(!cod) return "";
+    var p = cod.split("."), g = GENEROS[Number(p[0]) - 1];
+    return g ? g.tipos[Number(p[1]) - 1] : "";
+  }
+ 
+  /* ---------- desenho ---------- */
+  function desenhar(){
+    var g = GENEROS[cat - 1];
+ 
+    $("dgCats").innerHTML = GENEROS.map(function(x){
+      var escolhido = tipo && Number(tipo.split(".")[0]) === x.n;
+      return '<button type="button" class="dg-cat' + (escolhido ? ' tem' : '') + '" data-cat="' + x.n + '" aria-pressed="' + (x.n === cat) + '">' +
+        '<b>' + x.n + '</b><span>' + esc(x.nome) +
+        (escolhido ? '<small>' + esc(nomeTipo(tipo)) + '</small>' : '') + '</span></button>';
+    }).join("");
+ 
+    $("dgTiposBox").innerHTML =
+      '<h4>' + g.n + '. ' + esc(g.nome) + '</h4>' +
+      '<p>' + (g.desc ? esc(g.desc) + ' · ' : '') + 'Escolha o tipo.</p>' +
+      '<div class="dg-tipos">' + g.tipos.map(function(t, i){
+        var cod = g.n + "." + (i + 1);
+        return '<button type="button" class="dg-tipo" data-tipo="' + cod + '" aria-pressed="' + (tipo === cod) + '">' +
+          '<b>' + cod + '</b><span>' + esc(t) + '</span></button>';
+      }).join("") + '</div>';
+ 
+    $("dgExts").innerHTML = EXTENSOES.map(function(e){
+      return '<button type="button" class="dg-ext" data-ext="' + e[0] + '" aria-pressed="' + (ext === e[0]) + '">' +
+        '<b>' + e[0] + '</b>' + esc(e[1]) + '<small>' + esc(e[2]) + '</small></button>';
+    }).join("");
+ 
+    resumo();
+  }
+ 
+  function resumo(msg){
+    var e = EXTENSOES.filter(function(x){ return x[0] === ext; })[0];
+    var partes = [];
+    partes.push(tipo ? '<strong>' + tipo + ' ' + esc(nomeTipo(tipo)) + '</strong>' : 'Gênero: <em>falta escolher</em>');
+    partes.push(e ? '<strong>' + e[0] + ' ' + esc(e[1]) + '</strong> (' + esc(e[2]) + ')' : 'Extensão: <em>falta escolher</em>');
+    $("dgResumo").innerHTML = (msg ? '<strong>' + esc(msg) + '</strong> ' : '') + partes.join(' &nbsp;·&nbsp; ');
+    $("dgConfirmar").disabled = !(tipo && ext);
+  }
+ 
+  /* ---------- eventos ---------- */
+  $("dgCats").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-cat]"); if(!b) return;
+    cat = Number(b.dataset.cat); desenhar();
+  });
+  $("dgTiposBox").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-tipo]"); if(!b) return;
+    tipo = b.dataset.tipo; desenhar();
+  });
+  $("dgExts").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-ext]"); if(!b) return;
+    ext = b.dataset.ext; desenhar();
+  });
+  $("dgLimpar").addEventListener("click", function(){
+    tipo = null; ext = null;
+    try{ localStorage.removeItem(CHAVE); }catch(e){}
+    desenhar();
+  });
+  $("dgConfirmar").addEventListener("click", function(){
+    if(!(tipo && ext)) return;
+    try{ localStorage.setItem(CHAVE, JSON.stringify({tipo:tipo, ext:ext})); }catch(e){}
+    resumo("Escolha registrada.");
+    /* PRÓXIMO PASSO: aqui entra a tela de colar o texto. */
+  });
+ 
+  /* ---------- card Diagramador na página inicial (independente do Ateliê) ---------- */
+  var btn = document.createElement("button");
+  btn.id = "dgCardToggle"; btn.type = "button"; btn.className = "panel-toggle";
+  btn.innerHTML =
+    '<span><span class="panel-toggle-title">Diagramador</span>' +
+    '<span class="panel-toggle-sub">Diagrame livros, devocionais e outras obras: escolha o tipo e o tamanho, cole o texto e gere as páginas.</span></span>' +
+    '<span class="panel-toggle-action">ABRIR</span>';
+  var ancoraCard = document.getElementById("ateliPainel");
+  if(ancoraCard){ ancoraCard.insertAdjacentElement("afterend", btn); }
+ 
+  function abrir(){ desenhar(); tela.hidden = false; $("dgFechar").focus(); }
+  function fechar(){ tela.hidden = true; btn.focus(); }
+  btn.addEventListener("click", abrir);
+  $("dgFechar").addEventListener("click", fechar);
+ 
+  document.addEventListener("keydown", function(ev){
+    if(ev.key === "Escape" && !tela.hidden){ fechar(); ev.stopImmediatePropagation(); }
+  }, true);
+})();
+</script>
 
+
+
+<!-- ===== INÍCIO: MENU DE DIAGRAMAÇÃO (4.1) ===== -->
+
+<style>
+/* seta no botão 4.1, indicando que ele abre uma lista */
+.dg-tipo[data-tipo="4.1"]::after{content:"\25BE";margin-left:auto;padding-left:8px;font:700 14px "Segoe UI",Arial,sans-serif;transition:transform .15s}
+body.dg-lista-aberta .dg-tipo[data-tipo="4.1"]::after{transform:rotate(180deg)}
+.dg-hide{display:none!important}
+ 
+/* lista: painel à direita do conteúdo */
+#dgLista{display:none;position:fixed;z-index:99999;overflow-y:auto;background:var(--paper-card,#fffdf6);border:2px solid var(--brass,#a07d33);border-radius:8px;box-shadow:0 12px 30px rgba(30,22,10,.35);padding:4px 0}
+#dgLista.aberta{display:block}
+.dgl-fixos{display:flex;align-items:center;gap:10px;width:calc(100% - 20px);margin:8px 10px 4px;padding:10px 14px;border:1px solid var(--brass,#a07d33);border-radius:6px;background:var(--brass-wash,#f3e9cc);color:var(--ink,#2a2217);cursor:pointer;text-align:left;font:700 13.5px "Segoe UI",Arial,sans-serif}
+.dgl-fixos:hover,.dgl-fixos:focus{background:#ecdfb8;outline:none}
+.dgl-fixos span{margin-left:auto;font:700 12px "Segoe UI",Arial,sans-serif;color:var(--brass-deep,#7d5f1e)}
+.dgl-fixos span.falta{color:#a14747}
+.dgl-grupo{padding:10px 14px 4px;color:var(--ink,#2a2217);font:700 14px "Segoe UI",Arial,sans-serif}
+.dgl-item{display:flex;align-items:baseline;gap:10px;width:100%;padding:8px 14px 8px 26px;border:0;background:transparent;color:var(--ink,#2a2217);text-align:left;cursor:pointer;font:15.5px/1.35 Georgia,"Times New Roman",serif}
+.dgl-item:hover,.dgl-item:focus{background:var(--brass-wash,#f3e9cc);outline:none}
+.dgl-item b{flex:0 0 auto;min-width:44px;color:var(--brass-deep,#7d5f1e);font:700 12.5px "Segoe UI",Arial,sans-serif}
+.dgl-item i{margin-left:auto;font-style:normal;font-weight:700;color:var(--brass-deep,#7d5f1e)}
+.dgl-item i.t{font:600 11.5px "Segoe UI",Arial,sans-serif;opacity:.85}
+.dgl-item i.falta{color:#a14747;opacity:1}
+.dgl-item.ativa{background:var(--brass-wash,#f3e9cc);box-shadow:inset 4px 0 0 var(--brass,#a07d33)}
+ 
+/* painéis (editor da parte e meus dados fixos): área limpa abaixo dos cartões, à esquerda da lista */
+.dg-editor{display:none;position:fixed;z-index:100000}
+.dg-editor.aberto{display:block}
+.dg-editor-box{position:relative;height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:22px 24px 18px;background:var(--paper-card,#fffdf6);color:var(--ink,#2a2217);border:2px solid var(--brass,#a07d33);border-radius:8px;box-shadow:0 12px 30px rgba(30,22,10,.35);font-family:Georgia,"Times New Roman",serif}
+.dg-ehead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-right:34px;margin-bottom:2px}
+.dg-editor-box h3{margin:0;font:600 22px Georgia,"Times New Roman",serif}
+.dg-saidas{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.dg-saidas>span{color:var(--ink-soft,#6b5f48);font:700 11.5px "Segoe UI",Arial,sans-serif;letter-spacing:.06em}
+.dg-saida{padding:6px 11px;border:1px solid var(--paper-line,#e3d8bd);border-radius:6px;background:#fff;color:var(--ink,#2a2217);cursor:default;font:700 12px "Segoe UI",Arial,sans-serif}
+.dg-saida small{margin-left:6px;font:600 10px "Segoe UI",Arial,sans-serif;opacity:.85}
+.dg-saida[aria-pressed="true"]{background:var(--brass,#a07d33);border-color:var(--brass,#a07d33);color:#fffdf6}
+.dg-saida.pulso{animation:dgPulso .9s ease-out}
+@keyframes dgPulso{0%{box-shadow:0 0 0 0 rgba(160,125,51,.75)}100%{box-shadow:0 0 0 12px rgba(160,125,51,0)}}
+.dg-saida[disabled]{opacity:.55;border-style:dashed;cursor:not-allowed}
+#dgDiagramar:disabled{opacity:.45;cursor:not-allowed}
+.dg-editor-box .dg-edesc{margin:0 0 6px;color:var(--ink-soft,#6b5f48);font:14px/1.5 "Segoe UI",Arial,sans-serif}
+.dg-editor-box .dg-normas{margin:0 0 10px;color:var(--brass-deep,#7d5f1e);font:600 12.5px "Segoe UI",Arial,sans-serif}
+.dg-editor-box .dg-normas.erro{color:#a14747}
+.dg-x{position:absolute;top:10px;right:14px;border:none;background:transparent;font-size:30px;line-height:1;cursor:pointer;color:var(--ink,#2a2217)}
+ 
+/* campo de título/rótulo da parte */
+.dg-titulo-box{display:flex;flex-direction:column;gap:4px;margin:0 0 10px}
+.dg-titulo-box label,.dg-fx-campo label{font:700 12px "Segoe UI",Arial,sans-serif;letter-spacing:.04em;color:var(--ink-soft,#6b5f48)}
+.dg-titulo-box input,.dg-fx-campo input,.dg-fx-campo textarea{width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--paper-line,#e3d8bd);border-radius:8px;background:#fff;color:var(--ink,#2a2217);font:15.5px/1.5 Georgia,"Times New Roman",serif}
+.dg-titulo-box input:focus,.dg-fx-campo input:focus,.dg-fx-campo textarea:focus{outline:2px solid var(--brass,#a07d33)}
+ 
+/* aviso (partes automáticas, omitidas, fixas) */
+.dg-aviso{margin:0 0 10px;padding:14px 16px;border:1px dashed var(--brass,#a07d33);border-radius:8px;background:var(--brass-wash,#f3e9cc);color:var(--ink,#2a2217);font:14px/1.5 "Segoe UI",Arial,sans-serif}
+ 
+#dgTexto{flex:1 1 auto;width:100%;min-height:120px;padding:14px;border:1px solid var(--paper-line,#e3d8bd);border-radius:8px;background:#fff;color:var(--ink,#2a2217);font:16px/1.6 Georgia,"Times New Roman",serif;resize:none;box-sizing:border-box}
+#dgTexto:focus{outline:2px solid var(--brass,#a07d33)}
+#dgTexto[readonly]{background:#faf6e8;color:var(--ink-soft,#6b5f48)}
+.dg-ebotoes{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.dg-ebotoes .dg-status{flex:1 1 180px;color:var(--brass-deep,#7d5f1e);font:600 13.5px "Segoe UI",Arial,sans-serif}
+ 
+/* tela Meus dados fixos */
+.dg-fx-campos{flex:1 1 auto;overflow-y:auto;padding:4px 4px 4px 0;display:flex;flex-direction:column;gap:14px}
+.dg-fx-campo{display:flex;flex-direction:column;gap:4px}
+.dg-fx-campo small{color:var(--ink-soft,#6b5f48);font:12.5px/1.4 "Segoe UI",Arial,sans-serif}
+.dg-fx-campo textarea{resize:vertical}
+</style>
+ 
+<div id="dgLista" role="listbox" aria-label="Partes do livro"></div>
+ 
+<!-- editor de uma parte -->
+<div id="dg-editor" class="dg-editor" role="dialog" aria-modal="false" aria-labelledby="dgEtitulo">
+  <div class="dg-editor-box">
+    <button id="dgEfechar" class="dg-x" type="button" aria-label="Fechar">&times;</button>
+    <div class="dg-ehead">
+      <h3 id="dgEtitulo"></h3>
+      <div class="dg-saidas" id="dgSaidas" role="group" aria-label="Saídas"></div>
+    </div>
+    <p class="dg-edesc" id="dgEdesc"></p>
+    <p class="dg-normas" id="dgNormas" role="status"></p>
+    <div class="dg-titulo-box dg-hide" id="dgTituloBox">
+      <label id="dgTituloLbl" for="dgTituloInp">Título desta parte</label>
+      <input id="dgTituloInp" type="text">
+    </div>
+    <div class="dg-aviso dg-hide" id="dgAviso" role="status"></div>
+    <textarea id="dgTexto" placeholder="Cole aqui o texto desta parte."></textarea>
+    <div class="dg-ebotoes">
+      <button id="dgApagar" class="at-btn" type="button">APAGAR TEXTO</button>
+      <button id="dgOmitir" class="at-btn dg-hide" type="button">OMITIR ESTA PARTE</button>
+      <button id="dgIrFixos" class="at-btn dg-hide" type="button">ALTERAR DADOS DO AUTOR E DA EDITORA</button>
+      <span class="dg-status" id="dgStatus" role="status"></span>
+      <button id="dgDiagramar" class="at-btn" type="button" disabled>DIAGRAMAR</button>
+      <button id="dgSalvar" class="at-btn gold" type="button">SALVAR</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- tela Meus dados fixos -->
+<div id="dg-fixos" class="dg-editor" role="dialog" aria-modal="false" aria-labelledby="dgFxTitulo">
+  <div class="dg-editor-box">
+    <button id="dgFxFechar" class="dg-x" type="button" aria-label="Fechar">&times;</button>
+    <div class="dg-ehead"><h3 id="dgFxTitulo">Dados do autor e da editora</h3></div>
+    <p class="dg-edesc">Já vêm preenchidos e entram sozinhos em todos os livros: capa, rosto, direitos autorais, sobre o autor, missão, apresentação da editora e assinaturas. Altere só se algo mudar.</p>
+    <div class="dg-fx-campos" id="dgFxCampos"></div>
+    <div class="dg-ebotoes">
+      <button id="dgFxExportar" class="at-btn" type="button">EXPORTAR</button>
+      <button id="dgFxImportar" class="at-btn" type="button">IMPORTAR</button>
+      <input id="dgFxArquivo" type="file" accept=".json,application/json" class="dg-hide">
+      <span class="dg-status" id="dgFxStatus" role="status"></span>
+      <button id="dgFxSalvar" class="at-btn gold" type="button">SALVAR</button>
+    </div>
+  </div>
+</div>
+ 
+<script>
+(function(){
+  var lista = document.getElementById("dgLista");
+  var ed = document.getElementById("dg-editor");
+  var fx = document.getElementById("dg-fixos");
+  var txt = document.getElementById("dgTexto");
+  var status = document.getElementById("dgStatus");
+  var elNormas = document.getElementById("dgNormas");
+  var boxTitulo = document.getElementById("dgTituloBox");
+  var lblTitulo = document.getElementById("dgTituloLbl");
+  var inpTitulo = document.getElementById("dgTituloInp");
+  var elAviso = document.getElementById("dgAviso");
+  var btnApagar = document.getElementById("dgApagar");
+  var btnSalvar = document.getElementById("dgSalvar");
+  var btnOmitir = document.getElementById("dgOmitir");
+  var btnIrFixos = document.getElementById("dgIrFixos");
+  var btnDiag = document.getElementById("dgDiagramar");
+  if(!lista || !ed || !fx || !txt) return;
+ 
+  /* [código, nome, descrição] */
+  var GRUPOS = [
+    {g:"Antes do texto", itens:[
+      ["D01","Capa","Título, subtítulo, autor e editora."],
+      ["D02","Página de rosto","Identificação da obra, autor e editora."],
+      ["D03","Direitos autorais","Copyright e direitos de reprodução."],
+      ["D04","Dedicatória","Texto de dedicação."],
+      ["D05","Palavra do autor","Apresentação e intenção da obra."],
+      ["D06","Introdução","Contextualização do devocional."],
+      ["D07","Como usar o devocional","Orientações de leitura."],
+      ["D08","Sumário","Partes, dias, títulos e páginas."],
+      ["D09","Abertura de parte","Número e título da parte."]
+    ]},
+    {g:"D10 — Dia devocional completo", itens:[
+      ["D10.1","Abertura do dia","Número do dia e título."],
+      ["D10.2","Texto bíblico central","Versículo ou passagem do dia."],
+      ["D10.3","Desenvolvimento devocional","Corpo da mensagem do dia."],
+      ["D10.4","Reflexão","Perguntas ou pontos para pensar."],
+      ["D10.5","Leitura complementar","Passagens para ler em seguida."],
+      ["D10.6","Oração","Oração final do dia."]
+    ]},
+    {g:"Depois do texto", itens:[
+      ["D11","Encerramento","Conclusão da jornada."],
+      ["D12","Palavra final","Mensagem de despedida."],
+      ["D13","Sobre o autor","Biografia do autor."],
+      ["D14","Missão ministerial","Propósito ministerial."],
+      ["D15","Apresentação da editora","Identidade editorial."],
+      ["D16","Cabeçalho, rodapé e paginação","Regras de paginação e elementos recorrentes."]
+    ]}
+  ];
+
+   /* ---------- FICHA POR TIPO: a lista de partes vem do JSON do tipo clicado ---------- */
+  var GRUPOS_4_1 = GRUPOS, DESC_4_1 = {}, tipoFicha = "4.1", normasDin = false;
+  for(var gi = 0; gi < GRUPOS.length; gi++)
+    for(var ii = 0; ii < GRUPOS[gi].itens.length; ii++) DESC_4_1[GRUPOS[gi].itens[ii][0]] = GRUPOS[gi].itens[ii][2];
+
+  function construirGrupos(d){
+    var out = [], atual = null;
+    (d.partes || []).forEach(function(p){
+      if(p.subpartes && p.subpartes.length){
+        atual = {g: p.cod + " — " + p.nome, itens: []};
+        out.push(atual);
+        p.subpartes.forEach(function(s){ atual.itens.push([s.cod, s.nome, s.descricao || DESC_4_1[s.cod] || ""]); });
+        atual = null;
+      } else {
+        if(!atual || atual.g !== (p.grupo || "Partes")){ atual = {g: p.grupo || "Partes", itens: []}; out.push(atual); }
+        atual.itens.push([p.cod, p.nome, p.descricao || DESC_4_1[p.cod] || ""]);
+      }
+    });
+    return out;
+  }
+  function aplicarFicha(){
+    var d = window.DG_PADRAO;
+    var casa = d && String(d.tipo || "") === tipoFicha;
+    if(casa && d.partes && d.partes.length){
+      normasDados = d; normasDin = true;
+      GRUPOS = construirGrupos(d);
+      return;
+    }
+    if(normasDin){ normasDados = null; normasPromessa = null; normasDin = false; }
+    if(tipoFicha === "4.1") GRUPOS = GRUPOS_4_1;
+    else GRUPOS = [{g: casa ? "Este tipo ainda não tem partes no JSON." : "Carregando as partes deste tipo…", itens: []}];
+  }
+  document.addEventListener("dg:padrao", function(){ aplicarFicha(); if(listaAberta()) montarLista(); });
+  /* ---------- armazenamento (no navegador) ---------- */
+  var CHAVE = "ps_diagramador_partes";            /* texto de cada parte */
+  var CHAVE_TIT = "ps_diagramador_titulos";       /* títulos/rótulos trocados pelo autor */
+  var CHAVE_OM = "ps_diagramador_omitidas";       /* partes opcionais omitidas */
+  var CHAVE_FX = "ps_diagramador_fixos";          /* meus dados fixos */
+  function ler(ch){ try{ return JSON.parse(localStorage.getItem(ch) || "{}") || {}; }catch(e){ return {}; } }
+  function gravarChave(ch, o){ try{ localStorage.setItem(ch, JSON.stringify(o)); }catch(e){} }
+  var salvos = ler(CHAVE), titulos = ler(CHAVE_TIT), omitidas = ler(CHAVE_OM), fixos = ler(CHAVE_FX);
+  function gravar(){ gravarChave(CHAVE, salvos); }
+ 
+  /* ---------- dados fixos: já vêm preenchidos pelo JSON (conteudo_fixo); aqui ficam só as trocas do autor ---------- */
+  var CAMPOS_FX = [
+    {k:"autor_nome", rotulo:"Nome do autor", tipo:"input"},
+    {k:"editora_nome", rotulo:"Nome da editora", tipo:"input"},
+    {k:"direitos_autorais", rotulo:"Direitos autorais", tipo:"area", rows:8, dica:"{AUTOR}, {EDITORA} e {ANO} são trocados automaticamente em cada livro."},
+    {k:"sobre_o_autor", rotulo:"Sobre o autor (biografia)", tipo:"area", rows:5},
+    {k:"missao_ministerial", rotulo:"Missão ministerial", tipo:"area", rows:4},
+    {k:"sobre_a_editora", rotulo:"Apresentação da editora", tipo:"area", rows:5}
+  ];
+ 
+  function padraoFixo(k){
+    var c = normasDados && normasDados.conteudo_fixo && normasDados.conteudo_fixo.campos;
+    return (c && typeof c[k] === "string") ? c[k] : "";
+  }
+  function getFixo(k){ return typeof fixos[k] === "string" ? fixos[k] : padraoFixo(k); }
+  function resolver(s){
+    return String(s || "")
+      .replace(/\{ANO\}/g, String(new Date().getFullYear()))
+      .replace(/\{AUTOR\}/g, getFixo("autor_nome") || "{AUTOR}")
+      .replace(/\{EDITORA\}/g, getFixo("editora_nome") || "{EDITORA}");
+  }
+  function fixosCompletos(){ return !!(getFixo("autor_nome").trim() && getFixo("editora_nome").trim()); }
+ 
+  /* ---------- NORMAS: carregadas do JSON, funcionam como o "prompt" da parte ---------- */
+  var NORMAS_URL = "tipografia-devocional-a5.json";
+  var normasDados = null, normasPromessa = null;
+  var normaAtual = null;
+  var saidaAtiva = false;
+ 
+  function carregarNormas(){
+    if(normasDados) return Promise.resolve(normasDados);
+    if(normasPromessa) return normasPromessa;
+    normasPromessa = fetch(NORMAS_URL, {cache:"no-cache"})
+      .then(function(r){ if(!r.ok) throw new Error("não encontrado"); return r.json(); })
+      .then(function(d){ normasDados = d; return d; })
+      .catch(function(e){ normasPromessa = null; throw e; });
+    return normasPromessa;
+  }
+ 
+  function acharNorma(d, cod){
+    var partes = d.partes || [];
+    for(var i = 0; i < partes.length; i++){
+      if(partes[i].cod === cod) return {parte: partes[i], pai: null};
+      var sub = partes[i].subpartes || [];
+      for(var j = 0; j < sub.length; j++)
+        if(sub[j].cod === cod) return {parte: sub[j], pai: partes[i]};
+    }
+    return null;
+  }
+ 
+  function montarPrompt(d, ach){
+    var s = d.saidas[d.saida_principal];
+    var l = [];
+    l.push("SAÍDA: " + s.nome + " — página " + s.pagina_mm[0] + " × " + s.pagina_mm[1] + " mm, margem lateral " + s.margem_lateral_pt + " pt, fonte " + s.fonte + ".");
+    l.push("PARTE: " + ach.parte.cod + " — " + ach.parte.nome + ".");
+    if(ach.parte.prompt) l.push(ach.parte.prompt);
+    var regras = ((ach.pai && ach.pai.regras) || []).concat(ach.parte.regras || []);
+    if(regras.length) l.push("REGRAS:\n- " + regras.join("\n- "));
+    var c = d.global.corpo;
+    l.push("PADRÃO DO CORPO: " + c.tamanho_pt + " pt, entrelinha " + c.entrelinha_pt + " pt, " + c.alinhamento +
+           ", sem recuo de primeira linha, " + c.espaco_entre_paragrafos_pt + " pt entre parágrafos.");
+    return l.join("\n\n");
+  }
+ 
+  function mostrarNormas(msg, erro){
+    elNormas.textContent = msg || "";
+    elNormas.className = "dg-normas" + (erro ? " erro" : "");
+  }
+ 
+  /* ---------- tipo de cada parte: livro | fixo | auto ---------- */
+  /* Valores de reserva, usados enquanto o JSON não carregou; depois o JSON manda. */
+  var RESERVA = {
+    "D03":{t:"fixo", c:"direitos_autorais"},
+    "D13":{t:"fixo", c:"sobre_o_autor"},
+    "D14":{t:"fixo", c:"missao_ministerial", o:1},
+    "D15":{t:"fixo", c:"sobre_a_editora"},
+    "D08":{t:"auto"},
+    "D09":{t:"auto", o:1},
+    "D16":{t:"auto"},
+    "D10.2":{o:1}, "D10.4":{o:1}, "D10.5":{o:1}, "D10.6":{o:1}
+  };
+  var AVISOS = {
+    "D08":"O sumário é montado automaticamente a partir das partes e dos dias do livro.",
+    "D09":"A abertura de parte é montada automaticamente a partir da divisão do livro em partes. Omita esta parte se o livro não for dividido em partes.",
+    "D16":"Cabeçalho, rodapé e numeração são aplicados automaticamente em todas as páginas de texto."
+  };
+ 
+  /* partes de livro em que autor/editora entram sozinhos */
+  var NOTAS_AUTO = {
+    "D01": function(){ return "Autor e editora entram automaticamente (" + getFixo("autor_nome") + " · " + getFixo("editora_nome") + "). Digite só o título e o subtítulo."; },
+    "D02": function(){ return "Autor e editora entram automaticamente (" + getFixo("autor_nome") + " · " + getFixo("editora_nome") + "). Digite só o título e o subtítulo."; },
+    "D05": function(){ return "A assinatura (" + getFixo("autor_nome") + ") é adicionada automaticamente ao final."; },
+    "D12": function(){ return "A assinatura com autor e editora é adicionada automaticamente ao final."; }
+  };
+ 
+  function info(cod){
+    var f = RESERVA[cod] || {};
+    var r = {tipo: f.t || "livro", campo: f.c || null, opcional: !!f.o, titulo: null, rotulo: null};
+    if(normasDados){
+      var a = acharNorma(normasDados, cod);
+      if(a){
+        var p = a.parte, o = p.conteudo && p.conteudo.origem;
+        if(o === "cadastro_fixo") r.tipo = "fixo";
+        else if(o === "automatico") r.tipo = "auto";
+        else if(o === "livro") r.tipo = "livro";
+        if(p.conteudo && p.conteudo.campo) r.campo = p.conteudo.campo;
+        r.opcional = !!p.opcional;
+        r.titulo = p.titulo_padrao || null;
+        r.rotulo = p.rotulo_padrao || null;
+      }
+    }
+    return r;
+  }
+ 
+  function fixoPronto(cod){
+    var inf = info(cod);
+    if(inf.tipo !== "fixo" || !inf.campo) return false;
+    var v = getFixo(inf.campo).trim();
+    if(!v) return false;
+    return !!(getFixo("autor_nome").trim() && getFixo("editora_nome").trim());
+  }
+ 
+  function tituloPadrao(cod){
+    var inf = info(cod);
+    var p = inf.titulo || inf.rotulo;
+    return p ? resolver(p) : null;
+  }
+  function tituloDe(cod){
+    var p = tituloPadrao(cod);
+    if(!p) return null;
+    return titulos[cod] || p;
+  }
+ 
+  /* ---------- lista à direita do conteúdo ---------- */
+ function botao(){ return document.querySelector('#dgTiposBox [data-tipo="' + tipoFicha + '"]'); }
+ function listaAberta(){ return lista.classList.contains("aberta"); }
+  function editorAberto(){ return ed.classList.contains("aberto"); }
+  function fixosAberto(){ return fx.classList.contains("aberto"); }
+ 
+  function marca(cod){
+    var inf = info(cod);
+    if(omitidas[cod]) return '<i class="t">omitida</i>';
+    if(inf.tipo === "auto") return '<i class="t">automática</i>';
+    if(inf.tipo === "fixo") return fixoPronto(cod) ? '<i>✓</i>' : '<i class="t falta">preencher</i>';
+    return salvos[cod] ? '<i>✓</i>' : '';
+  }
+ 
+  function montarLista(){
+    var rolagem = lista.scrollTop;
+    var h = '<button type="button" class="dgl-fixos" data-acao="fixos">⚙ Dados do autor e da editora<span>' + (normasDados ? 'automáticos' : '…') + '</span></button>';
+    GRUPOS.forEach(function(g){
+      h += '<div class="dgl-grupo">' + g.g + '</div>';
+      g.itens.forEach(function(it){
+        h += '<button type="button" class="dgl-item' + (it[0] === atual ? ' ativa' : '') + '" role="option" data-cod="' + it[0] + '" title="' + it[2] + '">' +
+             '<b>' + it[0] + '</b><span>' + it[1] + '</span>' + marca(it[0]) + '</button>';
+      });
+    });
+    lista.innerHTML = h;
+    lista.scrollTop = rolagem;
+  }
+ 
+  function containerPagina(){
+    var b = botao(); if(!b) return null;
+    var cartao = document.querySelector("#dgExts .dg-ext");
+    if(!cartao) return null;
+    var c = b.parentElement;
+    while(c && !c.contains(cartao)) c = c.parentElement;
+    return c;
+  }
+ 
+  function soltarConteudo(){
+    var c = containerPagina();
+    if(!c) return;
+    c.style.marginLeft = "";
+    c.style.marginRight = "";
+    c.style.maxWidth = "";
+  }
+ 
+  function posicionar(){
+    var b = botao();
+    if(!b){ fecharLista(); return; }
+ 
+    var c = containerPagina();
+    if(c && window.innerWidth >= 1000){
+      c.style.marginLeft = "0";
+      c.style.marginRight = "auto";
+      c.style.maxWidth = "min(56vw, 1000px)";
+ 
+      var r = c.getBoundingClientRect();
+      var left = r.right + 24;
+      var top = 84;
+      var altura = Math.max(260, window.innerHeight - top - 90);
+      lista.style.left = left + "px";
+      lista.style.top = top + "px";
+      lista.style.width = Math.max(320, window.innerWidth - left - 24) + "px";
+      lista.style.height = altura + "px";
+      lista.style.maxHeight = altura + "px";
+      return;
+    }
+ 
+    soltarConteudo();
+    var rb = b.getBoundingClientRect();
+    var w = Math.min(Math.max(rb.width, 380), window.innerWidth - 24);
+    var l2 = Math.max(12, Math.min(rb.left, window.innerWidth - w - 12));
+    var t2 = rb.bottom + 4;
+    lista.style.width = w + "px";
+    lista.style.left = l2 + "px";
+    lista.style.top = t2 + "px";
+    lista.style.height = "";
+    lista.style.maxHeight = Math.max(220, window.innerHeight - t2 - 16) + "px";
+  }
+ 
+  /* posiciona os dois painéis (editor da parte e meus dados fixos) no mesmo lugar */
+  function posicionarEditor(){
+    var c = containerPagina();
+    var ex = document.getElementById("dgExts");
+    var L, T, W, H;
+    if(c && ex && window.innerWidth >= 1000 && listaAberta()){
+      var rc = c.getBoundingClientRect();
+      var re = ex.getBoundingClientRect();
+      var rl = lista.getBoundingClientRect();
+      T = re.bottom + 16;
+      H = Math.max(300, window.innerHeight - T - 90);
+      L = rc.left;
+      W = Math.max(300, rl.left - 24 - rc.left);
+    } else {
+      W = Math.min(820, window.innerWidth - 24);
+      L = Math.max(12, (window.innerWidth - W) / 2);
+      T = 84;
+      H = Math.max(300, window.innerHeight - 84 - 90);
+    }
+    [ed, fx].forEach(function(el){
+      el.style.left = L + "px";
+      el.style.top = T + "px";
+      el.style.width = W + "px";
+      el.style.height = H + "px";
+    });
+  }
+ 
+  function abrirLista(){
+    if(!botao()) return;
+    montarLista();
+    lista.classList.add("aberta");
+    document.body.classList.add("dg-lista-aberta");
+    posicionar();
+    lista.scrollTop = 0;
+    /* carrega o JSON em silêncio para a lista já mostrar partes automáticas e opcionais */
+    carregarNormas().then(function(){ if(listaAberta()) montarLista(); }).catch(function(){});
+  }
+  function fecharLista(){
+    lista.classList.remove("aberta");
+    document.body.classList.remove("dg-lista-aberta");
+    soltarConteudo();
+  }
+ 
+  document.addEventListener("click", function(ev){
+    if(editorAberto() || fixosAberto()) return;
+    var t = ev.target;
+    if(t.closest && t.closest("#dgLista")) return;
+    var b = t.closest && t.closest("[data-tipo]");
+       if(b && b.closest("#dgTiposBox")){
+      if(b.dataset.tipo !== tipoFicha){ tipoFicha = b.dataset.tipo; aplicarFicha(); if(listaAberta()) fecharLista(); }
+      if(listaAberta()) fecharLista(); else abrirLista();
+      setTimeout(function(){ if(listaAberta()) posicionar(); }, 0);
+    } else {
+      fecharLista();
+    }
+  }, true);
+ 
+  lista.addEventListener("click", function(ev){
+    if(ev.target.closest(".dgl-fixos")){ abrirFixos(null); return; }
+    var it = ev.target.closest(".dgl-item"); if(!it) return;
+    abrirEditor(it.dataset.cod);
+  });
+ 
+  function reposicionar(){
+    if(listaAberta()) posicionar();
+    if(editorAberto() || fixosAberto()) posicionarEditor();
+  }
+  window.addEventListener("resize", reposicionar);
+  window.addEventListener("scroll", reposicionar, true);
+ 
+  /* ---------- saídas: a principal (PDF Digital A5) e as que virão depois ---------- */
+  function nomeSaidaPrincipal(){
+    if(normasDados){
+      var s = normasDados.saidas && normasDados.saidas[normasDados.saida_principal];
+      if(s && s.nome) return s.nome;
+    }
+    return "PDF Digital A5";
+  }
+  function saidasEmBreve(){
+    var out = [];
+    if(normasDados && normasDados.saidas){
+      Object.keys(normasDados.saidas).forEach(function(k){
+        var s = normasDados.saidas[k];
+        if(s && s.em_breve) out.push(s.nome);
+      });
+    }
+    if(!out.length) out = ["PDF Impresso","PDF Celular","PDF Tablet","Kindle (EPUB)"];
+    return out;
+  }
+ 
+  function desenharSaidas(pulso){
+    var h = '<span>SAÍDA:</span>' +
+      '<button type="button" class="dg-saida' + (pulso ? ' pulso' : '') + '" data-saida="principal" aria-pressed="' + saidaAtiva + '"' +
+      ' title="Saída principal">' + (saidaAtiva ? '● ' : '') + nomeSaidaPrincipal() + '<small>' + (saidaAtiva ? 'ATIVA' : 'PRINCIPAL') + '</small></button>';
+    saidasEmBreve().forEach(function(n){
+      h += '<button type="button" class="dg-saida" disabled title="Em breve">' + n + '<small>EM BREVE</small></button>';
+    });
+    document.getElementById("dgSaidas").innerHTML = h;
+  }
+ 
+  /* a parte está pronta para diagramar? */
+  function parteProntaParaDiagramar(){
+    if(!atual || !normaAtual || !saidaAtiva) return false;
+    if(omitidas[atual]) return true;
+    var inf = info(atual);
+    if(inf.tipo === "auto") return true;
+    if(inf.tipo === "fixo") return fixoPronto(atual);
+    return !!txt.value.trim();
+  }
+  function atualizarDiagramar(){
+    btnDiag.disabled = !parteProntaParaDiagramar();
+  }
+ 
+  /* ---------- editor de uma parte ---------- */
+  var atual = null;
+  var voltaCod = null;   /* parte para a qual voltar depois de editar os dados fixos */
+ 
+  /* ajusta a tela do editor conforme o tipo da parte */
+  function renderModo(){
+    if(!atual) return;
+    var inf = info(atual), om = !!omitidas[atual];
+ 
+    /* título ou rótulo editável */
+    var padrao = tituloPadrao(atual);
+    var temTitulo = inf.tipo !== "auto" && !!padrao && !om;
+    boxTitulo.classList.toggle("dg-hide", !temTitulo);
+    if(temTitulo){
+      lblTitulo.textContent = inf.titulo ? "Título desta parte" : "Rótulo desta seção";
+      inpTitulo.value = titulos[atual] || padrao;
+    }
+ 
+    /* caixa de texto */
+    var mostraTxt = !om && (inf.tipo === "livro" || (inf.tipo === "fixo" && fixoPronto(atual)));
+    txt.classList.toggle("dg-hide", !mostraTxt);
+    txt.readOnly = inf.tipo !== "livro";
+    txt.placeholder = inf.tipo === "livro" ? "Cole aqui o texto desta parte." : "";
+    if(inf.tipo === "fixo") txt.value = resolver(getFixo(inf.campo));
+ 
+    /* aviso */
+    var msg = "";
+    if(om) msg = "Esta parte será omitida do livro: não gera páginas.";
+    else if(inf.tipo === "auto") msg = AVISOS[atual] || "Esta parte é montada automaticamente.";
+    else if(inf.tipo === "fixo" && !fixoPronto(atual)) msg = "Faltam o nome do autor ou da editora. Clique em ALTERAR DADOS DO AUTOR E DA EDITORA e preencha.";
+    else if(inf.tipo === "fixo") msg = "Texto preenchido automaticamente. Para mudar, use ALTERAR DADOS DO AUTOR E DA EDITORA.";
+    else if(inf.tipo === "livro" && NOTAS_AUTO[atual]) msg = NOTAS_AUTO[atual]();
+    elAviso.textContent = msg;
+    elAviso.classList.toggle("dg-hide", !msg);
+ 
+    /* botões */
+    var livroAtivo = inf.tipo === "livro" && !om;
+    btnApagar.classList.toggle("dg-hide", !livroAtivo);
+    btnSalvar.classList.toggle("dg-hide", !livroAtivo);
+    btnOmitir.classList.toggle("dg-hide", !inf.opcional);
+    btnOmitir.textContent = om ? "INCLUIR ESTA PARTE" : "OMITIR ESTA PARTE";
+    btnIrFixos.classList.toggle("dg-hide", inf.tipo !== "fixo");
+  }
+ 
+  function abrirEditor(cod){
+    var it = achar(cod); if(!it) return;
+    fx.classList.remove("aberto");
+    voltaCod = null;
+    atual = cod;
+    normaAtual = null;
+    saidaAtiva = false;
+    document.getElementById("dgEtitulo").textContent = it[0] + " — " + it[1];
+    document.getElementById("dgEdesc").textContent = it[2];
+    txt.value = salvos[cod] || "";
+    status.textContent = "";
+    mostrarNormas("Carregando normas desta parte…");
+    desenharSaidas(false);
+    renderModo();
+    atualizarDiagramar();
+    if(!listaAberta()) abrirLista();
+    montarLista();
+    ed.classList.add("aberto");
+    posicionarEditor();
+    if(!txt.classList.contains("dg-hide") && !txt.readOnly) txt.focus({preventScroll:true});
+ 
+    var minha = cod;
+    carregarNormas().then(function(d){
+      if(atual !== minha) return;
+      var ach = acharNorma(d, minha);
+      if(!ach){
+        mostrarNormas("Esta parte ainda não tem normas no arquivo de tipografia.", true);
+        desenharSaidas(false); atualizarDiagramar();
+        return;
+      }
+      normaAtual = {
+        cod: ach.parte.cod,
+        nome: ach.parte.nome,
+        saida: d.saida_principal,
+        parte: ach.parte,
+        pai: ach.pai,
+        global: d.global,
+        pagina: d.saidas[d.saida_principal],
+        prompt: montarPrompt(d, ach)
+      };
+      saidaAtiva = true;
+      desenharSaidas(true);
+      mostrarNormas("Normas carregadas: " + ach.parte.cod + " · " + nomeSaidaPrincipal());
+      renderModo();          /* agora com o tipo e o título padrão vindos do JSON */
+      montarLista();
+      atualizarDiagramar();
+    }).catch(function(e){
+      if(atual !== minha) return;
+      console.error(e);
+      mostrarNormas("Não foi possível ler tipografia-devocional-a5.json. Confira se ele está na mesma pasta desta página.", true);
+      desenharSaidas(false); atualizarDiagramar();
+    });
+  }
+ 
+  function achar(cod){
+    for(var i = 0; i < GRUPOS.length; i++)
+      for(var j = 0; j < GRUPOS[i].itens.length; j++)
+        if(GRUPOS[i].itens[j][0] === cod) return GRUPOS[i].itens[j];
+    return null;
+  }
+ 
+  function fecharEditor(){
+    ed.classList.remove("aberto");
+    atual = null;
+    normaAtual = null;
+    saidaAtiva = false;
+    if(!listaAberta()) abrirLista();
+    else montarLista();
+  }
+ 
+  txt.addEventListener("input", atualizarDiagramar);
+  desenharSaidas(false);
+ 
+  /* carrega o JSON logo no início: dele vêm os dados fixos já preenchidos */
+  carregarNormas().then(function(){
+    if(listaAberta()) montarLista();
+    if(editorAberto()) renderModo();
+  }).catch(function(){});
+ 
+  /* título/rótulo: guarda o que o autor digitar; se voltar ao padrão, apaga */
+  inpTitulo.addEventListener("input", function(){
+    if(!atual) return;
+    var padrao = tituloPadrao(atual) || "";
+    var v = inpTitulo.value.trim();
+    if(!v || v === padrao) delete titulos[atual]; else titulos[atual] = v;
+    gravarChave(CHAVE_TIT, titulos);
+  });
+ 
+  /* omitir / incluir parte opcional */
+  btnOmitir.addEventListener("click", function(){
+    if(!atual) return;
+    if(omitidas[atual]){ delete omitidas[atual]; status.textContent = "Parte incluída no livro."; }
+    else { omitidas[atual] = true; status.textContent = "Parte omitida do livro."; }
+    gravarChave(CHAVE_OM, omitidas);
+    renderModo();
+    montarLista();
+    atualizarDiagramar();
+  });
+ 
+  btnIrFixos.addEventListener("click", function(){ if(atual) abrirFixos(atual); });
+ 
+  /* ---------- DIAGRAMAR ---------- */
+  btnDiag.addEventListener("click", function(){
+    if(!atual || !normaAtual) return;
+    var tipoSel = document.querySelector('#dgTiposBox .dg-tipo[aria-pressed="true"]');
+    var extSel = document.querySelector('#dgExts .dg-ext[aria-pressed="true"]');
+    if(!extSel){ status.textContent = "Escolha o tamanho da obra (E01–E10) antes de diagramar."; return; }
+ 
+    var inf = info(atual), om = !!omitidas[atual];
+    if(inf.tipo === "livro" && !om){ salvos[atual] = txt.value; gravar(); }
+    montarLista();
+ 
+    var texto = "";
+    if(!om){
+      if(inf.tipo === "livro") texto = txt.value;
+      else if(inf.tipo === "fixo") texto = resolver(getFixo(inf.campo));
+    }
+    var titulo = om ? null : tituloDe(atual);
+ 
+    var prompt = normaAtual.prompt;
+    if(om) prompt = "PARTE: " + normaAtual.cod + " — " + normaAtual.nome + ".\n\nPARTE OMITIDA neste livro: não gerar páginas e não incluir no sumário.";
+    else if(titulo) prompt += "\n\nTÍTULO/RÓTULO A USAR NESTA PARTE: " + titulo + " (no lugar do padrão).";
+ 
+    var pedido = {
+      parte: atual,
+      tipo_conteudo: inf.tipo,                  /* livro | fixo | auto */
+      omitida: om,
+      titulo: titulo,
+      texto: texto,
+      partes_omitidas: Object.keys(omitidas).filter(function(k){ return omitidas[k]; }),
+      fixos: {
+        autor: getFixo("autor_nome"),
+        editora: getFixo("editora_nome"),
+        ano: new Date().getFullYear()
+      },
+      tipo: tipoSel ? tipoSel.dataset.tipo : null,
+      extensao: extSel.dataset.ext,
+      saida: normaAtual.saida,
+      saidas: [normaAtual.saida],
+      normas: normaAtual,
+      prompt: prompt
+    };
+    /* PRÓXIMO PASSO: quem gera a página/PDF escuta este evento */
+    document.dispatchEvent(new CustomEvent("dg:diagramar", {detail: pedido}));
+    status.textContent = "Diagramação solicitada: " + pedido.parte + " · " + pedido.extensao + " · " + pedido.saida;
+  });
+ 
+  btnSalvar.addEventListener("click", function(){
+    if(!atual) return;
+    if(txt.value.trim()) salvos[atual] = txt.value; else delete salvos[atual];
+    gravar();
+    montarLista();
+    status.textContent = "Salvo.";
+  });
+  btnApagar.addEventListener("click", function(){
+    if(!atual || !txt.value) return;
+    if(!confirm("Apagar o texto desta parte?")) return;
+    txt.value = ""; delete salvos[atual]; gravar();
+    montarLista();
+    atualizarDiagramar();
+    status.textContent = "Texto apagado.";
+  });
+  document.getElementById("dgEfechar").addEventListener("click", fecharEditor);
+ 
+  /* ---------- tela Meus dados fixos ---------- */
+  var fxCampos = document.getElementById("dgFxCampos");
+  var fxStatus = document.getElementById("dgFxStatus");
+ 
+  function montarFormFixos(){
+    var h = "";
+    CAMPOS_FX.forEach(function(c){
+      h += '<div class="dg-fx-campo"><label for="fx_' + c.k + '">' + c.rotulo + '</label>';
+      if(c.tipo === "input") h += '<input id="fx_' + c.k + '" type="text">';
+      else h += '<textarea id="fx_' + c.k + '" rows="' + (c.rows || 4) + '"></textarea>';
+      if(c.dica) h += '<small>' + c.dica + '</small>';
+      if(c.k === "direitos_autorais") h += '<div><button type="button" class="at-btn" id="dgFxModelo">RESTAURAR TEXTO PADRÃO</button></div>';
+      h += '</div>';
+    });
+    fxCampos.innerHTML = h;
+    CAMPOS_FX.forEach(function(c){
+      document.getElementById("fx_" + c.k).value = getFixo(c.k);
+    });
+    var bm = document.getElementById("dgFxModelo");
+    if(bm) bm.addEventListener("click", function(){
+      document.getElementById("fx_direitos_autorais").value = padraoFixo("direitos_autorais");
+      fxStatus.textContent = "Texto padrão restaurado. Clique em SALVAR para guardar.";
+    });
+  }
+  function lerFormFixos(){
+    var o = {};
+    CAMPOS_FX.forEach(function(c){
+      var el = document.getElementById("fx_" + c.k);
+      o[c.k] = el ? el.value.trim() : "";
+    });
+    return o;
+  }
+ 
+  function abrirFixos(volta){
+    voltaCod = volta || null;
+    ed.classList.remove("aberto");
+    atual = null; normaAtual = null; saidaAtiva = false;
+    fxStatus.textContent = "";
+    montarFormFixos();
+    if(!listaAberta()) abrirLista();
+    montarLista();
+    fx.classList.add("aberto");
+    posicionarEditor();
+  }
+  function fecharFixos(){
+    fx.classList.remove("aberto");
+    var v = voltaCod; voltaCod = null;
+    if(v) abrirEditor(v); else montarLista();
+  }
+ 
+  document.getElementById("dgFxSalvar").addEventListener("click", function(){
+    var f = lerFormFixos(), o = {};
+    CAMPOS_FX.forEach(function(c){ if(f[c.k] !== padraoFixo(c.k).trim()) o[c.k] = f[c.k]; });   /* guarda só o que difere do padrão */
+    fixos = o;
+    gravarChave(CHAVE_FX, fixos);
+    if(voltaCod){ fecharFixos(); return; }   /* volta para a parte, já atualizada */
+    montarLista();
+    fxStatus.textContent = "Dados fixos salvos.";
+  });
+  document.getElementById("dgFxFechar").addEventListener("click", fecharFixos);
+ 
+  document.getElementById("dgFxExportar").addEventListener("click", function(){
+    var dados = {tipo:"meus-dados-fixos", versao:1, fixos: lerFormFixos()};
+    var blob = new Blob([JSON.stringify(dados, null, 2)], {type:"application/json"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "meus-dados-fixos.json";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    fxStatus.textContent = "Arquivo exportado.";
+  });
+  var fxArquivo = document.getElementById("dgFxArquivo");
+  document.getElementById("dgFxImportar").addEventListener("click", function(){ fxArquivo.click(); });
+  fxArquivo.addEventListener("change", function(){
+    var f = fxArquivo.files && fxArquivo.files[0]; if(!f) return;
+    var rd = new FileReader();
+    rd.onload = function(){
+      try{
+        var d = JSON.parse(rd.result);
+        var src = (d && d.fixos) ? d.fixos : d;
+        CAMPOS_FX.forEach(function(c){
+          if(typeof src[c.k] === "string") document.getElementById("fx_" + c.k).value = src[c.k];
+        });
+        fxStatus.textContent = "Importado. Clique em SALVAR para guardar.";
+      }catch(e){
+        fxStatus.textContent = "Arquivo inválido.";
+      }
+      fxArquivo.value = "";
+    };
+    rd.readAsText(f);
+  });
+ 
+  /* ESC: fecha os dados fixos ou o editor, depois a lista, sem fechar o Diagramador por baixo */
+  window.addEventListener("keydown", function(ev){
+    if(ev.key !== "Escape") return;
+    if(fixosAberto()){ fecharFixos(); ev.stopImmediatePropagation(); }
+    else if(editorAberto()){ fecharEditor(); ev.stopImmediatePropagation(); }
+    else if(listaAberta()){ fecharLista(); ev.stopImmediatePropagation(); }
+  }, true);
+})();
+</script>
+<!-- ===== FIM: MENU DE DIAGRAMAÇÃO (4.1) ===== -->
+
+
+<!-- ===== INÍCIO: LIVRO COMPLETO (passo 4) =====-->
+    
+<style>
+.dg-hide{display:none!important}
+.dg-ocultar{display:none!important}
+.dgd-linha{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dgd-sec{font:600 13px "Segoe UI",Arial,sans-serif;color:var(--ink,#2a2217)}
+.dgd-cont{font:700 12.5px "Segoe UI",Arial,sans-serif;color:var(--ink-soft,#6b5f48);margin:2px 0 4px}
+.dgd-cont.ok{color:#2f6b3a}.dgd-cont.abaixo,.dgd-cont.acima{color:#a14747}
+.dgd-cresce{flex:1 1 auto;overflow:auto}
+.dgd-bloco{display:flex;flex-direction:column;gap:3px;margin:8px 0}
+.dgd-bloco label{font:700 12px "Segoe UI",Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft,#6b5f48)}
+.dgd-bloco textarea{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--paper-line,#e3d8bd);border-radius:8px;background:#fff;color:var(--ink,#2a2217);font:15px/1.5 Georgia,"Times New Roman",serif;resize:vertical}
+#dgPad{display:none;position:fixed;inset:0;z-index:100020;background:rgba(30,22,10,.72);align-items:center;justify-content:center;padding:14px}
+#dgPad.aberta{display:flex}
+.dgpad-box{width:min(760px,96vw);max-height:calc(100vh - 28px);overflow:auto;background:var(--paper-card,#fffdf6);border:2px solid var(--brass,#a07d33);border-radius:8px;padding:16px 18px;box-shadow:0 12px 30px rgba(0,0,0,.4);box-sizing:border-box;color:var(--ink,#2a2217)}
+.dgpad-box .dgp-topo{margin-bottom:8px}
+.dgp-info.edit{color:#a14747}
+.dgpad-nota{margin:0 0 10px;font:13.5px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink-soft,#6b5f48)}
+.dgpad-msg{min-height:1.4em;margin:8px 0;font:600 13.5px "Segoe UI",Arial,sans-serif;color:var(--brass-deep,#7d5f1e)}
+.dgpad-tab{width:100%;border-collapse:collapse}
+.dgpad-tab th{text-align:left;font:700 12px "Segoe UI",Arial,sans-serif;color:var(--ink-soft,#6b5f48);padding:4px 6px}
+.dgpad-tab td{padding:4px 6px}
+.dgpad-tab input{width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid var(--paper-line,#e3d8bd);border-radius:6px;background:#fff;color:var(--ink,#2a2217);font:15px Georgia,"Times New Roman",serif}
+.dgpad-tab input[disabled]{background:#f3eedd;color:#6b5f48;cursor:not-allowed}
+.dgpad-tab td:nth-child(n+2){width:90px}
+.dgpad-tab tr.tot td{border-top:2px solid var(--brass,#a07d33);padding-top:8px}
+.dgpad-box button[disabled]{opacity:.45;cursor:not-allowed}
+#dgPrevia{display:none;position:fixed;inset:0;z-index:100010;background:rgba(30,22,10,.72);align-items:center;justify-content:center;padding:14px}
+#dgPrevia.aberta{display:flex}
+.dgp-box{display:flex;flex-direction:column;gap:10px;width:min(980px,96vw);height:calc(100vh - 28px);background:var(--paper-card,#fffdf6);border:2px solid var(--brass,#a07d33);border-radius:8px;padding:14px 16px;box-shadow:0 12px 30px rgba(0,0,0,.4);box-sizing:border-box}
+.dgp-topo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dgp-topo strong{flex:1 1 220px;font:600 17px Georgia,"Times New Roman",serif;color:var(--ink,#2a2217)}
+.dgp-info{font:700 13px "Segoe UI",Arial,sans-serif;color:var(--brass-deep,#7d5f1e)}
+#dgpFrame{flex:1 1 auto;width:100%;border:1px solid #bbb;background:#7a7a7a;border-radius:4px}
+.dgp-nota{font:12.5px "Segoe UI",Arial,sans-serif;color:var(--ink-soft,#6b5f48)}
+#dgDiaBox small{color:var(--ink-soft,#6b5f48);font:12.5px/1.4 "Segoe UI",Arial,sans-serif}
+#dgDiaInp{width:120px!important}
+#dgSalvoBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 0;padding:5px 10px;border:1px dashed var(--brass,#a07d33);border-radius:8px;background:var(--brass-wash,#f3e9cc);font:600 12.5px "Segoe UI",Arial,sans-serif;color:var(--ink,#2a2217)}
+#dgSalvoBar #dgSalvoTxt{flex:1 1 auto}
+#dgSalvoBar .at-btn{padding:5px 9px;font-size:11px}
+#dgSalvoBar.dg-hide{display:none!important}
+/* limpeza da janela de edição: some o que é repetido; os botões ficam sempre visíveis */
+#dg-editor .dg-saida[disabled]{display:none!important}
+#dg-editor .dg-normas:not(.erro){display:none}
+#dg-editor .dg-editor-box{overflow-y:auto}
+#dg-editor .dg-ebotoes{position:sticky;bottom:0;z-index:2;margin-top:8px;padding:10px 0 0;background:var(--paper-card,#fffdf6)}
+#dg-editor #dgTexto{min-height:90px}
+/* telas baixas (notebook): a janela de edição abre por cima, no alto, em vez de ficar fora da tela */
+@media (max-height:1100px) and (min-width:1000px){#dg-editor,#dg-fixos{top:84px!important;height:calc(100vh - 174px)!important}}
+#dgLivroMenu{display:none;position:fixed;z-index:100020;flex-direction:column;gap:6px;width:260px;padding:10px;background:var(--paper-card,#fffdf6);border:2px solid var(--brass,#a07d33);border-radius:8px;box-shadow:0 12px 30px rgba(30,22,10,.35)}
+#dgLivroMenu.aberto{display:flex}
+</style>
+ 
+<div id="dgPrevia" role="dialog" aria-modal="true" aria-labelledby="dgpTitulo">
+  <div class="dgp-box">
+    <div class="dgp-topo">
+      <strong id="dgpTitulo">Prévia</strong>
+      <span class="dgp-info" id="dgpInfo"></span>
+      <button id="dgpPdf" class="at-btn gold" type="button">BAIXAR PDF</button>
+      <button id="dgpFechar" class="at-btn" type="button">FECHAR</button>
+    </div>
+    <iframe id="dgpFrame" title="Prévia"></iframe>
+    <div class="dgp-nota">Ao clicar em BAIXAR PDF, na janela que abrir escolha <b>Salvar como PDF</b> em "Destino", deixe Margens em <b>Nenhuma</b>, marque <b>Gráficos de segundo plano</b> e clique em Salvar.</div>
+  </div>
+</div>
+ 
+<script>
+(function(){
+  var URL_PAGED = window.DG_PAGED_URL || "https://unpkg.com/pagedjs@0.4.3/dist/paged.polyfill.js";
+  var NORMAS_URL = "tipografia-devocional-a5.json";
+  var K_LIVRO = "ps_diagramador_livro";        /* partes dos dias, guardadas por dia */
+  var K_PARTES = "ps_diagramador_partes";      /* texto das demais partes (guardado pelo menu) */
+  var K_TIT = "ps_diagramador_titulos";
+  var K_OM = "ps_diagramador_omitidas";
+  var K_FX = "ps_diagramador_fixos";
+  var K_DIA = "ps_diagramador_ultimo_dia";
+  var K_PAD = "ps_diagramador_padrao";                 /* padrão do dia alterado pelo autor */
+  var K_PAD_ANT = "ps_diagramador_padrao_anterior";    /* cópia de segurança da versão anterior */
+  var DIA_MAX = 99;
+ 
+  var previa = document.getElementById("dgPrevia");
+  var frame = document.getElementById("dgpFrame");
+  if(!previa || !frame) return;
+ 
+  /* ---------- utilidades ---------- */
+  function $(id){ return document.getElementById(id); }
+  function ler(k){ try{ return JSON.parse(localStorage.getItem(k) || "{}") || {}; }catch(e){ return {}; } }
+  function gravar(k, o){ try{ localStorage.setItem(k, JSON.stringify(o)); return true; }catch(e){ return false; } }
+  function esc(t){ return String(t == null ? "" : t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function num(v, d){ var n = parseFloat(String(v == null ? "" : v).replace("~","")); return isFinite(n) ? n : d; }
+  function linhas(t){ return String(t || "").split(/\r?\n/).map(function(l){ return l.trim(); }).filter(Boolean); }
+ 
+  /* tipografia: aspas curvas, travessão, reticências, espaço não separável nas referências */
+  function tip(s){
+    s = String(s == null ? "" : s);
+    s = s.replace(/\.\.\./g, "…");
+    s = s.replace(/\s+(?:--|-|–)\s+/g, " — ");
+    s = s.replace(/(^|[\s(\[—])"/g, "$1“").replace(/"/g, "”");
+    s = s.replace(/(^|[\s(\[—“])'/g, "$1‘").replace(/'/g, "’");
+    s = s.replace(/(^|[\s(“—])([1-3])\s([A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+\s\d+:\d)/g, "12 $3");
+    s = s.replace(/(^|[\s(“—])([A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+)\s(\d+:\d)/g, "12 $3");
+    return s;
+  }
+  function T(s){ return esc(tip(s)); }
+ 
+  /* ---------- normas (JSON) ---------- */
+  var normas = null, prom = null;
+  function carregar(){
+    if(normas) return Promise.resolve(normas);
+    if(prom) return prom;
+    prom = fetch(NORMAS_URL, {cache:"no-cache"})
+      .then(function(r){ if(!r.ok) throw new Error("não encontrado"); return r.json(); })
+      .then(function(d){ normas = d; return d; })
+      .catch(function(e){ prom = null; throw e; });
+    return prom;
+  }
+  function achar(d, cod){
+    var ps = d.partes || [];
+    for(var i = 0; i < ps.length; i++){
+      if(ps[i].cod === cod) return {parte: ps[i], pai: null};
+      var sub = ps[i].subpartes || [];
+      for(var j = 0; j < sub.length; j++) if(sub[j].cod === cod) return {parte: sub[j], pai: ps[i]};
+    }
+    return null;
+  }
+  function estilo(d, cod){ var a = achar(d, cod); return (a && a.parte.estilo && typeof a.parte.estilo === "object") ? a.parte.estilo : {}; }
+ 
+  function medidas(d){
+    var s = d.saidas[d.saida_principal], g = d.global || {};
+    var Hpt = (s.pagina_pt && s.pagina_pt[1]) || 595.28;
+    var fam = String(s.fonte || "").split("(")[0].trim();
+    var lista = [fam].concat(s.fontes_alternativas || []).filter(Boolean).map(function(f){
+      return /^(serif|sans-serif)$/.test(f) ? f : '"' + f.replace(/"/g,"") + '"';
+    });
+    if(lista.indexOf("serif") < 0) lista.push("serif");
+    return {
+      d: d,
+      W: s.pagina_mm[0], H: s.pagina_mm[1], Hpt: Hpt,
+      lat: num(s.margem_lateral_pt, 54), top: num(s.margem_superior_pt, 64),
+      base: Hpt - num(s.base_corpo_pt, 525),
+      fam: lista.join(","),
+      corpo: g.corpo || {}, tp: g.titulo_de_parte || {}, rs: g.rotulo_de_secao || {},
+      lm: g.lista_com_marcador || {}, cab: g.cabecalho || {}, nm: g.numero_de_pagina || {}
+    };
+  }
+ 
+  /* ---------- dados do usuário ---------- */
+  function getFixo(k){
+    var f = ler(K_FX);
+    if(typeof f[k] === "string") return f[k];
+    var c = normas && normas.conteudo_fixo && normas.conteudo_fixo.campos;
+    return (c && typeof c[k] === "string") ? c[k] : "";
+  }
+  function resolver(s){
+    return String(s || "")
+      .replace(/\{ANO\}/g, String(new Date().getFullYear()))
+      .replace(/\{AUTOR\}/g, getFixo("autor_nome") || "{AUTOR}")
+      .replace(/\{EDITORA\}/g, getFixo("editora_nome") || "{EDITORA}");
+  }
+  function tituloDe(cod){
+    var a = achar(normas, cod); if(!a) return "";
+    var p = a.parte.titulo_padrao || a.parte.rotulo_padrao || "";
+    var t = ler(K_TIT);
+    return resolver(t[cod] || p);
+  }
+  function omitida(cod){ return !!ler(K_OM)[cod]; }
+  function textoParte(cod){ var t = ler(K_PARTES)[cod]; return (typeof t === "string") ? t : ""; }
+ 
+  /* ---------- peças de HTML ---------- */
+  function paras(t){ return linhas(t).map(function(l){ return "<p>" + T(l) + "</p>"; }).join(""); }
+  function posv(e, d){ return num(e && e.posicao_vertical_pct, d); }
+  function tam(e, d){ return num(e && e.tamanho_pt, d); }
+  function sec(cls, id, inner){ return '<section class="sec ' + cls + '"' + (id ? ' id="' + id + '"' : "") + '>' + inner + '</section>'; }
+ 
+  function rCapa(K, texto){
+    var e = estilo(K.d, "D01"), ls = linhas(texto), tit = ls[0] || "(sem título)", sub = ls.slice(1).join(" ");
+    var h = '<div class="fl">';
+    h += '<div class="abs up b" style="top:' + posv(e.titulo, 35) + '%;font-size:' + tam(e.titulo, 36) + 'pt;line-height:1.15">' + T(tit) + '</div>';
+    if(sub) h += '<div class="abs i" style="top:' + posv(e.subtitulo, 53) + '%;font-size:' + tam(e.subtitulo, 10.5) + 'pt">' + T(sub) + '</div>';
+    h += '<div class="abs" style="top:' + posv(e.autor, 80) + '%;font-size:' + tam(e.autor, 13) + 'pt">' + esc(getFixo("autor_nome")) + '</div>';
+    h += '<div class="abs up" style="top:' + posv(e.editora, 85) + '%;font-size:' + tam(e.editora, 8.5) + 'pt">' + esc(getFixo("editora_nome")) + '</div>';
+    return h + '</div>';
+  }
+  function rRosto(K, texto){
+    var e = estilo(K.d, "D02"), ls = linhas(texto), tit = ls[0] || "(sem título)", sub = ls.slice(1).join(" ");
+    var h = '<div class="fl">';
+    h += '<div class="abs b" style="top:' + posv(e.titulo, 32) + '%;font-size:' + tam(e.titulo, 30) + 'pt;line-height:1.15">' + T(tit) + '</div>';
+    if(sub) h += '<div class="abs i" style="top:' + posv(e.subtitulo, 41) + '%;font-size:' + tam(e.subtitulo, 11) + 'pt">' + T(sub) + '</div>';
+    h += '<div class="abs" style="top:' + posv(e.autor, 68.5) + '%;font-size:' + tam(e.autor, 14) + 'pt">' + esc(getFixo("autor_nome")) + '</div>';
+    h += '<div class="abs up b" style="top:' + posv(e.editora, 72) + '%;font-size:' + tam(e.editora, 8) + 'pt">' + esc(getFixo("editora_nome")) + '</div>';
+    return h + '</div>';
+  }
+  function rDireitos(K, texto){
+    var e = (estilo(K.d, "D03").corpo) || {};
+    var pad = Math.max(0, K.Hpt * posv(e, 54) / 100 - K.top);
+    return '<div class="dir" style="padding-top:' + pad + 'pt;font-size:' + tam(e, 8.2) + 'pt;line-height:' + num(e.entrelinha_pt, 11.5) + 'pt">' + paras(texto) + '</div>';
+  }
+  function rDedicatoria(K, titulo, texto){
+    var e = estilo(K.d, "D04"), te = e.titulo || {}, ce = e.corpo || {};
+    var pad = Math.max(0, K.Hpt * posv(te, 24.5) / 100 - K.top);
+    return '<h1 class="tp" style="padding-top:' + pad + 'pt;font-size:' + tam(te, 20) + 'pt;margin-bottom:' + num(ce.espaco_ate_titulo_pt, 46) + 'pt">' + T(titulo) + '</h1>' +
+           '<div class="corpo i" style="font-size:' + tam(ce, 10.5) + 'pt">' + paras(texto) + '</div>';
+  }
+  function rTexto(K, cod, titulo, texto, ass){
+    var h = '<h1 class="tp">' + T(titulo) + '</h1><div class="corpo">' + paras(texto) + '</div>';
+    if(ass && ass.length){
+      var e = (estilo(K.d, cod).assinatura) || {};
+      h += '<div class="ass" style="font-size:' + tam(e, 9.5) + 'pt;margin-top:' + num(e.espaco_antes_pt, 21) + 'pt">' +
+           ass.map(function(l){ return "<div>" + T(l) + "</div>"; }).join("") + '</div>';
+    }
+    return h;
+  }
+  function rRotuloSecao(rot, texto){
+    return '<div class="rot">' + T(rot) + '</div><div class="corpo">' + paras(texto) + '</div>';
+  }
+ 
+  /* ---------- dia ---------- */
+  /* ---------- padrão editorial do dia (vem do JSON; pode ser alterado na tela PADRÃO DO DIA) ---------- */
+  function padraoBase(){
+    var a = normas && achar(normas, "D10");
+    return (a && a.parte.padrao_editorial) || {secoes: [], total_palavras: [1180, 1250]};
+  }
+  function padrao(){
+    var b = padraoBase(), o = ler(K_PAD);
+    var secoes = (b.secoes || []).map(function(s){
+      var x = (o.secoes && o.secoes[s.cod]) || {};
+      return {
+        cod: s.cod,
+        nome: (typeof x.nome === "string" && x.nome.trim()) ? x.nome.trim() : s.nome,
+        min: num(x.min, s.palavras[0]), max: num(x.max, s.palavras[1]),
+        baseNome: s.nome, baseMin: s.palavras[0], baseMax: s.palavras[1]
+      };
+    });
+    var t = (o.total && o.total.length === 2) ? o.total : (b.total_palavras || [1180, 1250]);
+    var bt = b.total_palavras || [1180, 1250];
+    return {secoes: secoes, total: [num(t[0], 1180), num(t[1], 1250)], baseTotal: [bt[0], bt[1]], regra: b.regra || ""};
+  }
+  function secaoPad(cod){
+    var s = padrao().secoes;
+    for(var i = 0; i < s.length; i++) if(s[i].cod === cod) return s[i];
+    return null;
+  }
+  function nomeSecao(cod, padrao_){
+    var s = secaoPad(cod);
+    return (s && s.nome) || padrao_ || "";
+  }
+ 
+  /* contagem de palavras */
+  function contar(t){ return (String(t || "").match(/[A-Za-zÀ-ÿ0-9]+(?:[-'’][A-Za-zÀ-ÿ0-9]+)*/g) || []).length; }
+  function blocosDesenv(t){
+    var blocos = [], at = null;
+    linhas(t).forEach(function(l){
+      if(/^#+\s*/.test(l)){ at = {rot: l.replace(/^#+\s*/, ""), ls: [], rotulado: true}; blocos.push(at); }
+      else { if(!at){ at = {rot: "", ls: [], rotulado: false}; blocos.push(at); } at.ls.push(l); }
+    });
+    return blocos;
+  }
+  function contarDesenv(t){
+    var n = [0, 0, 0, 0, 0], k = -1;
+    blocosDesenv(t).forEach(function(b){
+      if(b.rotulado) k++;
+      var i = Math.max(0, Math.min(4, k));
+      n[i] += contar(b.ls.join(" "));
+    });
+    return n;
+  }
+  function contarParte(cod, t){
+    var ls = linhas(t);
+    if(cod === "D10.2" && ls.length > 1 && /^[—–-]\s*\S/.test(ls[ls.length - 1])) ls.pop();
+    if(cod === "D10.6" && ls.length && /^am[ée]m\.?$/i.test(ls[ls.length - 1])) ls.pop();
+    return contar(ls.join(" "));
+  }
+  function totalDia(partes){
+    var n = 0;
+    if(partes["D10.2"]) n += contarParte("D10.2", partes["D10.2"]);
+    if(partes["D10.3"]) n += contarDesenv(partes["D10.3"]).reduce(function(a, b){ return a + b; }, 0);
+    if(partes["D10.4"]) n += contarParte("D10.4", partes["D10.4"]);
+    if(partes["D10.6"]) n += contarParte("D10.6", partes["D10.6"]);
+    return n;
+  }
+ 
+  function rDesenvolvimento(t){
+    var pad = padrao().secoes.filter(function(s){ return /^D10\.3\.\d$/.test(s.cod); });
+    var out = "", k = -1;
+    blocosDesenv(t).forEach(function(b){
+      if(b.rotulado) k++;
+      if(!b.ls.length) return;
+      var nome = b.rotulado ? ((pad[k] && pad[k].nome) || b.rot) : "";
+      if(nome) out += '<div class="rot">' + T(nome) + '</div>';
+      out += '<div class="corpo">' + b.ls.map(function(l){ return "<p>" + T(l) + "</p>"; }).join("") + '</div>';
+    });
+    return out;
+  }
+  function rBiblico(t){
+    var ls = linhas(t), ref = "";
+    if(ls.length > 1 && /^[—–-]\s*\S/.test(ls[ls.length - 1])) ref = ls.pop().replace(/^[—–-]+\s*/, "");
+    else if(ls.length > 1 && /\d+:\d+/.test(ls[ls.length - 1]) && ls[ls.length - 1].length < 45) ref = ls.pop();
+    var cit = tip(ls.join(" "));
+    if(!/^“/.test(cit)) cit = "“" + cit;
+    if(!/”$/.test(cit)) cit = cit + "”";
+    return '<div class="rotc">' + T(nomeSecao("D10.2", "TEXTO BÍBLICO CENTRAL")) + '</div>' +
+           '<div class="cit">' + esc(cit) + '</div>' +
+           (ref ? '<div class="ref">— ' + T(ref) + '</div>' : "");
+  }
+  function rReflexao(K, t){
+    var itens = linhas(t).map(function(l){ return l.replace(/^[•\-–*]\s*/, "").replace(/^\d+[.)]\s*/, ""); });
+    return '<div class="rot">' + T(nomeSecao("D10.4", "REFLEXÃO")) + '</div><ul class="lst">' +
+           itens.map(function(l){ return "<li>" + T(l) + "</li>"; }).join("") + '</ul>';
+  }
+  function rLeitura(t){
+    var a = achar(normas, "D10.5"), padrao = (a && a.parte.texto_padrao) || "Sugestão de leitura complementar:";
+    var txt = linhas(t).join(" ");
+    var linha = (txt.toLowerCase().indexOf(padrao.toLowerCase().slice(0, 12)) === 0) ? txt : (padrao + " " + txt);
+    return '<div class="leit">' + T(linha) + '</div>';
+  }
+  function rOracao(t){
+    var a = achar(normas, "D10.6"), fecho = (a && a.parte.fecho_padrao) || "Amém.";
+    var ls = linhas(t);
+    if(!ls.length || !/am[ée]m\.?\s*$/i.test(ls[ls.length - 1])) ls.push(fecho);
+    return '<div class="orc"><div class="rot">' + T(nomeSecao("D10.6", "ORAÇÃO")) + '</div>' +
+           ls.map(function(l){ return "<p>" + T(l) + "</p>"; }).join("") + '</div>';
+  }
+  function tituloDia(dia, partes){
+    var t = linhas(partes["D10.1"] || "").join(" ");
+    return "Dia " + dia + " — " + (t || "(sem título)");
+  }
+  function rDia(K, dia, partes, so){
+    var t = linhas(partes["D10.1"] || "").join(" ") || "(sem título)";
+    var h = '<span class="set-cab">' + T(tituloDia(dia, partes)) + '</span>';
+    h += '<div class="dn">DIA ' + dia + '</div><h2 class="dt">' + T(t) + '</h2>';
+    var om = ler(K_OM);
+    if(partes["D10.2"] && !om["D10.2"]) h += rBiblico(partes["D10.2"]);
+    if(partes["D10.3"]) h += rDesenvolvimento(partes["D10.3"]);
+    if(partes["D10.4"] && !om["D10.4"]) h += rReflexao(K, partes["D10.4"]);
+    if(partes["D10.5"] && !om["D10.5"]) h += rLeitura(partes["D10.5"]);
+    if(partes["D10.6"] && !om["D10.6"]) h += rOracao(partes["D10.6"]);
+    return h;
+  }
+ 
+  /* ---------- livro: junta tudo na ordem do conteúdo ---------- */
+  function diasGuardados(){
+    var L = ler(K_LIVRO), dias = {};
+    Object.keys(L).forEach(function(k){
+      var m = /^(D10\.\d)@(\d+)$/.exec(k); if(!m) return;
+      var n = parseInt(m[2], 10);
+      (dias[n] = dias[n] || {})[m[1]] = L[k];
+    });
+    return dias;
+  }
+ 
+  function montarSecoes(K, so){
+    /* so = {cod, dia}: só uma parte (prévia). Sem "so": livro inteiro. */
+    var S = [], toc = [];
+    var d = K.d, iso = !!so;
+    var capaTxt = textoParte("D01");
+    var livroTit = linhas(capaTxt)[0] || "";
+    var autor = getFixo("autor_nome"), editora = getFixo("editora_nome");
+ 
+    function quer(cod){ return !iso || so.cod === cod; }
+    function fixoTxt(cod){ var a = achar(d, cod); return resolver(getFixo((a && a.parte.conteudo && a.parte.conteudo.campo) || "")); }
+ 
+    if(quer("D01") && capaTxt && !omitida("D01")) S.push({cls: "pg-capa", inner: rCapa(K, capaTxt)});
+    if(quer("D02")){
+      var rt = textoParte("D02") || capaTxt;
+      if(rt) S.push({cls: "pg-rosto" + (iso ? "" : " rt"), inner: rRosto(K, rt)});
+    }
+    if(quer("D03")) S.push({cls: "pg-sem" + (iso ? "" : " lt"), inner: rDireitos(K, fixoTxt("D03"))});
+    if(quer("D04") && textoParte("D04") && !omitida("D04")) S.push({cls: "pg-sem" + (iso ? "" : " rt"), inner: rDedicatoria(K, tituloDe("D04"), textoParte("D04"))});
+ 
+    var frente = [["D05", ["autor"]], ["D06"], ["D07"]];
+    frente.forEach(function(f){
+      var cod = f[0];
+      if(!quer(cod) || !textoParte(cod) || omitida(cod)) return;
+      var id = "s-" + cod;
+      S.push({cls: "rt", id: id, inner: rTexto(K, cod, tituloDe(cod), textoParte(cod), f[1] ? [autor] : null)});
+      toc.push({id: id, nome: tituloDe(cod), parte: true});
+    });
+    var posSumario = S.length;
+ 
+    var dias = diasGuardados(), nums = Object.keys(dias).map(Number).sort(function(a, b){ return a - b; });
+    nums.forEach(function(n){
+      if(iso && !(so.cod && so.cod.indexOf("D10.") === 0 && so.dia === n)) return;
+      var partes = dias[n];
+      if(iso){ var s1 = {}; s1["D10.1"] = partes["D10.1"]; s1[so.cod] = partes[so.cod]; partes = s1; }
+      var id = "dia-" + n;
+      S.push({cls: "np dia", id: id, inner: rDia(K, n, partes)});
+      toc.push({id: id, nome: tituloDia(n, dias[n]), dia: n});
+    });
+ 
+    [["D11"], ["D12", true]].forEach(function(f){
+      var cod = f[0];
+      if(!quer(cod) || !textoParte(cod) || omitida(cod)) return;
+      var id = "s-" + cod;
+      S.push({cls: "rt", id: id, inner: rTexto(K, cod, tituloDe(cod), textoParte(cod), f[1] ? [autor, editora] : null)});
+      toc.push({id: id, nome: tituloDe(cod), parte: true});
+    });
+    if(quer("D13")){
+      var id13 = "s-D13";
+      S.push({cls: "rt", id: id13, inner: rTexto(K, "D13", tituloDe("D13"), fixoTxt("D13"), null)});
+      toc.push({id: id13, nome: tituloDe("D13"), parte: true});
+    }
+    if(quer("D14") && !omitida("D14")){
+      S.push({cls: iso ? "" : "cont", inner: rRotuloSecao(tituloDe("D14"), fixoTxt("D14"))});
+    }
+    if(quer("D15")){
+      var id15 = "s-D15";
+      S.push({cls: "rt", id: id15, inner: rTexto(K, "D15", tituloDe("D15"), fixoTxt("D15"), null)});
+      toc.push({id: id15, nome: tituloDe("D15"), parte: true});
+    }
+ 
+    /* sumário (automático): entra depois da frente, antes dos dias */
+    if(!iso && toc.length){
+      var h = '<h1 class="tp">' + T(tituloDe("D08") || "Sumário") + '</h1><div class="toc">';
+      toc.forEach(function(e){
+        if(e.dia){
+          var m = /^Dia (\d+) — (.*)$/.exec(e.nome);
+          h += '<div class="toc-d"><a href="#' + e.id + '"><span class="tx"><b>Dia ' + e.dia + '</b> — ' + T(m ? m[2] : e.nome) + '</span><span class="fill"></span></a></div>';
+        } else {
+          h += '<div class="toc-p"><a href="#' + e.id + '"><span class="tx">' + T(e.nome) + '</span><span class="fill"></span></a></div>';
+        }
+      });
+      h += '</div>';
+      S.splice(posSumario, 0, {cls: "rt", inner: h});
+    }
+    if(S.length){
+      S[0].inner = '<span class="set-livro">' + T(livroTit || "Livro") + '</span>' + S[0].inner;
+    }
+    return S;
+  }
+ 
+  /* ---------- CSS ---------- */
+  function css(K, iso){
+    var F = K.fam, c = K.corpo, o = [];
+    var cabSz = num(K.cab.tamanho_pt, 8.3), numSz = num(K.nm.tamanho_pt, 9);
+    var bNum = '@bottom-center{content:counter(page);font:' + numSz + 'pt ' + F + ';color:#222}';
+    var bL = '@top-center{content:string(livro);font:italic ' + cabSz + 'pt ' + F + ';color:#222}';
+    var bR = '@top-center{content:string(parte);font:italic ' + cabSz + 'pt ' + F + ';color:#222}';
+    var nada = '@top-center{content:none}@bottom-center{content:none}';
+    o.push('@page{size:' + K.W + 'mm ' + K.H + 'mm;margin:' + K.top + 'pt ' + K.lat + 'pt ' + K.base + 'pt ' + K.lat + 'pt}');
+    o.push('@page :left{' + bL + bNum + '}');
+    o.push('@page :right{' + bR + bNum + '}');
+    ["capa", "rosto"].forEach(function(n){ ["", ":left", ":right"].forEach(function(p){ o.push('@page ' + n + p + '{margin:0;' + nada + '}'); }); });
+    ["sem"].forEach(function(n){ ["", ":left", ":right"].forEach(function(p){ o.push('@page ' + n + p + '{' + nada + '}'); }); });
+    o.push('@page :blank{' + nada + '}');
+    o.push('.pg-capa{page:capa}.pg-rosto{page:rosto}.pg-sem{page:sem}');
+    o.push('html{-webkit-print-color-adjust:exact;print-color-adjust:exact}');
+    o.push('body{margin:0;font-family:' + F + ';font-size:' + num(c.tamanho_pt, 10.3) + 'pt;line-height:' + num(c.entrelinha_pt, 14.6) + 'pt;color:#111;hyphens:auto;-webkit-hyphens:auto}');
+    o.push('.sec{display:block}');
+    if(!iso) o.push('.rt{break-before:right}.lt{break-before:left}.np{break-before:page}');
+    o.push('.set-livro,.set-cab{display:block;height:0;overflow:hidden;font-size:0;line-height:0}');
+    o.push('.set-livro{string-set:livro content(text)}');
+    /* o Paged.js guarda UM seletor por nome de string: título de parte e título do dia precisam estar na mesma regra */
+    o.push('.tp,.set-cab{string-set:parte content(text)}');
+    o.push('.tp{margin:0 0 ' + num(K.tp.espaco_ate_corpo_pt, 46) + 'pt;padding-top:' + num(K.tp.espaco_antes_pt, 20) + 'pt;font-size:' + num(K.tp.tamanho_pt, 20) + 'pt;font-weight:700;text-align:center;line-height:1.15;break-after:avoid}');
+    o.push('p{margin:0 0 ' + num(c.espaco_entre_paragrafos_pt, 6.5) + 'pt;text-align:justify;orphans:2;widows:2}');
+    o.push('.i,.i p{font-style:italic}.b{font-weight:700}.up{text-transform:uppercase}');
+    o.push('.fl{position:relative;width:' + K.W + 'mm;height:' + (K.H - 0.4) + 'mm;overflow:hidden}');
+    o.push('.abs{position:absolute;left:0;right:0;padding:0 ' + K.lat + 'pt;text-align:center}');
+    o.push('.dir p{margin:0 0 5pt}');
+    o.push('.ass div{text-align:left;font-style:italic}');
+    var rs = K.rs, rsEsp = num(rs.espaco_antes_pt, 18);
+    o.push('.rot{font-size:' + num(rs.tamanho_pt, 9) + 'pt;font-weight:700;text-transform:uppercase;text-align:left;padding-top:' + rsEsp + 'pt;margin:0 0 ' + num(rs.espaco_depois_pt, 11) + 'pt;break-after:avoid}');
+    o.push('.dn{padding-top:29pt;text-align:center;font-size:11pt;font-weight:700;text-transform:uppercase;break-after:avoid}');
+    o.push('.dt{margin:8pt 0 0;text-align:center;font-size:22pt;font-weight:700;line-height:1.15;break-after:avoid}');
+    o.push('.rotc{padding-top:30pt;text-align:center;font-size:8pt;font-weight:700;text-transform:uppercase;break-after:avoid}');
+    o.push('.cit{margin-top:8pt;padding:0 33pt;text-align:center;font-style:italic;font-size:11.5pt;line-height:17pt;break-inside:avoid}');
+    o.push('.ref{margin-top:5pt;text-align:center;font-size:9.5pt}');
+    o.push('.lst{list-style:none;margin:0;padding:0}.lst li{position:relative;padding-left:' + num(K.lm.recuo_frances_pt, 12) + 'pt;margin-bottom:' + num(K.lm.espaco_entre_itens_pt, 5) + 'pt;text-align:left;orphans:2;widows:2}.lst li:before{content:"\\2022";position:absolute;left:0}');
+    o.push('.leit{margin-top:19.4pt;font-size:9.5pt;font-style:italic;text-align:left}');
+    o.push('.orc{break-inside:avoid}.orc p{padding:0 9pt;margin-bottom:11pt;font-style:italic}');
+    o.push('.toc a{display:flex;align-items:baseline;gap:4pt;color:inherit;text-decoration:none}.toc a::after{content:target-counter(attr(href), page);flex:none}.toc .tx{flex:0 1 auto}.toc .fill{flex:1 1 12pt;min-width:12pt;border-bottom:1pt dotted #555;transform:translateY(-2.5pt)}');
+    o.push('.toc-p{margin-top:10pt;font-size:10.5pt;font-weight:700}.toc-d{margin-top:3pt;padding-left:22pt;font-size:9.8pt;line-height:13pt}');
+    o.push('@media screen{body{background:#7a7a7a}.pagedjs_pages{display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 0}.pagedjs_page{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.45)}}');
+    o.push('@media print{body{background:#fff}.pagedjs_page{box-shadow:none}}');
+    return o.join("\n");
+  }
+ 
+  function documento(K, S, iso){
+    var corpo = S.map(function(s){ return sec(s.cls, s.id, s.inner); }).join("");
+    var urls = window.DG_PAGED_URL ? [window.DG_PAGED_URL] : [URL_PAGED, "https://cdn.jsdelivr.net/npm/pagedjs@0.4.3/dist/paged.polyfill.js"];
+    var telaCss = "@media screen{html,body{background:#7a7a7a}.pagedjs_pages{display:flex!important;flex-direction:column;align-items:center;gap:14px;padding:16px 0}.pagedjs_page{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.45);margin:0!important}}";
+    var carga = 'window.PagedConfig={auto:true,after:function(f){try{var st=document.createElement("style");st.textContent=' + JSON.stringify(telaCss) + ';document.head.appendChild(st)}catch(e){}try{parent.postMessage({dgTotal:f.total},"*")}catch(e){}}};' +
+      'var u=' + JSON.stringify(urls) + ',i=0;function t(){if(i>=u.length){try{parent.postMessage({dgErro:1},"*")}catch(e){}return}var s=document.createElement("script");s.src=u[i++];s.onerror=t;document.body.appendChild(s)}t();';
+    return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Livro</title><style>' + css(K, iso) + '</style></head><body>' +
+           corpo + '<script>' + carga + '<\/script></body></html>';
+  }
+ 
+  function avisoHtml(msg){
+    return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><style>body{font:16px/1.6 Georgia,serif;color:#2a2217;background:#fffdf6;padding:28px;text-align:center}</style></head><body><p>' + esc(msg) + '</p></body></html>';
+  }
+ 
+  /* ---------- prévia ---------- */
+  var pronto = false;
+  function abrir(titulo, html, info){
+    document.getElementById("dgpTitulo").textContent = titulo;
+    document.getElementById("dgpInfo").textContent = info || "";
+    frame.srcdoc = html;
+    previa.classList.add("aberta");
+    document.getElementById("dgpPdf").focus();
+  }
+  function fechar(){ previa.classList.remove("aberta"); frame.srcdoc = ""; }
+ 
+  window.addEventListener("message", function(ev){
+    if(!ev.data || ev.source !== frame.contentWindow) return;
+    if(ev.data.dgTotal != null) document.getElementById("dgpInfo").textContent = "Total: " + ev.data.dgTotal + (ev.data.dgTotal === 1 ? " página" : " páginas") + (window.__dgExtra || "");
+    if(ev.data.dgErro) document.getElementById("dgpInfo").textContent = "Não foi possível carregar o paginador (Paged.js). Confira a internet.";
+  });
+ 
+  document.getElementById("dgpFechar").addEventListener("click", fechar);
+  document.getElementById("dgpPdf").addEventListener("click", function(){
+    try{ frame.contentWindow.focus(); frame.contentWindow.print(); }
+    catch(e){ console.error(e); alert("Não foi possível abrir a janela de impressão."); }
+  });
+  window.addEventListener("keydown", function(ev){
+    if(ev.key === "Escape" && previa.classList.contains("aberta")){ fechar(); ev.stopImmediatePropagation(); }
+  }, true);
+ 
+  /* ---------- campo "Dia nº", contadores de palavras e caixas das cinco seções ---------- */
+  var DICAS = {
+    "D10.1": "Digite só o título do dia.",
+    "D10.2": "Cole o versículo. Na última linha, a referência (ex.: — João 3:16).",
+    "D10.3": "Escreva cada seção na sua caixa. Os nomes e as faixas de palavras vêm do PADRÃO DO DIA.",
+    "D10.4": "Um item por linha.",
+    "D10.5": "Escreva só a referência (ex.: Salmo 23:1-6).",
+    "D10.6": "Escreva a oração. O “Amém.” entra sozinho no final."
+  };
+  var COD_CONT = {"D10.2": 1, "D10.4": 1, "D10.6": 1};
+  var txt = $("dgTexto");
+ 
+  var diaBox = document.createElement("div");
+  diaBox.id = "dgDiaBox";
+  diaBox.className = "dg-titulo-box dg-hide";
+  diaBox.innerHTML =
+    '<label for="dgDiaInp">Dia nº (1 a ' + DIA_MAX + ')</label>' +
+    '<div class="dgd-linha"><input id="dgDiaInp" type="number" min="1" max="' + DIA_MAX + '" step="1">' +
+    '<button id="dgAbrirPad" class="at-btn" type="button">PADRÃO DO DIA</button></div>' +
+    '<small id="dgDiaDica"></small>' +
+    '<div id="dgSecNome" class="dgd-sec"></div><div id="dgCont" class="dgd-cont"></div>' +
+    '<div id="dgSecBox" class="dg-hide"></div>' +
+    '<div id="dgTotalDia" class="dgd-cont"></div>';
+  var barra = document.createElement("div");
+  barra.id = "dgSalvoBar"; barra.className = "dg-hide";
+  barra.innerHTML = '<span id="dgSalvoTxt"></span><button id="dgCarregarSalvo" class="at-btn dg-hide" type="button">CARREGAR SALVO PARA EDITAR</button>';
+  var ebt = document.querySelector("#dg-editor .dg-ebotoes");
+  if(ebt) ebt.insertAdjacentElement("beforebegin", barra);
+  var ancora = $("dgTituloBox") || $("dgAviso");
+  if(ancora) ancora.insertAdjacentElement("beforebegin", diaBox);
+  var diaInp = $("dgDiaInp");
+  try{ diaInp.value = localStorage.getItem(K_DIA) || "1"; }catch(e){ diaInp.value = "1"; }
+  var diaAnt = diaInp.value;
+ 
+  function codAberto(){
+    var t = ($("dgEtitulo") && $("dgEtitulo").textContent) || "";
+    var m = /^(D\d+(?:\.\d)?)/.exec(t.trim());
+    return m ? m[1] : null;
+  }
+  function ehDia(cod){ return !!(cod && /^D10\.\d$/.test(cod)); }
+  function diaAtual(){ var n = parseInt(diaInp.value, 10); return (n >= 1 && n <= DIA_MAX) ? n : 0; }
+  function evInput(el){ el.dispatchEvent(new Event("input", {bubbles: true})); }
+ 
+  function faixa(n, min, max){
+    if(!n) return {cls: "", txt: "0 palavras · faixa " + min + "–" + max};
+    if(n < min) return {cls: "abaixo", txt: n + " palavras · faixa " + min + "–" + max + " ▼ abaixo da faixa"};
+    if(n > max) return {cls: "acima", txt: n + " palavras · faixa " + min + "–" + max + " ▲ acima da faixa"};
+    return {cls: "ok", txt: n + " palavras · faixa " + min + "–" + max + " ✓"};
+  }
+  function pintar(el, n, min, max, prefixo){
+    var f = faixa(n, min, max);
+    el.className = "dgd-cont " + f.cls;
+    el.textContent = (prefixo || "") + f.txt;
+  }
+  function secoesDesenv(){ return padrao().secoes.filter(function(s){ return /^D10\.3\.\d$/.test(s.cod); }); }
+ 
+  function montarCaixas(){
+    var box = $("dgSecBox"), vals = [];
+    Array.prototype.forEach.call(box.querySelectorAll("textarea"), function(a){ vals.push(a.value); });
+    var h = "";
+    secoesDesenv().forEach(function(s, i){
+      h += '<div class="dgd-bloco"><label>' + esc(s.nome) + '</label><textarea rows="5" data-i="' + i + '"></textarea><div class="dgd-cont" data-c="' + i + '"></div></div>';
+    });
+    box.innerHTML = h;
+    Array.prototype.forEach.call(box.querySelectorAll("textarea"), function(a, i){ a.value = vals[i] || ""; });
+  }
+  function preencherCaixas(t){
+    var vals = ["", "", "", "", ""], k = -1;
+    blocosDesenv(t).forEach(function(b){
+      if(b.rotulado) k++;
+      var i = Math.max(0, Math.min(4, k));
+      vals[i] += (vals[i] ? "\n" : "") + b.ls.join("\n");
+    });
+    Array.prototype.forEach.call($("dgSecBox").querySelectorAll("textarea"), function(a, i){ a.value = vals[i] || ""; });
+  }
+  function combinarCaixas(){
+    var secs = secoesDesenv(), partes = [], algum = false;
+    Array.prototype.forEach.call($("dgSecBox").querySelectorAll("textarea"), function(a, i){
+      var v = a.value.trim(); if(v) algum = true;
+      partes.push("# " + ((secs[i] && secs[i].nome) || ("Seção " + (i + 1))) + "\n" + v);
+    });
+    return algum ? partes.join("\n\n") : "";
+  }
+ 
+  function atualizarContadores(){
+    var cod = codAberto(); if(!ehDia(cod)) return;
+    var ps = padrao(), cont = $("dgCont"), nomeEl = $("dgSecNome");
+    nomeEl.textContent = ""; cont.textContent = ""; cont.className = "dgd-cont";
+    if(cod === "D10.3"){
+      var secs = secoesDesenv(), n = contarDesenv(txt.value);
+      secs.forEach(function(s, i){
+        var el = $("dgSecBox").querySelector('[data-c="' + i + '"]');
+        if(el) pintar(el, n[i], s.min, s.max);
+      });
+    } else if(COD_CONT[cod]){
+      var s = secaoPad(cod);
+      if(s){ nomeEl.textContent = "Seção: " + s.nome; pintar(cont, contarParte(cod, txt.value), s.min, s.max); }
+    }
+    var dia = diaAtual(), tot = $("dgTotalDia");
+    if(!dia){ tot.textContent = ""; tot.className = "dgd-cont"; return; }
+    var L = ler(K_LIVRO), partes = {};
+    ["D10.2", "D10.3", "D10.4", "D10.6"].forEach(function(c){
+      var v = (c === cod && txt.value) ? txt.value : L[c + "@" + dia];
+      if(v) partes[c] = v;
+    });
+    pintar(tot, totalDia(partes), ps.total[0], ps.total[1], "Dia " + dia + " no total: ");
+  }
+ 
+  /* a caixa abre vazia: o que já foi salvo fica guardado só no arquivo do livro */
+  function textoSalvo(cod){
+    if(!cod) return null;
+    if(ehDia(cod)){ var dia = diaAtual(); var v = dia ? ler(K_LIVRO)[cod + "@" + dia] : null; return (typeof v === "string" && v.trim()) ? v : null; }
+    var t = ler(K_PARTES)[cod];
+    return (typeof t === "string" && t.trim()) ? t : null;
+  }
+  function esvaziarCaixa(){
+    var cod = codAberto();
+    if(!cod || txt.readOnly) return;
+    if(!ehDia(cod) && txt.classList.contains("dg-hide")) return;
+    txt.value = "";
+    if(cod === "D10.3") Array.prototype.forEach.call($("dgSecBox").querySelectorAll("textarea"), function(a){ a.value = ""; });
+    evInput(txt);
+  }
+  function carregarDoDia(){ esvaziarCaixa(); }
+  function atualizarSalvoBar(){
+    var cod = codAberto(), bar = $("dgSalvoBar");
+    var editavel = cod && !txt.readOnly && (ehDia(cod) || !txt.classList.contains("dg-hide")) && !/^D(03|08|09|13|14|15|16)$/.test(cod);
+    if(!editavel || (ehDia(cod) && !diaAtual())){ bar.classList.add("dg-hide"); return; }
+    var s = textoSalvo(cod), n = s ? (s.trim().match(/\S+/g) || []).length : 0;
+    $("dgSalvoTxt").textContent = s ? ("Já salvo no livro (" + n + " palavras)") : "Ainda não salvo no livro";
+    $("dgSalvoTxt").title = "A caixa começa vazia; o texto salvo continua guardado no arquivo do livro.";
+    $("dgCarregarSalvo").classList.toggle("dg-hide", !s);
+    bar.classList.remove("dg-hide");
+  }
+  function carregarSalvoNaCaixa(){
+    var cod = codAberto(), t = textoSalvo(cod);
+    if(t === null) return;
+    if(txt.value.trim() && txt.value !== t && !confirm("A caixa tem um texto que ainda não foi salvo. Trocar pelo texto salvo?")) return;
+    txt.value = t;
+    if(cod === "D10.3") preencherCaixas(t);
+    evInput(txt); atualizarSalvoBar();
+  }
+ 
+  function atualizarDiaBox(abrindo){
+    abrindo = (abrindo === true);
+    var cod = codAberto(), eh = ehDia(cod);
+    var secModo = eh && cod === "D10.3", cont = eh && !!COD_CONT[cod];
+    diaBox.classList.toggle("dg-hide", !eh);
+    diaBox.classList.toggle("dgd-cresce", secModo);
+    var tb = $("dgTituloBox"); if(tb) tb.classList.toggle("dg-ocultar", secModo || cont);
+    txt.classList.toggle("dg-ocultar", secModo);
+    $("dgSecBox").classList.toggle("dg-hide", !secModo);
+    if(!eh){ if(abrindo) esvaziarCaixa(); atualizarSalvoBar(); return; }
+    $("dgDiaDica").textContent = DICAS[cod] || "";
+    if(secModo) montarCaixas();
+    if(abrindo) esvaziarCaixa();
+    atualizarContadores();
+    atualizarSalvoBar();
+  }
+ 
+  var tit = $("dgEtitulo");
+  if(tit && window.MutationObserver) new MutationObserver(function(){ atualizarDiaBox(true); }).observe(tit, {childList: true, characterData: true, subtree: true});
+  txt.addEventListener("input", function(){ atualizarContadores(); atualizarSalvoBar(); });
+  document.addEventListener("click", function(ev){
+    var t = ev.target;
+    if(t && t.closest && t.closest("#dgCarregarSalvo")){ carregarSalvoNaCaixa(); return; }
+    var b = t && t.closest && t.closest("#dgSalvar, #dgDiagramar"); if(!b) return;
+    var cod = codAberto(); if(!cod || ehDia(cod) || txt.readOnly || txt.classList.contains("dg-hide")) return;
+    var P = ler(K_PARTES), salvo = (typeof P[cod] === "string" && P[cod].trim()) ? P[cod] : null;
+    if(b.id === "dgSalvar" && !txt.value.trim() && salvo !== null){
+      ev.stopImmediatePropagation(); ev.preventDefault();
+      alert("A caixa está vazia. Para não apagar o que já está salvo, nada foi alterado.\n\nPara editar o texto salvo, clique em CARREGAR SALVO PARA EDITAR.");
+      return;
+    }
+    if(txt.value.trim() && salvo !== null && salvo !== txt.value){
+      if(!confirm("Já existe um texto salvo para esta parte.\n\nSubstituir pelo texto atual?")){ ev.stopImmediatePropagation(); ev.preventDefault(); }
+    }
+  }, true);
+  setTimeout(function(){ if(bSalvar) bSalvar.addEventListener("click", function(){ setTimeout(atualizarSalvoBar, 0); }); }, 0);
+  $("dgSecBox").addEventListener("input", function(){ txt.value = combinarCaixas(); evInput(txt); });
+  diaInp.addEventListener("focus", function(){ diaAnt = diaInp.value; });
+  diaInp.addEventListener("change", function(){
+    var cod = codAberto(), antes = parseInt(diaAnt, 10), L = ler(K_LIVRO);
+    var guardado = ((antes >= 1 && cod) ? L[cod + "@" + antes] : "") || "";
+    if(txt.value.trim() && txt.value !== guardado){
+      if(!confirm("O texto desta caixa ainda não foi guardado no Dia " + antes + ". Se você trocar de dia, ele será descartado. Trocar mesmo?")){ diaInp.value = diaAnt; return; }
+    }
+    diaAnt = diaInp.value;
+    try{ localStorage.setItem(K_DIA, diaInp.value); }catch(e){}
+    carregarDoDia(); atualizarContadores();
+  });
+ 
+  /* ---------- cópia de segurança e confirmações (dias do livro) ---------- */
+  var K_BKP = "ps_diagramador_backup";
+  function lerArr(k){ try{ var a = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+  function guardarBackup(item){
+    var a = lerArr(K_BKP); a.push(item);
+    while(a.length > 30) a.shift();
+    try{ localStorage.setItem(K_BKP, JSON.stringify(a)); }catch(e){}
+  }
+  function nomeDaParte(cod){ var a = normas && achar(normas, cod); return (a && a.parte.nome) || cod; }
+  function rotuloChave(ch){ var m = /^(D10\.\d)@(\d+)$/.exec(ch); return m ? ("Dia " + m[2] + " · " + nomeDaParte(m[1])) : ch; }
+ 
+  /* troca (ou remove) uma parte de um dia, sempre perguntando antes. Devolve false se o autor cancelou. */
+  function trocarDia(cod, dia, texto){
+    var L = ler(K_LIVRO), ch = cod + "@" + dia, antes = (typeof L[ch] === "string") ? L[ch] : null;
+    texto = String(texto || "");
+    if(!texto.trim()){
+      if(antes === null) return true;
+      if(!confirm("A caixa está vazia. Isto vai REMOVER " + rotuloChave(ch) + " do livro.\n\nRemover? (Dá para desfazer com DESFAZER ÚLTIMA ALTERAÇÃO.)")) return false;
+      guardarBackup({chave: ch, antes: antes, quando: Date.now()});
+      delete L[ch]; return gravar(K_LIVRO, L) !== false;
+    }
+    if(antes === texto) return true;
+    if(antes !== null && !confirm("O Dia " + dia + " já tem " + nomeDaParte(cod) + " salvo.\n\nSubstituir pelo texto atual?\n(Você poderá desfazer com DESFAZER ÚLTIMA ALTERAÇÃO.)")) return false;
+    guardarBackup({chave: ch, antes: antes, quando: Date.now()});
+    L[ch] = texto;
+    if(!gravar(K_LIVRO, L)){ alert("O navegador não conseguiu guardar este dia (sem espaço). Use EXPORTAR LIVRO e libere espaço."); return false; }
+    return true;
+  }
+  /* avisos de palavras fora da faixa (só avisam; quem decide é o autor) */
+  function foraDaFaixa(cod, texto){
+    var out = [], ps = padrao();
+    if(cod === "D10.3"){
+      var n = contarDesenv(texto);
+      secoesDesenv().forEach(function(s, i){ if(n[i] < s.min || n[i] > s.max) out.push(s.nome + ": " + n[i] + " palavras (faixa " + s.min + "–" + s.max + ")"); });
+    } else if(COD_CONT[cod]){
+      var s = secaoPad(cod), c = contarParte(cod, texto);
+      if(s && (c < s.min || c > s.max)) out.push(s.nome + ": " + c + " palavras (faixa " + s.min + "–" + s.max + ")");
+    }
+    return out;
+  }
+ 
+  /* SALVAR e APAGAR TEXTO do menu também valem para o dia escolhido */
+  var bSalvar = $("dgSalvar"), bApagar = $("dgApagar");
+  if(bSalvar) bSalvar.addEventListener("click", function(){
+    var cod = codAberto(); if(!ehDia(cod)) return;
+    var dia = diaAtual();
+    if(!dia){ alert("Digite o número do dia (1 a " + DIA_MAX + ") na caixa \"Dia nº\" antes de salvar."); return; }
+    trocarDia(cod, dia, txt.value); atualizarContadores();
+  });
+  if(bApagar) bApagar.addEventListener("click", function(){
+    var cod = codAberto(); if(!ehDia(cod) || txt.value) return;
+    if(cod === "D10.3") Array.prototype.forEach.call($("dgSecBox").querySelectorAll("textarea"), function(a){ a.value = ""; });
+    var dia = diaAtual(), L = ler(K_LIVRO);
+    if(dia && L[cod + "@" + dia] != null){ guardarBackup({chave: cod + "@" + dia, antes: L[cod + "@" + dia], quando: Date.now()}); delete L[cod + "@" + dia]; gravar(K_LIVRO, L); }
+    atualizarContadores();
+  });
+ 
+  /* ---------- tela PADRÃO DO DIA (travada; só muda com confirmação) ---------- */
+  var painel = document.createElement("div");
+  painel.id = "dgPad";
+  painel.setAttribute("role", "dialog");
+  painel.innerHTML =
+    '<div class="dgpad-box">' +
+      '<div class="dgp-topo"><strong>Padrão do dia devocional</strong><span class="dgp-info" id="dgPadEstado"></span>' +
+      '<button id="dgPadFechar" class="at-btn" type="button">FECHAR</button></div>' +
+      '<p class="dgpad-nota" id="dgPadNota"></p>' +
+      '<div id="dgPadTab"></div>' +
+      '<p class="dgpad-msg" id="dgPadMsg" role="status"></p>' +
+      '<div class="dgp-topo dgpad-botoes">' +
+        '<button id="dgPadEditar" class="at-btn" type="button">EDITAR PADRÃO</button>' +
+        '<button id="dgPadSalvar" class="at-btn gold dg-hide" type="button">SALVAR</button>' +
+        '<button id="dgPadCancelar" class="at-btn dg-hide" type="button">CANCELAR</button>' +
+        '<button id="dgPadDesfazer" class="at-btn" type="button">DESFAZER ÚLTIMA MUDANÇA</button>' +
+        '<button id="dgPadRestaurar" class="at-btn" type="button">RESTAURAR PADRÃO DO ARQUIVO</button>' +
+        '<button id="dgPadExp" class="at-btn" type="button">EXPORTAR</button>' +
+        '<button id="dgPadImp" class="at-btn" type="button">IMPORTAR</button>' +
+        '<input id="dgPadArq" type="file" accept=".json,application/json" class="dg-hide">' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(painel);
+  var editando = false;
+ 
+  function padMsg(t){ $("dgPadMsg").textContent = t || ""; }
+  function desenharPad(ps){
+    ps = ps || padrao();
+    var h = '<table class="dgpad-tab"><thead><tr><th>Seção</th><th>Mín.</th><th>Máx.</th></tr></thead><tbody>';
+    ps.secoes.forEach(function(s){
+      h += '<tr><td><input type="text" maxlength="60" data-cod="' + esc(s.cod) + '" data-k="nome" value="' + esc(s.nome) + '"' + (editando ? "" : " disabled") + '></td>' +
+           '<td><input type="number" min="0" step="1" data-cod="' + esc(s.cod) + '" data-k="min" value="' + s.min + '"' + (editando ? "" : " disabled") + '></td>' +
+           '<td><input type="number" min="0" step="1" data-cod="' + esc(s.cod) + '" data-k="max" value="' + s.max + '"' + (editando ? "" : " disabled") + '></td></tr>';
+    });
+    h += '<tr class="tot"><td><b>Total do dia</b></td>' +
+         '<td><input type="number" min="0" step="1" data-cod="TOTAL" data-k="min" value="' + ps.total[0] + '"' + (editando ? "" : " disabled") + '></td>' +
+         '<td><input type="number" min="0" step="1" data-cod="TOTAL" data-k="max" value="' + ps.total[1] + '"' + (editando ? "" : " disabled") + '></td></tr></tbody></table>';
+    $("dgPadTab").innerHTML = h;
+    $("dgPadEstado").textContent = editando ? "EDITANDO" : "TRAVADO";
+    $("dgPadEstado").className = "dgp-info" + (editando ? " edit" : "");
+    $("dgPadEditar").classList.toggle("dg-hide", editando);
+    $("dgPadSalvar").classList.toggle("dg-hide", !editando);
+    $("dgPadCancelar").classList.toggle("dg-hide", !editando);
+    $("dgPadDesfazer").disabled = editando || localStorage.getItem(K_PAD_ANT) == null;
+    $("dgPadRestaurar").disabled = editando;
+    $("dgPadExp").disabled = editando;
+    $("dgPadNota").textContent = (padraoBase().regra || "") + " Os campos ficam travados: clique em EDITAR PADRÃO para mudar. Toda mudança pede confirmação.";
+  }
+  function lerTabela(){
+    var r = {secoes: {}, total: [0, 0]}, erro = "";
+    Array.prototype.forEach.call($("dgPadTab").querySelectorAll("input"), function(inp){
+      var cod = inp.dataset.cod, k = inp.dataset.k, v = inp.value;
+      if(cod === "TOTAL"){ r.total[k === "min" ? 0 : 1] = parseInt(v, 10); return; }
+      r.secoes[cod] = r.secoes[cod] || {};
+      r.secoes[cod][k] = (k === "nome") ? v.trim() : parseInt(v, 10);
+    });
+    var ps = padrao();
+    ps.secoes.forEach(function(s){
+      var x = r.secoes[s.cod] || {};
+      if(!x.nome) erro = "O nome de uma seção está vazio.";
+      else if(!(x.min >= 0) || !(x.max >= 0)) erro = "Confira os números da seção \"" + x.nome + "\".";
+      else if(x.max < x.min) erro = "Na seção \"" + x.nome + "\", o máximo é menor que o mínimo.";
+    });
+    if(!erro && (!(r.total[0] >= 0) || !(r.total[1] >= 0))) erro = "Confira os números do total do dia.";
+    if(!erro && r.total[1] < r.total[0]) erro = "No total do dia, o máximo é menor que o mínimo.";
+    r.erro = erro;
+    return r;
+  }
+  function diferencas(novo){
+    var ps = padrao(), d = [];
+    ps.secoes.forEach(function(s){
+      var x = novo.secoes[s.cod];
+      if(x.nome !== s.nome) d.push("Nome: \"" + s.nome + "\" → \"" + x.nome + "\"");
+      if(x.min !== s.min || x.max !== s.max) d.push(x.nome + ": faixa " + s.min + "–" + s.max + " → " + x.min + "–" + x.max);
+    });
+    if(novo.total[0] !== ps.total[0] || novo.total[1] !== ps.total[1]) d.push("Total do dia: " + ps.total[0] + "–" + ps.total[1] + " → " + novo.total[0] + "–" + novo.total[1]);
+    return d;
+  }
+  function paraArmazenar(novo){
+    var ps = padrao(), o = {secoes: {}};
+    ps.secoes.forEach(function(s){
+      var x = novo.secoes[s.cod];
+      if(x.nome !== s.baseNome || x.min !== s.baseMin || x.max !== s.baseMax) o.secoes[s.cod] = {nome: x.nome, min: x.min, max: x.max};
+    });
+    if(novo.total[0] !== ps.baseTotal[0] || novo.total[1] !== ps.baseTotal[1]) o.total = [novo.total[0], novo.total[1]];
+    return o;
+  }
+  function guardarCopia(){ try{ localStorage.setItem(K_PAD_ANT, localStorage.getItem(K_PAD) || "{}"); }catch(e){} }
+  function aposMudar(){ editando = false; desenharPad(); atualizarDiaBox(); }
+ 
+  function abrirPad(){ carregar().then(function(){ editando = false; padMsg(""); desenharPad(); painel.classList.add("aberta"); $("dgPadEditar").focus(); }).catch(function(){ alert("Não foi possível ler tipografia-devocional-a5.json."); }); }
+  function fecharPad(){
+    if(editando && !confirm("Você está editando e há mudanças não salvas. Fechar mesmo assim?")) return;
+    editando = false; painel.classList.remove("aberta");
+  }
+  $("dgAbrirPad").addEventListener("click", abrirPad);
+  $("dgPadFechar").addEventListener("click", fecharPad);
+ 
+  $("dgPadEditar").addEventListener("click", function(){
+    if(!confirm("Você vai editar o padrão editorial do dia.\n\nIsso muda os nomes das seções e as faixas de palavras em todo o livro. Nada é gravado até você clicar em SALVAR e confirmar de novo.\n\nContinuar?")) return;
+    editando = true; padMsg("Editando. Altere o que precisar e clique em SALVAR."); desenharPad();
+  });
+  $("dgPadCancelar").addEventListener("click", function(){ editando = false; padMsg("Nenhuma mudança foi gravada."); desenharPad(); });
+  $("dgPadSalvar").addEventListener("click", function(){
+    var novo = lerTabela();
+    if(novo.erro){ padMsg(novo.erro); return; }
+    var d = diferencas(novo);
+    if(!d.length){ editando = false; padMsg("Nada mudou."); desenharPad(); return; }
+    var ps = padrao(), somaMin = 0, somaMax = 0;
+    ps.secoes.forEach(function(s){ somaMin += novo.secoes[s.cod].min; somaMax += novo.secoes[s.cod].max; });
+    var aviso = (somaMin > novo.total[1] || somaMax < novo.total[0]) ? "\n\nATENÇÃO: a soma das faixas (" + somaMin + "–" + somaMax + ") não cabe no total do dia (" + novo.total[0] + "–" + novo.total[1] + ")." : "";
+    if(!confirm("Você vai mudar:\n\n• " + d.join("\n• ") + aviso + "\n\nConfirmar e salvar?")) return;
+    guardarCopia();
+    if(!gravar(K_PAD, paraArmazenar(novo))){ padMsg("O navegador não conseguiu gravar."); return; }
+    padMsg("Padrão salvo. A versão anterior ficou guardada (DESFAZER ÚLTIMA MUDANÇA).");
+    aposMudar();
+  });
+  $("dgPadDesfazer").addEventListener("click", function(){
+    var ant = localStorage.getItem(K_PAD_ANT);
+    if(ant == null){ padMsg("Não há mudança para desfazer."); return; }
+    if(!confirm("Voltar o padrão do dia para a versão anterior à última mudança?")) return;
+    try{ localStorage.setItem(K_PAD, ant); localStorage.removeItem(K_PAD_ANT); }catch(e){}
+    padMsg("Voltou para a versão anterior."); aposMudar();
+  });
+  $("dgPadRestaurar").addEventListener("click", function(){
+    if(!confirm("Restaurar o padrão original do arquivo (nomes e faixas de palavras)?\n\nA sua versão atual fica guardada e você pode desfazer.")) return;
+    guardarCopia();
+    try{ localStorage.removeItem(K_PAD); }catch(e){}
+    padMsg("Padrão original restaurado."); aposMudar();
+  });
+  $("dgPadExp").addEventListener("click", function(){
+    var ps = padrao(), o = {tipo: "padrao-do-dia", versao: 1, total: ps.total, secoes: {}};
+    ps.secoes.forEach(function(s){ o.secoes[s.cod] = {nome: s.nome, min: s.min, max: s.max}; });
+    var blob = new Blob([JSON.stringify(o, null, 2)], {type: "application/json"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "padrao-do-dia.json";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    padMsg("Arquivo exportado.");
+  });
+  $("dgPadImp").addEventListener("click", function(){ $("dgPadArq").click(); });
+  $("dgPadArq").addEventListener("change", function(){
+    var f = this.files && this.files[0], inp = this; if(!f) return;
+    var rd = new FileReader();
+    rd.onload = function(){
+      try{
+        var o = JSON.parse(rd.result), ps = padrao();
+        if(!o || o.tipo !== "padrao-do-dia" || !o.secoes) throw new Error("formato");
+        var v = {secoes: {}, total: (o.total && o.total.length === 2) ? [o.total[0], o.total[1]] : ps.total};
+        ps.secoes.forEach(function(s){ var x = o.secoes[s.cod] || {}; v.secoes[s.cod] = {nome: x.nome || s.nome, min: num(x.min, s.min), max: num(x.max, s.max)}; });
+        editando = true;
+        desenharPad({secoes: ps.secoes.map(function(s){ var x = v.secoes[s.cod]; return {cod: s.cod, nome: x.nome, min: x.min, max: x.max}; }), total: v.total});
+        padMsg("Arquivo lido. Confira e clique em SALVAR para confirmar (ou CANCELAR).");
+      }catch(e){ padMsg("Arquivo inválido."); }
+      inp.value = "";
+    };
+    rd.readAsText(f);
+  });
+ 
+  var bPad = document.createElement("button");
+  bPad.id = "dgPadFooter"; bPad.type = "button"; bPad.className = "at-btn"; bPad.textContent = "PADRÃO DO DIA";
+  if($("dgLimpar")) $("dgLimpar").insertAdjacentElement("beforebegin", bPad);
+  bPad.addEventListener("click", abrirPad);
+  window.addEventListener("keydown", function(ev){
+    if(ev.key === "Escape" && painel.classList.contains("aberta")){ fecharPad(); ev.stopImmediatePropagation(); }
+  }, true);
+ 
+  carregar().then(function(){ atualizarDiaBox(); }).catch(function(){});
+ 
+  /* ---------- botões do livro (rodapé do Diagramador) ---------- */
+  var ref = $("dgLimpar");
+  if(ref){
+    var bAbrir = document.createElement("button");
+    bAbrir.id = "dgLivroAbrir"; bAbrir.type = "button"; bAbrir.className = "at-btn gold"; bAbrir.textContent = "ABRIR LIVRO";
+    var bLimpar = document.createElement("button");
+    bLimpar.id = "dgLivroLimpar"; bLimpar.type = "button"; bLimpar.className = "at-btn"; bLimpar.textContent = "LIMPAR DIAS DO LIVRO";
+    var menuL = document.createElement("div");
+    menuL.id = "dgLivroMenu"; menuL.setAttribute("role", "menu");
+    menuL.appendChild(bLimpar);
+    document.body.appendChild(menuL);
+    var bMenu = document.createElement("button");
+    bMenu.id = "dgLivroMenuBtn"; bMenu.type = "button"; bMenu.className = "at-btn"; bMenu.textContent = "LIVRO \u25B4";
+    ref.insertAdjacentElement("beforebegin", bMenu);
+    ref.insertAdjacentElement("beforebegin", bAbrir);
+    function posMenu(){
+      var r = bMenu.getBoundingClientRect();
+      menuL.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 270)) + "px";
+      menuL.style.bottom = (window.innerHeight - r.top + 6) + "px";
+    }
+    bMenu.addEventListener("click", function(){ menuL.classList.toggle("aberto"); if(menuL.classList.contains("aberto")) posMenu(); });
+    document.addEventListener("click", function(ev){
+      if(!menuL.classList.contains("aberto")) return;
+      if(ev.target.closest && (ev.target.closest("#dgLivroMenu") || ev.target.closest("#dgLivroMenuBtn"))) return;
+      menuL.classList.remove("aberto");
+    });
+    window.addEventListener("resize", function(){ if(menuL.classList.contains("aberto")) posMenu(); });
+ 
+    bAbrir.addEventListener("click", function(){
+      carregar().then(function(d){
+        var K = medidas(d), S = montarSecoes(K, null);
+        if(!S.length){ alert("O livro ainda está vazio. Abra uma parte, escreva o texto e clique em DIAGRAMAR."); return; }
+        var dg = diasGuardados(), ds = Object.keys(dg), nd = ds.length, ps = padrao(), fora = 0;
+        ds.forEach(function(n){ var t = totalDia(dg[n]); if(t < ps.total[0] || t > ps.total[1]) fora++; });
+        var falta = [["D01", "Capa"], ["D05", "Palavra do autor"], ["D06", "Introdução"], ["D07", "Como usar"], ["D11", "Encerramento"], ["D12", "Palavra final"]].filter(function(x){ return !textoParte(x[0]) || omitida(x[0]); }).map(function(x){ return x[1]; });
+        window.__dgExtra = " · " + nd + (nd === 1 ? " dia" : " dias") + (fora ? " · " + fora + " fora da faixa de palavras" : "") + (falta.length ? " · sem texto salvo: " + falta.join(", ") : "");
+        abrir("Livro completo", documento(K, S, false), "Montando páginas…" + window.__dgExtra);
+      }).catch(function(e){ console.error(e); alert("Não foi possível ler tipografia-devocional-a5.json."); });
+    });
+    bLimpar.addEventListener("click", function(){
+      var L = ler(K_LIVRO), nd = Object.keys(diasGuardados()).length;
+      if(!Object.keys(L).length){ alert("Não há dias guardados no livro."); return; }
+      if(!confirm("Apagar TODOS os dias guardados no livro (" + nd + (nd === 1 ? " dia" : " dias") + ")?\n\nAs outras partes (capa, introdução etc.) não são apagadas. Você poderá desfazer com DESFAZER ÚLTIMA ALTERAÇÃO.")) return;
+      guardarBackup({tudo: L, quando: Date.now()});
+      try{ localStorage.removeItem(K_LIVRO); }catch(e){}
+      if(codAberto()) { atualizarDiaBox(); }
+      alert("Dias do livro apagados.");
+    });
+ 
+    function botao(id, rot){
+      var x = document.createElement("button");
+      x.id = id; x.type = "button"; x.className = "at-btn"; x.textContent = rot;
+      menuL.insertBefore(x, bLimpar);
+      return x;
+    }
+    var bExp = botao("dgLivroExp", "EXPORTAR LIVRO");
+    var bImp = botao("dgLivroImp", "IMPORTAR LIVRO");
+    var bDes = botao("dgLivroDesf", "DESFAZER ÚLTIMA ALTERAÇÃO");
+    var arq = document.createElement("input");
+    arq.type = "file"; arq.accept = ".json,application/json"; arq.className = "dg-hide"; arq.id = "dgLivroArq";
+    ref.insertAdjacentElement("beforebegin", arq);
+ 
+    bDes.addEventListener("click", function(){
+      var a = lerArr(K_BKP);
+      if(!a.length){ alert("Não há alteração para desfazer."); return; }
+      var u = a[a.length - 1];
+      var msg = u.tudo ? "Desfazer a limpeza e devolver todos os dias ao livro?"
+        : ("Desfazer a última alteração?\n\n" + rotuloChave(u.chave) + (u.antes === null ? " será removido (antes não existia)." : " volta ao texto anterior."));
+      if(!confirm(msg)) return;
+      var L = ler(K_LIVRO);
+      if(u.tudo) L = u.tudo; else if(u.antes === null) delete L[u.chave]; else L[u.chave] = u.antes;
+      gravar(K_LIVRO, L);
+      a.pop();
+      try{ localStorage.setItem(K_BKP, JSON.stringify(a)); }catch(e){}
+      if(codAberto()) atualizarDiaBox();
+      alert("Feito.");
+    });
+    bExp.addEventListener("click", function(){
+      var dados = {tipo: "livro-devocional", versao: 1, quando: new Date().toISOString(),
+        dados: {livro: ler(K_LIVRO), partes: ler(K_PARTES), titulos: ler(K_TIT), omitidas: ler(K_OM), fixos: ler(K_FX), padrao: ler(K_PAD)}};
+      var blob = new Blob([JSON.stringify(dados, null, 2)], {type: "application/json"});
+      var l = document.createElement("a");
+      l.href = URL.createObjectURL(blob); l.download = "livro-devocional-" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(l); l.click();
+      setTimeout(function(){ URL.revokeObjectURL(l.href); l.remove(); }, 500);
+    });
+    bImp.addEventListener("click", function(){ arq.click(); });
+    arq.addEventListener("change", function(){
+      var f = arq.files && arq.files[0]; if(!f) return;
+      var rd = new FileReader();
+      rd.onload = function(){
+        try{
+          var d = JSON.parse(rd.result);
+          if(!d || d.tipo !== "livro-devocional" || !d.dados) throw new Error("formato");
+          if(!confirm("Importar este arquivo vai SUBSTITUIR todo o livro que está neste navegador (partes, dias, títulos e padrão do dia).\n\nJá exportou o livro atual? Continuar?")){ arq.value = ""; return; }
+          gravar(K_LIVRO, d.dados.livro || {}); gravar(K_PARTES, d.dados.partes || {}); gravar(K_TIT, d.dados.titulos || {});
+          gravar(K_OM, d.dados.omitidas || {}); gravar(K_FX, d.dados.fixos || {});
+          if(d.dados.padrao && Object.keys(d.dados.padrao).length) gravar(K_PAD, d.dados.padrao); else { try{ localStorage.removeItem(K_PAD); }catch(e){} }
+          alert("Livro importado. A página vai recarregar.");
+          location.reload();
+        }catch(e){ alert("Arquivo inválido. Use um arquivo gerado por EXPORTAR LIVRO."); }
+        arq.value = "";
+      };
+      rd.readAsText(f);
+    });
+  }
+ 
+  /* ---------- DIAGRAMAR: guarda no livro e mostra a página ---------- */
+  document.addEventListener("dg:diagramar", function(ev){
+    var p = ev.detail || {};
+    carregar().then(function(d){
+      var K = medidas(d), cod = p.parte, so = {cod: cod, dia: null}, dia = null;
+ 
+      if(/^D10\.\d$/.test(cod)){
+        dia = parseInt(diaInp.value, 10);
+        if(!(dia >= 1 && dia <= DIA_MAX)){ alert("Digite o número do dia (1 a " + DIA_MAX + ") na caixa \"Dia nº\" antes de diagramar."); diaInp.focus(); return; }
+        so.dia = dia;
+        if(!p.omitida){
+          var txtP = String(p.texto || ""), fora = txtP.trim() ? foraDaFaixa(cod, txtP) : [];
+          if(fora.length && !confirm("Atenção, fora da estrutura editorial:\n\n- " + fora.join("\n- ") + "\n\nSalvar mesmo assim?")) return;
+          if(!trocarDia(cod, dia, txtP)) return;
+          atualizarContadores();
+        }
+      }
+ 
+      var nome = (p.normas && p.normas.nome) ? p.normas.nome : cod;
+      var tituloJan = "Prévia — " + cod + " · " + nome + (dia ? " · Dia " + dia : "");
+      if(p.omitida){ abrir(tituloJan, avisoHtml("Esta parte está marcada como omitida e não entra no livro."), ""); return; }
+      if(p.tipo_conteudo === "auto"){ abrir(tituloJan, avisoHtml("Esta parte é montada automaticamente quando você clica em ABRIR LIVRO (embaixo, na tela do Diagramador)."), ""); return; }
+      if(cod === "D14"){ /* seção que acompanha o Sobre o autor */ }
+ 
+      var S = montarSecoes(K, so);
+      if(!S.length){ abrir(tituloJan, avisoHtml("Não há conteúdo para mostrar nesta parte."), ""); return; }
+      window.__dgExtra = "";
+      abrir(tituloJan, documento(K, S, true), "Montando páginas…");
+    }).catch(function(e){ console.error(e); alert("Não foi possível montar a página. Abra o console (F12) para ver o erro."); });
+  });
+})();
+</script>
+
+ <!-- ===== FIM: LIVRO COMPLETO (passo 4) ===== -->
+ <!-- ===== INÍCIO: FECHAR TUDO JUNTO =====  -->
+<script>
+(function(){
+  var tela = document.getElementById("dgTela");
+  if(!tela || !window.MutationObserver) return;
+  function fecharTudo(){
+    if(!tela.hidden) return;
+    ["dgLista"].forEach(function(id){ var e = document.getElementById(id); if(e) e.classList.remove("aberta"); });
+    ["dg-editor","dg-fixos"].forEach(function(id){ var e = document.getElementById(id); if(e) e.classList.remove("aberto"); });
+    var p = document.getElementById("dgPrevia"); if(p) p.classList.remove("aberta");
+    var m = document.getElementById("dgLivroMenu"); if(m) m.classList.remove("aberto");
+    document.body.classList.remove("dg-lista-aberta");
+  }
+  new MutationObserver(fecharTudo).observe(tela, {attributes:true, attributeFilter:["hidden"]});
+})();
+</script>
+<!-- ===== FIM: FECHAR TUDO JUNTO ===== -->
+<!-- ===== INÍCIO: SEM ESCOLHA DE TAMANHO =====  -->
+ 
+<style>
+#dgExts{display:none!important}
+#dgTela .dg-sec:nth-of-type(2){display:none!important}
+</style>
+<script>
+(function(){
+  var tela = document.getElementById("dgTela");
+  if(!tela) return;
+  /* o tamanho vira automático: E07 (101–200 páginas), o que serve ao devocional de 30 dias */
+  function garantir(){
+    if(tela.hidden) return;
+    if(document.querySelector('#dgExts .dg-ext[aria-pressed="true"]')) return;
+    var b = document.querySelector('#dgExts .dg-ext[data-ext="E07"]');
+    if(b) b.click();
+  }
+  tela.addEventListener("click", function(ev){
+    if(ev.target.closest && ev.target.closest(".dg-cat")) setTimeout(garantir, 0);
+  });
+  new MutationObserver(function(){ if(!tela.hidden) setTimeout(garantir, 0); }).observe(tela, {attributes:true, attributeFilter:["hidden"]});
+  garantir();
+})();
+</script>
+<!-- ===== FIM: SEM ESCOLHA DE TAMANHO ===== -->
+
+<!-- ===== INÍCIO: CAPA E CONTRACAPA EM IMAGEM ===== -->
+ 
+<style>
+#dgImgBox{margin:0 0 10px;padding:12px 14px;border:1px solid var(--brass,#a07d33);border-radius:8px;background:var(--brass-wash,#f3e9cc);color:var(--ink,#2a2217)}
+#dgImgBox .dgi-tit{margin:0 0 4px;font:700 12px "Segoe UI",Arial,sans-serif;letter-spacing:.04em}
+#dgImgBox .dgi-nota{margin:0 0 10px;font:13px/1.45 "Segoe UI",Arial,sans-serif;color:var(--ink-soft,#6b5f48)}
+#dgImgBox .dgi-cols{display:flex;flex-wrap:wrap;gap:14px}
+#dgImgBox .dgi-col{flex:1 1 230px;display:flex;gap:10px;align-items:flex-start}
+#dgImgBox .dgi-mini{flex:0 0 74px;height:105px;display:flex;align-items:center;justify-content:center;text-align:center;border:1px dashed var(--brass,#a07d33);border-radius:4px;background:#fff center/cover no-repeat;color:var(--ink-soft,#6b5f48);font:11px "Segoe UI",Arial,sans-serif}
+#dgImgBox .dgi-dir{display:flex;flex-direction:column;gap:6px;min-width:0}
+#dgImgBox .dgi-dir b{font:700 13px "Segoe UI",Arial,sans-serif}
+#dgImgBox .dgi-info{font:12px/1.4 "Segoe UI",Arial,sans-serif;color:var(--ink-soft,#6b5f48)}
+#dgImgBox .dgi-bt{display:flex;flex-wrap:wrap;gap:6px}
+#dgImgBox .at-btn{padding:6px 10px;font-size:11px}
+#dgImgBox button[disabled]{opacity:.45;cursor:not-allowed}
+</style>
+ 
+<script>
+(function(){
+  var CH = "ps_diagramador_imagens";   /* {capa:{d,w,h,aviso}, contracapa:{...}} */
+  var LARG = 1240;                     /* largura máxima guardada (px): A5 a ~212 dpi */
+  var QUAL = 0.85;                     /* qualidade JPG */
+  var RAZAO = 148 / 210;               /* proporção A5 */
+  var NOMES = {capa: "Capa (frente)", contracapa: "Contracapa (fim do livro)"};
+  var CHAVES = ["capa", "contracapa"];
+ 
+  function $(id){ return document.getElementById(id); }
+  function lerImgs(){ try{ return JSON.parse(localStorage.getItem(CH) || "{}") || {}; }catch(e){ return {}; } }
+  function gravarImgs(o){ try{ localStorage.setItem(CH, JSON.stringify(o)); return true; }catch(e){ return false; } }
+ 
+  var tit = $("dgEtitulo"), txt = $("dgTexto"), frame = $("dgpFrame");
+  if(!tit || !txt || !frame) return;
+ 
+  /* ---------- caixa de imagens dentro do editor da D01 ---------- */
+  var box = document.createElement("div");
+  box.id = "dgImgBox";
+  box.className = "dg-hide";
+  var h = '<p class="dgi-tit">IMAGENS DA CAPA (feitas no Canva)</p>' +
+          '<p class="dgi-nota">Use PNG ou JPG no tamanho A5 (148 × 210 mm). A imagem ocupa a página inteira, sem margens. ' +
+          'Continue digitando o título e o subtítulo abaixo: eles são usados na página de rosto e no cabeçalho.</p>' +
+          '<div class="dgi-cols">';
+  CHAVES.forEach(function(k){
+    h += '<div class="dgi-col">' +
+           '<div class="dgi-mini" id="dgiMini_' + k + '">sem imagem</div>' +
+           '<div class="dgi-dir"><b>' + NOMES[k] + '</b>' +
+             '<div class="dgi-info" id="dgiInfo_' + k + '"></div>' +
+             '<div class="dgi-bt">' +
+               '<button type="button" class="at-btn" data-acao="escolher" data-k="' + k + '">ESCOLHER IMAGEM</button>' +
+               '<button type="button" class="at-btn" data-acao="remover" data-k="' + k + '" id="dgiRem_' + k + '">REMOVER</button>' +
+             '</div>' +
+             '<input type="file" accept="image/png,image/jpeg,image/webp" class="dg-hide" id="dgiArq_' + k + '">' +
+           '</div></div>';
+  });
+  h += '</div>';
+  box.innerHTML = h;
+  txt.insertAdjacentElement("beforebegin", box);
+ 
+  function desenhar(){
+    var im = lerImgs();
+    CHAVES.forEach(function(k){
+      var m = $("dgiMini_" + k), i = $("dgiInfo_" + k), v = im[k];
+      if(v && v.d){
+        m.style.backgroundImage = 'url("' + v.d + '")';
+        m.textContent = "";
+        i.textContent = v.w + " × " + v.h + " px · " + Math.round(v.d.length * 0.75 / 1024) + " KB" + (v.aviso ? " · " + v.aviso : "");
+      } else {
+        m.style.backgroundImage = "";
+        m.textContent = "sem imagem";
+        i.textContent = (k === "capa") ? "Sem imagem: o livro usa a capa de texto." : "Sem imagem: o livro termina sem contracapa.";
+      }
+      $("dgiRem_" + k).disabled = !(v && v.d);
+    });
+  }
+  function eD01(){ return /^D01(\s|$)/.test((tit.textContent || "").trim()); }
+  function atualizar(){
+    box.classList.toggle("dg-hide", !eD01());
+    if(eD01()) desenhar();
+  }
+  if(window.MutationObserver) new MutationObserver(atualizar).observe(tit, {childList: true, characterData: true, subtree: true});
+  atualizar();
+ 
+  function msg(t){ var s = $("dgStatus"); if(s) s.textContent = t; }
+ 
+  /* ---------- ler, reduzir e guardar a imagem ---------- */
+  function processar(k, file){
+    if(!file) return;
+    if(!/^image\//.test(file.type)){ alert("Escolha um arquivo de imagem (PNG ou JPG)."); return; }
+    var rd = new FileReader();
+    rd.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var w = img.naturalWidth, hh = img.naturalHeight;
+        var esc = Math.min(1, LARG / w), cw = Math.round(w * esc), alt = Math.round(hh * esc);
+        var c = document.createElement("canvas");
+        c.width = cw; c.height = alt;
+        var g = c.getContext("2d");
+        g.fillStyle = "#fff"; g.fillRect(0, 0, cw, alt);   /* fundo branco (PNG transparente) */
+        g.drawImage(img, 0, 0, cw, alt);
+        var d = c.toDataURL("image/jpeg", QUAL);
+        var aviso = (Math.abs((w / hh) / RAZAO - 1) > 0.03) ? "fora da proporção A5 (será cortada nas bordas)" : "";
+        var im = lerImgs();
+        im[k] = {d: d, w: cw, h: alt, aviso: aviso};
+        if(!gravarImgs(im)){
+          alert("O navegador não conseguiu guardar esta imagem (sem espaço). Use uma imagem menor ou remova a outra.");
+          return;
+        }
+        desenhar();
+        msg(NOMES[k] + " salva." + (aviso ? " Atenção: " + aviso + "." : ""));
+      };
+      img.onerror = function(){ alert("Não foi possível abrir esta imagem."); };
+      img.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+  }
+ 
+  CHAVES.forEach(function(k){
+    var inp = $("dgiArq_" + k);
+    inp.addEventListener("change", function(){
+      var f = inp.files && inp.files[0];
+      if(f){
+        var im = lerImgs();
+        if(im[k] && im[k].d && !confirm("Já existe uma imagem de " + NOMES[k].toLowerCase() + ". Substituir pela nova?")){ inp.value = ""; return; }
+        processar(k, f);
+      }
+      inp.value = "";
+    });
+  });
+ 
+  box.addEventListener("click", function(ev){
+    var b = ev.target.closest && ev.target.closest("button"); if(!b) return;
+    var k = b.dataset.k;
+    if(b.dataset.acao === "escolher"){ $("dgiArq_" + k).click(); return; }
+    if(b.dataset.acao === "remover"){
+      if(!confirm("Remover a imagem de " + NOMES[k].toLowerCase() + "?")) return;
+      var im = lerImgs(); delete im[k]; gravarImgs(im);
+      desenhar(); msg(NOMES[k] + " removida.");
+    }
+  });
+ 
+  /* ---------- coloca as imagens no HTML da prévia (sem mexer no código do livro) ---------- */
+  function sec(cls, inner, extra){ return '<section class="sec ' + cls + '"' + (extra || "") + '>' + inner + '</section>'; }
+  function pagina(src){ return '<div class="fl"><img alt="" src="' + src + '" style="display:block;width:100%;height:100%;object-fit:cover"></div>'; }
+ 
+  function transformar(html){
+    if(typeof html !== "string" || html.indexOf('class="sec ') < 0) return html;
+    var im = lerImgs();
+    var capa = im.capa && im.capa.d, contra = im.contracapa && im.contracapa.d;
+    var cheio = html.indexOf("break-before:right") > -1;          /* livro completo */
+    var temCapa = html.indexOf('class="sec pg-capa"') > -1;       /* prévia da D01 */
+    if(!cheio && !temCapa) return html;                           /* prévia de outra parte: não mexe */
+ 
+    if(capa){
+      var re = /<section class="sec pg-capa"[^>]*>([\s\S]*?)<\/section>/;
+      var m = re.exec(html);
+      if(m){
+        var s = /<span class="set-livro">[\s\S]*?<\/span>/.exec(m[1]);   /* guarda o título corrente do cabeçalho */
+        var set = s ? s[0] : "";
+        html = html.replace(re, function(){ return sec("pg-capa", set + pagina(capa)); });
+      } else {
+        html = html.replace("<body>", function(){ return "<body>" + sec("pg-capa", pagina(capa)); });
+      }
+    }
+    if(contra && cheio){
+      var i = html.lastIndexOf("<script>");
+      if(i > -1) html = html.slice(0, i) + sec("pg-capa", pagina(contra), ' style="break-before:left"') + html.slice(i);
+    }
+    return html;
+  }
+ 
+  var desc = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, "srcdoc");
+  if(desc && desc.set){
+    Object.defineProperty(frame, "srcdoc", {
+      configurable: true,
+      get: function(){ return desc.get.call(frame); },
+      set: function(v){ desc.set.call(frame, transformar(v)); }
+    });
+  }
+})();
+</script>
+<!-- ===== FIM: CAPA E CONTRACAPA EM IMAGEM ===== -->
+<!-- ===== INÍCIO: PRÉVIA AO VIVO (livro na coluna da direita) ===== -->
+<style>
+body.dg-livro-vivo #dgLista{height:var(--dg-lh)!important;max-height:var(--dg-lh)!important}
+body.dg-livro-vivo #dgPrevia.aberta{display:block;inset:auto;left:var(--dg-pl);top:var(--dg-pt);width:var(--dg-pw);height:var(--dg-ph);padding:0;background:transparent;z-index:99998}
+body.dg-livro-vivo .dgp-box{width:100%;height:100%;padding:10px 12px;gap:8px;box-shadow:0 12px 30px rgba(30,22,10,.35)}
+body.dg-livro-vivo .dgp-topo strong{font-size:15px}
+body.dg-livro-vivo .dgp-nota{display:none}
+</style>
+<script>
+(function(){
+  var previa = document.getElementById("dgPrevia");
+  var frame = document.getElementById("dgpFrame");
+  var lista = document.getElementById("dgLista");
+  var pdf = document.getElementById("dgpPdf");
+  if(!previa || !frame || !lista) return;
+
+  var dock = false, pend = null, timer = null;
+  var raiz = document.documentElement;
+
+  /* o botão BAIXAR PDF não pode roubar o cursor quando a prévia se atualiza */
+  if(pdf){
+    pdf.focus = function(o){ if(!dock) HTMLElement.prototype.focus.call(pdf, o); };
+  }
+
+  function medir(){
+    if(!dock) return;
+    var avail = window.innerHeight - 84 - 90;
+    var aberta = lista.classList.contains("aberta");
+    var left, width, lh = 0;
+    if(aberta){
+      var r = lista.getBoundingClientRect();
+      left = r.left; width = r.width;
+      lh = Math.max(190, Math.round(avail * 0.34));
+    } else {
+      left = Math.round(window.innerWidth * 0.6);
+      width = window.innerWidth - left - 24;
+    }
+    var gap = aberta ? lh + 12 : 0;
+    raiz.style.setProperty("--dg-lh", lh + "px");
+    raiz.style.setProperty("--dg-pl", left + "px");
+    raiz.style.setProperty("--dg-pw", width + "px");
+    raiz.style.setProperty("--dg-pt", (84 + gap) + "px");
+    raiz.style.setProperty("--dg-ph", Math.max(260, avail - gap) + "px");
+  }
+  function ligar(){ dock = true; document.body.classList.add("dg-livro-vivo"); medir(); }
+  function desligar(){ dock = false; document.body.classList.remove("dg-livro-vivo"); }
+
+  window.addEventListener("resize", medir);
+  window.addEventListener("scroll", medir, true);
+  if(window.MutationObserver){
+    new MutationObserver(medir).observe(lista, {attributes: true, attributeFilter: ["class"]});
+    new MutationObserver(function(){
+      if(!previa.classList.contains("aberta") && dock) desligar();
+    }).observe(previa, {attributes: true, attributeFilter: ["class"]});
+  }
+
+  /* ao clicar em ABRIR LIVRO: acopla na coluna da direita (se a tela for larga) */
+  document.addEventListener("click", function(ev){
+    var b = ev.target.closest && ev.target.closest("#dgLivroAbrir");
+    if(!b) return;
+    if(window.innerWidth >= 1000) ligar(); else desligar();
+    pend = null;
+    if(previa.classList.contains("aberta")){
+      try{ pend = frame.contentWindow.scrollY || 0; }catch(e){}
+    }
+  }, true);
+
+  /* depois que o Paged.js termina, volta para onde você estava na rolagem */
+  window.addEventListener("message", function(ev){
+    if(ev.source !== frame.contentWindow || !ev.data || ev.data.dgTotal == null || pend == null) return;
+    var y = pend; pend = null;
+    setTimeout(function(){ try{ frame.contentWindow.scrollTo(0, y); }catch(e){} }, 60);
+  });
+
+  function refazer(){
+    if(!dock || !previa.classList.contains("aberta")) return;
+    var b = document.getElementById("dgLivroAbrir");
+    if(b) b.click();
+  }
+  function agendar(ms){
+    clearTimeout(timer);
+    timer = setTimeout(refazer, ms || 500);
+  }
+
+  /* com a prévia acoplada, a prévia de uma parte só vira o livro inteiro atualizado */
+  var d = Object.getOwnPropertyDescriptor(frame, "srcdoc") || Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, "srcdoc");
+  if(d && d.set){
+    Object.defineProperty(frame, "srcdoc", {
+      configurable: true,
+      get: function(){ return d.get.call(frame); },
+      set: function(v){
+        if(dock && typeof v === "string" && v && v.indexOf("break-before:right") < 0){ agendar(400); return; }
+        d.set.call(frame, v);
+      }
+    });
+  }
+
+  /* o que atualiza o livro sozinho */
+  var GATILHOS = "#dgSalvar,#dgApagar,#dgOmitir,#dgFxSalvar,#dgPadSalvar,#dgPadDesfazer,#dgPadRestaurar,#dgLivroDesf,#dgLivroLimpar,#dgImgBox [data-acao='remover']";
+  document.addEventListener("click", function(ev){
+    if(dock && ev.target.closest && ev.target.closest(GATILHOS)) agendar(500);
+  });
+  document.addEventListener("change", function(ev){
+    if(dock && ev.target && /^dgiArq_/.test(ev.target.id || "")) agendar(1000);
+  });
+  document.addEventListener("input", function(ev){
+    if(dock && ev.target && ev.target.id === "dgTituloInp") agendar(1200);
+  });
+})();
+</script>
+<!-- ===== FIM: PRÉVIA AO VIVO ===== -->
+<!-- ===== INÍCIO: PRÉVIA SEGUE A PARTE ESCOLHIDA ===== -->
+<script>
+(function(){
+  var previa = document.getElementById("dgPrevia");
+  var frame = document.getElementById("dgpFrame");
+  var tit = document.getElementById("dgEtitulo");
+  var diaInp = document.getElementById("dgDiaInp");
+  if(!previa || !frame || !tit) return;
+
+  /* dá um id às folhas que ainda não têm (rosto, direitos, dedicatória) */
+  var d = Object.getOwnPropertyDescriptor(frame, "srcdoc") || Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, "srcdoc");
+  if(d && d.set){
+    Object.defineProperty(frame, "srcdoc", {
+      configurable: true,
+      get: function(){ return d.get.call(frame); },
+      set: function(v){
+        if(typeof v === "string"){
+          v = v.replace('class="sec pg-rosto rt"', 'class="sec pg-rosto rt" id="s-D02"')
+               .replace('class="sec pg-sem lt"', 'class="sec pg-sem lt" id="s-D03"')
+               .replace('class="sec pg-sem rt"', 'class="sec pg-sem rt" id="s-D04"');
+        }
+        d.set.call(frame, v);
+      }
+    });
+  }
+
+  function codAberto(){
+    var m = /^(D\d+(?:\.\d)?)/.exec((tit.textContent || "").trim());
+    return m ? m[1] : null;
+  }
+  function idDe(cod){
+    if(!cod) return null;
+    if(/^D10\.\d$/.test(cod)){
+      var n = diaInp ? parseInt(diaInp.value, 10) : 0;
+      return n ? "dia-" + n : null;
+    }
+    if(cod === "D14") return "s-D13";
+    if(cod === "D01") return "__capa";
+    if(/^D(02|03|04|05|06|07|11|12|13|15)$/.test(cod)) return "s-" + cod;
+    return null;
+  }
+
+  function ir(){
+    if(!previa.classList.contains("aberta")) return;
+    var id = idDe(codAberto());
+    var doc, win;
+    try{ doc = frame.contentDocument; win = frame.contentWindow; }catch(e){ return; }
+    if(!doc || !win || !doc.body) return;
+
+    if(!doc.getElementById("dgSelStyle")){
+      var st = doc.createElement("style");
+      st.id = "dgSelStyle";
+      st.textContent = "@media screen{.pagedjs_page.dg-sel{outline:5px solid #a07d33;outline-offset:3px}}";
+      doc.head.appendChild(st);
+    }
+    Array.prototype.forEach.call(doc.querySelectorAll(".dg-sel"), function(e){ e.classList.remove("dg-sel"); });
+    if(!id) return;
+
+    var el = (id === "__capa") ? doc.querySelector(".pg-capa") : doc.getElementById(id);
+    var pg = el && el.closest ? el.closest(".pagedjs_page") : null;
+    if(!pg) return;
+    pg.classList.add("dg-sel");
+    var y = pg.getBoundingClientRect().top + (win.scrollY || 0) - 12;
+    win.scrollTo(0, Math.max(0, y));
+  }
+
+  /* ao escolher outra parte (o título do editor muda) */
+  if(window.MutationObserver){
+    new MutationObserver(function(){ setTimeout(ir, 120); })
+      .observe(tit, {childList: true, characterData: true, subtree: true});
+  }
+  /* ao trocar o número do dia */
+  if(diaInp) diaInp.addEventListener("change", function(){ setTimeout(ir, 120); });
+  /* quando o livro termina de montar (inclusive depois de SALVAR) */
+  window.addEventListener("message", function(ev){
+    if(ev.source !== frame.contentWindow || !ev.data || ev.data.dgTotal == null) return;
+    setTimeout(ir, 200);
+  });
+})();
+</script>
+<!-- ===== FIM: PRÉVIA SEGUE A PARTE ESCOLHIDA ===== -->
+ <!-- ===== INÍCIO: SUMÁRIO CLICÁVEL NA PRÉVIA ===== -->
+<script>
+(function(){
+  var frame = document.getElementById("dgpFrame");
+  if(!frame) return;
+
+  function ligar(){
+    var doc, win;
+    try{ doc = frame.contentDocument; win = frame.contentWindow; }catch(e){ return; }
+    if(!doc || !doc.body || doc.body.__dgToc) return;
+    doc.body.__dgToc = true;
+
+    /* captura o clique antes do navegador tentar navegar */
+    doc.addEventListener("click", function(ev){
+      var a = ev.target.closest && ev.target.closest("a[href]");
+      if(!a) return;
+      var h = a.getAttribute("href") || "";
+      var i = h.indexOf("#");
+      if(i < 0) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      var alvo = doc.getElementById(h.slice(i + 1));
+      var pg = alvo && alvo.closest ? alvo.closest(".pagedjs_page") : null;
+      if(pg) win.scrollTo(0, Math.max(0, pg.getBoundingClientRect().top + (win.scrollY || 0) - 12));
+    }, true);
+  }
+
+  /* liga quando o livro termina de montar (o Paged.js refaz os links ao final) */
+  window.addEventListener("message", function(ev){
+    if(ev.source !== frame.contentWindow || !ev.data || ev.data.dgTotal == null) return;
+    setTimeout(ligar, 50);
+  });
+})();
+</script>
+<!-- ===== FIM: SUMÁRIO CLICÁVEL NA PRÉVIA ===== -->
+ <!-- ===== INÍCIO: SEM PÁGINAS EM BRANCO (PDF digital) ===== -->
+<script>
+(function(){
+  var frame = document.getElementById("dgpFrame");
+  if(!frame) return;
+  var d = Object.getOwnPropertyDescriptor(frame, "srcdoc") || Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, "srcdoc");
+  if(!d || !d.set) return;
+  Object.defineProperty(frame, "srcdoc", {
+    configurable: true,
+    get: function(){ return d.get.call(frame); },
+    set: function(v){
+      if(typeof v === "string" && v.indexOf("break-before:right") > -1){
+        /* cada parte começa na página seguinte, sem pular para a ímpar */
+        v = v.replace("</style>", ".rt{break-before:page!important}</style>");
+      }
+      d.set.call(frame, v);
+    }
+  });
+})();
+</script>
+ <!-- ===== INÍCIO: PADRÃO JSON DO TIPO ===== -->
+<script>
+(function(){
+  var BASE = "diagramador/diagramadorer-.json/";
+  var indice = null, promessa = null, ultimo = 0;
+
+  function carregarIndice(){
+    if(indice) return Promise.resolve(indice);
+    if(promessa) return promessa;
+    promessa = fetch(BASE + "indice.json", {cache:"no-cache"})
+      .then(function(r){ if(!r.ok) throw new Error("indice"); return r.json(); })
+      .then(function(d){ indice = d; return d; })
+      .catch(function(e){ promessa = null; throw e; });
+    return promessa;
+  }
+
+  function aviso(txt, erro){
+    var r = document.getElementById("dgResumo"); if(!r) return;
+    var s = r.querySelector(".dg-json");
+    if(!s){ s = document.createElement("div"); s.className = "dg-json"; r.appendChild(s); }
+    s.style.color = erro ? "#a14747" : "#2f6b3a";
+    s.textContent = txt;
+  }
+
+  function carregarTipo(cod){
+    if(!cod) return;
+    var minha = ++ultimo;
+    carregarIndice().then(function(d){
+      var arq = null;
+      d.forEach(function(g){ (g.tipos || []).forEach(function(t){ if(t.tipo === cod) arq = t.arquivo; }); });
+      if(!arq) throw new Error("tipo sem arquivo");
+      return fetch(BASE + arq, {cache:"no-cache"}).then(function(r){
+        if(!r.ok) throw new Error("arquivo");
+        return r.json();
+      });
+    }).then(function(dados){
+      if(minha !== ultimo) return;
+      window.DG_PADRAO = dados;
+      document.dispatchEvent(new CustomEvent("dg:padrao", {detail: dados}));
+      aviso("✓ Padrão carregado: " + cod + " " + (dados.nome || ""), false);
+    }).catch(function(e){
+      if(minha !== ultimo) return;
+      window.DG_PADRAO = null;
+      aviso("Não foi possível ler o JSON do tipo " + cod + ".", true);
+    });
+  }
+
+  /* ao clicar em um tipo, carrega o JSON dele */
+  document.addEventListener("click", function(ev){
+    var b = ev.target.closest && ev.target.closest("#dgTiposBox [data-tipo]");
+    if(b) carregarTipo(b.dataset.tipo);
+  }, true);
+
+  /* se já havia um tipo escolhido antes, carrega também */
+  try{
+    var s = JSON.parse(localStorage.getItem("ps_diagramador") || "null");
+    if(s && s.tipo) carregarTipo(s.tipo);
+  }catch(e){}
+})();
+</script>
+<!-- ===== FIM: PADRÃO JSON DO TIPO ===== -->
+<!-- ===== FIM: SEM PÁGINAS EM BRANCO ===== -->
