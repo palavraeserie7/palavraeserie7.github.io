@@ -14273,7 +14273,45 @@ if($("ecTemVideo").value === "sim"){
 })();
 </script>
 <!-- ===== FIM: BIBLIOTECA DE IDEIAS ===== -->
+ <!-- ===== INÍCIO: PAINÉIS DOS BOTÕES OCUPAM O LUGAR DA BÍBLIA ===== -->
+<style>
+/* quando um dos dois painéis está aberto, a Bíblia some */
+#atGrid:has(#ecPainel.on) .at-fontes,
+#atGrid:has(#ibPainel.on) .at-fontes{display:none}
+
+/* o painel aberto ganha uma coluna larga à esquerda */
+@media(min-width:901px){
+  #atGrid:has(#ecPainel.on),
+  #atGrid:has(#ibPainel.on){grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+}
+
+/* o painel preenche o espaço e rola por dentro se for grande */
+#atGrid #ecPainel.on,
+#atGrid #ibPainel.on{margin:0;min-height:0;overflow:auto}
+
+/* no modo foco, os painéis não aparecem */
+#atGrid.foco-grid #ecPainel,
+#atGrid.foco-grid #ibPainel{display:none!important}
+</style>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var grid = $("atGrid"), ec = $("ecPainel"), ib = $("ibPainel");
+  if(!grid || !ec || !ib) return;
+
+  /* coloca os dois painéis dentro da área da Bíblia (ficam escondidos até abrir) */
+  grid.insertBefore(ib, grid.firstChild);
+  grid.insertBefore(ec, grid.firstChild);
+
+  /* abrir um fecha o outro */
+  var bEc = $("ecBtn"), bIb = $("ibBtn");
+  if(bEc) bEc.addEventListener("click", function(){ ib.classList.remove("on"); }, true);
+  if(bIb) bIb.addEventListener("click", function(){ ec.classList.remove("on"); }, true);
+})();
+</script>
+<!-- ===== FIM: PAINÉIS DOS BOTÕES OCUPAM O LUGAR DA BÍBLIA ===== -->
 </body>
+
  
 </html>
  
