@@ -13797,7 +13797,36 @@ pararAmostra();
 })();
 </script>
 <!-- ===== FIM: ESTÚDIO — PEÇAS INSTRUMENTAIS (V3) ===== -->
+<!-- ===== CARREGADOR DOS MÓDULOS ===== -->
+<script>
+(async function(){
+  /* mantenha sempre esta ordem: 01, 02, 03, 04 */
+  var PASTA = "sala-modulos/";
+  var PARTES = [
+    "04-atelie-categoria-ideias.html"
+  ];
 
+  for(var i = 0; i < PARTES.length; i++){
+    try{
+      var r = await fetch(PASTA + PARTES[i], {cache:"no-cache"});
+      if(!r.ok) throw new Error("erro " + r.status);
+      var t = document.createElement("template");
+      t.innerHTML = await r.text();
+      Array.prototype.slice.call(t.content.childNodes).forEach(function(no){
+        if(no.nodeName === "SCRIPT"){
+          var s = document.createElement("script");
+          s.textContent = no.textContent;
+          document.body.appendChild(s);
+        }else{
+          document.body.appendChild(no);
+        }
+      });
+    }catch(e){
+      console.error("Não consegui carregar " + PARTES[i], e);
+    }
+  }
+})();
+</script>
   
 </body>
 
