@@ -101,6 +101,21 @@ body{background-image:radial-gradient(ellipse 60% 40% at 50% 0%,rgba(212,161,50,
 .conhecimento h3{color:var(--gold);margin:24px 0 8px}
 .conhecimento .destaque{border-left:3px solid var(--gold);padding:12px 18px;margin:20px 0;background:rgba(216,170,69,.06);font-style:italic}
 @media(max-width:680px){.capa-categoria{grid-template-columns:1fr;gap:0}.capa-categoria img{height:240px;min-height:0}.capa-texto{padding:22px}.capa-texto h1{font-size:2.2rem}.conhecimento{padding:20px}}
+/* ===== GRAVURAS ===== */
+#app h2{clear:both}
+.gv{margin:22px 0}
+.gv img{width:100%;height:auto;display:block;border:1px solid var(--line);cursor:zoom-in}
+.gv figcaption{font-family:var(--ui);font-size:.85rem;color:var(--muted);margin-top:8px;text-align:center;line-height:1.5}
+.gv-capa{margin:24px 0 8px}
+.gv-capa img{aspect-ratio:21/9;object-fit:cover}
+.gv-lado{float:right;width:42%;margin:6px 0 14px 24px}
+.gv-lado.esq{float:left;margin:6px 24px 14px 0}
+.gv-fundo{position:relative;display:flex;align-items:flex-end;min-height:210px;margin:40px 0 16px;border:1px solid var(--line);background-size:cover;background-position:center;cursor:zoom-in}
+.gv-fundo::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,9,6,.2),rgba(11,9,6,.88))}
+.gv-fundo h2{position:relative;margin:0;padding:22px}
+.gv-lb{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.93);cursor:zoom-out}
+.gv-lb img{max-width:100%;max-height:100%;border:1px solid var(--line)}
+@media (max-width:680px){.gv-lado,.gv-lado.esq{float:none;width:100%;margin:18px 0}.gv-fundo{min-height:170px}}
 </style>
 </head>
 <body>
@@ -231,7 +246,35 @@ function blocos(t){
   fecha();
   return out;
 }
-const secao = s => `<h2>${esc(s.titulo)}</h2>${blocos(s.texto)}`;
+ 
+/* ---------- gravuras ---------- */
+let ESTE = null, CAPA = null, LADO = 0;
+const layoutDe = () => { const g = ESTE && ESTE.gravuras; const n = g ? Number(g.layout) : 0; return n >= 1 && n <= 11 ? n : 2; };
+const legenda = s => s.legenda ? `<figcaption>${esc(s.legenda)}</figcaption>` : "";
+function capa(e){
+  ESTE = e; CAPA = null; LADO = 0;
+  if (layoutDe() !== 1) return "";
+  CAPA = (e.secoes || []).find(x => x.imagem) || null;
+  return CAPA ? `<figure class="gv gv-capa"><img data-zoom src="${esc(CAPA.imagem)}" alt="${esc(CAPA.legenda || e.titulo)}" loading="lazy">${legenda(CAPA)}</figure>` : "";
+}
+function secao(s){
+  if (!s.imagem || s === CAPA) return `<h2>${esc(s.titulo)}</h2>${blocos(s.texto)}`;
+  const L = layoutDe(), alt = esc(s.legenda || s.titulo);
+  if (L === 4) return `<div class="gv-fundo" data-zoom data-src="${esc(s.imagem)}" role="img" aria-label="${alt}" style="background-image:url('${esc(s.imagem)}')"><h2>${esc(s.titulo)}</h2></div>${blocos(s.texto)}`;
+  if (L === 3) { LADO++; return `<h2>${esc(s.titulo)}</h2><figure class="gv gv-lado${LADO % 2 ? "" : " esq"}"><img data-zoom src="${esc(s.imagem)}" alt="${alt}" loading="lazy">${legenda(s)}</figure>${blocos(s.texto)}`; }
+  return `<h2>${esc(s.titulo)}</h2><figure class="gv"><img data-zoom src="${esc(s.imagem)}" alt="${alt}" loading="lazy">${legenda(s)}</figure>${blocos(s.texto)}`;
+}
+document.addEventListener("click", ev => {
+  const z = ev.target.closest("[data-zoom]"); if (!z) return;
+  const src = z.dataset.src || z.getAttribute("src"); if (!src) return;
+  const lb = document.createElement("div");
+  lb.className = "gv-lb"; lb.innerHTML = `<img src="${esc(src)}" alt="">`;
+  const fecha = () => { lb.remove(); document.removeEventListener("keydown", tecla); };
+  const tecla = k => { if (k.key === "Escape") fecha(); };
+  lb.addEventListener("click", fecha); document.addEventListener("keydown", tecla);
+  document.body.appendChild(lb);
+});
+ 
 
 function categoria(){
   document.title = CAT.nome + " · Palavra e Série";
