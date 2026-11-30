@@ -314,8 +314,8 @@ function indice(){
     </p>
 
     <div class="grid">
-      ${CATEGORIAS.map(c => {
-        const n = QTD[c.id];
+           ${visiveis().map(c => {
+        const n = CONTAGEM[c.id] || 0;
 
         return `<a class="card" href="${PASTAS[c.id]}/">
           <h3>${esc(c.nome)}</h3>
@@ -335,6 +335,9 @@ function indice(){
         </a>
       `).join("")}
     </div>`;
+    if (!visiveis().length) {
+    app.insertAdjacentHTML("beforeend", `<p class="vazio">Estudos em preparação.</p>`);
+  }
 }
 
 function categoria(c){
@@ -405,7 +408,8 @@ function rota(){
     <p>Esse link não corresponde a nenhum estudo publicado. <a href="#">Veja todos os estudos.</a></p></div>`;
 }
 window.addEventListener("hashchange", rota);
-rota();
+Promise.all(CATEGORIAS.map(async c => { CONTAGEM[c.id] = await contarCategoria(c); }))
+  .then(() => { montarCats(); rota(); });
 </script>
 </body>
 </html>
