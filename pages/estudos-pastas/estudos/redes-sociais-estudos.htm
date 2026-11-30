@@ -271,14 +271,14 @@ const catDe = id => CATEGORIAS.find(c => c.id === id);
 const doCat = id => ESTUDOS.filter(e => e.categoria === id);
 
 document.getElementById("cats").innerHTML = CATEGORIAS.map(c =>
-  `<a href="${PASTAS[c.id]}/" data-cat="${c.id}">${esc(c.nome)}</a>`).join("");
+  `<a href="PASTAS[c.id]/"data-cat="{c.id}">${esc(c.nome)}</a>`).join("");
 
 function marcar(catId, noIndice){
   document.getElementById("m-estudos").classList.toggle("on", !!noIndice);
   document.querySelectorAll("#cats a").forEach(a => a.classList.toggle("on", a.dataset.cat === catId));
 }
 
-const SUBT = /^(\d+(\.\d+)+\.?\s|Conclusão do capítulo$|Uma palavra do discipulador$|Os dois caminhos de Salmos 1$|O caminho do justo$|O caminho dos ímpios$)/;
+const SUBT = /^(\d+(\.\d+)+\.?\s|Conclusão do capítulo|Umapalavradodiscipulador|Os dois caminhos de Salmos 1|Ocaminhodojusto|O caminho dos ímpios$)/;
 function blocos(t){
   const linhas = String(t || "").split("\n").map(x => x.trim());
   let out = "", par = [], lis = [], tab = [], atual = null;
@@ -301,7 +301,7 @@ function blocos(t){
   fecha();
   return out;
 }
-const secao = s => `<h2>${esc(s.titulo)}</h2>${blocos(s.texto)}`;
+const secao = s => `<h2>esc(s.titulo)</h2>{blocos(s.texto)}`;
 
 function indice(){
   document.title = "Estudos · Palavra e Série";
@@ -314,8 +314,8 @@ function indice(){
     </p>
 
     <div class="grid">
-           ${visiveis().map(c => {
-        const n = CONTAGEM[c.id] || 0;
+      ${CATEGORIAS.map(c => {
+        const n = QTD[c.id];
 
         return `<a class="card" href="${PASTAS[c.id]}/">
           <h3>${esc(c.nome)}</h3>
@@ -335,9 +335,6 @@ function indice(){
         </a>
       `).join("")}
     </div>`;
-    if (!visiveis().length) {
-    app.insertAdjacentHTML("beforeend", `<p class="vazio">Estudos em preparação.</p>`);
-  }
 }
 
 function categoria(c){
@@ -374,7 +371,7 @@ function estudo(e){
     <h1>${esc(e.titulo)}</h1>
     <div class="ouvir">
       <p>${(e.mensagem || (c && c.msg) || "Se você acabou de ouvir {c}, este é o estudo. O áudio está no canal.").replace("{c}", "<b>" + esc(e.conteudo || e.texto) + "</b>")}</p>
-      <a class="btn gold" href="${e.video ? "https://www.youtube.com/watch?v=" + esc(e.video) : (c ? esc(c.playlist) : CANAL)}" target="_blank" rel="noopener">${esc((c && c.botao) || "Ouvir no canal")}</a>
+      <a class="btn gold" href="e.video?"https://www.youtube.com/watch?v="+esc(e.video):(c?esc(c.playlist):CANAL)"target="blank"rel="noopener">{esc((c && c.botao) || "Ouvir no canal")}</a>
     </div>
     ${e.video ? `<div class="player"><iframe src="https://www.youtube.com/embed/${esc(e.video)}" title="${esc(e.titulo)}" loading="lazy" allowfullscreen></iframe></div>` : ""}
     ${e.abertura ? blocos(e.abertura) : ""}
@@ -387,8 +384,8 @@ function estudo(e){
       <a class="btn sec" href="${CANAL}?sub_confirmation=1" target="_blank" rel="noopener">Inscrever-se</a>
     </div>
     <div class="outros">
-      ${outros.length ? `<h2>Mais em ${esc(c.nome)}</h2>` + outros.map(o => `<p><a href="#${esc(o.id)}">${esc(o.titulo)}</a></p>`).join("") : ""}
-      <p><a href="#${c ? "cat-" + c.id : ""}">${c ? "Ver todos em " + esc(c.nome) : "Ver todos os estudos"}</a></p>
+      ${outros.length ? `<h2>Mais em esc(c.nome)</h2>`+outros.map(o=>`<p><ahref="#{esc(o.id)}">${esc(o.titulo)}</a></p>`).join("") : ""}
+      <p><a href="#c?"cat-"+c.id:""">{c ? "Ver todos em " + esc(c.nome) : "Ver todos os estudos"}</a></p>
     </div>`;
   window.scrollTo(0, 0);
 }
@@ -408,8 +405,9 @@ function rota(){
     <p>Esse link não corresponde a nenhum estudo publicado. <a href="#">Veja todos os estudos.</a></p></div>`;
 }
 window.addEventListener("hashchange", rota);
-Promise.all(CATEGORIAS.map(async c => { CONTAGEM[c.id] = await contarCategoria(c); }))
-  .then(() => { montarCats(); rota(); });
+rota();
 </script>
 </body>
 </html>
+
+
