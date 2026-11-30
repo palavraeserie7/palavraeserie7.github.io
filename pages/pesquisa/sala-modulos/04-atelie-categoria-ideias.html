@@ -179,7 +179,7 @@ if($("ecTemVideo").value === "sim"){
 #ecPainel #gvBox .gv-chip input{width:auto;margin:0;padding:0}
 #ecPainel #gvBox .gv-chip.sug{border-color:var(--brass);background:var(--brass-wash)}
 #ecPainel #gvBox textarea{min-height:110px;resize:vertical}
-#ecPainel #gvBox .gv-aviso{margin:0;font:600 13px/1.5 "Segoe UI",Arial,sans-serif;color:#a14747}
+#ecPainel #gvBox .gv-aviso{margin:0;font:600 13px/1.5 "Segoe UI",Arial,sans-serif;color:#a14747;white-space:pre-line}
 #ecPainel #gvBox .gv-aviso:empty{display:none}
 </style>
 <script>
@@ -223,13 +223,14 @@ if($("ecTemVideo").value === "sim"){
   function extras(){
     return Array.prototype.map.call(box.querySelectorAll("#gvExtras input:checked"), function(i){ return Number(i.value); });
   }
-  function sugerir(){
+  /* soDestaque = true: só atualiza o destaque dos sugeridos, sem mexer nas escolhas */
+  function sugerir(soDestaque){
     var r = REC[Number($("ecCat").value)] || [];
-    $("gvLay").value = r.length ? String(r[0]) : "";
+    if(!soDestaque) $("gvLay").value = r.length ? String(r[0]) : "";
     Array.prototype.forEach.call(box.querySelectorAll(".gv-chip"), function(c){
       var n = Number(c.dataset.n), s = r.indexOf(n) > -1;
       c.classList.toggle("sug", s);
-      c.querySelector("input").checked = s && n !== r[0];
+      if(!soDestaque) c.querySelector("input").checked = s && n !== r[0];
     });
     avisos();
   }
@@ -242,6 +243,13 @@ if($("ecTemVideo").value === "sim"){
   function avisos(){
     var w = [], L = lista(), usados = extras().concat($("gvLay").value ? [Number($("gvLay").value)] : []);
     function n(x){ return L.filter(function(g){ return g.layout === x; }).length; }
+    L.forEach(function(g, i){
+      var k = "Linha " + (i + 1) + ": ";
+      if(typeof g.layout !== "number" || g.layout < 1 || g.layout > LAY.length) w.push(k + "o layout deve ser um número de 1 a " + LAY.length + ".");
+      if(!g.tipo) w.push(k + "falta o tipo.");
+      else if(!TIPO.some(function(t){ return t.toLowerCase().indexOf(g.tipo.toLowerCase()) === 0; })) w.push(k + "tipo não reconhecido (“" + g.tipo + "”).");
+      if(!g.descricao) w.push(k + "falta a descrição (use 5 campos separados por |).");
+    });
     if(L.length){
       if(usados.indexOf(5) > -1 && n(5) !== 2) w.push("Antes e depois pede exatamente 2 gravuras com layout 5 (há " + n(5) + ").");
       if(usados.indexOf(6) > -1 && (n(6) < 3 || n(6) > 4)) w.push("Sequência de quadros pede 3 a 4 gravuras com layout 6 (há " + n(6) + ").");
@@ -249,7 +257,7 @@ if($("ecTemVideo").value === "sim"){
       if(L.some(function(g){ return g.layout === 9 && !g.trecho; })) w.push("Imagem por versículo: toda gravura de layout 9 precisa do trecho.");
       if($("gvQtd").value && Number($("gvQtd").value) !== L.length) w.push("A quantidade (" + $("gvQtd").value + ") difere das gravuras listadas (" + L.length + ").");
     }
-    $("gvAviso").textContent = w.join(" ");
+    $("gvAviso").textContent = w.join("\n");
   }
   function montar(){
     var g = {
@@ -273,31 +281,50 @@ if($("ecTemVideo").value === "sim"){
 
   box.addEventListener("input", function(){ tocou = true; avisos(); });
   box.addEventListener("change", function(){ tocou = true; avisos(); });
-  $("ecCat").addEventListener("change", sugerir);
-  /* ao abrir o painel (ex.: vindo da biblioteca), aplica a sugestão se ainda não mexeram */
+  /* trocar a categoria: se a pessoa já escolheu algo, só destaca os sugeridos */
+  $("ecCat").addEventListener("change", function(){ sugerir(tocou); });
+  /* ao abrir o painel (ex.: vindo da biblioteca): preenche se ainda não mexeram; senão só destaca */
   var bEc = $("ecBtn");
-  if(bEc) bEc.addEventListener("click", function(){ if(!tocou) sugerir(); });
+  if(bEc) bEc.addEventListener("click", function(){ sugerir(tocou); });
 
-  /* SÓ GERAR: depois do gerador original, acrescenta as gravuras */
-  $("ecGerar").addEventListener("click", function(){ var s = $("ecSaida"); s.value = acrescentar(s.value); });
+  /* o gerador original falhou? (ele marca a mensagem como erro) */
+  function falhou(){ return $("ecMsg").classList.contains("erro"); }
 
-  /* COPIAR CÓDIGO: gera, acrescenta as gravuras e copia o resultado completo */
+  /* SÓ GERAR: depois do gerador original; com erro, não toca na saída */
+  $("ecGerar").addEventListener("click", function(){
+    if(falhou()) return;
+    var s = $("ecSaida"); s.value = acrescentar(s.value);
+  });
+
+  /* única função de geração, usada também pela cópia: devolve o código completo ou "" */
+  function gerarCompleto(){
+    $("ecGerar").click();
+    if(falhou()) return "";
+    var c = $("ecSaida").value;
+    if(montar() && c.indexOf("\n  gravuras:") < 0) return "";
+    return c;
+  }
+
+  /* COPIAR CÓDIGO: assume o clique (fase de captura, antes do botão) e copia o código completo */
   p.addEventListener("click", function(ev){
     if(ev.target.id !== "ecCopiar") return;
     ev.stopPropagation();
-    $("ecGerar").click();
-    var m = $("ecMsg"), c = $("ecSaida").value;
-    if(!c || m.classList.contains("erro")) return;
+    var m = $("ecMsg"), c = gerarCompleto();
+    if(!c){
+      if(!falhou()){ m.textContent = "Não consegui incluir as gravuras no código. Nada foi copiado."; m.className = "ec-msg erro"; }
+      return;
+    }
     var aviso = m.textContent;
     function ok(){ m.textContent = "Código copiado. " + aviso; m.className = "ec-msg"; }
     function falha(){ m.textContent = "Não consegui copiar. Selecione o código abaixo e use Ctrl+C."; m.className = "ec-msg erro"; }
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(c).then(ok, falha); else falha();
   }, true);
 
-  sugerir();
+  sugerir(false);
 })();
 </script>
 <!-- ===== FIM: GRAVURAS — OPÇÕES NO ENVIAR PARA A CATEGORIA ===== -->
+
 
 <!-- ===== INÍCIO: BIBLIOTECA DE IDEIAS ===== -->
 <style>
