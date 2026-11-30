@@ -625,71 +625,45 @@ if($("ecTemVideo").value === "sim"){
 })();
 </script>
 <!-- ===== FIM: GRAVURA NA SELEÇÃO ===== -->
-  <!-- GRAVURAS: botões visuais (sem funcionamento ainda) -->
+
+<!-- GRAVURAS: botões visuais (sem funcionamento ainda) -->
+<style>
+#gravuras-ativacao{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+#gravuras-ativacao button{cursor:pointer;border:1px solid #a8832f;background:#fff;color:#7a5c14;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:9px 14px;border-radius:4px}
+#gravuras-ativacao .gv-ativar{background:#a8832f;color:#fff}
+#gravuras-ativacao .gv-lista{display:none;gap:8px;flex-wrap:wrap}
+#gravuras-ativacao.aberto .gv-lista{display:flex}
+#ateliPainel.at-foco #gravuras-ativacao{display:none}
+</style>
 <script>
 (function () {
-  function achaTitulo() {
-    var els = document.querySelectorAll('input, h1, h2, [contenteditable]');
-    for (var i = 0; i < els.length; i++) {
-      var t = (els[i].placeholder || '') + ' ' + (els[i].textContent || '');
-      if (t.indexOf('Título da mensagem') > -1) return els[i];
-    }
-    return null;
-  }
-
   function montar() {
     if (document.getElementById('gravuras-ativacao')) return true;
-    var titulo = achaTitulo();
-    if (!titulo || !titulo.parentElement) return false;
+    var grade = document.getElementById('atGrid');
+    if (!grade || !grade.parentElement) return false;
 
-    var pai = titulo.parentElement;
-    if (getComputedStyle(pai).position === 'static') pai.style.position = 'relative';
+    var barra = document.createElement('div');
+    barra.id = 'gravuras-ativacao';
+    barra.innerHTML =
+      '<div class="gv-lista">' +
+        '<button type="button">Inserir gravura</button>' +
+        '<button type="button">Editar gravura</button>' +
+        '<button type="button">Visualizar</button>' +
+        '<button type="button">Remover gravura</button>' +
+      '</div>' +
+      '<button type="button" class="gv-ativar">Ativação de gravuras</button>';
 
-    var caixa = document.createElement('div');
-    caixa.id = 'gravuras-ativacao';
-caixa.style.cssText = 'position:absolute;left:' + (titulo.getBoundingClientRect().left - pai.getBoundingClientRect().left + 330) + 'px;top:' + (titulo.getBoundingClientRect().top - pai.getBoundingClientRect().top + 2) + 'px;z-index:50;font-family:inherit;';
-    var estiloBtn = 'cursor:pointer;border:1px solid #a8832f;background:#fff;color:#7a5c14;' +
-      'font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:9px 14px;border-radius:4px;';
-
-    var ativar = document.createElement('button');
-    ativar.type = 'button';
-    ativar.textContent = 'Ativação de gravuras';
-    ativar.style.cssText = estiloBtn + 'background:#a8832f;color:#fff;';
-
-    var painel = document.createElement('div');
-    painel.style.cssText = 'display:none;margin-top:6px;padding:8px;background:#fbf6ea;border:1px solid #a8832f;' +
-      'border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.25);flex-direction:column;gap:6px;min-width:190px;';
-
-    ['Inserir gravura', 'Editar gravura', 'Visualizar', 'Remover gravura'].forEach(function (nome) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = nome;
-      b.style.cssText = estiloBtn;
-      painel.appendChild(b); // ainda sem função
+    barra.querySelector('.gv-ativar').addEventListener('click', function () {
+      barra.classList.toggle('aberto');
     });
 
-    ativar.addEventListener('click', function () {
-      painel.style.display = painel.style.display === 'none' ? 'flex' : 'none';
-    });
-
-    caixa.appendChild(ativar);
-    caixa.appendChild(painel);
-    pai.appendChild(caixa);
+    grade.parentElement.insertBefore(barra, grade);
     return true;
   }
-  function posicionar() {
-    var caixa = document.getElementById('gravuras-ativacao');
-    var titulo = achaTitulo();
-    if (!caixa || !titulo || titulo.offsetParent === null) return;
-    var rt = titulo.getBoundingClientRect();
-    var rp = caixa.parentElement.getBoundingClientRect();
-    caixa.style.left = (rt.left - rp.left + 330) + 'px';
-    caixa.style.top = (rt.top - rp.top + 2) + 'px';
-  }
 
-  setInterval(function () { montar(); posicionar(); }, 500);
- 
+  if (!montar()) {
+    var t = setInterval(function () { if (montar()) clearInterval(t); }, 500);
+  }
 })();
 </script>
-
 
