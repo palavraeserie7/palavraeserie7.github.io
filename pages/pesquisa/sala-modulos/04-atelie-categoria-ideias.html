@@ -169,7 +169,137 @@ if($("ecTemVideo").value === "sim"){
 })();
 </script>
 <!-- ===== FIM: ATELIÊ — ENVIAR PARA A CATEGORIA (11 PLAYLISTS) ===== -->
- <!-- ===== INÍCIO: BIBLIOTECA DE IDEIAS ===== -->
+<!-- ===== INÍCIO: GRAVURAS — OPÇÕES NO ENVIAR PARA A CATEGORIA ===== -->
+<style>
+#ecPainel #gvBox{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--paper-line);padding-top:12px}
+#ecPainel #gvBox h4{margin:0;font:700 13px "Segoe UI",Arial,sans-serif;color:var(--brass-deep);letter-spacing:.5px}
+#ecPainel #gvBox .gv-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+#ecPainel #gvBox .gv-chips{display:flex;flex-wrap:wrap;gap:6px}
+#ecPainel #gvBox .gv-chip{flex-direction:row;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--paper-line);border-radius:999px;background:#fffdf6;font:600 12.5px "Segoe UI",Arial,sans-serif;color:var(--ink);cursor:pointer}
+#ecPainel #gvBox .gv-chip input{width:auto;margin:0;padding:0}
+#ecPainel #gvBox .gv-chip.sug{border-color:var(--brass);background:var(--brass-wash)}
+#ecPainel #gvBox textarea{min-height:110px;resize:vertical}
+#ecPainel #gvBox .gv-aviso{margin:0;font:600 13px/1.5 "Segoe UI",Arial,sans-serif;color:#a14747}
+#ecPainel #gvBox .gv-aviso:empty{display:none}
+</style>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var p = $("ecPainel");
+  if(!p || $("gvBox") || !$("ecResumo") || !$("ecCat") || !$("ecGerar")) return;
+
+  var LAY  = ["Capa (Hero)","Imagem + legenda","Texto com imagem lateral","Fundo com texto sobreposto","Antes e depois","Sequência de quadros (Storyboard)","Galeria / Carrossel","Grade de cartões","Imagem por versículo","Mapa / Linha do tempo interativa","Lightbox (ampliação)"];
+  var TIPO = ["Narrativa","Simbólica","Atmosférica","Detalhe (close-up)","Retrato","Diagramática","Comparativa"];
+  var DIST = ["Uma gravura principal","Uma gravura por seção","Uma gravura por versículo","Várias gravuras distribuídas pelo texto","Sequência de gravuras","Galeria de gravuras"];
+  var JES  = ["Não se aplica","Rosto","De costas","Somente mãos","Silhueta","Luz / presença sem figura"];
+  var PROP = ["Panorâmica (16:9)","Horizontal (4:3)","Quadrada (1:1)","Vertical (3:4)","Vertical longa (9:16)"];
+  /* mesma ordem das 11 categorias do bloco ENVIAR PARA A CATEGORIA */
+  var REC  = [[1,2,9,10],[1,2,4],[2,3,8],[1,2,3,4],[1,2,4],[1,2,5,6,7],[1,2,6,10],[1,2,3,6],[1,2,6],[1,2,6,10],[1,2,10]];
+
+  function opts(arr, ph){ return '<option value="">' + ph + '</option>' + arr.map(function(o){ return '<option>' + o + '</option>'; }).join(""); }
+
+  var box = document.createElement("div");
+  box.id = "gvBox";
+  box.innerHTML =
+    '<h4>GRAVURAS DESTE ESTUDO</h4>' +
+    '<div class="gv-grade">' +
+      '<label>Layout principal<select id="gvLay"><option value="">Sem gravuras</option>' + LAY.map(function(n,i){ return '<option value="' + (i+1) + '">' + (i+1) + ' · ' + n + '</option>'; }).join("") + '</select></label>' +
+      '<label>Tipo predominante<select id="gvTipo">' + opts(TIPO, "Escolher…") + '</select></label>' +
+      '<label>Distribuição<select id="gvDist">' + opts(DIST, "Escolher…") + '</select></label>' +
+      '<label>Quantidade de gravuras<input id="gvQtd" type="number" min="0" max="30" placeholder="Ex.: 4"></label>' +
+      '<label>Tratamento de Jesus ou de Deus<select id="gvJes">' + opts(JES, "Escolher…") + '</select></label>' +
+      '<label>Proporção padrão<select id="gvProp">' + opts(PROP, "Escolher…") + '</select></label>' +
+    '</div>' +
+    '<label>Layouts secundários (os sugeridos para a categoria ficam destacados)<div class="gv-chips" id="gvExtras">' +
+      LAY.map(function(n,i){ return '<label class="gv-chip" data-n="' + (i+1) + '"><input type="checkbox" value="' + (i+1) + '">' + (i+1) + ' · ' + n + '</label>'; }).join("") +
+    '</div></label>' +
+    '<label>Gravuras a produzir (opcional, uma por linha: função | layout | tipo | trecho | descrição)' +
+      '<textarea id="gvLista" placeholder="Capa | 1 | Narrativa | Mc 4.37 | Barco inclinado nas ondas, céu escuro&#10;Quadro 2 | 6 | Detalhe | Mc 4.39 | Mão estendida, vento cessando"></textarea></label>' +
+    '<p class="gv-aviso" id="gvAviso" role="status"></p>';
+  $("ecResumo").parentNode.insertAdjacentElement("afterend", box);
+
+  var tocou = false;
+
+  function extras(){
+    return Array.prototype.map.call(box.querySelectorAll("#gvExtras input:checked"), function(i){ return Number(i.value); });
+  }
+  function sugerir(){
+    var r = REC[Number($("ecCat").value)] || [];
+    $("gvLay").value = r.length ? String(r[0]) : "";
+    Array.prototype.forEach.call(box.querySelectorAll(".gv-chip"), function(c){
+      var n = Number(c.dataset.n), s = r.indexOf(n) > -1;
+      c.classList.toggle("sug", s);
+      c.querySelector("input").checked = s && n !== r[0];
+    });
+    avisos();
+  }
+  function lista(){
+    return $("gvLista").value.replace(/\r/g,"").split("\n").map(function(l){ return l.trim(); }).filter(Boolean).map(function(l){
+      var q = l.split("|").map(function(x){ return x.trim(); });
+      return {funcao:q[0] || "", layout:/^\d+$/.test(q[1] || "") ? Number(q[1]) : (q[1] || ""), tipo:q[2] || "", trecho:q[3] || "", descricao:q.slice(4).join(" | ")};
+    });
+  }
+  function avisos(){
+    var w = [], L = lista(), usados = extras().concat($("gvLay").value ? [Number($("gvLay").value)] : []);
+    function n(x){ return L.filter(function(g){ return g.layout === x; }).length; }
+    if(L.length){
+      if(usados.indexOf(5) > -1 && n(5) !== 2) w.push("Antes e depois pede exatamente 2 gravuras com layout 5 (há " + n(5) + ").");
+      if(usados.indexOf(6) > -1 && (n(6) < 3 || n(6) > 4)) w.push("Sequência de quadros pede 3 a 4 gravuras com layout 6 (há " + n(6) + ").");
+      if(usados.indexOf(7) > -1 && n(7) < 2) w.push("Galeria pede 2 ou mais gravuras com layout 7 (há " + n(7) + ").");
+      if(L.some(function(g){ return g.layout === 9 && !g.trecho; })) w.push("Imagem por versículo: toda gravura de layout 9 precisa do trecho.");
+      if($("gvQtd").value && Number($("gvQtd").value) !== L.length) w.push("A quantidade (" + $("gvQtd").value + ") difere das gravuras listadas (" + L.length + ").");
+    }
+    $("gvAviso").textContent = w.join(" ");
+  }
+  function montar(){
+    var g = {
+      layout: $("gvLay").value ? Number($("gvLay").value) : "",
+      layoutNome: $("gvLay").value ? LAY[Number($("gvLay").value) - 1] : "",
+      extras: extras().filter(function(x){ return String(x) !== $("gvLay").value; }),
+      tipo: $("gvTipo").value, distribuicao: $("gvDist").value,
+      quantidade: $("gvQtd").value ? Number($("gvQtd").value) : "",
+      jesus: $("gvJes").value, proporcao: $("gvProp").value, lista: lista()
+    };
+    var vazio = !g.layout && !g.tipo && !g.distribuicao && g.quantidade === "" && !g.jesus && !g.proporcao && !g.lista.length;
+    return vazio ? null : g;
+  }
+  function acrescentar(cod){
+    if(!cod || cod.indexOf("\n  gravuras:") > -1) return cod;
+    var g = montar(); if(!g) return cod;
+    var i = cod.indexOf("\n  abertura:"); if(i < 0) return cod;
+    var js = JSON.stringify(g, null, 2).replace(/\n/g, "\n  ");
+    return cod.slice(0, i + 1) + "  gravuras: " + js + ",\n" + cod.slice(i + 1);
+  }
+
+  box.addEventListener("input", function(){ tocou = true; avisos(); });
+  box.addEventListener("change", function(){ tocou = true; avisos(); });
+  $("ecCat").addEventListener("change", sugerir);
+  /* ao abrir o painel (ex.: vindo da biblioteca), aplica a sugestão se ainda não mexeram */
+  var bEc = $("ecBtn");
+  if(bEc) bEc.addEventListener("click", function(){ if(!tocou) sugerir(); });
+
+  /* SÓ GERAR: depois do gerador original, acrescenta as gravuras */
+  $("ecGerar").addEventListener("click", function(){ var s = $("ecSaida"); s.value = acrescentar(s.value); });
+
+  /* COPIAR CÓDIGO: gera, acrescenta as gravuras e copia o resultado completo */
+  p.addEventListener("click", function(ev){
+    if(ev.target.id !== "ecCopiar") return;
+    ev.stopPropagation();
+    $("ecGerar").click();
+    var m = $("ecMsg"), c = $("ecSaida").value;
+    if(!c || m.classList.contains("erro")) return;
+    var aviso = m.textContent;
+    function ok(){ m.textContent = "Código copiado. " + aviso; m.className = "ec-msg"; }
+    function falha(){ m.textContent = "Não consegui copiar. Selecione o código abaixo e use Ctrl+C."; m.className = "ec-msg erro"; }
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(c).then(ok, falha); else falha();
+  }, true);
+
+  sugerir();
+})();
+</script>
+<!-- ===== FIM: GRAVURAS — OPÇÕES NO ENVIAR PARA A CATEGORIA ===== -->
+
+<!-- ===== INÍCIO: BIBLIOTECA DE IDEIAS ===== -->
 <style>
 #ibPainel{display:none;margin:14px 0 6px;border:1px solid var(--paper-line);border-radius:8px;background:var(--paper-card);color:var(--ink);padding:18px;flex-direction:column;gap:12px}
 #ibPainel.on{display:flex}
@@ -471,6 +601,8 @@ if($("ecTemVideo").value === "sim"){
   });
 })();
 </script>
+
+
 <!-- ===== FIM: BIBLIOTECA DE IDEIAS ===== -->
  <!-- ===== INÍCIO: PAINÉIS DOS BOTÕES OCUPAM O LUGAR DA BÍBLIA ===== -->
 <style>
