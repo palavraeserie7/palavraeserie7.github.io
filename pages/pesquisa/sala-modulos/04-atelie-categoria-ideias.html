@@ -543,14 +543,93 @@ if($("ecTemVideo").value === "sim"){
 })();
 </script>
 <!-- ===== FIM: BOTÃO VOLTAR À BÍBLIA ===== -->
+<!-- ===== INÍCIO: GRAVURA NA SELEÇÃO ===== -->
+<style>
+#gsFundo{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px}
+#gsFundo.on{display:flex}
+#gsCaixa{width:100%;max-width:460px;background:var(--paper-card,#fff);color:var(--ink,#222);border:1px solid var(--paper-line,#ccc);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:10px}
+#gsCaixa h3{margin:0;font:600 18px Georgia,serif}
+#gsCaixa label{display:flex;flex-direction:column;gap:5px;font:700 12px "Segoe UI",Arial,sans-serif;color:var(--ink-soft,#555)}
+#gsCaixa input,#gsCaixa select{box-sizing:border-box;width:100%;padding:10px;border:1px solid var(--paper-line,#ccc);border-radius:6px;background:#fff;color:#222;font:14px "Segoe UI",Arial,sans-serif}
+#gsCaixa .gs-nota{margin:0;font:13px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink-soft,#555)}
+#gsCaixa .gs-msg{margin:0;min-height:1.3em;font:600 13.5px "Segoe UI",Arial,sans-serif;color:#a14747}
+#gsCaixa .gs-linha{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var ta = $("atTexto"), modo = document.querySelector(".at-modo");
+  if(!ta || !modo || $("gsBtn")) return;
 
+  var btn = document.createElement("button");
+  btn.type = "button"; btn.id = "gsBtn"; btn.className = "at-btn"; btn.textContent = "GRAVURA NA SELEÇÃO";
+  modo.appendChild(btn);
+
+  var f = document.createElement("div");
+  f.id = "gsFundo";
+  f.innerHTML =
+    '<div id="gsCaixa" role="dialog" aria-label="Gravura na seleção">' +
+      '<h3>Colocar gravura neste trecho</h3>' +
+      '<p class="gs-nota" id="gsTrecho"></p>' +
+      '<label>Nome do arquivo da gravura<input id="gsArq" type="text" placeholder="Ex.: prazer-na-lei.jpg"></label>' +
+      '<label>Legenda (opcional)<input id="gsLeg" type="text" placeholder="Ex.: O justo medita na lei do Senhor"></label>' +
+      '<label>Posição<select id="gsPos">' +
+        '<option value="acima">Acima do parágrafo</option>' +
+        '<option value="abaixo">Abaixo do parágrafo</option>' +
+        '<option value="esquerda">À esquerda do texto</option>' +
+        '<option value="direita">À direita do texto</option>' +
+      '</select></label>' +
+      '<p class="gs-nota">A gravura fica ligada ao parágrafo onde está o cursor ou a seleção. O arquivo deve estar na pasta imagens do site.</p>' +
+      '<p class="gs-msg" id="gsMsg" role="status"></p>' +
+      '<div class="gs-linha"><button type="button" class="at-btn gold" id="gsOk">INSERIR</button><button type="button" class="at-btn" id="gsCancela">CANCELAR</button></div>' +
+    '</div>';
+  document.body.appendChild(f);
+
+  var ini = 0, fim = 0;
+  function limpo(t){ return String(t || "").replace(/[|\[\]\n\r]/g, " ").replace(/\s+/g, " ").trim(); }
+
+  btn.addEventListener("click", function(){
+    ini = ta.selectionStart || 0; fim = ta.selectionEnd || 0;
+    var sel = ta.value.slice(ini, fim).trim();
+    $("gsTrecho").textContent = sel
+      ? "Trecho selecionado: “" + (sel.length > 120 ? sel.slice(0, 120) + "…" : sel) + "”"
+      : "Nenhum trecho selecionado: a gravura será ligada ao parágrafo onde está o cursor.";
+    $("gsMsg").textContent = "";
+    f.classList.add("on");
+    $("gsArq").focus();
+  });
+  $("gsCancela").addEventListener("click", function(){ f.classList.remove("on"); });
+  f.addEventListener("click", function(ev){ if(ev.target === f) f.classList.remove("on"); });
+
+  $("gsOk").addEventListener("click", function(){
+    var arq = limpo(("gsArq").value),leg=limpo(("gsLeg").value), pos = $("gsPos").value;
+    if(!arq){ $("gsMsg").textContent = "Escreva o nome do arquivo da gravura."; return; }
+    var t = ta.value;
+    var ls = ini > 0 ? t.lastIndexOf("\n", ini - 1) + 1 : 0;
+    var le = t.indexOf("\n", fim); if(le < 0) le = t.length;
+    var marca = "[GRAVURA: " + arq + " | " + leg + " | " + pos + "]";
+    var novo, cursor;
+    if(pos === "abaixo"){
+      novo = t.slice(0, le) + "\n" + marca + t.slice(le);
+      cursor = le + 1;
+    } else {
+      novo = t.slice(0, ls) + marca + "\n" + t.slice(ls);
+      cursor = ls;
+    }
+    ta.value = novo;
+    ta.dispatchEvent(new Event("input", {bubbles:true}));
+    f.classList.remove("on");
+    ta.focus();
+    ta.setSelectionRange(cursor, cursor + marca.length);
+  });
+})();
+</script>
+<!-- ===== FIM: GRAVURA NA SELEÇÃO ===== -->
 <!-- GRAVURAS: botões visuais (sem funcionamento ainda) -->
 <style>
 #ecPainel .gv-secao{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px dashed var(--brass,#a8832f);border-radius:8px;background:var(--brass-wash,#f3e9cc)}
 #ecPainel .gv-topo{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #ecPainel .gv-topo b{font:700 12px "Segoe UI",Arial,sans-serif;color:var(--ink-soft,#6b5f48);letter-spacing:.04em}
-#ecPainel .gv-lista{display:none;gap:8px;flex-wrap:wrap}
-#ecPainel .gv-secao.aberto .gv-lista{display:flex}
 #ecPainel > label:last-child{margin-top:auto}
 </style>
 <script>
@@ -566,17 +645,7 @@ if($("ecTemVideo").value === "sim"){
     s.className = 'gv-secao';
     s.innerHTML =
       '<div class="gv-topo"><b>GRAVURAS DO ESTUDO</b>' +
-        '<button type="button" class="at-btn gold gv-ativar">ATIVAÇÃO DE GRAVURAS</button></div>' +
-      '<div class="gv-lista">' +
-        '<button type="button" class="at-btn">INSERIR GRAVURA</button>' +
-        '<button type="button" class="at-btn">EDITAR GRAVURA</button>' +
-        '<button type="button" class="at-btn">VISUALIZAR</button>' +
-        '<button type="button" class="at-btn">REMOVER GRAVURA</button>' +
-      '</div>';
-
-    s.querySelector('.gv-ativar').addEventListener('click', function () {
-      s.classList.toggle('aberto');
-    });
+        '<button type="button" class="at-btn gold">GERANDO PROMPT DE GRAVURA</button></div>';
 
     linha.insertAdjacentElement('beforebegin', s);
     return true;
@@ -587,6 +656,5 @@ if($("ecTemVideo").value === "sim"){
   }
 })();
 </script>
-
 
 
