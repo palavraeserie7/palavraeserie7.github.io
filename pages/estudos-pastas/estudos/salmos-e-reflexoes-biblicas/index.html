@@ -107,15 +107,6 @@ body{background-image:radial-gradient(ellipse 60% 40% at 50% 0%,rgba(212,161,50,
 .pagina-texto h2{margin-top:0}
 .pagina:nth-of-type(even) figure{order:2}
 @media(max-width:680px){.pagina{grid-template-columns:1fr}.pagina:nth-of-type(even) figure{order:0}}
-/* ===== GRAVURAS NO TEXTO ===== */
-.grav{margin:20px 0}
-.grav img{width:100%;height:auto;display:block;border:1px solid var(--line)}
-.grav figcaption{font-family:var(--ui);font-size:.8rem;color:var(--muted);margin-top:8px;text-align:center;font-style:italic}
-.grav.meio{max-width:640px;margin:24px auto}
-.grav.esq{float:left;width:38%;margin:6px 24px 14px 0}
-.grav.dir{float:right;width:38%;margin:6px 0 14px 24px}
-h2,.s3,.cta,.outros{clear:both}
-@media(max-width:680px){.grav.esq,.grav.dir{float:none;width:100%;margin:20px 0}}
 </style>
 </head>
 <body>
@@ -243,14 +234,7 @@ const CAT = CATEGORIAS.find(c => c.id === MINHA);
 document.getElementById("cats").innerHTML = CATEGORIAS.map(c =>
   `<a href="../c.pasta/"{c.id === MINHA ? ' class="on"' : ''}>${esc(c.nome)}</a>`).join("");
 
-const GRAVMARCA = /^\[GRAVURA:\s*([^|\]]+?)\s*(?:\|\s*([^|\]]*?))?\s*(?:\|\s*([^|\]]*?))?\s*\]$/i;
-function figuraHtml(arq, leg, pos){
-  arq = String(arq || "").trim(); leg = String(leg || "").trim(); pos = String(pos || "").trim().toLowerCase();
-  const src = (/^(https?:)?\/\//.test(arq) || arq.charAt(0) === "/") ? arq : "../imagens/" + arq;
-  const cls = pos === "esquerda" ? "esq" : pos === "direita" ? "dir" : "meio";
-  return `<figure class="grav ${cls}"><img src="${esc(src)}" alt="${esc(leg || "Gravura")}" loading="lazy">${leg ? `<figcaption>${esc(leg)}</figcaption>` : ""}</figure>`;
-}
-  const SUBT = /^(\d+(\.\d+)+\.?\s|Conclusão do capítulo|Umapalavradodiscipulador|Os dois caminhos de Salmos 1|Ocaminhodojusto|O caminho dos ímpios$)/;
+const SUBT = /^(\d+(\.\d+)+\.?\s|Conclusão do capítulo|Umapalavradodiscipulador|Os dois caminhos de Salmos 1|Ocaminhodojusto|O caminho dos ímpios$)/;
 function blocos(t){
   const linhas = String(t || "").split("\n").map(x => x.trim());
   let out = "", par = [], lis = [], tab = [], atual = null;
@@ -262,8 +246,6 @@ function blocos(t){
   };
   linhas.forEach(l => {
     if (!l || l === "Copiar minhas reflexões") return fecha();
-    const gm = GRAVMARCA.exec(l);
-    if (gm) { fecha(); out += figuraHtml(gm[1], gm[2], gm[3]); return; }
     const tipo = SUBT.test(l) ? "h" : /^[•\-]\s/.test(l) ? "li" : l.includes("\t") ? "tab" : "p";
     if (tipo === "h") { fecha(); out += `<h3 class="s3">${esc(l)}</h3>`; return; }
     if (tipo !== atual) fecha();
@@ -276,8 +258,8 @@ function blocos(t){
   return out;
 }
 const secao = s => s.imagem
-  ? `<section class="pagina"><figure><img src="${esc(s.imagem)}" alt="${esc(s.legenda || s.titulo)}" loading="lazy">${s.legenda ? `<figcaption>${esc(s.legenda)}</figcaption>` : ""}</figure><div class="pagina-texto"><h2>${esc(s.titulo)}</h2>${blocos(s.texto)}</div></section>`
-  : `<h2>${esc(s.titulo)}</h2>${blocos(s.texto)}`;
+  ? `<section class="pagina"><figure><img src="esc(s.imagem)"alt="{esc(s.legenda || s.titulo)}" loading="lazy">${s.legenda ? `<figcaption>${esc(s.legenda)}</figcaption>` : ""}</figure><div class="pagina-texto"><h2>esc(s.titulo)</h2>{blocos(s.texto)}</div></section>`
+  : `<h2>esc(s.titulo)</h2>{blocos(s.texto)}`;
 
 function categoria(){
   document.title = CAT.nome + " · Palavra e Série";
@@ -311,7 +293,7 @@ function estudo(e){
     <h1>${esc(e.titulo)}</h1>
       ${e.video ? `<div class="ouvir">
       <p>${(e.mensagem || c.msg || "Se você acabou de ouvir {c}, este é o estudo. O áudio está no canal.").replace("{c}", "<b>" + esc(e.conteudo || e.texto) + "</b>")}</p>
-      <a class="btn gold" href="${linkCanal}" target="_blank" rel="noopener">${esc(c.botao || "Ouvir no canal")}</a>
+      <a class="btn gold" href="linkCanal"target="blank"rel="noopener">{esc(c.botao || "Ouvir no canal")}</a>
         </div>` : ""}
     ${e.video ? `<div class="player"><iframe src="https://www.youtube.com/embed/${esc(e.video)}" title="${esc(e.titulo)}" loading="lazy" allowfullscreen></iframe></div>` : ""}
     ${e.abertura ? blocos(e.abertura) : ""}
@@ -324,7 +306,7 @@ function estudo(e){
       <a class="btn sec" href="${CANAL}?sub_confirmation=1" target="_blank" rel="noopener">Inscrever-se</a>
     </div>
     <div class="outros">
-      ${outros.length ? `<h2>Mais em ${esc(c.nome)}</h2>` + outros.map(o => `<p><a href="#${esc(o.id)}">${esc(o.titulo)}</a></p>`).join("") : ""}
+      ${outros.length ? `<h2>Mais em esc(c.nome)</h2>`+outros.map(o=>`<p><ahref="#{esc(o.id)}">${esc(o.titulo)}</a></p>`).join("") : ""}
       <p><a href="./">Ver todos em ${esc(c.nome)}</a></p>
     </div>`;
   window.scrollTo(0, 0);
