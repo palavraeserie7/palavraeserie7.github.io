@@ -1,77 +1,4 @@
 <!-- ===== INÍCIO: ATELIÊ — ENVIAR PARA A CATEGORIA (11 PLAYLISTS) ===== -->
-
-<!-- TABELA DE GRAVURAS (fonte única das regras; também usada pelo bloco GRAVURA NA SELEÇÃO) -->
-<script>
-window.PS_GRAVURAS = (function(){
-  /* [id, nome, posições permitidas no Modo Parágrafo,
-      Modo Parágrafo (gsFundo):  [posição, px, proporção, cm, formato, KB máx., regra CSS],
-      Modo Página Inteira (gsPagina): [posição, px, proporção, cm, formato, KB máx., regra CSS]] */
-  var T = [
-    [1,'Padrão (Imagem / Foto)',['acima'],
-      ['Acima','1800×1012 ou 1800×1200','16:9 / 3:2','15,2×8,5 ou 15,2×10,1','JPG',350,'largura 100% da coluna; altura auto'],
-      ['Topo (Abertura)','2125×1195','16:9','18×10,1','JPG',500,'largura 100%; abaixo do título']],
-    [2,'Ilustração (Cena / Passagem)',['acima'],
-      ['Acima','1800×1012 ou 1800×1200','16:9 / 3:2','15,2×8,5 ou 15,2×10,1','JPG',350,'largura 100% da coluna; altura auto'],
-      ['Topo (Abertura)','2125×1195','16:9','18×10,1','JPG',500,'largura 100%; abaixo do título']],
-    [3,'Quadrinhos (Tirinhas)',['acima'],
-      ['Acima','1800×1012','16:9','15,2×8,5','PNG',450,'largura 100% da coluna; altura auto'],
-      ['Final (Síntese)','2125×1594 ou 1800×2400','4:3 / 3:4','18×13,5 ou 15,2×20,3','PNG',700,'largura 100%; evitar quebra A4']],
-    [4,'Mascote',['esquerda','direita'],
-      ['Esq. ou Dir.','700×933','3:4','5,9×7,9','PNG',250,'largura 32% da coluna; flutuante'],
-      ['Coluna lateral','750×1125','2:3','6,3×9,5','PNG',300,'grid 2 colunas (30% img / 70% texto)']],
-    [5,'Esquema / Diagrama',['abaixo'],
-      ['Abaixo','1800×1012 ou 1800×1200','16:9 / 3:2','15,2×8,5 ou 15,2×10,1','SVG ou PNG',300,'largura 100% da coluna; altura auto'],
-      ['Centro (Eixo)','1800×1350','4:3','15,2×11,4','SVG ou PNG',450,'largura 82%; centralizada']],
-    [6,'Fluxograma',['abaixo'],
-      ['Abaixo','1800×1012 ou 1800×1200','16:9 / 3:2','15,2×8,5 ou 15,2×10,1','SVG ou PNG',300,'largura 100% da coluna; altura auto'],
-      ['Final (Síntese)','2125×1594','4:3','18×13,5','SVG ou PNG',450,'largura 100%; evitar quebra A4']],
-    [7,'Linha do tempo',['abaixo'],
-      ['Abaixo','1800×1012','16:9','15,2×8,5','SVG ou PNG',300,'largura 100% da coluna; altura auto'],
-      ['Final (Síntese)','2125×1195','16:9','18×10,1','SVG ou PNG',450,'largura 100%; evitar quebra A4']],
-    [8,'Mapa mental',['abaixo'],
-      ['Abaixo','1800×1200','3:2','15,2×10,1','PNG',450,'largura 100% da coluna; altura auto'],
-      ['Final (Síntese)','2125×1594','4:3','18×13,5','PNG',650,'largura 100%; evitar quebra A4']],
-    [9,'Mapa bíblico',['abaixo'],
-      ['Abaixo','1800×1200','3:2','15,2×10,1','PNG',500,'largura 100% da coluna; altura auto'],
-      ['Centro (Eixo)','1800×1350','4:3','15,2×11,4','PNG',650,'largura 85%; centralizada']],
-    [10,'Árvore genealógica',['abaixo'],
-      ['Abaixo','1800×1200','3:2','15,2×10,1','SVG ou PNG',350,'largura 100% da coluna; altura auto'],
-      ['Lateral ou Final','1800×2400','3:4','15,2×20,3','SVG ou PNG',500,'largura 100% no final (ou 35% lateral)']],
-    [11,'Quadro comparativo',['abaixo'],
-      ['Abaixo','1800×1012 ou 1800×1200','16:9 / 3:2','15,2×8,5 ou 15,2×10,1','SVG ou PNG',300,'largura 100% da coluna; altura auto'],
-      ['Final (Síntese)','2125×1594','4:3','18×13,5','SVG ou PNG',450,'largura 100%; evitar quebra A4']],
-    [12,'Box de contexto / Glossário',['esquerda'],
-      ['Esquerda','700×933','3:4','5,9×7,9','PNG',250,'largura 32% da coluna; flutuante'],
-      ['Coluna lateral','750×1125','2:3','6,3×9,5','PNG',300,'grid 2 colunas (35% img / 65% texto)']],
-    [13,'Charge',['acima','abaixo'],
-      ['Acima ou Abaixo','1800×1200','3:2','15,2×10,1','PNG',400,'largura 100% da coluna; altura auto'],
-      ['Topo ou Final','2125×1416','3:2','18×12','PNG',550,'largura 100%; evitar quebra A4']],
-    [14,'Infográfico',['abaixo','acima'],
-      ['Abaixo ou Acima','1800×1200','3:2','15,2×10,1','PNG',500,'largura 100% da coluna; altura auto'],
-      ['Final (ou Folha Exclusiva)','1800×2400 (ou 2125×2833)','3:4','15,2×20,3 (ou 18×24)','PNG',850,'largura 100%; ocupa 1 folha A4 inteira']],
-    [15,'Nuvem de palavras',['abaixo','acima','esquerda','direita'],
-      ['Abaixo, Acima ou Esq./Dir.','1800×1012 (ou 700×933 lateral)','16:9 (ou 3:4)','15,2×8,5 (ou 5,9×7,9)','PNG ou SVG',350,'largura 100% da coluna; altura auto (lateral: 32%, flutuante)'],
-      ['Centro (Eixo)','1800×1350','4:3','15,2×11,4','PNG ou SVG',450,'largura 80%; centralizada']]
-  ];
-  var tipos = T.map(function(r){ return {id:r[0], nome:r[1], perm:r[2], p:r[3], pg:r[4]}; });
-  function achar(id){ for(var i = 0; i < tipos.length; i++){ if(tipos[i].id === Number(id)) return tipos[i]; } return tipos[0]; }
-  function det(a){ return a[1] + ' px (300 DPI) · ' + a[2] + ' · ' + a[3] + ' cm · ' + a[4] + ' até ' + a[5] + ' KB'; }
-  return {
-    tipos: tipos,
-    achar: achar,
-    /* Modo Parágrafo (gsFundo) */
-    linhaParagrafo: function(id){ var t = achar(id); return 'Posição: ' + t.p[0] + ' · ' + det(t.p) + '\nCSS: ' + t.p[6]; },
-    /* Resumo dos dois modos + regra da página sem texto */
-    resumo: function(id){
-      var t = achar(id);
-      return 'Parágrafo (gsFundo) — ' + t.p[0] + ' · ' + det(t.p) + ' · CSS: ' + t.p[6] + '\n' +
-             'Página inteira (gsPagina) — ' + t.pg[0] + ' · ' + det(t.pg) + ' · CSS: ' + t.pg[6] + '\n' +
-             'Página só com a gravura (sem texto) — 2125×2833 px · 3:4 · 18×24 cm · folha A4 inteira, com quebra de página antes e depois';
-    }
-  };
-})();
-</script>
-
 <style>
 #ecPainel{display:none;margin:14px 0 6px;border:1px solid var(--paper-line);border-radius:8px;background:var(--paper-card);color:var(--ink);padding:18px;flex-direction:column;gap:12px}
 #ecPainel.on{display:flex}
@@ -84,14 +11,12 @@ window.PS_GRAVURAS = (function(){
 #ecPainel .ec-msg{margin:0;font:600 13.5px/1.5 "Segoe UI",Arial,sans-serif;color:var(--brass-deep);overflow-wrap:anywhere}
 #ecPainel .ec-msg.erro{color:#a14747}
 #ecPainel .ec-nota{margin:0;font:13px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink-soft)}
-#ecPainel .ec-regra{margin:0;padding:10px 12px;border-left:3px solid var(--brass,#a8832f);background:var(--brass-wash,#f3e9cc);font:12.5px/1.55 "Segoe UI",Arial,sans-serif;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere}
 </style>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var ta = $("atTexto"), ti = $("atTitulo"), modo = document.querySelector(".at-modo"), pai = $("ateliPainel");
-  var PS = window.PS_GRAVURAS;
-  if(!ta || !ti || !modo || !pai || !PS || $("ecPainel")) return;
+  if(!ta || !ti || !modo || !pai || $("ecPainel")) return;
 
   var BASE = "https://palavraeserie7.github.io/pages/estudos-pastas/estudos/";
   /* [id interno da página, pasta, nome igual ao da ficha de publicação] */
@@ -127,11 +52,10 @@ window.PS_GRAVURAS = (function(){
         '<option value="cap">Por capítulos (CAPÍTULO, CONCLUSÃO, REFERÊNCIAS, PARTE)</option>' +
         '<option value="corrido">Texto corrido (oração, Salmo, mensagem curta)</option>' +
       '</select></label>' +
-      '<label>Este estudo tem vídeo?<select id="ecTemVideo"><option value="nao">Não, só o texto por enquanto</option><option value="sim">Sim, já tenho o vídeo</option></select></label>' +
-      '<label>ID / Tipo<select id="ecLayout">' + PS.tipos.map(function(t){ return '<option value="' + t.id + '">' + t.id + '. ' + t.nome + '</option>'; }).join("") + '</select></label>' +
-      '<label id="ecVideoBox" style="display:none">Link do vídeo no YouTube (obrigatório)<input id="ecVideo" type="text" placeholder="https://youtu.be/..."></label>' +
+     '<label>Este estudo tem vídeo?<select id="ecTemVideo"><option value="nao">Não, só o texto por enquanto</option><option value="sim">Sim, já tenho o vídeo</option></select></label>' +
+'<label>ID / Tipo<select id="ecLayout"><option value="1">1. Padrão (Imagem / Foto)</option><option value="2">2. Ilustração (Cena / Passagem)</option><option value="3">3. Quadrinhos (Tirinhas)</option><option value="4">4. Charge</option><option value="5">5. Mascote</option><option value="6">6. Esquema / Diagrama</option><option value="7">7. Fluxograma</option><option value="8">8. Linha do tempo</option><option value="9">9. Mapa mental</option><option value="10">10. Infográfico</option><option value="11">11. Nuvem de palavras</option><option value="12">12. Mapa bíblico</option><option value="13">13. Árvore genealógica</option><option value="14">14. Quadro comparativo</option><option value="15">15. Box de contexto / Glossário</option></select></label>' +
+'<label id="ecVideoBox" style="display:none">Link do vídeo no YouTube (obrigatório)<input id="ecVideo" type="text" placeholder="https://youtu.be/..."></label>' +
     '</div>' +
-    '<p class="ec-regra" id="ecRegra"></p>' +
     '<label>Resumo (uma frase, aparece no cartão)<input id="ecResumo" type="text"></label>' +
 
     '<div class="ec-linha"><button type="button" class="at-btn gold" id="ecCopiar">COPIAR CÓDIGO</button><button type="button" class="at-btn" id="ecGerar">SÓ GERAR</button><button type="button" class="at-btn" id="ecFechar">FECHAR</button></div>' +
@@ -139,14 +63,10 @@ window.PS_GRAVURAS = (function(){
     '<label>Código gerado<textarea id="ecSaida" readonly></textarea></label>';
   pai.appendChild(p);
 
-  function atualizarRegra(){ $("ecRegra").textContent = PS.resumo($("ecLayout").value); }
-  $("ecLayout").addEventListener("change", atualizarRegra);
-  atualizarRegra();
-
   function msg(t, erro){ var m = $("ecMsg"); m.textContent = t || ""; m.className = "ec-msg" + (erro ? " erro" : ""); }
   function slug(s){
     return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
-      .replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60).replace(/-+$/,"");
+      .replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+/g,"").slice(0,60).replace(/-+/,"");
   }
   function crase(t){ return "`" + String(t).replace(/\\/g,"\\\\").replace(/`/g,"\\`").replace(/\$\{/g,"\\${") + "`"; }
   function videoId(v){
@@ -161,6 +81,9 @@ window.PS_GRAVURAS = (function(){
     l = l.trim();
     return l.length >= 6 && l.length <= 120 && /[A-ZÀ-Ý]{3}/.test(l) && l === l.toUpperCase() && !/[a-zà-ý]/.test(l);
   }
+  function secaoCodigo(s){
+  return '    { titulo: ' + crase(s.titulo) + ', texto: ' + crase(s.texto.trim()) + ' }';
+}
   function dividirCom(texto, teste){
     var abertura = [], secoes = [], atual = null;
     texto.replace(/\r/g,"").split("\n").forEach(function(l){
@@ -171,24 +94,21 @@ window.PS_GRAVURAS = (function(){
     return {abertura: abertura.join("\n").trim(),
       secoes: secoes.map(function(s){ return {titulo:s.titulo, texto:s.corpo.join("\n").trim()}; })};
   }
-
-  /* [GRAVURA: arquivo | legenda | posição | tipo]  (legenda, posição e tipo são opcionais) */
-  var GRAV = /^\[GRAVURA:\s*([^\]|]+?)\s*(?:\|\s*([^\]|]*?)\s*)?(?:\|\s*([^\]|]*?)\s*)?(?:\|\s*([^\]|]*?)\s*)?\]\s*$/i;
-  /* Os marcadores ficam no texto (a página da categoria os desenha junto ao parágrafo).
-     Aqui só completamos o que faltar: tipo = o ID / Tipo do painel; posição = a primeira que a tabela permite. */
-  function normalizarGravuras(texto){
-    return texto.replace(/\r/g,"").split("\n").map(function(l){
-      var m = GRAV.exec(l.trim()); if(!m) return l;
-      var t = PS.achar(Number(m[4]) || Number($("ecLayout").value) || 1);
-      var pos = (m[3] || "").trim().toLowerCase();
-      if(t.perm.indexOf(pos) < 0) pos = t.perm[0];
-      return "[GRAVURA: " + m[1].trim() + " | " + (m[2] || "").trim() + " | " + pos + " | " + t.id + "]";
-    }).join("\n");
-  }
+      var GRAV = /^\[GRAVURA:\s*([^\]|]+?)\s*(?:\|\s*([^\]]*?))?\s*\]\s*$/i;
+    function secaoCodigo(s){
+      var img = "", leg = "", resto = [];
+      s.texto.split("\n").forEach(function(l){
+        var m = GRAV.exec(l.trim());
+        if(m && !img){ img = m[1]; leg = (m[2] || "").trim(); } else resto.push(l);
+      });
+      return '    { titulo: ' + crase(s.titulo) +
+(img ? ', imagem: ' + JSON.stringify(BASE + "imagens/" + img) + (leg ? ', legenda: ' + JSON.stringify(leg) : '') + ($("ecLayout").value ? ', layout: ' + $("ecLayout").value : '') : '') +
+        ', texto: ' + crase(resto.join("\n").trim()) + ' }';
+    }
   function secaoCodigo(s){
-    return '    { titulo: ' + crase(s.titulo) + ', texto: ' + crase(s.texto.trim()) + ' }';
-  }
-  function dividir(texto, modoSel){
+  return '    { titulo: ' + crase(s.titulo) + ', texto: ' + crase(s.texto.trim()) + ' }';
+}
+ function dividir(texto, modoSel){
     if(modoSel === "corrido") return {abertura: texto.trim(), secoes: [], como: "texto corrido"};
     var d = dividirCom(texto, function(l){ return CAP.test(l.trim()); });
     if(d.secoes.length || modoSel === "cap") { d.como = "capítulos"; return d; }
@@ -204,12 +124,12 @@ window.PS_GRAVURAS = (function(){
     if(!estudo){ msg("O editor está vazio. Volte ao modo TEXTO LIVRE e escreva o conteúdo.", true); return null; }
     if(!titulo){ msg("Escreva o título.", true); return null; }
     if(!pass){ msg("Escreva a passagem (ex.: Salmo 91 ou 1 João 3:9).", true); return null; }
-    var vid = "";
-    if($("ecTemVideo").value === "sim"){
-      vid = videoId($("ecVideo").value);
-      if(!vid){ msg("Você marcou que tem vídeo. Cole o link completo do YouTube (ex.: https://youtu.be/43x1An7TpTw).", true); return null; }
-    }
-    var id = slug(titulo), d = dividir(normalizarGravuras(estudo), $("ecModo").value);
+   var vid = "";
+if($("ecTemVideo").value === "sim"){
+  vid = videoId($("ecVideo").value);
+  if(!vid){ msg("Você marcou que tem vídeo. Cole o link completo do YouTube (ex.: https://youtu.be/43x1An7TpTw).", true); return null; }
+}
+    var id = slug(titulo), d = dividir(estudo, $("ecModo").value);
     var cod = ' {\n' +
       '  id: ' + JSON.stringify(id) + ',\n' +
       '  categoria: ' + JSON.stringify(cat[0]) + ',\n' +
@@ -220,7 +140,7 @@ window.PS_GRAVURAS = (function(){
       '  video: ' + crase(vid) + ',\n' +
       '  abertura: ' + crase(d.abertura) + ',\n' +
       '  secoes: [\n' +
-      d.secoes.map(secaoCodigo).join(",\n") + (d.secoes.length ? '\n' : '') +
+    d.secoes.map(secaoCodigo).join(",\n") + (d.secoes.length ? '\n' : '') +
       '  ]\n' +
       ' },\n';
     $("ecSaida").value = cod;
@@ -240,10 +160,10 @@ window.PS_GRAVURAS = (function(){
       p.scrollIntoView({behavior:"smooth", block:"nearest"});
     }
   });
-  $("ecTemVideo").addEventListener("change", function(){
-    $("ecVideoBox").style.display = this.value === "sim" ? "flex" : "none";
-    if(this.value !== "sim") $("ecVideo").value = "";
-  });
+ $("ecTemVideo").addEventListener("change", function(){
+  $("ecVideoBox").style.display = this.value === "sim" ? "flex" : "none";
+  if(this.value !== "sim") $("ecVideo").value = "";
+});
   $("ecFechar").addEventListener("click", function(){ p.classList.remove("on"); });
   $("ecGerar").addEventListener("click", gerar);
   $("ecCopiar").addEventListener("click", function(){
@@ -257,7 +177,6 @@ window.PS_GRAVURAS = (function(){
 })();
 </script>
 <!-- ===== FIM: ATELIÊ — ENVIAR PARA A CATEGORIA (11 PLAYLISTS) ===== -->
-
 
 <!-- ===== INÍCIO: BIBLIOTECA DE IDEIAS ===== -->
 <style>
@@ -737,5 +656,4 @@ window.PS_GRAVURAS = (function(){
   }
 })();
 </script>
-
 
