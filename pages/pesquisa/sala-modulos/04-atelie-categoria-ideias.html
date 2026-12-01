@@ -12,6 +12,10 @@
 #ecPainel .ec-msg.erro{color:#a14747}
 #ecPainel .ec-nota{margin:0;font:13px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink-soft)}
 </style>
+
+<!-- Especificações das gravuras (proporção, px, formato, peso, posição...) -->
+<script src="/pages/estudos-pastas/estudos/tipos-gravura.js"></script>
+
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
@@ -34,6 +38,9 @@
     ["profecias","profecias-biblicas-e-seu-cumprimento","Profecias Bíblicas e Seu Cumprimento"]
   ];
 
+  /* medidas reais das imagens e avisos da última geração */
+  var medidas = {}, avisos = [];
+
   var btn = document.createElement("button");
   btn.type = "button"; btn.id = "ecBtn"; btn.className = "at-btn"; btn.textContent = "ENVIAR PARA A CATEGORIA";
   modo.appendChild(btn);
@@ -52,12 +59,11 @@
         '<option value="cap">Por capítulos (CAPÍTULO, CONCLUSÃO, REFERÊNCIAS, PARTE)</option>' +
         '<option value="corrido">Texto corrido (oração, Salmo, mensagem curta)</option>' +
       '</select></label>' +
-     '<label>Este estudo tem vídeo?<select id="ecTemVideo"><option value="nao">Não, só o texto por enquanto</option><option value="sim">Sim, já tenho o vídeo</option></select></label>' +
-'<label>tipo<select id="ecLayout"><option value="">Padrão (imagem )</option><option value="1">1. Ilustração</option><option value="2">2. Quadrinhos</option><option value="3">3. Charge</option><option value="4">4. Mascote</option><option value="5">5. Esquema</option><option value="6">6. Fluxograma</option><option value="7">7. Linha do tempo</option><option value="8">8. Mapa mental</option><option value="9">9. Infográfico</option><option value="10">10. Mapa / Nuvem de palavras</option><option value="11">11. Mapa bíblico</option></select></label>' +
-'<label id="ecVideoBox" style="display:none">Link do vídeo no YouTube (obrigatório)<input id="ecVideo" type="text" placeholder="https://youtu.be/..."></label>' +
+      '<label>Este estudo tem vídeo?<select id="ecTemVideo"><option value="nao">Não, só o texto por enquanto</option><option value="sim">Sim, já tenho o vídeo</option></select></label>' +
+      '<label>tipo<select id="ecLayout"><option value="">Padrão (imagem )</option><option value="1">1. Ilustração</option><option value="2">2. Quadrinhos</option><option value="3">3. Charge</option><option value="4">4. Mascote</option><option value="5">5. Esquema</option><option value="6">6. Fluxograma</option><option value="7">7. Linha do tempo</option><option value="8">8. Mapa mental</option><option value="9">9. Infográfico</option><option value="10">10. Nuvem de palavras</option><option value="11">11. Mapa bíblico</option></select></label>' +
+      '<label id="ecVideoBox" style="display:none">Link do vídeo no YouTube (obrigatório)<input id="ecVideo" type="text" placeholder="https://youtu.be/..."></label>' +
     '</div>' +
     '<label>Resumo (uma frase, aparece no cartão)<input id="ecResumo" type="text"></label>' +
-
     '<div class="ec-linha"><button type="button" class="at-btn gold" id="ecCopiar">COPIAR CÓDIGO</button><button type="button" class="at-btn" id="ecGerar">SÓ GERAR</button><button type="button" class="at-btn" id="ecFechar">FECHAR</button></div>' +
     '<p class="ec-msg" id="ecMsg" role="status"></p>' +
     '<label>Código gerado<textarea id="ecSaida" readonly></textarea></label>';
@@ -66,7 +72,7 @@
   function msg(t, erro){ var m = $("ecMsg"); m.textContent = t || ""; m.className = "ec-msg" + (erro ? " erro" : ""); }
   function slug(s){
     return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
-      .replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+/g,"").slice(0,60).replace(/-+/,"");
+      .replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60).replace(/-+$/,"");
   }
   function crase(t){ return "`" + String(t).replace(/\\/g,"\\\\").replace(/`/g,"\\`").replace(/\$\{/g,"\\${") + "`"; }
   function videoId(v){
@@ -81,9 +87,6 @@
     l = l.trim();
     return l.length >= 6 && l.length <= 120 && /[A-ZÀ-Ý]{3}/.test(l) && l === l.toUpperCase() && !/[a-zà-ý]/.test(l);
   }
-  function secaoCodigo(s){
-  return '    { titulo: ' + crase(s.titulo) + ', texto: ' + crase(s.texto.trim()) + ' }';
-}
   function dividirCom(texto, teste){
     var abertura = [], secoes = [], atual = null;
     texto.replace(/\r/g,"").split("\n").forEach(function(l){
@@ -94,21 +97,40 @@
     return {abertura: abertura.join("\n").trim(),
       secoes: secoes.map(function(s){ return {titulo:s.titulo, texto:s.corpo.join("\n").trim()}; })};
   }
-      var GRAV = /^\[GRAVURA:\s*([^\]|]+?)\s*(?:\|\s*([^\]]*?))?\s*\]\s*$/i;
-    function secaoCodigo(s){
-      var img = "", leg = "", resto = [];
-      s.texto.split("\n").forEach(function(l){
-        var m = GRAV.exec(l.trim());
-        if(m && !img){ img = m[1]; leg = (m[2] || "").trim(); } else resto.push(l);
-      });
-      return '    { titulo: ' + crase(s.titulo) +
-(img ? ', imagem: ' + JSON.stringify(BASE + "imagens/" + img) + (leg ? ', legenda: ' + JSON.stringify(leg) : '') + ($("ecLayout").value ? ', layout: ' + $("ecLayout").value : '') : '') +
-        ', texto: ' + crase(resto.join("\n").trim()) + ' }';
-    }
+
+  /* Marca de gravura no texto:  [GRAVURA: arquivo.jpg | legenda | posição]
+     (legenda e posição são opcionais) */
+  var GRAV = /^\[GRAVURA:\s*([^\]|]+?)\s*(?:\|\s*([^\]|]*?))?\s*(?:\|\s*([^\]|]*?))?\s*\]\s*$/i;
+
+  /* Gera o código de uma seção. Se o menu "tipo" estiver escolhido, o site
+     identifica sozinho o subtipo e a posição pela medida real da imagem. */
   function secaoCodigo(s){
-  return '    { titulo: ' + crase(s.titulo) + ', texto: ' + crase(s.texto.trim()) + ' }';
-}
- function dividir(texto, modoSel){
+    var img = "", leg = "", pos = "", resto = [];
+    s.texto.split("\n").forEach(function(l){
+      var m = GRAV.exec(l.trim());
+      if(m && !img){ img = m[1]; leg = (m[2] || "").trim(); pos = (m[3] || "").trim(); } else resto.push(l);
+    });
+    var extra = "";
+    if(img){
+      var G = window.PS_GRAVURAS, num = $("ecLayout").value, tipo = G && G.porNumero[num], med = medidas[img];
+      if(tipo){
+        extra += ', layout: ' + num;
+        var sp = med ? G.identificarSpec(tipo, med.w, med.h) : null;
+        if(sp){
+          extra += ', subtipo: ' + JSON.stringify(sp.subtipo);
+          if(sp.gsFundo.length){ if(sp.gsFundo.indexOf(pos) < 0) pos = sp.gsFundo[0]; }
+          else pos = "bloco";
+          if(!sp.proporcaoOk) avisos.push(img + ": proporção " + med.w + "×" + med.h + " não é " + sp.prop + ".");
+        } else if(!med) avisos.push(img + ": não consegui abrir a imagem para medir.");
+      }
+      if(pos) extra += ', posicao: ' + JSON.stringify(pos);
+    }
+    return '    { titulo: ' + crase(s.titulo) +
+      (img ? ', imagem: ' + JSON.stringify(BASE + "imagens/" + img) + (leg ? ', legenda: ' + JSON.stringify(leg) : '') + extra : '') +
+      ', texto: ' + crase(resto.join("\n").trim()) + ' }';
+  }
+
+  function dividir(texto, modoSel){
     if(modoSel === "corrido") return {abertura: texto.trim(), secoes: [], como: "texto corrido"};
     var d = dividirCom(texto, function(l){ return CAP.test(l.trim()); });
     if(d.secoes.length || modoSel === "cap") { d.como = "capítulos"; return d; }
@@ -117,18 +139,33 @@
     return {abertura: texto.trim(), secoes: [], como: "texto corrido"};
   }
 
-  function gerar(){
+  /* Abre cada imagem marcada no texto e guarda largura e altura reais */
+  function medirTodas(texto){
+    var arqs = [];
+    texto.replace(/\r/g,"").split("\n").forEach(function(l){
+      var m = GRAV.exec(l.trim());
+      if(m && arqs.indexOf(m[1]) < 0) arqs.push(m[1]);
+    });
+    var G = window.PS_GRAVURAS;
+    if(!G || !arqs.length) return Promise.resolve();
+    return Promise.all(arqs.map(function(a){
+      return G.medirImagem(BASE + "imagens/" + a).then(function(r){ medidas[a] = r; });
+    }));
+  }
+
+  function montar(){
+    avisos = [];
     var cat = CATS[Number($("ecCat").value)];
     var titulo = $("ecTitulo").value.trim(), pass = $("ecPassagem").value.trim(),
         resumo = $("ecResumo").value.trim(), estudo = ta.value.trim();
     if(!estudo){ msg("O editor está vazio. Volte ao modo TEXTO LIVRE e escreva o conteúdo.", true); return null; }
     if(!titulo){ msg("Escreva o título.", true); return null; }
     if(!pass){ msg("Escreva a passagem (ex.: Salmo 91 ou 1 João 3:9).", true); return null; }
-   var vid = "";
-if($("ecTemVideo").value === "sim"){
-  vid = videoId($("ecVideo").value);
-  if(!vid){ msg("Você marcou que tem vídeo. Cole o link completo do YouTube (ex.: https://youtu.be/43x1An7TpTw).", true); return null; }
-}
+    var vid = "";
+    if($("ecTemVideo").value === "sim"){
+      vid = videoId($("ecVideo").value);
+      if(!vid){ msg("Você marcou que tem vídeo. Cole o link completo do YouTube (ex.: https://youtu.be/43x1An7TpTw).", true); return null; }
+    }
     var id = slug(titulo), d = dividir(estudo, $("ecModo").value);
     var cod = ' {\n' +
       '  id: ' + JSON.stringify(id) + ',\n' +
@@ -140,13 +177,17 @@ if($("ecTemVideo").value === "sim"){
       '  video: ' + crase(vid) + ',\n' +
       '  abertura: ' + crase(d.abertura) + ',\n' +
       '  secoes: [\n' +
-    d.secoes.map(secaoCodigo).join(",\n") + (d.secoes.length ? '\n' : '') +
+      d.secoes.map(secaoCodigo).join(",\n") + (d.secoes.length ? '\n' : '') +
       '  ]\n' +
       ' },\n';
     $("ecSaida").value = cod;
-    msg("Separação: " + d.como + " (" + d.secoes.length + " seção(ões)). Cole em " + cat[1] + "/index.html, dentro de const ESTUDOS, antes do ];. Endereço: " + BASE + cat[1] + "/#" + id);
+    msg("Separação: " + d.como + " (" + d.secoes.length + " seção(ões)). Cole em " + cat[1] + "/index.html, dentro de const ESTUDOS, antes do ];. Endereço: " + BASE + cat[1] + "/#" + id +
+        (avisos.length ? " ATENÇÃO: " + avisos.join(" ") : ""), avisos.length > 0);
     return cod;
   }
+
+  /* mede as imagens e depois monta o código */
+  function gerar(){ return medirTodas(ta.value).then(function(){ return montar(); }); }
 
   btn.addEventListener("click", function(){
     var abrir = !p.classList.contains("on");
@@ -160,23 +201,26 @@ if($("ecTemVideo").value === "sim"){
       p.scrollIntoView({behavior:"smooth", block:"nearest"});
     }
   });
- $("ecTemVideo").addEventListener("change", function(){
-  $("ecVideoBox").style.display = this.value === "sim" ? "flex" : "none";
-  if(this.value !== "sim") $("ecVideo").value = "";
-});
+  $("ecTemVideo").addEventListener("change", function(){
+    $("ecVideoBox").style.display = this.value === "sim" ? "flex" : "none";
+    if(this.value !== "sim") $("ecVideo").value = "";
+  });
   $("ecFechar").addEventListener("click", function(){ p.classList.remove("on"); });
-  $("ecGerar").addEventListener("click", gerar);
+  $("ecGerar").addEventListener("click", function(){ gerar(); });
   $("ecCopiar").addEventListener("click", function(){
-    var c = gerar(); if(!c) return;
-    var aviso = $("ecMsg").textContent;
-    if(navigator.clipboard && navigator.clipboard.writeText)
-      navigator.clipboard.writeText(c).then(function(){ msg("Código copiado. " + aviso); },
-        function(){ msg("Não consegui copiar. Selecione o código abaixo e use Ctrl+C.", true); });
-    else msg("Selecione o código abaixo e use Ctrl+C.", true);
+    gerar().then(function(c){
+      if(!c) return;
+      var aviso = $("ecMsg").textContent;
+      if(navigator.clipboard && navigator.clipboard.writeText)
+        navigator.clipboard.writeText(c).then(function(){ msg("Código copiado. " + aviso); },
+          function(){ msg("Não consegui copiar. Selecione o código abaixo e use Ctrl+C.", true); });
+      else msg("Selecione o código abaixo e use Ctrl+C.", true);
+    });
   });
 })();
 </script>
 <!-- ===== FIM: ATELIÊ — ENVIAR PARA A CATEGORIA (11 PLAYLISTS) ===== -->
+
 
 <!-- ===== INÍCIO: BIBLIOTECA DE IDEIAS ===== -->
 <style>
@@ -602,7 +646,7 @@ if($("ecTemVideo").value === "sim"){
   f.addEventListener("click", function(ev){ if(ev.target === f) f.classList.remove("on"); });
 
   $("gsOk").addEventListener("click", function(){
-    var arq = limpo(("gsArq").value),leg=limpo(("gsLeg").value), pos = $("gsPos").value;
+var arq = limpo($("gsArq").value), leg = limpo($("gsLeg").value), pos = $("gsPos").value;
     if(!arq){ $("gsMsg").textContent = "Escreva o nome do arquivo da gravura."; return; }
     var t = ta.value;
     var ls = ini > 0 ? t.lastIndexOf("\n", ini - 1) + 1 : 0;
