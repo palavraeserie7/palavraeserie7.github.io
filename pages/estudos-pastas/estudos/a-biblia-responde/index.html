@@ -101,6 +101,18 @@ body{background-image:radial-gradient(ellipse 60% 40% at 50% 0%,rgba(212,161,50,
 .conhecimento h3{color:var(--gold);margin:24px 0 8px}
 .conhecimento .destaque{border-left:3px solid var(--gold);padding:12px 18px;margin:20px 0;background:rgba(216,170,69,.06);font-style:italic}
 @media(max-width:680px){.capa-categoria{grid-template-columns:1fr;gap:0}.capa-categoria img{height:240px;min-height:0}.capa-texto{padding:22px}.capa-texto h1{font-size:2.2rem}.conhecimento{padding:20px}}
+/* ===== GRAVURAS NA LEITURA ===== */
+.sec{display:flow-root}
+.gv{margin:0 0 18px}
+.gv img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+.gv.transp img{border:0}
+.gv figcaption{font-family:var(--ui);font-size:.85rem;color:var(--muted);margin-top:6px;text-align:center}
+.gv-bloco{max-width:720px;margin-left:auto;margin-right:auto}
+.gv-bloco.st-tirinha{max-width:100%}
+.gv-esquerda{float:left;width:32%;margin:4px 20px 12px 0}
+.gv-direita{float:right;width:32%;margin:4px 0 12px 20px}
+@media (max-width:640px){.gv-esquerda,.gv-direita{float:none;width:60%;margin:0 auto 14px}}
+/* ===== FIM GRAVURAS ===== */
 </style>
 </head>
 <body>
@@ -127,7 +139,7 @@ body{background-image:radial-gradient(ellipse 60% 40% at 50% 0%,rgba(212,161,50,
 
 <main><div class="wrap" id="app"></div></main>
 <footer><div class="wrap">Palavra e Série · Conhecimento bíblico, pesquisa e formação cristã.</div></footer>
-
+<script src="/pages/estudos-pastas/estudos/tipos-gravura.js"></script>
 <script>
 /* ==========================================================
    PÁGINA DA PASTA: a-biblia-responde
@@ -231,7 +243,21 @@ function blocos(t){
   fecha();
   return out;
 }
-const secao = s => `<h2>${esc(s.titulo)}</h2>${blocos(s.texto)}`;
+/* ===== GRAVURAS NA LEITURA ===== */
+function figura(s){
+  if(!s.imagem) return "";
+  const pos = s.posicao || "acima";
+  const G = window.PS_GRAVURAS;
+  const sp = G && s.layout ? G.getSpec(String(s.layout), s.subtipo) : null;
+  const cls = "gv gv-" + pos + (s.subtipo ? " st-" + s.subtipo : "") + (sp && sp.fundo === "transparente" ? " transp" : "");
+  const dim = sp ? ` width="${sp.w}" height="${sp.h}"` : "";
+  return `<figure class="${esc(cls)}"><img src="${esc(s.imagem)}"${dim} alt="${esc(s.alt || s.legenda || s.titulo)}" loading="lazy" decoding="async">${s.legenda ? `<figcaption>${esc(s.legenda)}</figcaption>` : ""}</figure>`;
+}
+const secao = s => {
+  const f = figura(s), txt = blocos(s.texto);
+  return `<section class="sec"><h2>${esc(s.titulo)}</h2>${s.posicao === "abaixo" ? txt + f : f + txt}</section>`;
+};
+/* ===== FIM GRAVURAS ===== */
 
 function categoria(){
   document.title = CAT.nome + " · Palavra e Série";
