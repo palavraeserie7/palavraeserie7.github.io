@@ -195,9 +195,18 @@ if($("ecTemVideo").value === "sim"){
 <style>
 #ecPainel #ecModoImgBox{display:none;grid-column:1/-1;flex-direction:column;gap:8px;padding:10px 12px;border:1px dashed var(--brass,#a8832f);border-radius:8px;background:var(--brass-wash,#f3e9cc)}
 #ecPainel #ecModoImgBox.on{display:flex}
-#ecPainel #ecModoImgBox b{font:700 12px "Segoe UI",Arial,sans-serif;color:var(--ink-soft,#6b5f48);letter-spacing:.04em}
-#ecPainel .mi-opcoes{display:flex;gap:8px;flex-wrap:wrap}
-#ecPainel .mi-opcoes .at-btn{flex:1 1 180px}
+#ecPainel #ecModoImgBox > b{font:700 12px "Segoe UI",Arial,sans-serif;color:var(--ink-soft,#6b5f48);letter-spacing:.04em}
+#ecPainel .mi-opcoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+#ecPainel .mi-card{display:flex;flex-direction:column;gap:6px;text-align:left;padding:12px 14px;border:2px solid var(--paper-line,#ccc);border-radius:8px;background:#fffdf6;color:var(--ink,#222);cursor:pointer;font:13px/1.45 "Segoe UI",Arial,sans-serif}
+#ecPainel .mi-card:hover{border-color:var(--brass,#a8832f)}
+#ecPainel .mi-card.sel{border-color:var(--brass,#a8832f);background:var(--brass-wash,#f3e9cc);box-shadow:0 0 0 2px var(--brass,#a8832f) inset}
+#ecPainel .mi-card .mi-tit{font:700 14px "Segoe UI",Arial,sans-serif;letter-spacing:.03em}
+#ecPainel .mi-card .mi-sub{font:600 13px Georgia,serif;color:var(--brass-deep,#7a5d1c)}
+#ecPainel .mi-card .mi-desc{color:var(--ink-soft,#555)}
+#ecPainel .mi-ficha{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:4px 0 0;padding-top:6px;border-top:1px solid var(--paper-line,#ccc)}
+#ecPainel .mi-ficha dt{font-weight:700;color:var(--ink-soft,#555)}
+#ecPainel .mi-ficha dd{margin:0}
+#ecPainel .mi-ficha code{font:12px Consolas,monospace;background:rgba(0,0,0,.07);padding:1px 5px;border-radius:4px}
 </style>
 <script>
 (function(){
@@ -205,29 +214,51 @@ if($("ecTemVideo").value === "sim"){
   var lay = $("ecLayout");
   if(!lay || $("ecModoImgBox")) return;
 
-  var NOTAS = {
-    paragrafo: "A imagem fica ligada a um parágrafo do estudo, junto ao texto.",
-    pagina: "A imagem ocupa a página inteira, como uma página só dela."
-  };
-
   var box = document.createElement("div");
   box.id = "ecModoImgBox";
   box.innerHTML =
-    '<b>TIPO 1: COMO A IMAGEM APARECE?</b>' +
+    '<b>TIPO 1: COMO A IMAGEM APARECE? (escolha um)</b>' +
     '<div class="mi-opcoes">' +
-      '<button type="button" class="at-btn" data-modo="paragrafo">MODO PARÁGRAFO</button>' +
-      '<button type="button" class="at-btn" data-modo="pagina">MODO PÁGINA INTEIRA</button>' +
+
+      '<button type="button" class="mi-card" data-modo="paragrafo">' +
+        '<span class="mi-tit">MODO PARÁGRAFO</span>' +
+        '<span class="mi-sub">Apoio ao texto local</span>' +
+        '<span class="mi-desc">Associa a gravura ao parágrafo do cursor, posicionando-a acima, abaixo ou flutuando nas laterais (esquerda/direita). As dimensões orientam o arquivo de alta resolução (300 DPI para impressão); o CSS controla a exibição na coluna.</span>' +
+        '<dl class="mi-ficha">' +
+          '<dt>ID / Tipo</dt><dd>1. Padrão (Imagem/Foto)</dd>' +
+          '<dt>Posição</dt><dd>Acima</dd>' +
+          '<dt>Arquivo (300 DPI)</dt><dd><code>1800×1012</code> ou <code>1800×1200</code></dd>' +
+          '<dt>Proporção</dt><dd><code>16:9</code> / <code>3:2</code></dd>' +
+          '<dt>Tamanho A4</dt><dd><code>15,2×8,5 cm</code> ou <code>15,2×10,1 cm</code></dd>' +
+          '<dt>Formato / Peso máx.</dt><dd><code>JPG</code> (350 KB)</dd>' +
+          '<dt>Regra de CSS</dt><dd>largura 100% da coluna; altura auto</dd>' +
+        '</dl>' +
+      '</button>' +
+
+      '<button type="button" class="mi-card" data-modo="pagina">' +
+        '<span class="mi-tit">MODO PÁGINA INTEIRA</span>' +
+        '<span class="mi-sub">Gravura principal da lição</span>' +
+        '<span class="mi-desc">Associa uma gravura única ao conteúdo completo da página (quando o texto inteiro trata daquela imagem). O posicionamento é estrutural (topo, centro, final ou coluna lateral fixa), com base na largura útil da folha A4 (18 cm).</span>' +
+        '<dl class="mi-ficha">' +
+          '<dt>ID / Tipo</dt><dd>1. Padrão (Imagem/Foto)</dd>' +
+          '<dt>Posição</dt><dd>Topo (Abertura)</dd>' +
+          '<dt>Arquivo (300 DPI)</dt><dd><code>2125×1195</code></dd>' +
+          '<dt>Proporção</dt><dd><code>16:9</code></dd>' +
+          '<dt>Tamanho A4</dt><dd><code>18×10,1 cm</code></dd>' +
+          '<dt>Formato / Peso máx.</dt><dd><code>JPG</code> (500 KB)</dd>' +
+          '<dt>Regra de CSS</dt><dd>largura 100%; abaixo do título</dd>' +
+        '</dl>' +
+      '</button>' +
+
     '</div>' +
-    '<p class="ec-nota" id="ecModoImgNota"></p>' +
     '<input type="hidden" id="ecModoImg" value="">';
   lay.closest("label").insertAdjacentElement("afterend", box);
 
   function marcar(m){
     $("ecModoImg").value = m || "";
     Array.prototype.forEach.call(box.querySelectorAll("[data-modo]"), function(b){
-      b.classList.toggle("gold", b.dataset.modo === m);
+      b.classList.toggle("sel", b.dataset.modo === m);
     });
-    $("ecModoImgNota").textContent = m ? NOTAS[m] : "Escolha um dos dois modos.";
   }
 
   box.addEventListener("click", function(ev){
@@ -235,10 +266,8 @@ if($("ecTemVideo").value === "sim"){
     if(b) marcar(b.dataset.modo);
   });
   lay.addEventListener("change", function(){
-    var on = lay.value === "1";
-    box.classList.toggle("on", on);
+    box.classList.toggle("on", lay.value === "1");
     marcar("");
-    if(!on) $("ecModoImgNota").textContent = "";
   });
   $("ecLimpar").addEventListener("click", function(){
     box.classList.remove("on"); marcar("");
