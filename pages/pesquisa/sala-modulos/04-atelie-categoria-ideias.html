@@ -125,8 +125,9 @@
   [estudo, "O editor está vazio. Volte ao modo TEXTO LIVRE e escreva o conteúdo."],
   [titulo, "Escreva o título."],
   [pass, "Escreva a passagem (ex.: Salmo 91 ou 1 João 3:9)."],
-  [resumo, "Escreva o resumo (uma frase que aparece no cartão)."],
-  [$("ecLayout").value, "Escolha o ID / Tipo."]
+   [resumo, "Escreva o resumo (uma frase que aparece no cartão)."],
+  [$("ecLayout").value, "Escolha o ID / Tipo."],
+  [$("ecLayout").value !== "1" || ($("ecModoImg") && $("ecModoImg").value), "Escolha o modo da imagem: parágrafo ou página inteira."]
 ];
 for(var oi = 0; oi < OBRIG.length; oi++){
   if(!OBRIG[oi][0]){ $("ecSaida").value = ""; msg(OBRIG[oi][1], true); return null; }
@@ -190,6 +191,62 @@ if($("ecTemVideo").value === "sim"){
 })();
 </script>
 <!-- ===== FIM: ATELIÊ — ENVIAR PARA A CATEGORIA (11 PLAYLISTS) ===== -->
+<!-- ===== INÍCIO: MODO DA IMAGEM (TIPO 1) ===== -->
+<style>
+#ecPainel #ecModoImgBox{display:none;grid-column:1/-1;flex-direction:column;gap:8px;padding:10px 12px;border:1px dashed var(--brass,#a8832f);border-radius:8px;background:var(--brass-wash,#f3e9cc)}
+#ecPainel #ecModoImgBox.on{display:flex}
+#ecPainel #ecModoImgBox b{font:700 12px "Segoe UI",Arial,sans-serif;color:var(--ink-soft,#6b5f48);letter-spacing:.04em}
+#ecPainel .mi-opcoes{display:flex;gap:8px;flex-wrap:wrap}
+#ecPainel .mi-opcoes .at-btn{flex:1 1 180px}
+</style>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var lay = $("ecLayout");
+  if(!lay || $("ecModoImgBox")) return;
+
+  var NOTAS = {
+    paragrafo: "A imagem fica ligada a um parágrafo do estudo, junto ao texto.",
+    pagina: "A imagem ocupa a página inteira, como uma página só dela."
+  };
+
+  var box = document.createElement("div");
+  box.id = "ecModoImgBox";
+  box.innerHTML =
+    '<b>TIPO 1: COMO A IMAGEM APARECE?</b>' +
+    '<div class="mi-opcoes">' +
+      '<button type="button" class="at-btn" data-modo="paragrafo">MODO PARÁGRAFO</button>' +
+      '<button type="button" class="at-btn" data-modo="pagina">MODO PÁGINA INTEIRA</button>' +
+    '</div>' +
+    '<p class="ec-nota" id="ecModoImgNota"></p>' +
+    '<input type="hidden" id="ecModoImg" value="">';
+  lay.closest("label").insertAdjacentElement("afterend", box);
+
+  function marcar(m){
+    $("ecModoImg").value = m || "";
+    Array.prototype.forEach.call(box.querySelectorAll("[data-modo]"), function(b){
+      b.classList.toggle("gold", b.dataset.modo === m);
+    });
+    $("ecModoImgNota").textContent = m ? NOTAS[m] : "Escolha um dos dois modos.";
+  }
+
+  box.addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-modo]");
+    if(b) marcar(b.dataset.modo);
+  });
+  lay.addEventListener("change", function(){
+    var on = lay.value === "1";
+    box.classList.toggle("on", on);
+    marcar("");
+    if(!on) $("ecModoImgNota").textContent = "";
+  });
+  $("ecLimpar").addEventListener("click", function(){
+    box.classList.remove("on"); marcar("");
+  });
+  marcar("");
+})();
+</script>
+<!-- ===== FIM: MODO DA IMAGEM (TIPO 1) ===== -->
 
 <!-- ===== INÍCIO: BIBLIOTECA DE IDEIAS ===== -->
 <style>
