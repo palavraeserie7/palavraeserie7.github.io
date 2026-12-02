@@ -865,6 +865,61 @@ if($("ecTemVideo").value === "sim"){
 #atGrid > *{min-width:0}
 </style>
 <!-- ===== FIM: ADAPTAÇÃO A QUALQUER LARGURA DE TELA ===== -->
+<!-- ===== INÍCIO: DESTAQUE DA LINHA GRAVURA ===== -->
+<style>
+#gvBack{position:absolute;overflow:hidden;pointer-events:none;white-space:pre-wrap;overflow-wrap:break-word;color:transparent;margin:0;z-index:0}
+#gvBack mark{background:#f3d27a;color:transparent;border-radius:3px;box-shadow:0 0 0 2px #f3d27a}
+#atTexto.gv-on{background:transparent!important;position:relative;z-index:1}
+</style>
+<script>
+(function(){
+  var ta = document.getElementById("atTexto");
+  if(!ta || document.getElementById("gvBack")) return;
+  var par = ta.parentNode;
+  if(getComputedStyle(par).position === "static") par.style.position = "relative";
+
+  var back = document.createElement("div");
+  back.id = "gvBack";
+  par.insertBefore(back, ta);
+
+  var RE = /^\s*\[GRAVURA:.*\]\s*$/i;
+  function esc(t){ return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+  function medidas(){
+    var cs = getComputedStyle(ta);
+    var bl = parseFloat(cs.borderLeftWidth) || 0, br = parseFloat(cs.borderRightWidth) || 0;
+    var sb = Math.max(0, ta.offsetWidth - ta.clientWidth - bl - br);
+    var s = back.style;
+    s.left = ta.offsetLeft + "px"; s.top = ta.offsetTop + "px";
+    s.width = ta.offsetWidth + "px"; s.height = ta.offsetHeight + "px";
+    s.boxSizing = cs.boxSizing;
+    s.font = cs.font; s.lineHeight = cs.lineHeight; s.letterSpacing = cs.letterSpacing;
+    s.textAlign = cs.textAlign; s.textTransform = cs.textTransform; s.wordSpacing = cs.wordSpacing;
+    s.padding = cs.padding; s.paddingRight = ((parseFloat(cs.paddingRight) || 0) + sb) + "px";
+    s.border = cs.borderTopWidth + " solid transparent";
+    s.borderRadius = cs.borderRadius;
+    if(!ta.classList.contains("gv-on")) s.background = cs.backgroundColor;
+  }
+
+  function desenhar(){
+    var h = ta.value.split("\n").map(function(l){
+      return RE.test(l) ? "<mark>" + esc(l) + "</mark>" : esc(l);
+    }).join("\n");
+    back.innerHTML = h + "\n ";
+    back.scrollTop = ta.scrollTop;
+  }
+
+  function tudo(){ medidas(); desenhar(); }
+  tudo();
+  ta.classList.add("gv-on");
+  ta.addEventListener("input", desenhar);
+  ta.addEventListener("scroll", function(){ back.scrollTop = ta.scrollTop; });
+  window.addEventListener("resize", tudo);
+  if(window.ResizeObserver) new ResizeObserver(tudo).observe(ta);
+  setInterval(function(){ if(back.innerHTML.length !== 0 && ta.value.length && back.textContent.length < ta.value.length) desenhar(); }, 800);
+})();
+</script>
+<!-- ===== FIM: DESTAQUE DA LINHA GRAVURA ===== -->
 
 
 <!-- ===== FIM: MOLDURA DA GRAVURA (tipo Padrão) ===== -->
