@@ -92,9 +92,10 @@
     g.resto = g.resto.join("\n");
     return g;
   }
-  function fichaDe(modo){                                                           // <-- COMEÇA AQUI
-    var f = (window.PS_FICHAS || {})[modo];
-    return f ? JSON.stringify(f) : "";
+   function fichaDe(modo){
+    var t = (window.PS_TIPOS || {})[$("ecLayout").value];
+    var m = t && t.modos && t.modos[modo];
+    return m ? JSON.stringify(m.ficha) : "";
   }
   function secaoCodigo(s){
     var g = extrairGrav(s.texto), extra = "";
@@ -139,7 +140,7 @@
   [pass, "Escreva a passagem (ex.: Salmo 91 ou 1 João 3:9)."],
    [resumo, "Escreva o resumo (uma frase que aparece no cartão)."],
   [$("ecLayout").value, "Escolha o ID / Tipo."],
-  [$("ecLayout").value !== "1" || ($("ecModoImg") && $("ecModoImg").value), "Escolha o modo da imagem: parágrafo ou página inteira."]
+    [(function(){ var t = (window.PS_TIPOS || {})[$("ecLayout").value]; return !(t && t.modos) || ($("ecModoImg") && $("ecModoImg").value); })(), "Escolha o modo da imagem: parágrafo ou página inteira."]
 ];
 for(var oi = 0; oi < OBRIG.length; oi++){
   if(!OBRIG[oi][0]){ $("ecSaida").value = ""; msg(OBRIG[oi][1], true); return null; }
@@ -208,81 +209,153 @@ if($("ecTemVideo").value === "sim"){
 })();
 </script>
 <!-- ===== FIM: ATELIÊ — ENVIAR PARA A CATEGORIA (11 PLAYLISTS) ===== -->
-<!-- ===== INÍCIO: MODO DA IMAGEM (TIPO 1) ===== -->
-<style>
-#ecPainel #ecModoImgBox{display:none;grid-column:1/-1;flex-direction:column;gap:8px;padding:10px 12px;border:1px dashed var(--brass,#a8832f);border-radius:8px;background:var(--brass-wash,#f3e9cc)}
-#ecPainel #ecModoImgBox.on{display:flex}
-#ecPainel #ecModoImgBox > b{font:700 12px "Segoe UI",Arial,sans-serif;color:var(--ink-soft,#6b5f48);letter-spacing:.04em}
-#ecPainel .mi-opcoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
-#ecPainel .mi-card{display:flex;flex-direction:column;gap:6px;text-align:left;padding:12px 14px;border:2px solid var(--paper-line,#ccc);border-radius:8px;background:#fffdf6;color:var(--ink,#222);cursor:pointer;font:13px/1.45 "Segoe UI",Arial,sans-serif}
-#ecPainel .mi-card:hover{border-color:var(--brass,#a8832f)}
-#ecPainel .mi-card.sel{border-color:var(--brass,#a8832f);background:var(--brass-wash,#f3e9cc);box-shadow:0 0 0 2px var(--brass,#a8832f) inset}
-#ecPainel .mi-card .mi-tit{font:700 14px "Segoe UI",Arial,sans-serif;letter-spacing:.03em}
-#ecPainel .mi-card .mi-sub{font:600 13px Georgia,serif;color:var(--brass-deep,#7a5d1c)}
-#ecPainel .mi-card .mi-desc{color:var(--ink-soft,#555)}
-#ecPainel .mi-ficha{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:4px 0 0;padding-top:6px;border-top:1px solid var(--paper-line,#ccc)}
-#ecPainel .mi-ficha dt{font-weight:700;color:var(--ink-soft,#555)}
-#ecPainel .mi-ficha dd{margin:0}
-#ecPainel .mi-ficha code{font:12px Consolas,monospace;background:rgba(0,0,0,.07);padding:1px 5px;border-radius:4px}
-  #ecPainel .mi-card{position:relative}
-#ecPainel .mi-card.sel::after{content:"✔ ESCOLHIDO";position:absolute;top:8px;right:10px;font:700 11px "Segoe UI",Arial,sans-serif;color:#fff;background:var(--brass,#a8832f);padding:2px 8px;border-radius:10px}
-</style>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var lay = $("ecLayout");
-    window.PS_FICHAS = {
-    paragrafo: {px:"1800x1012", pxAlt:"1800x1200", prop:"16:9", propAlt:"3:2", a4:"15.2x8.5cm", a4Alt:"15.2x10.1cm", formato:"JPG", pesoMaxKB:350, posicao:"acima", css:"width:100%;height:auto;display:block;margin:0 0 12px"},
-    pagina: {px:"2125x1195", prop:"16:9", a4:"18x10.1cm", formato:"JPG", pesoMaxKB:500, posicao:"topo", css:"width:100%;height:auto;display:block;margin:0 0 16px"}
-  };
   if(!lay || $("ecModoImgBox")) return;
 
+  /* ===== TEXTOS FIXOS ===== */
+  var DP = "Associa a gravura ao parágrafo do cursor, posicionando-a acima, abaixo ou flutuando nas laterais (esquerda/direita). As dimensões orientam o arquivo de alta resolução (300 DPI para impressão); o CSS controla a exibição na coluna.";
+  var DG = "Associa uma gravura única ao conteúdo completo da página (quando o texto inteiro trata daquela imagem). O posicionamento é estrutural (topo, centro, final ou coluna lateral fixa), com base na largura útil da folha A4 (18 cm).";
+  var SEMTEXTO = {px:"2125x2833", prop:"3:4", a4:"18x24cm", regra:"Página sem texto digitado (apenas a gravura): ignora a posição parcial (topo/centro/rodapé) e aplica a proporção 3:4 (2125×2833 px / 18×24 cm), ocupando 100% da folha A4 com quebra de página antes e depois."};
+  var NOTA_PG = "Regra de Página Toda (Sem Texto): caso o modo Página Inteira seja selecionado em uma página sem texto digitado (apenas a gravura), o sistema ignora a posição parcial (topo/centro/rodapé) e aplica automaticamente a proporção 3:4 (2125×2833 px / 18×24 cm), ocupando 100% da folha A4 com quebra de página antes e depois.";
+
+  /* ===== REGRAS (texto igual ao da tabela) ===== */
+  var RC = "largura 100% da coluna; altura auto";
+  var RF = "largura 32% da coluna; flutuante";
+  var R1 = "largura 100%; abaixo do título";
+  var RQ = "largura 100%; evitar quebra A4";
+
+  /* ===== CSS (tradução das regras) ===== */
+  var A100 = "width:100%;height:auto;display:block;margin:0 0 12px";
+  var FL = "width:32%;height:auto;float:left;margin:0 12px 8px 0";
+  var FR = "width:32%;height:auto;float:right;margin:0 0 8px 12px";
+  var T100 = "width:100%;height:auto;display:block;margin:0 0 16px";
+  var Q100 = "width:100%;height:auto;display:block;margin:16px 0;break-inside:avoid;page-break-inside:avoid";
+  var C82 = "width:82%;height:auto;display:block;margin:16px auto";
+  var C85 = "width:85%;height:auto;display:block;margin:16px auto";
+  var C80 = "width:80%;height:auto;display:block;margin:16px auto";
+  var GRD = "width:100%;height:auto;display:block";
+
+  function mk(nome, sub, desc, tipoNome, pos, anc, arq, prop, a4, fmt, regra, css, extra){
+    var linhas = [["ID / Tipo", tipoNome], ["Posição", pos]];
+    if(extra && extra.aceitas) linhas.push(["Posições aceitas", extra.aceitas]);
+    linhas.push(["Arquivo (300 DPI)", arq], ["Proporção", prop], ["Tamanho A4", a4], ["Formato / Peso máx.", fmt], ["Regra de CSS", regra || "não informada na tabela"]);
+    var ficha = {posicao:pos, ancora:anc, arquivo:arq, proporcao:prop, a4:a4, formato:fmt, regra:regra || "", css:css || ""};
+    if(extra) for(var k in extra) ficha[k] = extra[k];
+    return {nome:nome, sub:sub, desc:desc, linhas:linhas, ficha:ficha};
+  }
+  function tipo(nome, p, g){
+    var mp = mk("MODO PARÁGRAFO", "Apoio ao texto local", DP, nome, p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8]);
+    var mg = mk("MODO PÁGINA INTEIRA", "Gravura principal da lição", DG, nome, g[0], g[1], g[2], g[3], g[4], g[5], g[6], g[7], g[8]);
+    mg.ficha.semTexto = SEMTEXTO;
+    return {nome:nome, modos:{paragrafo:mp, pagina:mg}};
+  }
+
+  /* ===== TABELA DOS TIPOS (chave = número da lista ID / Tipo do painel) =====
+     Parágrafo: [posição, âncora, arquivo, prop., A4, formato/peso, regra, css, extra]
+     Página:    [posição, âncora, arquivo, prop., A4, formato/peso, regra, css, extra] */
+  window.PS_TIPOS = {
+    "1": tipo("1. Padrão (Imagem / Foto)",
+      ["Acima","acima","1800×1012 ou 1800×1200","16:9 / 3:2","15,2×8,5 ou 15,2×10,1 cm","JPG (350 KB)",RC,A100],
+      ["Topo (Abertura)","topo","2125×1195","16:9","18×10,1 cm","JPG (500 KB)",R1,T100]),
+
+    "2": tipo("2. Ilustração (Cena / Passagem)",
+      ["Acima","acima","1800×1012 ou 1800×1200","16:9 / 3:2","15,2×8,5 ou 15,2×10,1 cm","JPG (350 KB)",RC,A100],
+      ["Topo (Abertura)","topo","2125×1195","16:9","18×10,1 cm","JPG (500 KB)",R1,T100]),
+
+    "3": tipo("3. Quadrinhos (Tirinhas)",
+      ["Acima","acima","1800×1012","16:9","15,2×8,5 cm","PNG (450 KB)",RC,A100],
+      ["Final (Síntese)","final","2125×1594 ou 1800×2400","4:3 / 3:4","18×13,5 ou 15,2×20,3 cm","PNG (700 KB)",RQ,Q100]),
+
+    "4": tipo("4. Charge",
+      ["Acima","acima","1800×1200","3:2","15,2×10,1 cm","PNG (400 KB)","","",{aceitas:"Acima ou Abaixo"}],
+      ["Topo ou Final","topo","2125×1416","3:2","18×12 cm","PNG (550 KB)",RQ,Q100]),
+
+    "5": tipo("5. Mascote",
+      ["Esq. ou Dir.","acima","700×933","3:4","5,9×7,9 cm","PNG (250 KB)",RF,FL,{cssDir:FR}],
+      ["Coluna lateral","topo","750×1125","2:3","6,3×9,5 cm","PNG (300 KB)","grid 2 colunas (30% img / 70% texto)",GRD,{grid:"30% 70%"}]),
+
+    "6": tipo("6. Esquema / Diagrama",
+      ["Abaixo","abaixo","1800×1012 ou 1800×1200","16:9 / 3:2","15,2×8,5 ou 15,2×10,1 cm","SVG ou PNG (300 KB)",RC,A100],
+      ["Centro (Eixo)","centro","1800×1350","4:3","15,2×11,4 cm","SVG ou PNG (450 KB)","largura 82%; centralizada",C82]),
+
+    "7": tipo("7. Fluxograma",
+      ["Abaixo","abaixo","1800×1012 ou 1800×1200","16:9 / 3:2","15,2×8,5 ou 15,2×10,1 cm","SVG ou PNG (300 KB)",RC,A100],
+      ["Final (Síntese)","final","2125×1594","4:3","18×13,5 cm","SVG ou PNG (450 KB)",RQ,Q100]),
+
+    "8": tipo("8. Linha do tempo",
+      ["Abaixo","abaixo","1800×1012","16:9","15,2×8,5 cm","SVG ou PNG (300 KB)",RC,A100],
+      ["Final (Síntese)","final","2125×1195","16:9","18×10,1 cm","SVG ou PNG (450 KB)",RQ,Q100]),
+
+    "9": tipo("9. Mapa mental",
+      ["Abaixo","abaixo","1800×1200","3:2","15,2×10,1 cm","PNG (450 KB)",RC,A100],
+      ["Final (Síntese)","final","2125×1594","4:3","18×13,5 cm","PNG (650 KB)",RQ,Q100]),
+
+    "10": tipo("10. Infográfico",
+      ["Abaixo","abaixo","1800×1200","3:2","15,2×10,1 cm","PNG (500 KB)","","",{aceitas:"Abaixo ou Acima"}],
+      ["Final (ou Folha Exclusiva)","final","1800×2400 (ou 2125×2833)","3:4","15,2×20,3 cm (ou 18×24 cm)","PNG (850 KB)","largura 100%; ocupa 1 folha A4 inteira",Q100]),
+
+    "11": tipo("11. Nuvem de palavras",
+      ["Abaixo","abaixo","1800×1012 (ou 700×933 lateral)","16:9 (ou 3:4)","15,2×8,5 cm (ou 5,9×7,9 cm)","PNG ou SVG (350 KB)","","",{aceitas:"Abaixo, Acima ou Esq./Dir."}],
+      ["Centro (Eixo)","centro","1800×1350","4:3","15,2×11,4 cm","PNG ou SVG (450 KB)","largura 80%; centralizada",C80]),
+
+    "12": tipo("12. Mapa bíblico",
+      ["Abaixo","abaixo","1800×1200","3:2","15,2×10,1 cm","PNG (500 KB)",RC,A100],
+      ["Centro (Eixo)","centro","1800×1350","4:3","15,2×11,4 cm","PNG (650 KB)","largura 85%; centralizada",C85]),
+
+    "13": tipo("13. Árvore genealógica",
+      ["Abaixo","abaixo","1800×1200","3:2","15,2×10,1 cm","SVG ou PNG (350 KB)",RC,A100],
+      ["Lateral ou Final","final","1800×2400","3:4","15,2×20,3 cm","SVG ou PNG (500 KB)","largura 100% final (ou 35% lateral)",T100]),
+
+    "14": tipo("14. Quadro comparativo",
+      ["Abaixo","abaixo","1800×1012 ou 1800×1200","16:9 / 3:2","15,2×8,5 ou 15,2×10,1 cm","SVG ou PNG (300 KB)",RC,A100],
+      ["Final (Síntese)","final","2125×1594","4:3","18×13,5 cm","SVG ou PNG (450 KB)",RQ,Q100]),
+
+    "15": tipo("15. Box de contexto / Glossário",
+      ["Esquerda","acima","700×933","3:4","5,9×7,9 cm","PNG (250 KB)",RF,FL],
+      ["Coluna lateral","topo","750×1125","2:3","6,3×9,5 cm","PNG (300 KB)","grid 2 colunas (35% img / 65% texto)",GRD,{grid:"35% 65%"}])
+  };
+
+  /* ===== PAINEL ===== */
   var box = document.createElement("div");
   box.id = "ecModoImgBox";
-  box.innerHTML =
-    '<b>TIPO 1: COMO A IMAGEM APARECE? (escolha um)</b>' +
-    '<div class="mi-opcoes">' +
-
-      '<button type="button" class="mi-card" data-modo="paragrafo">' +
-        '<span class="mi-tit">MODO PARÁGRAFO</span>' +
-        '<span class="mi-sub">Apoio ao texto local</span>' +
-        '<span class="mi-desc">Associa a gravura ao parágrafo do cursor, posicionando-a acima, abaixo ou flutuando nas laterais (esquerda/direita). As dimensões orientam o arquivo de alta resolução (300 DPI para impressão); o CSS controla a exibição na coluna.</span>' +
-        '<dl class="mi-ficha">' +
-          '<dt>ID / Tipo</dt><dd>1. Padrão (Imagem/Foto)</dd>' +
-          '<dt>Posição</dt><dd>Acima</dd>' +
-          '<dt>Arquivo (300 DPI)</dt><dd><code>1800×1012</code> ou <code>1800×1200</code></dd>' +
-          '<dt>Proporção</dt><dd><code>16:9</code> / <code>3:2</code></dd>' +
-          '<dt>Tamanho A4</dt><dd><code>15,2×8,5 cm</code> ou <code>15,2×10,1 cm</code></dd>' +
-          '<dt>Formato / Peso máx.</dt><dd><code>JPG</code> (350 KB)</dd>' +
-          '<dt>Regra de CSS</dt><dd>largura 100% da coluna; altura auto</dd>' +
-        '</dl>' +
-      '</button>' +
-
-      '<button type="button" class="mi-card" data-modo="pagina">' +
-        '<span class="mi-tit">MODO PÁGINA INTEIRA</span>' +
-        '<span class="mi-sub">Gravura principal da lição</span>' +
-        '<span class="mi-desc">Associa uma gravura única ao conteúdo completo da página (quando o texto inteiro trata daquela imagem). O posicionamento é estrutural (topo, centro, final ou coluna lateral fixa), com base na largura útil da folha A4 (18 cm).</span>' +
-        '<dl class="mi-ficha">' +
-          '<dt>ID / Tipo</dt><dd>1. Padrão (Imagem/Foto)</dd>' +
-          '<dt>Posição</dt><dd>Topo (Abertura)</dd>' +
-          '<dt>Arquivo (300 DPI)</dt><dd><code>2125×1195</code></dd>' +
-          '<dt>Proporção</dt><dd><code>16:9</code></dd>' +
-          '<dt>Tamanho A4</dt><dd><code>18×10,1 cm</code></dd>' +
-          '<dt>Formato / Peso máx.</dt><dd><code>JPG</code> (500 KB)</dd>' +
-          '<dt>Regra de CSS</dt><dd>largura 100%; abaixo do título</dd>' +
-        '</dl>' +
-      '</button>' +
-
-    '</div>' +
+  box.innerHTML = '<b id="ecModoImgTit"></b><div class="mi-opcoes" id="ecModoImgCards"></div>' +
+    '<p class="ec-nota" id="ecModoImgNotaPg"></p>' +
     '<input type="hidden" id="ecModoImg" value="">';
   lay.closest("label").insertAdjacentElement("afterend", box);
 
   var ta = $("atTexto");
   var LINHA = /^\[GRAVURA:.*\|\s*(paragrafo|pagina)\s*\]\s*$/i;
-  var NOMES = {paragrafo:"parágrafo", pagina:"página inteira"};
+  var ONDE = {acima:"acima do parágrafo do cursor", abaixo:"abaixo do parágrafo do cursor", topo:"no topo do texto", final:"no final do texto", centro:"no meio do texto"};
   var aviso = document.createElement("p");
   aviso.className = "ec-nota"; aviso.id = "ecModoImgAviso";
   box.appendChild(aviso);
+
+  function tipoAtual(){ return window.PS_TIPOS[lay.value] || null; }
+
+  function cartao(chave, m){
+    var dl = m.linhas.map(function(l){ return '<dt>' + l[0] + '</dt><dd>' + l[1] + '</dd>'; }).join("");
+    return '<button type="button" class="mi-card" data-modo="' + chave + '">' +
+      '<span class="mi-tit">' + m.nome + '</span><span class="mi-sub">' + m.sub + '</span>' +
+      '<span class="mi-desc">' + m.desc + '</span><dl class="mi-ficha">' + dl + '</dl></button>';
+  }
+
+  function montar(){
+    if(!lay.value){ box.classList.remove("on"); return; }
+    var t = tipoAtual(), nomeSel = lay.options[lay.selectedIndex].text;
+    box.classList.add("on");
+    if(t && t.modos){
+      $("ecModoImgTit").textContent = "TIPO " + nomeSel.toUpperCase() + ": COMO A IMAGEM APARECE? (escolha um)";
+      $("ecModoImgCards").innerHTML = Object.keys(t.modos).map(function(k){ return cartao(k, t.modos[k]); }).join("");
+      $("ecModoImgNotaPg").textContent = NOTA_PG;
+    }else{
+      $("ecModoImgTit").textContent = "TIPO " + nomeSel.toUpperCase();
+      $("ecModoImgCards").innerHTML = '<p class="ec-nota">A ficha técnica deste tipo não está cadastrada.</p>';
+      $("ecModoImgNotaPg").textContent = "";
+    }
+  }
 
   function tirarMarca(){
     var linhas = ta.value.split("\n"), ini = 0;
@@ -299,6 +372,7 @@ if($("ecTemVideo").value === "sim"){
   }
 
   function colocar(m){
+    var anc = tipoAtual().modos[m].ficha.ancora;
     var cur = ta.selectionStart || 0;
     var velha = tirarMarca(), arq = "NOME-DO-ARQUIVO.jpg", leg = "";
     if(velha){
@@ -306,15 +380,17 @@ if($("ecTemVideo").value === "sim"){
       var x = /^\[GRAVURA:\s*([^\]|]*?)\s*\|\s*([^\]|]*?)\s*\|/.exec(velha.txt);
       if(x){ arq = x[1] || arq; leg = x[2]; }
     }
-    var t = ta.value, pos = 0;
-    if(m === "paragrafo"){
-      cur = Math.min(cur, t.length);
-      pos = cur > 0 ? t.lastIndexOf("\n", cur - 1) + 1 : 0;
-    }
-    var marca = "[GRAVURA: " + arq + " | " + leg + " | " + m + "]";
-    ta.value = t.slice(0, pos) + marca + "\n" + t.slice(pos);
+    var t = ta.value, marca = "[GRAVURA: " + arq + " | " + leg + " | " + m + "]", novo;
+    cur = Math.min(cur, t.length);
+    var ls = cur > 0 ? t.lastIndexOf("\n", cur - 1) + 1 : 0;
+    var le = t.indexOf("\n", cur); if(le < 0) le = t.length;
+    if(anc === "abaixo"){ novo = t.slice(0, le) + "\n" + marca + t.slice(le); }
+    else if(anc === "final"){ novo = t.replace(/\s+$/, "") + "\n" + marca; }
+    else if(anc === "centro"){ var L = t.split("\n"); L.splice(Math.floor(L.length / 2), 0, marca); novo = L.join("\n"); }
+    else if(anc === "topo"){ novo = marca + "\n" + t; }
+    else { novo = t.slice(0, ls) + marca + "\n" + t.slice(ls); }
+    ta.value = novo;
     ta.dispatchEvent(new Event("input", {bubbles:true}));
-    return marca;
   }
 
   function marcar(m){
@@ -324,9 +400,9 @@ if($("ecTemVideo").value === "sim"){
     });
     if(!m){ aviso.textContent = ""; return; }
     colocar(m);
-    aviso.textContent = "✔ Modo " + NOMES[m] + " confirmado. A marca da gravura foi colocada " +
-      (m === "pagina" ? "no topo do texto" : "acima do parágrafo do cursor") +
-      ". Troque NOME-DO-ARQUIVO.jpg pelo arquivo real.";
+    var md = tipoAtual().modos[m];
+    aviso.textContent = "✔ " + md.nome + " confirmado. A marca da gravura foi colocada " + ONDE[md.ficha.ancora] +
+      ". Troque NOME-DO-ARQUIVO.jpg pelo arquivo real e mantenha a palavra GRAVURA: no começo.";
   }
 
   box.addEventListener("click", function(ev){
@@ -335,17 +411,15 @@ if($("ecTemVideo").value === "sim"){
   });
   lay.addEventListener("change", function(){
     tirarMarca(); ta.dispatchEvent(new Event("input", {bubbles:true}));
-    box.classList.toggle("on", lay.value === "1");
-    marcar("");
+    marcar(""); montar();
   });
   $("ecLimpar").addEventListener("click", function(){
     tirarMarca(); ta.dispatchEvent(new Event("input", {bubbles:true}));
-    box.classList.remove("on"); marcar("");
+    marcar(""); box.classList.remove("on");
   });
   marcar("");
 })();
 </script>
-<!-- ===== FIM: MODO DA IMAGEM (TIPO 1) ===== -->
 
 <!-- ===== INÍCIO: BIBLIOTECA DE IDEIAS ===== -->
 <style>
