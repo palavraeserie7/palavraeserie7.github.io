@@ -81,9 +81,27 @@
     l = l.trim();
     return l.length >= 6 && l.length <= 120 && /[A-ZÀ-Ý]{3}/.test(l) && l === l.toUpperCase() && !/[a-zà-ý]/.test(l);
   }
+   var GRAV = /^\[GRAVURA:\s*([^\]|]+?)\s*(?:\|\s*([^\]|]*?))?\s*(?:\|\s*([^\]]*?))?\s*\]\s*$/i;
+  function extrairGrav(texto){
+    var g = {img:"", leg:"", modo:"", resto:[]};
+    texto.split("\n").forEach(function(l){
+      var m = GRAV.exec(l.trim());
+      if(m && !g.img){ g.img = m[1]; g.leg = (m[2] || "").trim(); g.modo = (m[3] || "").trim().toLowerCase(); }
+      else g.resto.push(l);
+    });
+    g.resto = g.resto.join("\n");
+    return g;
+  }
   function secaoCodigo(s){
-  return '    { titulo: ' + crase(s.titulo) + ', texto: ' + crase(s.texto.trim()) + ' }';
-}
+    var g = extrairGrav(s.texto), extra = "";
+    if(g.img){
+      extra = ', imagem: ' + JSON.stringify(BASE + "imagens/" + g.img);
+      if(g.leg) extra += ', legenda: ' + JSON.stringify(g.leg);
+      extra += ', layout: ' + $("ecLayout").value;
+      extra += ', modoImagem: ' + JSON.stringify(g.modo || $("ecModoImg").value);
+    }
+    return '    { titulo: ' + crase(s.titulo) + extra + ', texto: ' + crase(g.resto.trim()) + ' }';
+  }
   function dividirCom(texto, teste){
     var abertura = [], secoes = [], atual = null;
     texto.replace(/\r/g,"").split("\n").forEach(function(l){
@@ -94,20 +112,7 @@
     return {abertura: abertura.join("\n").trim(),
       secoes: secoes.map(function(s){ return {titulo:s.titulo, texto:s.corpo.join("\n").trim()}; })};
   }
-      var GRAV = /^\[GRAVURA:\s*([^\]|]+?)\s*(?:\|\s*([^\]]*?))?\s*\]\s*$/i;
-    function secaoCodigo(s){
-      var img = "", leg = "", resto = [];
-      s.texto.split("\n").forEach(function(l){
-        var m = GRAV.exec(l.trim());
-        if(m && !img){ img = m[1]; leg = (m[2] || "").trim(); } else resto.push(l);
-      });
-      return '    { titulo: ' + crase(s.titulo) +
-(img ? ', imagem: ' + JSON.stringify(BASE + "imagens/" + img) + (leg ? ', legenda: ' + JSON.stringify(leg) : '') + ($("ecLayout").value ? ', layout: ' + $("ecLayout").value : '') : '') +
-        ', texto: ' + crase(resto.join("\n").trim()) + ' }';
-    }
-  function secaoCodigo(s){
-  return '    { titulo: ' + crase(s.titulo) + ', texto: ' + crase(s.texto.trim()) + ' }';
-}
+     
  function dividir(texto, modoSel){
     if(modoSel === "corrido") return {abertura: texto.trim(), secoes: [], como: "texto corrido"};
     var d = dividirCom(texto, function(l){ return CAP.test(l.trim()); });
@@ -138,6 +143,7 @@ if($("ecTemVideo").value === "sim"){
   if(!vid){ msg("Você marcou que tem vídeo. Cole o link completo do YouTube (ex.: https://youtu.be/43x1An7TpTw).", true); return null; }
 }
     var id = slug(titulo), d = dividir(estudo, $("ecModo").value);
+    var ga = extrairGrav(d.abertura); d.abertura = ga.resto.trim();
     var cod = ' {\n' +
       '  id: ' + JSON.stringify(id) + ',\n' +
       '  categoria: ' + JSON.stringify(cat[0]) + ',\n' +
@@ -146,6 +152,9 @@ if($("ecTemVideo").value === "sim"){
       '  resumo: ' + JSON.stringify(resumo) + ',\n' +
       '  conteudo: ' + JSON.stringify(pass) + ',\n' +
       '  video: ' + crase(vid) + ',\n' +
+            (ga.img ? '  imagem: ' + JSON.stringify(BASE + "imagens/" + ga.img) + ',\n' +
+        (ga.leg ? '  legenda: ' + JSON.stringify(ga.leg) + ',\n' : '') +
+        '  modoImagem: ' + JSON.stringify(ga.modo || $("ecModoImg").value) + ',\n' : '') +
       '  abertura: ' + crase(d.abertura) + ',\n' +
       '  secoes: [\n' +
     d.secoes.map(secaoCodigo).join(",\n") + (d.secoes.length ? '\n' : '') +
@@ -207,6 +216,8 @@ if($("ecTemVideo").value === "sim"){
 #ecPainel .mi-ficha dt{font-weight:700;color:var(--ink-soft,#555)}
 #ecPainel .mi-ficha dd{margin:0}
 #ecPainel .mi-ficha code{font:12px Consolas,monospace;background:rgba(0,0,0,.07);padding:1px 5px;border-radius:4px}
+  #ecPainel .mi-card{position:relative}
+#ecPainel .mi-card.sel::after{content:"✔ ESCOLHIDO";position:absolute;top:8px;right:10px;font:700 11px "Segoe UI",Arial,sans-serif;color:#fff;background:var(--brass,#a8832f);padding:2px 8px;border-radius:10px}
 </style>
 <script>
 (function(){
@@ -254,11 +265,56 @@ if($("ecTemVideo").value === "sim"){
     '<input type="hidden" id="ecModoImg" value="">';
   lay.closest("label").insertAdjacentElement("afterend", box);
 
+  var ta = $("atTexto");
+  var LINHA = /^\[GRAVURA:.*\|\s*(paragrafo|pagina)\s*\]\s*$/i;
+  var NOMES = {paragrafo:"parágrafo", pagina:"página inteira"};
+  var aviso = document.createElement("p");
+  aviso.className = "ec-nota"; aviso.id = "ecModoImgAviso";
+  box.appendChild(aviso);
+
+  function tirarMarca(){
+    var linhas = ta.value.split("\n"), ini = 0;
+    for(var i = 0; i < linhas.length; i++){
+      if(LINHA.test(linhas[i].trim())){
+        var achada = linhas[i].trim(), len = linhas[i].length + 1;
+        linhas.splice(i, 1);
+        ta.value = linhas.join("\n");
+        return {txt: achada, ini: ini, len: len};
+      }
+      ini += linhas[i].length + 1;
+    }
+    return null;
+  }
+
+  function colocar(m){
+    var cur = ta.selectionStart || 0;
+    var velha = tirarMarca(), arq = "NOME-DO-ARQUIVO.jpg", leg = "";
+    if(velha){
+      if(velha.ini < cur) cur = Math.max(velha.ini, cur - velha.len);
+      var x = /^\[GRAVURA:\s*([^\]|]*?)\s*\|\s*([^\]|]*?)\s*\|/.exec(velha.txt);
+      if(x){ arq = x[1] || arq; leg = x[2]; }
+    }
+    var t = ta.value, pos = 0;
+    if(m === "paragrafo"){
+      cur = Math.min(cur, t.length);
+      pos = cur > 0 ? t.lastIndexOf("\n", cur - 1) + 1 : 0;
+    }
+    var marca = "[GRAVURA: " + arq + " | " + leg + " | " + m + "]";
+    ta.value = t.slice(0, pos) + marca + "\n" + t.slice(pos);
+    ta.dispatchEvent(new Event("input", {bubbles:true}));
+    return marca;
+  }
+
   function marcar(m){
     $("ecModoImg").value = m || "";
     Array.prototype.forEach.call(box.querySelectorAll("[data-modo]"), function(b){
       b.classList.toggle("sel", b.dataset.modo === m);
     });
+    if(!m){ aviso.textContent = ""; return; }
+    colocar(m);
+    aviso.textContent = "✔ Modo " + NOMES[m] + " confirmado. A marca da gravura foi colocada " +
+      (m === "pagina" ? "no topo do texto" : "acima do parágrafo do cursor") +
+      ". Troque NOME-DO-ARQUIVO.jpg pelo arquivo real.";
   }
 
   box.addEventListener("click", function(ev){
@@ -266,10 +322,12 @@ if($("ecTemVideo").value === "sim"){
     if(b) marcar(b.dataset.modo);
   });
   lay.addEventListener("change", function(){
+    tirarMarca(); ta.dispatchEvent(new Event("input", {bubbles:true}));
     box.classList.toggle("on", lay.value === "1");
     marcar("");
   });
   $("ecLimpar").addEventListener("click", function(){
+    tirarMarca(); ta.dispatchEvent(new Event("input", {bubbles:true}));
     box.classList.remove("on"); marcar("");
   });
   marcar("");
