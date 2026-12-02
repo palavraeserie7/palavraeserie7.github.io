@@ -53,14 +53,14 @@
         '<option value="corrido">Texto corrido (oração, Salmo, mensagem curta)</option>' +
       '</select></label>' +
      '<label>Este estudo tem vídeo?<select id="ecTemVideo"><option value="nao">Não, só o texto por enquanto</option><option value="sim">Sim, já tenho o vídeo</option></select></label>' +
-'<label>ID / Tipo<select id="ecLayout"><option value="1">1. Padrão (Imagem / Foto)</option><option value="2">2. Ilustração (Cena / Passagem)</option><option value="3">3. Quadrinhos (Tirinhas)</option><option value="4">4. Charge</option><option value="5">5. Mascote</option><option value="6">6. Esquema / Diagrama</option><option value="7">7. Fluxograma</option><option value="8">8. Linha do tempo</option><option value="9">9. Mapa mental</option><option value="10">10. Infográfico</option><option value="11">11. Nuvem de palavras</option><option value="12">12. Mapa bíblico</option><option value="13">13. Árvore genealógica</option><option value="14">14. Quadro comparativo</option><option value="15">15. Box de contexto / Glossário</option></select></label>' +
+'<label>ID / Tipo<select id="ecLayout"><option value="">Escolha o tipo…</option><option value="1">1. Padrão (Imagem / Foto)</option><option value="2">2. Ilustração (Cena / Passagem)</option><option value="3">3. Quadrinhos (Tirinhas)</option><option value="4">4. Charge</option><option value="5">5. Mascote</option><option value="6">6. Esquema / Diagrama</option><option value="7">7. Fluxograma</option><option value="8">8. Linha do tempo</option><option value="9">9. Mapa mental</option><option value="10">10. Infográfico</option><option value="11">11. Nuvem de palavras</option><option value="12">12. Mapa bíblico</option><option value="13">13. Árvore genealógica</option><option value="14">14. Quadro comparativo</option><option value="15">15. Box de contexto / Glossário</option></select></label>' +
 '<label id="ecVideoBox" style="display:none">Link do vídeo no YouTube (obrigatório)<input id="ecVideo" type="text" placeholder="https://youtu.be/..."></label>' +
     '</div>' +
     '<label>Resumo (uma frase, aparece no cartão)<input id="ecResumo" type="text"></label>' +
 
-    '<div class="ec-linha"><button type="button" class="at-btn gold" id="ecCopiar">COPIAR CÓDIGO</button><button type="button" class="at-btn" id="ecGerar">SÓ GERAR</button><button type="button" class="at-btn" id="ecFechar">FECHAR</button></div>' +
+    '<div class="ec-linha"><button type="button" class="at-btn gold" id="ecCopiar">COPIAR CÓDIGO</button><button type="button" class="at-btn" id="ecGerar">SÓ GERAR</button><button type="button" class="at-btn" id="ecLimpar">LIMPAR FICHA</button><button type="button" class="at-btn" id="ecFechar">FECHAR</button></div>' +
     '<p class="ec-msg" id="ecMsg" role="status"></p>' +
-    '<label>Código gerado<textarea id="ecSaida" readonly></textarea></label>';
+    '<label>Código gerado<textarea id="ecSaida"></textarea></label>';
   pai.appendChild(p);
 
   function msg(t, erro){ var m = $("ecMsg"); m.textContent = t || ""; m.className = "ec-msg" + (erro ? " erro" : ""); }
@@ -121,9 +121,16 @@
     var cat = CATS[Number($("ecCat").value)];
     var titulo = $("ecTitulo").value.trim(), pass = $("ecPassagem").value.trim(),
         resumo = $("ecResumo").value.trim(), estudo = ta.value.trim();
-    if(!estudo){ msg("O editor está vazio. Volte ao modo TEXTO LIVRE e escreva o conteúdo.", true); return null; }
-    if(!titulo){ msg("Escreva o título.", true); return null; }
-    if(!pass){ msg("Escreva a passagem (ex.: Salmo 91 ou 1 João 3:9).", true); return null; }
+   var OBRIG = [
+  [estudo, "O editor está vazio. Volte ao modo TEXTO LIVRE e escreva o conteúdo."],
+  [titulo, "Escreva o título."],
+  [pass, "Escreva a passagem (ex.: Salmo 91 ou 1 João 3:9)."],
+  [resumo, "Escreva o resumo (uma frase que aparece no cartão)."],
+  [$("ecLayout").value, "Escolha o ID / Tipo."]
+];
+for(var oi = 0; oi < OBRIG.length; oi++){
+  if(!OBRIG[oi][0]){ $("ecSaida").value = ""; msg(OBRIG[oi][1], true); return null; }
+} 
    var vid = "";
 if($("ecTemVideo").value === "sim"){
   vid = videoId($("ecVideo").value);
@@ -163,6 +170,12 @@ if($("ecTemVideo").value === "sim"){
  $("ecTemVideo").addEventListener("change", function(){
   $("ecVideoBox").style.display = this.value === "sim" ? "flex" : "none";
   if(this.value !== "sim") $("ecVideo").value = "";
+});
+  $("ecLimpar").addEventListener("click", function(){
+  ["ecTitulo","ecPassagem","ecResumo","ecVideo","ecSaida"].forEach(function(id){ $(id).value = ""; });
+  $("ecTemVideo").value = "nao"; $("ecVideoBox").style.display = "none";
+  $("ecLayout").value = ""; $("ecModo").value = "auto";
+  msg("Ficha limpa.");
 });
   $("ecFechar").addEventListener("click", function(){ p.classList.remove("on"); });
   $("ecGerar").addEventListener("click", gerar);
