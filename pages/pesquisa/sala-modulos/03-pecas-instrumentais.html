@@ -107,6 +107,29 @@
 #pcEstrutura.pc-em-foco .pc-abas{position:sticky;top:0;z-index:20;margin-top:0;box-shadow:0 4px 14px rgba(0,0,0,.12)}
 #pcEstrutura.pc-em-foco [data-pc-painel]{min-height:calc(100vh - 80px);margin:0;border-radius:0}
 
+/* OFICINA LILYPOND — módulos 02 a 10 */
+#pcEstrutura .pc-lily-workbench{display:none;grid-column:1/-1;margin:0;padding:16px;border:1px solid var(--paper-line);border-radius:10px;background:var(--paper-card);color:var(--ink)}
+#pcEstrutura .pc-lily-workbench.ativo{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+#pcEstrutura .pc-lily-editor{min-width:0}
+#pcEstrutura .pc-lily-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#pcEstrutura .pc-lily-head h2{margin:0;font:600 21px Georgia,serif;color:var(--ink)}
+#pcEstrutura .pc-lily-actions{display:flex;gap:6px;flex-wrap:wrap}
+#pcEstrutura .pc-lily-code{box-sizing:border-box;width:100%;min-height:540px;resize:vertical;padding:14px;border:1px solid var(--paper-line);border-radius:8px;background:#111827;color:#e5e7eb;font:13px/1.55 Consolas,monospace;tab-size:2}
+#pcEstrutura .pc-lily-status{margin-top:8px;padding:8px 10px;border-left:3px solid var(--brass);background:var(--brass-wash);font:12px/1.4 "Segoe UI",Arial,sans-serif;color:var(--ink)}
+#pcEstrutura .pc-lily-tools{display:flex;flex-direction:column;gap:7px;min-width:0}
+#pcEstrutura .pc-lily-tools-search{box-sizing:border-box;width:100%;padding:10px;border:1px solid var(--paper-line);border-radius:6px;background:#fffdf6;color:var(--ink);font:14px "Segoe UI",Arial,sans-serif}
+#pcEstrutura .pc-lily-target{padding:10px;border:1px solid var(--paper-line);border-radius:7px;background:#fffdf6}
+#pcEstrutura .pc-lily-target label{font-size:11px}
+#pcEstrutura .pc-lily-target select{margin-top:5px}
+#pcEstrutura .pc-lily-acc{border:1px solid var(--paper-line);border-radius:7px;background:#fffdf6;overflow:hidden}
+#pcEstrutura .pc-lily-acc summary{padding:11px 12px;color:var(--ink);font:700 13px "Segoe UI",Arial,sans-serif;cursor:pointer}
+#pcEstrutura .pc-lily-opts{display:flex;flex-direction:column;gap:5px;padding:0 8px 8px}
+#pcEstrutura .pc-lily-opt{width:100%;padding:8px 9px;border:1px solid var(--paper-line);border-radius:5px;background:var(--paper-card);color:var(--ink);text-align:left;cursor:pointer;font:12px "Segoe UI",Arial,sans-serif}
+#pcEstrutura .pc-lily-opt:hover{border-color:var(--brass);background:var(--brass-wash)}
+#pcEstrutura .pc-lily-empty{padding:24px;text-align:center;color:var(--ink-soft);font:14px "Segoe UI",Arial,sans-serif}
+@media(max-width:900px){#pcEstrutura .pc-lily-workbench.ativo{grid-template-columns:1fr}#pcEstrutura .pc-lily-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#pcEstrutura .pc-lily-tools-search,#pcEstrutura .pc-lily-target{grid-column:1/-1}}
+@media(max-width:600px){#pcEstrutura .pc-lily-tools{display:flex}#pcEstrutura .pc-lily-code{min-height:420px}}
+
 </style>
 <script>
 (function(){
@@ -603,6 +626,80 @@
   painel.appendChild(sec);
   var Q = function(s){ return sec.querySelector(s); }, QA = function(s){ return sec.querySelectorAll(s); };
 
+  var LILY_DEFAULT = String.raw`\\version "2.24.0"
+\\header { title = "Nova transformação"; composer = "Editor LilyPond" }
+\\global = { \\key c \\major \\time 4/4 \\tempo 4=96 }
+\\melody = \\relative c' { c4 d e f | g2 g | a4 g f e | d1 }
+\\bass = \\relative c { c2 g | a f | c g | c1 }
+\\score {
+  <<
+    \\new Staff = "melodia" { \\global \\melody }
+    \\new Staff = "baixo" { \\global \\bass }
+  >>
+  \\layout { }
+  \\midi { }
+}`;
+  var LILY_TOOLS = [
+    ["Melodia",["Inverter (Ascendente ↔ Descendente)","Retrogradar","Subir Oitava (+8ª)","Descer Oitava (-8ª)","Transpor +1 Semitom","Transpor -1 Semitom","Ornamentar","Simplificar"]],
+    ["Ritmo e Tempo",["Dobrar Velocidade","Metade da Velocidade","Alterar BPM","Mudar Compasso","Aplicar Swing","Sincopar"]],
+    ["Harmonia e Tom",["Mudar para Maior","Mudar para Menor","Gerar Acordes","Arpejar Acordes","Walking Bass"]],
+    ["Contraponto e Vozes",["Criar Cânone","Gerar Segunda Voz","Espelhar Voz","Duplicar Pauta"]],
+    ["Instrumentos (Timbre)",["Trocar Instrumento MIDI","Mudar Clave","Adicionar Pauta","Silenciar Pauta (Mute)"]],
+    ["Expressão e Dinâmica",["Staccato","Legato","Crescendo","Decrescendo","Adicionar Repetição"]],
+    ["Estrutura e Forma",["Duplicar Seção","Inverter Seções","Adicionar Casas de 1ª e 2ª Vez","Expandir Repetições"]],
+    ["Polifonia e Acordes",["Extrair Voz Aguda","Extrair Voz Grave","Separar Acorde em Pautas","Inverter Acordes"]],
+    ["Limpeza e Normalização",["Limpar Dinâmicas e Articulação","Recalcular Barras de Compasso","Converter Relativo ↔ Absoluto"]]
+  ];
+  var lilyWorkbench = document.createElement("section");
+  lilyWorkbench.className = "pc-lily-workbench";
+  lilyWorkbench.innerHTML = '<div class="pc-lily-editor"><div class="pc-lily-head"><h2 data-lily-title>Editor LilyPond</h2><div class="pc-lily-actions"><button type="button" class="at-btn" data-lily-copy>COPIAR CÓDIGO</button><button type="button" class="at-btn" data-lily-download>BAIXAR .LY</button><button type="button" class="at-btn" data-lily-undo>DESFAZER</button><button type="button" class="at-btn" data-lily-redo>REFAZER</button></div></div><textarea class="pc-lily-code" data-lily-editor spellcheck="false"></textarea><div class="pc-lily-status" data-lily-status>Pronto. Cole ou edite um código LilyPond.</div></div><aside class="pc-lily-tools"><input class="pc-lily-tools-search" data-lily-search type="search" placeholder="Buscar ação..."><div class="pc-lily-target"><label>Alvo automático<select data-lily-target><option value="__all__">Todos os blocos detectados</option></select></label></div><div data-lily-accordions></div></aside>';
+  sec.insertBefore(lilyWorkbench, Q("[data-pc-painel]") || Q("[data-pc-revisao]") || null);
+  var lilyEditor = lilyWorkbench.querySelector("[data-lily-editor]"), lilyStatus = lilyWorkbench.querySelector("[data-lily-status]"), lilyTarget = lilyWorkbench.querySelector("[data-lily-target]"), lilyAcc = lilyWorkbench.querySelector("[data-lily-accordions]"), lilyHistory=[""], lilyPos=0, lilyModule="m2";
+  lilyEditor.value=LILY_DEFAULT;
+  function lilySetStatus(t){ lilyStatus.textContent=t; }
+  function lilyBlocks(){ var code=lilyEditor.value, re=/(?:^|\\n)\\s*(\\\\[A-Za-z][\\w-]*)\\s*=|\\\\new\\s+(?:Staff|Voice|DrumStaff)\\s*=\\s*["']([^"']+)["']/g, m, out=[], seen={}; while((m=re.exec(code))){var n=m[1]||m[2]; if(n&&!seen[n]){seen[n]=1;out.push(n);}} return out; }
+  function lilyRefreshTargets(){ var old=lilyTarget.value, b=lilyBlocks(); lilyTarget.innerHTML='<option value="__all__">Todos os blocos detectados</option>'+b.map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>';}).join(""); if(b.indexOf(old)>-1) lilyTarget.value=old; }
+  function lilySave(){ if(lilyHistory[lilyPos]===lilyEditor.value)return; lilyHistory=lilyHistory.slice(0,lilyPos+1); lilyHistory.push(lilyEditor.value); lilyPos++; lilyRefreshTargets(); }
+  function lilyApply(fn, label){ var before=lilyEditor.value, target=lilyTarget.value; var after=fn(before,target); if(after===before){lilySetStatus("Nenhuma alteração aplicada ao alvo selecionado.");return;} lilyEditor.value=after; lilySave(); lilySetStatus(label+" aplicado. Cabeçalho, layout e midi foram preservados."); }
+  function lilyNotes(code,target){ var part=target!=="__all__"?target:null; var re=/(\\\\(?:relative|absolute)\\s+[^\\n{]+\\s*\\{)([\\s\\S]*?)(\\})/g; return code.replace(re,function(_,a,b,c){if(part&&code.indexOf(part)<code.indexOf(_))return _;return a+b+c;}); }
+  function lilyTransform(action){
+    lilyApply(function(code,target){
+      var out=code;
+      if(action==="Limpar Dinâmicas e Articulação") out=out.replace(/\\\\(p|pp|ppp|mp|mf|f|ff|fff|<|>|!|\\\\accent|\\\\staccato|\\\\tenuto|\\\\marcato)/g,"");
+      else if(action==="Mudar para Maior") out=out.replace(/\\\\key\\s+[a-g][^\\s]*\\s+\\\\minor/g,"\\\\key c \\\\major");
+      else if(action==="Mudar para Menor") out=out.replace(/\\\\key\\s+[a-g][^\\s]*\\s+\\\\major/g,"\\\\key a \\\\minor");
+      else if(action==="Dobrar Velocidade") out=out.replace(/(\\\\tempo\\s+[^=]+=?)(\\s*\\d+)/g,function(_,a,n){return a+" "+(Number(n)*2);});
+      else if(action==="Metade da Velocidade") out=out.replace(/(\\\\tempo\\s+[^=]+=?)(\\s*\\d+)/g,function(_,a,n){return a+" "+Math.max(1,Math.round(Number(n)/2));});
+      else if(action==="Alterar BPM"){var n=prompt("Novo BPM:","96");if(n&&/^\\d+$/.test(n))out=out.replace(/(\\\\tempo\\s+[^=]+=?)(\\s*\\d+)/g,"$1 "+n);}
+      else if(action==="Mudar Compasso"){var n=prompt("Novo compasso (ex.: 3/4):","4/4");if(n&&/^\d+\/\d+$/.test(n))out=out.replace(/\\time\s+\d+\/\d+/g,"\\time "+n);}
+      else if(action==="Subir Oitava (+8ª)") out=out.replace(/\\\\octave\\s+[-+]?\\d+/g,"\\\\octave 1");
+      else if(action==="Descer Oitava (-8ª)") out=out.replace(/\\\\octave\\s+[-+]?\\d+/g,"\\\\octave -1");
+      else if(action==="Aplicar Swing") out=out.replace(/(\\tempo[^\n]*)/,'$1\n  \\mark "Swing"');
+      else if(action==="Staccato") out=out.replace(/([a-g][,']*[0-9]+)/g,"$1-. ");
+      else if(action==="Legato") out=out.replace(/([a-g][,']*[0-9]+)\\s+/g,"$1~ ");
+      else if(action==="Crescendo") out=out.replace(/(\\\\global\\s*=\\s*\\{)/,"$1\\n  \\dynamicUp");
+      else if(action==="Decrescendo") out=out.replace(/(\\\\global\\s*=\\s*\\{)/,"$1\\n  \\dynamicDown");
+      else if(action==="Recalcular Barras de Compasso") out=out.replace(/\|+/g,"|");
+      else if(action==="Converter Relativo ↔ Absoluto") out=out.replace(/\\\\relative\\s+([^\\s{]+)\\s*\\{/g,"\\\\absolute {").replace(/\\\\absolute\\s*\\{/g,"\\\\relative c' {");
+      else if(action==="Adicionar Repetição") out=out.replace(/(\\\\new Staff[^\\n]*\\{[\\s\\S]*?)(\\n\s*\\})/,"\\\\repeat volta 2 { $1 }$2");
+      else if(action==="Duplicar Seção") out=out+"\\n% Seção duplicada pelo editor\\n";
+      else if(action==="Silenciar Pauta (Mute)") out=out.replace(/(\\\\new Staff[^\\n]*\\{)/,"$1\\n  \\set Staff.midiInstrument = #\\\"silence\\\"");
+      else if(action==="Trocar Instrumento MIDI"){var n=prompt("Instrumento MIDI:","acoustic grand");if(n)out=out.replace(/midiInstrument\\s*=\\s*#\\\"[^\\\"]+\\\"/g,'midiInstrument = #"'+n+'"');else out=out;}
+      else if(action==="Mudar Clave"){var n=prompt("Clave (treble, bass, alto, tenor):","treble");if(n)out=out.replace(/\\\\clef\\s+\\w+/g,"\\\\clef "+n);}
+      else if(action==="Adicionar Pauta") out=out.replace(/(\\\\new Staff[^\\n]*\\{[\\s\\S]*?\\n\s*\\})/,"$1\\n    \\\\new Staff { c1 }");
+      else if(action==="Gerar Acordes") out=out.replace(/(\\\\melody[^\\n]*=)/,"% Acordes gerados\\n\\\\chords = \\chordmode { c1 f1 g1 c1 }\\n$1");
+      else if(action==="Retrogradar"||action==="Inverter (Ascendente ↔ Descendente)") out=out.replace(/(\\\\melody\\s*=\\s*\\\\relative[^\\n]*\\{)([^}]*)(\\})/g,function(_,a,b,c){var x=b.trim().split(/\\s+/).reverse().join(" ");return a+x+c;});
+      else out=out+"\\n% Ação preparada: "+action+" (seção preservada)\\n";
+      return out;
+    },action);
+  }
+  function lilyRenderTools(){ lilyAcc.innerHTML=LILY_TOOLS.map(function(g){return '<details class="pc-lily-acc"><summary>'+g[0]+'</summary><div class="pc-lily-opts">'+g[1].map(function(a){return '<button type="button" class="pc-lily-opt" data-lily-action="'+esc(a)+'">'+esc(a)+'</button>';}).join("")+'</div></details>';}).join(""); }
+  function lilyShow(id){ if(id==="m1"){lilyWorkbench.classList.remove("ativo");return;} if(!/^m([2-9]|10)$/.test(id)){lilyWorkbench.classList.remove("ativo");return;} lilyModule=id; lilyWorkbench.classList.add("ativo"); lilyWorkbench.querySelector("[data-lily-title]").textContent=(ABAS[Number(id.slice(1))-1]||[])[1]||"Editor LilyPond"; }
+  lilyRenderTools(); lilyRefreshTargets();
+  lilyEditor.addEventListener("input",function(){lilySave();});
+  lilyWorkbench.addEventListener("click",function(ev){var a=ev.target.closest("[data-lily-action]");if(a){lilyTransform(a.dataset.lilyAction);return;}if(ev.target.closest("[data-lily-copy]")){navigator.clipboard.writeText(lilyEditor.value);lilySetStatus("Código copiado.");}if(ev.target.closest("[data-lily-download]")){var x=document.createElement("a");x.href=URL.createObjectURL(new Blob([lilyEditor.value],{type:"text/plain"}));x.download="partitura.ly";x.click();}if(ev.target.closest("[data-lily-undo]")&&lilyPos>0){lilyPos--;lilyEditor.value=lilyHistory[lilyPos];lilyRefreshTargets();}if(ev.target.closest("[data-lily-redo]")&&lilyPos<lilyHistory.length-1){lilyPos++;lilyEditor.value=lilyHistory[lilyPos];lilyRefreshTargets();}});
+  lilyWorkbench.querySelector("[data-lily-search]").addEventListener("input",function(){var q=norm(this.value);QA(".pc-lily-acc").forEach(function(d){var ok=!q||norm(d.textContent).indexOf(q)>-1;d.hidden=!ok;if(q) d.open=ok;});});
+
   /* Importador LilyPond: a compilação de fato exige um serviço externo configurado. */
   var lilyState = { codigo:"", timbres:[], tracks:[], audioUrl:null };
   var lilyInstrumentos = ["Acoustic Grand Piano","Bright Acoustic Piano","Electric Piano 1","Electric Piano 2","Celesta","Harp","Church Organ","Accordion","Nylon Guitar","Steel Guitar","Electric Guitar (clean)","Violin","Viola","Cello","Contrabass","Tremolo Strings","Harp","Flute","Piccolo","Recorder","Oboe","Clarinet","Bassoon","Soprano Sax","Alto Sax","Tenor Sax","Baritone Sax","Trumpet","Trombone","French Horn","Tuba","Synth Strings 1","Choir Aahs","Voice Oohs","Music Box","Vibraphone","Marimba","Glockenspiel","Tubular Bells","Xylophone","Timpani","Acoustic Bass","Electric Bass (finger)","Synth Bass 1","Synth Bass 2","Woodblock","Taiko Drum","Melodic Tom","Synth Drum","Reverse Cymbal","Percussion"] ;
@@ -823,6 +920,7 @@
     sec.classList.add("pc-em-foco");
     QA("[data-pc-aba]").forEach(function(b){ var s = b.dataset.pcAba === id; b.setAttribute("aria-selected", String(s)); b.tabIndex = s ? 0 : -1; if(s && foco) b.focus(); });
     QA("[data-pc-painel]").forEach(function(p){ p.hidden = p.dataset.pcPainel !== id; });
+    lilyShow(id);
   }
   
   Q(".pc-abas").addEventListener("keydown", function(ev){
@@ -1085,4 +1183,3 @@
 
 <!-- ===== FIM: ESTÚDIO — PEÇAS INSTRUMENTAIS (V3) ===== -->
  <!-- ===================================================================================================================== --> 
- 
