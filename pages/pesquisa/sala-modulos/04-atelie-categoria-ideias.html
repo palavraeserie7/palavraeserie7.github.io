@@ -82,49 +82,53 @@
     return l.length >= 6 && l.length <= 120 && /[A-ZÀ-Ý]{3}/.test(l) && l === l.toUpperCase() && !/[a-zà-ý]/.test(l);
   }
    var GRAV = /^\[GRAVURA:\s*([^\]|]+?)\s*(?:\|\s*([^\]|]*?))?\s*(?:\|\s*([^\]]*?))?\s*\]\s*$/i;
-    function extrairGrav(texto){
-    var g = {img:"", leg:"", modo:"", ant:"", prox:"", resto:[]};
-    var linhas = texto.split("\n"), idx = -1;
+     function extrairGrav(texto){
+    var linhas = texto.split("\n"), itens = [], resto = [];
     linhas.forEach(function(l, i){
       var m = GRAV.exec(l.trim());
-      if(m && idx < 0){ idx = i; g.img = m[1]; g.leg = (m[2] || "").trim(); g.modo = (m[3] || "").trim().toLowerCase(); }
-      else g.resto.push(l);
+      if(m) itens.push({i:i, img:m[1], leg:(m[2] || "").trim(), modo:(m[3] || "").trim().toLowerCase(), ant:"", prox:""});
+      else resto.push(l);
     });
-    if(idx >= 0){
-      for(var a = idx + 1; a < linhas.length; a++){ if(linhas[a].trim()){ g.prox = linhas[a].trim().slice(0, 80); break; } }
-      for(var b = idx - 1; b >= 0; b--){ if(linhas[b].trim() && !GRAV.test(linhas[b].trim())){ g.ant = linhas[b].trim().slice(0, 80); break; } }
-    }
-    g.resto = g.resto.join("\n");
-    return g;
+    itens.forEach(function(it){
+      for(var a = it.i + 1; a < linhas.length; a++){
+        var s = linhas[a].trim();
+        if(s && !GRAV.test(s)){ it.prox = s.slice(0, 80); break; }
+      }
+      for(var b = it.i - 1; b >= 0; b--){
+        var s2 = linhas[b].trim();
+        if(s2 && !GRAV.test(s2)){ it.ant = s2.slice(0, 80); break; }
+      }
+    });
+    return {itens:itens, resto:resto.join("\n")};
   }
-  function refDe(g, modoF){
+  function refDe(it, modoF){
     var t = (window.PS_TIPOS || {})[$("ecLayout").value];
     var m = t && t.modos && t.modos[modoF];
     var anc = m ? m.ficha.ancora : "";
-    if(anc === "abaixo" && g.ant) return {onde:"depois", texto:g.ant};
-    if((anc === "acima" || anc === "centro") && g.prox) return {onde:"antes", texto:g.prox};
+    if(anc === "abaixo" && it.ant) return {onde:"depois", texto:it.ant};
+    if((anc === "acima" || anc === "centro") && it.prox) return {onde:"antes", texto:it.prox};
     return null;
   }
-   function fichaDe(modo){
-    var t = (window.PS_TIPOS || {})[$("ecLayout").value];
-    var m = t && t.modos && t.modos[modo];
-    return m ? JSON.stringify(m.ficha) : "";
+  function imagensJson(itens){
+    var linhas = itens.map(function(it){
+      var modoF = it.modo || $("ecModoImg").value;
+      var t = (window.PS_TIPOS || {})[$("ecLayout").value];
+      var m = t && t.modos && t.modos[modoF];
+      var o = {imagem: BASE + "imagens/" + it.img};
+      if(it.leg) o.legenda = it.leg;
+      o.layout = Number($("ecLayout").value);
+      o.modoImagem = modoF;
+      if(m) o.ficha = m.ficha;
+      var rf = refDe(it, modoF); if(rf) o.imagemRef = rf;
+      return "    " + JSON.stringify(o);
+    });
+    return "[\n" + linhas.join(",\n") + "\n  ]";
   }
-    function secaoCodigo(s){
+  function secaoCodigo(s){
     var g = extrairGrav(s.texto), extra = "";
-    if(g.img){
-      var modoF = g.modo || $("ecModoImg").value;
-      extra = ', imagem: ' + JSON.stringify(BASE + "imagens/" + g.img);
-      if(g.leg) extra += ', legenda: ' + JSON.stringify(g.leg);
-      extra += ', layout: ' + $("ecLayout").value;
-      extra += ', modoImagem: ' + JSON.stringify(modoF);
-      var fi = fichaDe(modoF);
-      if(fi) extra += ', ficha: ' + fi;
-      var rf = refDe(g, modoF);
-      if(rf) extra += ', imagemRef: ' + JSON.stringify(rf);
-    }
+    if(g.itens.length) extra = ', imagens: ' + imagensJson(g.itens);
     return '    { titulo: ' + crase(s.titulo) + extra + ', texto: ' + crase(g.resto.trim()) + ' }';
-  }                                                                               // <-- TERMINA AQUI
+  }                                                                              // <-- TERMINA AQUI
   function dividirCom(texto, teste){
     var abertura = [], secoes = [], atual = null;
     texto.replace(/\r/g,"").split("\n").forEach(function(l){
@@ -176,8 +180,7 @@ if($("ecTemVideo").value === "sim"){
   if(!vid){ msg("Você marcou que tem vídeo. Cole o link completo do YouTube (ex.: https://youtu.be/43x1An7TpTw).", true); return null; }
 }
     var id = slug(titulo), d = dividir(estudo, $("ecModo").value);
-    var ga = extrairGrav(d.abertura); d.abertura = ga.resto.trim();
-    var mf = ga.modo || $("ecModoImg").value, rf = ga.img ? refDe(ga, mf) : null;
+       var ga = extrairGrav(d.abertura); d.abertura = ga.resto.trim();
     var cod = ' {\n' +
       '  id: ' + JSON.stringify(id) + ',\n' +
       '  categoria: ' + JSON.stringify(cat[0]) + ',\n' +
@@ -186,11 +189,7 @@ if($("ecTemVideo").value === "sim"){
       '  resumo: ' + JSON.stringify(resumo) + ',\n' +
       '  conteudo: ' + JSON.stringify(pass) + ',\n' +
       '  video: ' + crase(vid) + ',\n' +
-         (ga.img ? '  imagem: ' + JSON.stringify(BASE + "imagens/" + ga.img) + ',\n' +
-        (ga.leg ? '  legenda: ' + JSON.stringify(ga.leg) + ',\n' : '') +
-        '  modoImagem: ' + JSON.stringify(ga.modo || $("ecModoImg").value) + ',\n' +
-        (fichaDe(ga.modo || $("ecModoImg").value) ? '  ficha: ' + fichaDe(ga.modo || $("ecModoImg").value) + ',\n' : '') : '') + 
-         (rf ? '  imagemRef: ' + JSON.stringify(rf) + ',\n' : '') +
+      (ga.itens.length ? '  imagens: ' + imagensJson(ga.itens) + ',\n' : '') +
       '  abertura: ' + crase(d.abertura) + ',\n' +
       '  secoes: [\n' +
     d.secoes.map(secaoCodigo).join(",\n") + (d.secoes.length ? '\n' : '') +
@@ -402,30 +401,24 @@ if($("ecTemVideo").value === "sim"){
     }
   }
 
-  function tirarMarca(){
-    var linhas = ta.value.split("\n"), ini = 0;
-    for(var i = 0; i < linhas.length; i++){
-      if(LINHA.test(linhas[i].trim())){
-        var achada = linhas[i].trim(), len = linhas[i].length + 1;
-        linhas.splice(i, 1);
-        ta.value = linhas.join("\n");
-        return {txt: achada, ini: ini, len: len};
-      }
-      ini += linhas[i].length + 1;
-    }
-    return null;
+   function tirarMarcas(soModo){
+    var mantidas = [];
+    ta.value.split("\n").forEach(function(l){
+      var m = LINHA.exec(l.trim());
+      if(m && (!soModo || m[1].toLowerCase() === soModo)) return;
+      mantidas.push(l);
+    });
+    ta.value = mantidas.join("\n");
+  }
+  function contarMarcas(){
+    return ta.value.split("\n").filter(function(l){ return LINHA.test(l.trim()); }).length;
   }
 
   function colocar(m){
     var anc = tipoAtual().modos[m].ficha.ancora;
+    if(m === "pagina") tirarMarcas("pagina");   /* página inteira: só uma */
     var cur = ta.selectionStart || 0;
-    var velha = tirarMarca(), arq = "NOME-DO-ARQUIVO.jpg", leg = "";
-    if(velha){
-      if(velha.ini < cur) cur = Math.max(velha.ini, cur - velha.len);
-      var x = /^\[GRAVURA:\s*([^\]|]*?)\s*\|\s*([^\]|]*?)\s*\|/.exec(velha.txt);
-      if(x){ arq = x[1] || arq; leg = x[2]; }
-    }
-    var t = ta.value, marca = "[GRAVURA: " + arq + " | " + leg + " | " + m + "]", novo;
+    var t = ta.value, marca = "[GRAVURA: NOME-DO-ARQUIVO.jpg |  | " + m + "]", novo;
     cur = Math.min(cur, t.length);
     var ls = cur > 0 ? t.lastIndexOf("\n", cur - 1) + 1 : 0;
     var le = t.indexOf("\n", cur); if(le < 0) le = t.length;
@@ -447,7 +440,8 @@ if($("ecTemVideo").value === "sim"){
     colocar(m);
     var md = tipoAtual().modos[m];
     aviso.textContent = "✔ " + md.nome + " confirmado. A marca da gravura foi colocada " + ONDE[md.ficha.ancora] +
-      ". Troque NOME-DO-ARQUIVO.jpg pelo arquivo real e mantenha a palavra GRAVURA: no começo.";
+      ". Gravuras no texto agora: " + contarMarcas() + ". Troque NOME-DO-ARQUIVO.jpg pelo arquivo real e mantenha GRAVURA: no começo." +
+      (m === "paragrafo" ? " Para colocar outra, clique em outro parágrafo do editor e clique no modo de novo." : "");
   }
 
   box.addEventListener("click", function(ev){
@@ -455,11 +449,11 @@ if($("ecTemVideo").value === "sim"){
     if(b) marcar(b.dataset.modo);
   });
   lay.addEventListener("change", function(){
-    tirarMarca(); ta.dispatchEvent(new Event("input", {bubbles:true}));
+    tirarMarcas(); ta.dispatchEvent(new Event("input", {bubbles:true}));
     marcar(""); montar();
   });
   $("ecLimpar").addEventListener("click", function(){
-    tirarMarca(); ta.dispatchEvent(new Event("input", {bubbles:true}));
+    tirarMarcas(); ta.dispatchEvent(new Event("input", {bubbles:true}));
     marcar(""); box.classList.remove("on");
   });
   marcar("");
