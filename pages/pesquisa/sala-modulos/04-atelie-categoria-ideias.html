@@ -92,16 +92,23 @@
     g.resto = g.resto.join("\n");
     return g;
   }
+  function fichaDe(modo){                                                           // <-- COMEÇA AQUI
+    var f = (window.PS_FICHAS || {})[modo];
+    return f ? JSON.stringify(f) : "";
+  }
   function secaoCodigo(s){
     var g = extrairGrav(s.texto), extra = "";
     if(g.img){
+      var modoF = g.modo || $("ecModoImg").value;
       extra = ', imagem: ' + JSON.stringify(BASE + "imagens/" + g.img);
       if(g.leg) extra += ', legenda: ' + JSON.stringify(g.leg);
       extra += ', layout: ' + $("ecLayout").value;
-      extra += ', modoImagem: ' + JSON.stringify(g.modo || $("ecModoImg").value);
+      extra += ', modoImagem: ' + JSON.stringify(modoF);
+      var fi = fichaDe(modoF);
+      if(fi) extra += ', ficha: ' + fi;
     }
     return '    { titulo: ' + crase(s.titulo) + extra + ', texto: ' + crase(g.resto.trim()) + ' }';
-  }
+  }                                                                                 // <-- TERMINA AQUI
   function dividirCom(texto, teste){
     var abertura = [], secoes = [], atual = null;
     texto.replace(/\r/g,"").split("\n").forEach(function(l){
@@ -152,9 +159,10 @@ if($("ecTemVideo").value === "sim"){
       '  resumo: ' + JSON.stringify(resumo) + ',\n' +
       '  conteudo: ' + JSON.stringify(pass) + ',\n' +
       '  video: ' + crase(vid) + ',\n' +
-            (ga.img ? '  imagem: ' + JSON.stringify(BASE + "imagens/" + ga.img) + ',\n' +
+         (ga.img ? '  imagem: ' + JSON.stringify(BASE + "imagens/" + ga.img) + ',\n' +
         (ga.leg ? '  legenda: ' + JSON.stringify(ga.leg) + ',\n' : '') +
-        '  modoImagem: ' + JSON.stringify(ga.modo || $("ecModoImg").value) + ',\n' : '') +
+        '  modoImagem: ' + JSON.stringify(ga.modo || $("ecModoImg").value) + ',\n' +
+        (fichaDe(ga.modo || $("ecModoImg").value) ? '  ficha: ' + fichaDe(ga.modo || $("ecModoImg").value) + ',\n' : '') : '') + 
       '  abertura: ' + crase(d.abertura) + ',\n' +
       '  secoes: [\n' +
     d.secoes.map(secaoCodigo).join(",\n") + (d.secoes.length ? '\n' : '') +
