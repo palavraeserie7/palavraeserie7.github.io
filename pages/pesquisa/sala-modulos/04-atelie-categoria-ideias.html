@@ -160,6 +160,16 @@
 for(var oi = 0; oi < OBRIG.length; oi++){
   if(!OBRIG[oi][0]){ $("ecSaida").value = ""; msg(OBRIG[oi][1], true); return null; }
 } 
+        var marcasG = estudo.split("\n").filter(function(l){ return /^\s*\[GRAVURA:/i.test(l); });
+    for(var gi = 0; gi < marcasG.length; gi++){
+      var mg = /^\s*\[GRAVURA:\s*([^\]|]*?)\s*(?:\||\])/i.exec(marcasG[gi]);
+      var nomeG = mg ? mg[1].trim() : "";
+      if(!nomeG || /^NOME-DO-ARQUIVO/i.test(nomeG) || !/\.(jpe?g|png|svg|webp)$/i.test(nomeG)){
+        $("ecSaida").value = "";
+        msg("A gravura ainda está sem nome de arquivo. Troque NOME-DO-ARQUIVO.jpg pelo nome real da imagem (ex.: curvando-ao-pai.jpg), mantendo GRAVURA: no começo.", true);
+        return null;
+      }
+    }
    var vid = "";
 if($("ecTemVideo").value === "sim"){
   vid = videoId($("ecVideo").value);
