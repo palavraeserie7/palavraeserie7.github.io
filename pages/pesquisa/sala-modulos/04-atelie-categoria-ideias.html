@@ -66,7 +66,7 @@
   function msg(t, erro){ var m = $("ecMsg"); m.textContent = t || ""; m.className = "ec-msg" + (erro ? " erro" : ""); }
    function slug(s){
     return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
-      .replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60).replace(/-+$/,"");
+      .replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+/g,"").slice(0,60).replace(/-+/,"");
   }
   function crase(t){ return "`" + String(t).replace(/\\/g,"\\\\").replace(/`/g,"\\`").replace(/\$\{/g,"\\${") + "`"; }
   function videoId(v){
@@ -118,8 +118,6 @@
       if(it.leg) o.legenda = it.leg;
       o.layout = Number($("ecLayout").value);
       o.modoImagem = modoF;
-      var papel = (window.PS_PAPEIS || []).filter(function(x){ return x.n === Number($("apValor") && $("apValor").value); })[0];
-      if(papel) o.estiloPapel = {id:papel.id, numero:papel.n, nome:papel.nome, diretrizes:papel.gravura};
       if(m) o.ficha = m.ficha;
       var rf = refDe(it, modoF); if(rf) o.imagemRef = rf;
       return "    " + JSON.stringify(o);
@@ -161,8 +159,7 @@
   [pass, "Escreva a passagem (ex.: Salmo 91 ou 1 João 3:9)."],
    [resumo, "Escreva o resumo (uma frase que aparece no cartão)."],
   [$("ecLayout").value, "Escolha o ID / Tipo."],
-  [$("apValor") && $("apValor").value, "Escolha a Aparência / Estilo de Papel."],
-    [(function(){ var t = (window.PS_TIPOS || {})[$("ecLayout").value]; return !(t && t.modos) || ($("ecModoImg") && $("ecModoImg").value); })(), "Escolha o modo da imagem: parágrafo ou página inteira."]
+    [(function(){ var t = (window.PS_TIPOS || {})[("ecLayout").value];return!(t&&t.modos)||(("ecModoImg") && $("ecModoImg").value); })(), "Escolha o modo da imagem: parágrafo ou página inteira."]
 ];
 for(var oi = 0; oi < OBRIG.length; oi++){
   if(!OBRIG[oi][0]){ $("ecSaida").value = ""; msg(OBRIG[oi][1], true); return null; }
@@ -192,7 +189,6 @@ if($("ecTemVideo").value === "sim"){
       '  resumo: ' + JSON.stringify(resumo) + ',\n' +
       '  conteudo: ' + JSON.stringify(pass) + ',\n' +
       '  video: ' + crase(vid) + ',\n' +
-      '  aparencia: ' + JSON.stringify((function(){ var pp = (window.PS_PAPEIS || []).filter(function(x){ return x.n === Number($("apValor").value); })[0]; return pp ? {id:pp.id, numero:pp.n, nome:pp.nome, tela:pp.tela, gravura:pp.gravura, impressao:pp.impressao, css:pp.css} : null; })(), null, 2).replace(/^/gm, '  ') + ',\n' +
       (ga.itens.length ? '  imagens: ' + imagensJson(ga.itens) + ',\n' : '') +
       '  abertura: ' + crase(d.abertura) + ',\n' +
       '  secoes: [\n' +
@@ -200,8 +196,7 @@ if($("ecTemVideo").value === "sim"){
       '  ]\n' +
       ' },\n';
     $("ecSaida").value = cod;
-    var papelSel = (window.PS_PAPEIS || []).filter(function(x){ return x.n === Number($("apValor").value); })[0];
-    msg("Separação: " + d.como + " (" + d.secoes.length + " seção(ões)). Estilo incorporado: " + papelSel.nome + ". Cole em " + cat[1] + "/index.html, dentro de const ESTUDOS, antes do ];. Endereço: " + BASE + cat[1] + "/#" + id);
+    msg("Separação: " + d.como + " (" + d.secoes.length + " seção(ões)). Cole em " + cat[1] + "/index.html, dentro de const ESTUDOS, antes do ];. Endereço: " + BASE + cat[1] + "/#" + id);
     return cod;
   }
 
@@ -476,12 +471,10 @@ if($("ecTemVideo").value === "sim"){
 #ecPainel .ap-linha > .at-btn.sel{background:var(--brass,#a8832f);color:#fff}
 #ecPainel .ap-menu{display:none;flex:1 1 100%;flex-direction:column;gap:4px;padding:8px;border:1px solid var(--paper-line,#ccc);border-radius:8px;background:#fffdf6}
 #ecPainel .ap-menu.on{display:flex}
-#ecPainel .ap-item{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;width:100%;padding:10px 12px;border:2px solid var(--paper-line,#ccc);border-radius:6px;background:#fff;color:var(--ink,#222);cursor:pointer;font:600 13.5px "Segoe UI",Arial,sans-serif}
+#ecPainel .ap-item{display:flex;align-items:center;gap:8px;text-align:left;width:100%;padding:9px 12px;border:2px solid var(--paper-line,#ccc);border-radius:6px;background:#fff;color:var(--ink,#222);cursor:pointer;font:600 13.5px "Segoe UI",Arial,sans-serif}
 #ecPainel .ap-item:hover{border-color:var(--brass,#a8832f)}
 #ecPainel .ap-item.sel{border-color:var(--brass,#a8832f);background:var(--brass-wash,#f3e9cc)}
-#ecPainel .ap-item.sel::after{content:"✔ ESCOLHIDO";position:absolute;right:12px;font:700 10px "Segoe UI",Arial,sans-serif;color:#fff;background:var(--brass,#a8832f);padding:2px 8px;border-radius:10px}
-#ecPainel .ap-item small{display:block;max-width:90%;font:12px/1.4 "Segoe UI",Arial,sans-serif;color:var(--ink-soft,#655b49)}
-#ecPainel .ap-detalhe{grid-column:1/-1;margin:0;padding:10px 12px;border:1px dashed var(--brass,#a8832f);border-radius:7px;background:var(--brass-wash,#f3e9cc);font:12.5px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink-soft,#655b49)}
+#ecPainel .ap-item.sel::after{content:"✔ ESCOLHIDO";margin-left:auto;font:700 11px "Segoe UI",Arial,sans-serif;color:#fff;background:var(--brass,#a8832f);padding:2px 8px;border-radius:10px}
 </style>
 <script>
 (function(){
@@ -491,16 +484,15 @@ if($("ecTemVideo").value === "sim"){
   var lab = lay.closest("label");
   if(!lab) return;
 
-  /* Cada estilo é uma configuração independente do ID / Tipo e do modo da gravura. */
   window.PS_PAPEIS = [
-    {n:1, id:"editorial-limpo", nome:"Editorial Limpo / Apostila (Padrão)", descricao:"Página branca, tipografia sem serifa e espaçamento amplo; gravura vetorial limpa com linhas finas e pastéis suaves.", tela:{fundo:"#FFFFFF", tipografia:"moderna sem serifa", espacamento:"amplo", organizacao:"editorial limpa"}, gravura:{linguagem:"ilustração vetorial limpa", tracos:"linhas geométricas finas", cores:"pastéis suaves", fundo:"branco ou transparente"}, impressao:{fundo:"#FFFFFF", regra:"fundo branco puro; impressão padrão nítida"}, css:{background:"#FFFFFF", color:"#222222", fontFamily:"Arial, Helvetica, sans-serif", lineHeight:1.7}},
-    {n:2, id:"revista-informativa", nome:"Revista Informativa", descricao:"Títulos destacados, subtítulos coloridos, blocos organizados e citações marcadas; gravura em infográfico editorial refinado.", tela:{fundo:"#FFFFFF", titulos:"em destaque", subtitulos:"coloridos", blocos:"organizados", citacoes:"marcadas"}, gravura:{linguagem:"infográfico editorial refinado", elementos:"ícones modernos e setas elegantes", tipografia:"limpa", fundo:"branco"}, impressao:{fundo:"#FFFFFF", regra:"fundo branco; na tela, multiply pode integrar elementos claros ao papel"}, css:{background:"#FFFFFF", color:"#222222", fontFamily:"Arial, Helvetica, sans-serif", lineHeight:1.65}},
-    {n:3, id:"jornal-classico", nome:"Jornal Impresso / Clássico", descricao:"Texto serifado, fios divisórios e duas colunas em telas largas; gravura em xilogravura, bico de pena ou hachura P&B.", tela:{fundo:"#F9F9F8", tipografia:"serifada clássica", colunas:"duas em telas largas; uma em telas estreitas", divisorias:"fios finos"}, gravura:{linguagem:"xilogravura, bico de pena ou hachura", tracos:"finos em preto e branco", recursos:"hachuras e pontilhados"}, impressao:{fundo:"#FFFFFF", regra:"substituir o cinza da tela por branco puro no A4"}, css:{background:"#F9F9F8", color:"#222222", fontFamily:"Georgia, Times New Roman, serif", lineHeight:1.65, columns:"2 em telas largas; 1 em telas estreitas"}},
-    {n:4, id:"pergaminho-historico", nome:"Pergaminho / Histórico", descricao:"Fundo creme, fontes clássicas e ornamentos discretos; gravura em tinta sépia ou nanquim envelhecido, com linguagem de manuscrito ou mapa antigo.", tela:{fundo:"#FAF6EE", tipografia:"clássica", bordas:"ornamentação leve"}, gravura:{linguagem:"tinta sépia ou nanquim envelhecido", estilo:"manuscrito ou mapa antigo", fundo:"branco ou transparente para integração"}, impressao:{fundo:"#FFFFFF", regra:"não imprimir o fundo creme; preservar a gravura"}, css:{background:"#FAF6EE", color:"#3B3023", fontFamily:"Georgia, Times New Roman, serif", lineHeight:1.75}},
-    {n:5, id:"infantil-aquarela", nome:"Livro Infantil / Aquarela", descricao:"Fontes maiores e arredondadas, caixas suaves e cores alegres; gravuras em aquarela ou lápis de cor, sem excesso de saturação.", tela:{fundo:"#FFFFFF", tipografia:"maior e arredondada", caixas:"cantos suaves", cores:"alegres e suaves"}, gravura:{linguagem:"aquarela ou lápis de cor", tracos:"amigáveis e bordas suaves", saturacao:"moderada"}, impressao:{fundo:"#FFFFFF", regra:"cores suaves para reduzir saturação e consumo de tinta"}, css:{background:"#FFFFFF", color:"#333333", fontFamily:"Trebuchet MS, Arial, sans-serif", lineHeight:1.8}},
-    {n:6, id:"gibi-quadrinhos", nome:"Gibi / Revista em Quadrinhos", descricao:"Caixas com bordas pretas, títulos dinâmicos e quadros; gravura com contornos de nanquim, hachuras e cores vibrantes controladas.", tela:{fundo:"#FFFFFF", caixas:"bordas pretas marcadas", titulos:"dinâmicos", organizacao:"quadros"}, gravura:{linguagem:"quadrinhos", contornos:"nanquim preto marcante", sombras:"hachuras", cores:"vibrantes leves"}, impressao:{fundo:"#FFFFFF", regra:"alto contraste nos contornos para impressão"}, css:{background:"#FFFFFF", color:"#171717", fontFamily:"Arial, Helvetica, sans-serif", lineHeight:1.6}},
-    {n:7, id:"caderno-estudo", nome:"Caderno de Estudo / Esboço", descricao:"Pauta ou pontilhado sutil, destaques pastel e marca-texto; gravura sketchnote com setas rabiscadas e desenho manual.", tela:{fundo:"branco com pauta ou pontilhado sutil", destaques:"marca-texto pastel", tipografia:"legível e informal"}, gravura:{linguagem:"sketchnote feito à mão", elementos:"setas rabiscadas e marca-texto suave", fundo:"branco ou transparente para integração"}, impressao:{fundo:"#FFFFFF", regra:"remover pauta decorativa na impressão; preservar apenas o conteúdo"}, css:{background:"#FFFFFF", color:"#292929", fontFamily:"Verdana, Arial, sans-serif", lineHeight:1.75, pauta:"sutil somente na tela"}},
-    {n:8, id:"minimalista-preto-branco", nome:"Minimalista Preto e Branco", descricao:"Somente preto sobre branco, sem sombras ou cores; gravura monocromática de alto contraste, sem degradês cinza.", tela:{fundo:"#FFFFFF", texto:"#000000", tipografia:"simples", efeitos:"sem sombras ou cores"}, gravura:{linguagem:"monocromática", cores:"preto puro e branco puro", degradês:"não usar", tonsCinza:"não usar"}, impressao:{fundo:"#FFFFFF", regra:"alto contraste e economia de tinta; converter arte para preto e branco puro quando necessário"}, css:{background:"#FFFFFF", color:"#000000", fontFamily:"Arial, Helvetica, sans-serif", lineHeight:1.65, boxShadow:"none"}}
+    {n:1, nome:"Editorial / Apostila (Padrão)"},
+    {n:2, nome:"Revista Informativa"},
+    {n:3, nome:"Jornal Impresso"},
+    {n:4, nome:"Pergaminho Histórico"},
+    {n:5, nome:"Livro Infantil"},
+    {n:6, nome:"Gibi / Quadrinhos"},
+    {n:7, nome:"Caderno de Estudo"},
+    {n:8, nome:"Preto e Branco (Impressão)"}
   ];
   var TEXTO = "Aparência / Estilo de Papel";
 
@@ -517,86 +509,9 @@ if($("ecTemVideo").value === "sim"){
   var menu = document.createElement("div");
   menu.className = "ap-menu"; menu.id = "apMenu";
   menu.innerHTML = window.PS_PAPEIS.map(function(p){
-    return '<button type="button" class="ap-item" data-ap="' + p.n + '"><strong>' + p.n + '. ' + p.nome + '</strong><small>' + p.descricao + '</small></button>';
+    return '<button type="button" class="ap-item" data-ap="' + p.n + '">' + p.n + '. ' + p.nome + '</button>';
   }).join("") + '<input type="hidden" id="apValor" value="">';
   linha.appendChild(menu);
-  var detalhe = document.createElement("p");
-  detalhe.className = "ap-detalhe"; detalhe.id = "apDetalhe";
-  detalhe.textContent = "Escolha um estilo. A seleção será incorporada ao código gerado, incluindo orientações para a página, para a gravura e para a impressão A4. A prévia será aplicada ao editor à direita.";
-  linha.appendChild(detalhe);
-
-  /* PRÉVIA AO VIVO: aplica a aparência escolhida diretamente ao editor de texto à direita.
-     O conteúdo não é alterado; somente a apresentação visual do campo é modificada. */
-  function aplicarPrevia(papel){
-    var editor = $("atTexto");
-    if(!editor) return;
-    editor.classList.remove("ap-papel-ativo");
-    editor.removeAttribute("data-estilo-papel");
-    editor.style.background = "";
-    editor.style.backgroundColor = "";
-    editor.style.backgroundImage = "";
-    editor.style.color = "";
-    editor.style.fontFamily = "";
-    editor.style.fontSize = "";
-    editor.style.lineHeight = "";
-    editor.style.letterSpacing = "";
-    editor.style.border = "";
-    editor.style.borderRadius = "";
-    editor.style.boxShadow = "";
-    editor.style.padding = "";
-    editor.style.textShadow = "";
-    if(!papel) return;
-    editor.classList.add("ap-papel-ativo");
-    editor.setAttribute("data-estilo-papel", papel.id);
-    var c = papel.css || {};
-    editor.style.backgroundColor = c.background || "#FFFFFF";
-    editor.style.color = c.color || "#222222";
-    editor.style.fontFamily = c.fontFamily || "Georgia, serif";
-    editor.style.lineHeight = c.lineHeight || 1.7;
-    editor.style.padding = "22px 24px";
-    editor.style.boxShadow = "0 2px 12px rgba(35,25,10,.10)";
-    editor.style.border = "1px solid rgba(120,100,65,.24)";
-    editor.style.borderRadius = "4px";
-    if(papel.n === 2){
-      editor.style.fontSize = "1.02em";
-      editor.style.letterSpacing = ".01em";
-      editor.style.borderTop = "4px solid #A9822E";
-    } else if(papel.n === 3){
-      editor.style.backgroundColor = "#F9F9F8";
-      editor.style.fontFamily = "Georgia, 'Times New Roman', serif";
-      editor.style.lineHeight = "1.62";
-      editor.style.borderLeft = "4px double #777";
-    } else if(papel.n === 4){
-      editor.style.backgroundColor = "#FAF6EE";
-      editor.style.color = "#3B3023";
-      editor.style.border = "2px solid #D8C7A2";
-      editor.style.boxShadow = "inset 0 0 0 5px rgba(216,199,162,.16)";
-    } else if(papel.n === 5){
-      editor.style.fontSize = "1.12em";
-      editor.style.lineHeight = "1.85";
-      editor.style.borderRadius = "14px";
-      editor.style.border = "2px solid #E7D9B9";
-    } else if(papel.n === 6){
-      editor.style.border = "3px solid #222";
-      editor.style.borderRadius = "2px";
-      editor.style.fontFamily = "Arial, Helvetica, sans-serif";
-      editor.style.fontWeight = "500";
-    } else if(papel.n === 7){
-      editor.style.backgroundColor = "#FFFEFA";
-      editor.style.backgroundImage = "repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(105,150,190,.20) 32px)";
-      editor.style.backgroundPosition = "0 8px";
-      editor.style.borderLeft = "5px solid #D9B96D";
-      editor.style.paddingLeft = "28px";
-    } else if(papel.n === 8){
-      editor.style.backgroundColor = "#FFFFFF";
-      editor.style.color = "#000000";
-      editor.style.fontFamily = "Arial, Helvetica, sans-serif";
-      editor.style.lineHeight = "1.65";
-      editor.style.border = "1px solid #000";
-      editor.style.boxShadow = "none";
-      editor.style.textShadow = "none";
-    }
-  }
 
   function escolher(n){
     $("apValor").value = n || "";
@@ -606,8 +521,6 @@ if($("ecTemVideo").value === "sim"){
     var p = window.PS_PAPEIS.filter(function(x){ return x.n === Number(n); })[0];
     b.textContent = p ? (TEXTO + ": " + p.nome) : (TEXTO + " ▾");
     b.classList.toggle("sel", !!p);
-    detalhe.textContent = p ? (p.n + ". " + p.nome + " — " + p.descricao + " Prévia aplicada ao editor à direita. A escolha também será gravada no código do estudo.") : "Escolha um estilo. A seleção será incorporada ao código gerado, incluindo orientações para a página, para a gravura e para a impressão A4. A prévia será aplicada ao editor à direita.";
-    aplicarPrevia(p);
   }
 
   b.addEventListener("click", function(){ menu.classList.toggle("on"); });
@@ -1049,7 +962,9 @@ if($("ecTemVideo").value === "sim"){
   back.id = "gvBack";
   par.insertBefore(back, ta);
 
-  var RE = /^\s*\[GRAVURA:.*\]\s*$/i;
+  var RE = /^\s*
+GRAVURA:.*
+\s*$/i;
   function esc(t){ return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 
   function medidas(){
@@ -1090,3 +1005,5 @@ if($("ecTemVideo").value === "sim"){
 
 
 <!-- ===== FIM: MOLDURA DA GRAVURA (tipo Padrão) ===== -->
+
+
