@@ -64,9 +64,9 @@
   pai.appendChild(p);
 
   function msg(t, erro){ var m = $("ecMsg"); m.textContent = t || ""; m.className = "ec-msg" + (erro ? " erro" : ""); }
-   function slug(s){
+     function slug(s){
     return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
-      .replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+/g,"").slice(0,60).replace(/-+/,"");
+      .replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60).replace(/-+$/,"");
   }
   function crase(t){ return "`" + String(t).replace(/\\/g,"\\\\").replace(/`/g,"\\`").replace(/\$\{/g,"\\${") + "`"; }
   function videoId(v){
@@ -159,7 +159,7 @@
   [pass, "Escreva a passagem (ex.: Salmo 91 ou 1 João 3:9)."],
    [resumo, "Escreva o resumo (uma frase que aparece no cartão)."],
   [$("ecLayout").value, "Escolha o ID / Tipo."],
-    [(function(){ var t = (window.PS_TIPOS || {})[("ecLayout").value];return!(t&&t.modos)||(("ecModoImg") && $("ecModoImg").value); })(), "Escolha o modo da imagem: parágrafo ou página inteira."]
+       [(function(){ var t = (window.PS_TIPOS || {})[("ecLayout").value];return!(t&&t.modos)||(("ecModoImg") && $("ecModoImg").value); })(), "Escolha o modo da imagem: parágrafo ou página inteira."]
 ];
 for(var oi = 0; oi < OBRIG.length; oi++){
   if(!OBRIG[oi][0]){ $("ecSaida").value = ""; msg(OBRIG[oi][1], true); return null; }
@@ -961,9 +961,7 @@ if($("ecTemVideo").value === "sim"){
   back.id = "gvBack";
   par.insertBefore(back, ta);
 
-  var RE = /^\s*
-GRAVURA:.*
-\s*$/i;
+    var RE = /^\s*\[GRAVURA:.*\]\s*$/i;
   function esc(t){ return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 
   function medidas(){
