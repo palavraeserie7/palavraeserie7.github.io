@@ -107,6 +107,20 @@ body{background-image:radial-gradient(ellipse 60% 40% at 50% 0%,rgba(212,161,50,
 .pagina-texto h2{margin-top:0}
 .pagina:nth-of-type(even) figure{order:2}
 @media(max-width:680px){.pagina{grid-template-columns:1fr}.pagina:nth-of-type(even) figure{order:0}}
+  /* ===== GRAVURAS E ESTILO DE PAPEL (gerados pela Sala do Escritor) ===== */
+.gv{margin:0 0 12px}
+.gv img{width:100%;height:auto;display:block}
+.gv figcaption{font-family:var(--ui);font-size:.8rem;color:var(--muted);margin-top:6px;text-align:center;font-style:italic}
+.gv-grid{display:grid;gap:20px;align-items:start;margin:16px 0}
+.gv-grid .gv{width:auto!important;float:none!important;margin:0!important}
+.gv-folha{width:100%;aspect-ratio:3/4;margin:24px 0;page-break-before:always;page-break-after:always;break-before:page;break-after:page}
+.gv-folha img{height:100%;object-fit:contain}
+@media(max-width:680px){.gv-grid{grid-template-columns:1fr!important}}
+.papel{overflow:hidden}
+.papel .s3,.papel .tab tr:first-child td{color:inherit}
+.papel .tab td{border-color:#999}
+.papel .pagina{background:transparent}
+.papel .ouvir{color:var(--text);background:var(--panel)}
 </style>
 </head>
 <body>
@@ -260,7 +274,7 @@ function blocos(t){
   fecha();
   return out;
 }
-const secao = s => s.imagem
+const secaoBase = s => s.imagem
   ? `<section class="pagina">
       <figure>
         <img
@@ -276,7 +290,74 @@ const secao = s => s.imagem
       </div>
     </section>`
   : `<h2>${esc(s.titulo)}</h2>${blocos(s.texto)}`;
+/* ---------- gravuras e papel (novo) ---------- */
+const urlImg = u => String(u || "").replace(/ /g, "%20");
+const limpa = x => String(x || "").replace(/[<>]/g, "");
 
+function figuraHtml(it, folha){
+  const f = it.ficha || {};
+  const css = f.css || "width:100%;height:auto;display:block";
+  return `<figure class="gv${folha ? " gv-folha" : ""}"${folha ? "" : ` style="${esc(css)}"`}>` +
+    `<img src="${esc(urlImg(it.imagem))}" alt="${esc(it.legenda || "")}" loading="lazy">` +
+    `${it.legenda ? `<figcaption>${esc(it.legenda)}</figcaption>` : ""}</figure>`;
+}
+
+function comImagens(texto, itens){
+  const linhas = String(texto || "").split("\n");
+  const vazio = !String(texto || "").trim();
+  const topo = [], fim = [], pos = {};
+  let grid = null;
+  const ins = (i, quando, h) => { (pos[i] = pos[i] || {antes: [], depois: []})[quando].push(h); };
+
+  itens.forEach(it => {
+    const f = it.ficha || {};
+    const folha = vazio && it.modoImagem === "pagina";
+    const h = figuraHtml(it, folha);
+    if (f.grid && !vazio) { grid = {h: h, cols: f.grid}; return; }
+    if (folha) { topo.push(h); return; }
+    const ref = it.imagemRef;
+    if (ref && ref.texto) {
+      const i = linhas.findIndex(l => l.trim().startsWith(String(ref.texto).trim()));
+      if (i >= 0) { ins(i, ref.onde === "depois" ? "depois" : "antes", h); return; }
+    }
+    if (f.ancora === "final" || f.ancora === "abaixo") fim.push(h);
+    else if (f.ancora === "centro") ins(Math.floor(linhas.length / 2), "antes", h);
+    else topo.push(h);
+  });
+
+  let out = topo.join(""), chunk = [];
+  const flush = () => { if (chunk.length) out += blocos(chunk.join("\n")); chunk = []; };
+  linhas.forEach((l, i) => {
+    const p = pos[i];
+    if (p && p.antes.length) { flush(); out += p.antes.join(""); }
+    chunk.push(l);
+    if (p && p.depois.length) { flush(); out += p.depois.join(""); }
+  });
+  flush();
+  out += fim.join("") + '<div style="clear:both"></div>';
+  if (grid) out = `<div class="gv-grid" style="grid-template-columns:${esc(grid.cols)}">${grid.h}<div>${out}</div></div>`;
+  return out;
+}
+
+const secao = s => (s.imagens && s.imagens.length)
+  ? `<h2>${esc(s.titulo)}</h2>${comImagens(s.texto, s.imagens)}`
+  : secaoBase(s);
+
+const aberturaHtml = e => (e.imagens && e.imagens.length)
+  ? comImagens(e.abertura || "", e.imagens)
+  : (e.abertura ? blocos(e.abertura) : "");
+
+function papelAbre(e){
+  const p = e.papel;
+  if (!p) return "";
+  let c = `.papel{${limpa(p.cssTexto)};padding:24px 28px;margin:20px 0}`;
+  if (p.cssTitulos) c += `.papel h2,.papel h3{${limpa(p.cssTitulos)}}`;
+  if (p.cssGravura) c += `.papel img{${limpa(p.cssGravura)}}`;
+  if (Number(p.colunas) > 1) c += `@media(min-width:900px){.papel{column-count:${Number(p.colunas)};column-gap:32px}}`;
+  if (p.cssImpressao) c += `@media print{.papel{${limpa(p.cssImpressao)}}}`;
+  return `<style>${c}</style><div class="papel">`;
+}
+const papelFecha = e => e.papel ? "</div>" : "";
 function categoria(){
   document.title = CAT.nome + " · Palavra e Série";
   app.innerHTML = `
@@ -312,9 +393,10 @@ function estudo(e){
       <a class="btn gold" href="${linkCanal}" target="_blank" rel="noopener">${esc(c.botao || "Ouvir no canal")}</a>
         </div>` : ""}
     ${e.video ? `<div class="player"><iframe src="https://www.youtube.com/embed/${esc(e.video)}" title="${esc(e.titulo)}" loading="lazy" allowfullscreen></iframe></div>` : ""}
-    ${e.abertura ? blocos(e.abertura) : ""}
+    ${papelAbre(e)}${aberturaHtml(e)}
     ${abertas.map(secao).join("")}
     ${fundas.length ? `<details class="aprof"><summary>Aprofundamento</summary><div class="inner">${fundas.map(secao).join("")}</div></details>` : ""}
+    ${papelFecha(e)}
     <div class="cta">
       <p>Quer ir mais fundo em ${esc(e.texto)}? Abra a Matriz de Pesquisa.</p>
       <a class="btn main" href="${MATRIZ}">Aprofundar ${esc(e.texto)}</a>
