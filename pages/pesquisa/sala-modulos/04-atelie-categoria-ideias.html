@@ -459,7 +459,7 @@ if($("ecTemVideo").value === "sim"){
   marcar("");
 })();
 </script>
-         <!-- ============================== FIM: MODO DA IMAGEM (TIPOS 1 A 15) =================================== -->
+<!-- ===================================== FIM: MODO DA IMAGEM (TIPOS 1 A 15) ========================================== -->
 
 <!-- ===== INÍCIO: BOTÃO APARÊNCIA / ESTILO DE PAPEL ===== -->
 <style>
@@ -533,7 +533,64 @@ if($("ecTemVideo").value === "sim"){
 })();
 </script>
 <!-- ===== FIM: BOTÃO APARÊNCIA / ESTILO DE PAPEL ===== -->
-         <!-- ============================== INÍCIO: BIBLIOTECA DE IDEIAS ============================================= -->
+
+<!-- ===== INÍCIO: PAPEL PERGAMINHO NA PÁGINA DA DIREITA ===== -->
+<style>
+/* Pergaminho / Histórico: fundo creme suave #FAF6EE, fontes clássicas,
+   bordas ornamentadas leves (moldura dupla fina) e tinta sépia. */
+.ps-pergaminho{
+  background:#FAF6EE!important;
+  box-shadow:
+    inset 0 0 0 4px #FAF6EE,
+    inset 0 0 0 5px rgba(150,115,60,.65),
+    inset 0 0 0 8px #FAF6EE,
+    inset 0 0 0 9px rgba(150,115,60,.35),
+    inset 0 0 80px rgba(150,110,50,.13)!important;
+  transition:background .25s ease,box-shadow .25s ease
+}
+.ps-pergaminho #atTexto,
+.ps-pergaminho #atTitulo{
+  font-family:"Palatino Linotype","Book Antiqua",Palatino,"Cormorant Garamond",Georgia,"Times New Roman",serif!important;
+  color:#3b2a1a!important
+}
+.ps-pergaminho #atTitulo{color:#6f5126!important}
+</style>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var ta = $("atTexto");
+  if(!ta || window.__psPergaminho) return;
+  window.__psPergaminho = 1;
+
+  /* a "página da direita" é a coluna do editor: o elemento do #atGrid que contém o #atTexto */
+  function coluna(){
+    var c = ta;
+    while(c.parentNode && c.parentNode.id !== "atGrid" && c.parentNode !== document.body) c = c.parentNode;
+    return (c.parentNode && c.parentNode.id === "atGrid") ? c : ta.parentNode;
+  }
+  /* número do papel "Pergaminho Histórico" no menu Aparência (hoje é o 4) */
+  function alvo(){
+    var l = (window.PS_PAPEIS || []).filter(function(p){ return /pergaminho/i.test(p.nome); })[0];
+    return l ? String(l.n) : "4";
+  }
+  function aplicar(){
+    var v = $("apValor") ? $("apValor").value : "";
+    coluna().classList.toggle("ps-pergaminho", String(v) === alvo());
+    /* a fonte mudou: o destaque da linha GRAVURA se remede */
+    window.dispatchEvent(new Event("resize"));
+  }
+
+  /* clicou num papel do menu Aparência, ou em LIMPAR FICHA */
+  document.addEventListener("click", function(ev){
+    var t = ev.target;
+    if(t && t.closest && (t.closest("#apMenu [data-ap]") || t.closest("#ecLimpar"))) setTimeout(aplicar, 0);
+  });
+  aplicar();
+})();
+</script>
+<!-- ======================================= FIM: PAPEL PERGAMINHO NA PÁGINA DA DIREITA =============================== -->
+
+ <!-- ======================================= INÍCIO: BIBLIOTECA DE IDEIAS ============================================= -->
 <style>
 #ibPainel{display:none;margin:14px 0 6px;border:1px solid var(--paper-line);border-radius:8px;background:var(--paper-card);color:var(--ink);padding:18px;flex-direction:column;gap:12px}
 #ibPainel.on{display:flex}
