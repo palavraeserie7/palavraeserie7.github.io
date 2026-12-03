@@ -189,6 +189,7 @@ if($("ecTemVideo").value === "sim"){
       '  resumo: ' + JSON.stringify(resumo) + ',\n' +
       '  conteudo: ' + JSON.stringify(pass) + ',\n' +
       '  video: ' + crase(vid) + ',\n' +
+      (window.psPapelCodigo ? window.psPapelCodigo() : '') +
       (ga.itens.length ? '  imagens: ' + imagensJson(ga.itens) + ',\n' : '') +
       '  abertura: ' + crase(d.abertura) + ',\n' +
       '  secoes: [\n' +
@@ -461,9 +462,7 @@ if($("ecTemVideo").value === "sim"){
 </script>
 <!-- ===================================== FIM: MODO DA IMAGEM (TIPOS 1 A 15) ========================================== -->
 
-
-
- <!-- ==================================== INÍCIO: BOTÃO APARÊNCIA / ESTILO DE PAPEL ==================================== -->
+<!-- ==================================== INÍCIO: BOTÃO APARÊNCIA / ESTILO DE PAPEL ==================================== -->
 <style>
 #ecPainel .ap-linha{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;min-width:0;position:relative}
 #ecPainel .ap-linha > label{flex:1 1 260px;min-width:0}
@@ -1006,4 +1005,109 @@ GRAVURA:.*
 
 <!-- ===== FIM: MOLDURA DA GRAVURA (tipo Padrão) ===== -->
 
+<!-- ===== INÍCIO: ESTILO DE PAPEL NO CÓDIGO E NA PRÉVIA ===== -->
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var ta = $("atTexto");
+  if(!ta || window.psPapelCodigo) return;
 
+  /* ficha de cada estilo (texto da tabela de definição) */
+  var FICHA = {
+    1:{nome:"Editorial Limpo / Apostila (Padrão)",
+       tela:"Fundo branco (#FFFFFF), fonte moderna sem serifa, espaçamento amplo.",
+       arte:"Ilustração vetorial limpa, linhas geométricas finas e cores pastéis suaves.",
+       fundo:"Fundo branco puro (#FFFFFF); impressão padrão nítida.",
+       cssTexto:"background:#FFFFFF;color:#1b1b1b;font-family:'Segoe UI',Arial,sans-serif;line-height:1.85",
+       cssTitulos:"color:#1b1b1b;font-weight:700",
+       cssGravura:"", cssImpressao:"background:#FFFFFF", colunas:1},
+    2:{nome:"Revista Informativa",
+       tela:"Títulos em destaque, subtítulos coloridos, blocos organizados e citações marcadas.",
+       arte:"Infográfico editorial refinado, ícones modernos, setas elegantes e fonte limpa.",
+       fundo:"Fundo branco; mix-blend-mode: multiply na tela.",
+       cssTexto:"background:#FFFFFF;color:#1f2933;font-family:'Segoe UI',Arial,sans-serif;line-height:1.75;border-top:5px solid #c0392b",
+       cssTitulos:"color:#c0392b;font-weight:800",
+       cssGravura:"mix-blend-mode:multiply", cssImpressao:"background:#FFFFFF", colunas:1},
+    3:{nome:"Jornal Impresso / Clássico",
+       tela:"Texto em 2 colunas (em telas largas), fonte serifada clássica e fios divisórios finos.",
+       arte:"Estilo xilogravura, bico de pena ou hachura (traços finos P&B com pontilhados).",
+       fundo:"Fundo levemente acinzentado na tela (#F9F9F8), branco puro no A4.",
+       cssTexto:"background:#F9F9F8;color:#1a1a1a;font-family:Georgia,'Times New Roman',serif;line-height:1.7;border-top:3px double #333333;border-bottom:3px double #333333",
+       cssTitulos:"color:#111111;font-family:Georgia,serif;border-bottom:1px solid #333333",
+       cssGravura:"", cssImpressao:"background:#FFFFFF", colunas:2},
+    4:{nome:"Pergaminho / Histórico",
+       tela:"Fundo creme suave (#FAF6EE), fontes clássicas e bordas ornamentadas leves.",
+       arte:"Traço em tinta sépia ou nanquim envelhecido, estilo manuscrito e mapa antigo.",
+       fundo:"Gravura com fundo branco + multiply (mostra o creme atrás); imprime branco.",
+       cssTexto:"background:#FAF6EE;color:#3b2a14;font-family:Georgia,'Palatino Linotype',serif;line-height:1.8;border:3px double #b79a64",
+       cssTitulos:"color:#5a3e12;font-family:Georgia,serif;letter-spacing:.04em",
+       cssGravura:"mix-blend-mode:multiply", cssImpressao:"background:#FFFFFF;border:none", colunas:1},
+    5:{nome:"Livro Infantil / Aquarela",
+       tela:"Fontes maiores e arredondadas, caixas com cantos suaves e cores alegres.",
+       arte:"Pintura leve em aquarela ou lápis de cor, traços amigáveis e bordas suaves.",
+       fundo:"Fundo branco puro; cores suaves para não saturar a folha.",
+       cssTexto:"background:#FFFFFF;color:#2b3a55;font-family:'Trebuchet MS','Comic Sans MS',sans-serif;font-size:1.15em;line-height:1.95;border:3px solid #9bd0e8;border-radius:18px",
+       cssTitulos:"color:#e07a1f;font-weight:800",
+       cssGravura:"", cssImpressao:"background:#FFFFFF", colunas:1},
+    6:{nome:"Gibi / Revista em Quadrinhos",
+       tela:"Caixas com borda preta marcada, títulos dinâmicos e divisões em quadros.",
+       arte:"Contornos marcantes em nanquim preto, hachuras de sombra e cores vibrantes leves.",
+       fundo:"Fundo branco puro; alto contraste nos contornos para impressão.",
+       cssTexto:"background:#FFFFFF;color:#000000;font-family:'Comic Sans MS','Trebuchet MS',sans-serif;line-height:1.7;border:4px solid #000000",
+       cssTitulos:"color:#000000;font-weight:900;text-transform:uppercase",
+       cssGravura:"", cssImpressao:"background:#FFFFFF", colunas:1},
+    7:{nome:"Caderno de Estudo / Esboço",
+       tela:"Fundo simulando folha pautada/pontilhada sutil, destaques tipo marca-texto pastel.",
+       arte:"Desenho estilo feito à mão (sketchnote), setas rabiscadas e marca-texto suave.",
+       fundo:"Gravura com fundo branco + multiply (mostra pauta atrás); imprime sem pauta.",
+       cssTexto:"background-color:#FFFEF8;background-image:repeating-linear-gradient(transparent,transparent 31px,#cfe3f3 32px);background-attachment:local;color:#243447;font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive;line-height:32px",
+       cssTitulos:"background:linear-gradient(transparent 60%,#fff3a3 60%);display:inline",
+       cssGravura:"mix-blend-mode:multiply", cssImpressao:"background:#FFFFFF", colunas:1},
+    8:{nome:"Minimalista Preto e Branco",
+       tela:"Apenas preto puro (#000000) sobre branco puro (#FFFFFF), sem sombras ou cores.",
+       arte:"Arte 100% monocromática (apenas traço preto no branco, sem degradês cinzas).",
+       fundo:"Máxima economia de tinta; ideal para impressora laser e xerox.",
+       cssTexto:"background:#FFFFFF;color:#000000;font-family:Arial,Helvetica,sans-serif;line-height:1.8;border:2px solid #000000",
+       cssTitulos:"color:#000000;font-weight:900",
+       cssGravura:"", cssImpressao:"background:#FFFFFF;color:#000000", colunas:1}
+  };
+  window.PS_PAPEL_FICHA = FICHA;
+
+  /* bloco que entra no código gerado (vazio se nenhum estilo foi escolhido) */
+  window.psPapelCodigo = function(){
+    var campo = $("apValor"), n = campo ? Number(campo.value) : 0, f = FICHA[n];
+    if(!f) return "";
+    var o = {id:n, nome:f.nome, tela:f.tela, arte:f.arte, fundoImpressao:f.fundo,
+             cssTexto:f.cssTexto, cssTitulos:f.cssTitulos, cssGravura:f.cssGravura,
+             cssImpressao:f.cssImpressao, colunas:f.colunas};
+    return "  papel: " + JSON.stringify(o, null, 2).replace(/\n/g, "\n  ") + ",\n";
+  };
+
+  /* prévia no editor do Texto Livre */
+  var st = document.createElement("style");
+  st.id = "ppEstilo";
+  document.head.appendChild(st);
+
+  var nota = document.createElement("p");
+  nota.className = "ec-nota"; nota.id = "ppNota";
+  nota.style.cssText = "flex:1 1 100%;margin:0;display:none";
+  var menu = $("apMenu");
+  if(menu) menu.insertAdjacentElement("afterend", nota);
+
+  function sincronizar(){
+    var campo = $("apValor"), n = campo ? Number(campo.value) : 0, f = FICHA[n];
+    if(!f){ st.textContent = ""; nota.style.display = "none"; return; }
+    var imp = f.cssTexto.split(";").filter(function(d){ return d.trim(); })
+      .map(function(d){ return d.trim() + " !important"; }).join(";");
+    st.textContent = "#atTexto{" + imp + "}";
+    nota.textContent = "Estilo " + n + " escolhido. O editor mostra uma prévia (fundo, fonte, cores e borda) e o código gerado leva a ficha completa. Colunas e títulos coloridos só aparecem na página da categoria.";
+    nota.style.display = "block";
+  }
+
+  document.addEventListener("click", function(ev){
+    var alvo = ev.target;
+    if(alvo && alvo.closest && (alvo.closest(".ap-item") || alvo.closest("#ecLimpar"))) sincronizar();
+  });
+})();
+</script>
+<!-- ===== FIM: ESTILO DE PAPEL NO CÓDIGO E NA PRÉVIA ===== -->
