@@ -1,8 +1,3 @@
-
-
-
-
-
 <!-- ===== INÍCIO: ATELIÊ — ENVIAR PARA A CATEGORIA (11 PLAYLISTS) ===== -->
 <style>
 #ecPainel{display:none;margin:14px 0 6px;border:1px solid var(--paper-line);border-radius:8px;background:var(--paper-card);color:var(--ink);padding:18px;flex-direction:column;gap:12px}
@@ -527,8 +522,81 @@ if($("ecTemVideo").value === "sim"){
   linha.appendChild(menu);
   var detalhe = document.createElement("p");
   detalhe.className = "ap-detalhe"; detalhe.id = "apDetalhe";
-  detalhe.textContent = "Escolha um estilo. A seleção será incorporada ao código gerado, incluindo orientações para a página, para a gravura e para a impressão A4.";
+  detalhe.textContent = "Escolha um estilo. A seleção será incorporada ao código gerado, incluindo orientações para a página, para a gravura e para a impressão A4. A prévia será aplicada ao editor à direita.";
   linha.appendChild(detalhe);
+
+  /* PRÉVIA AO VIVO: aplica a aparência escolhida diretamente ao editor de texto à direita.
+     O conteúdo não é alterado; somente a apresentação visual do campo é modificada. */
+  function aplicarPrevia(papel){
+    var editor = $("atTexto");
+    if(!editor) return;
+    editor.classList.remove("ap-papel-ativo");
+    editor.removeAttribute("data-estilo-papel");
+    editor.style.background = "";
+    editor.style.backgroundColor = "";
+    editor.style.backgroundImage = "";
+    editor.style.color = "";
+    editor.style.fontFamily = "";
+    editor.style.fontSize = "";
+    editor.style.lineHeight = "";
+    editor.style.letterSpacing = "";
+    editor.style.border = "";
+    editor.style.borderRadius = "";
+    editor.style.boxShadow = "";
+    editor.style.padding = "";
+    editor.style.textShadow = "";
+    if(!papel) return;
+    editor.classList.add("ap-papel-ativo");
+    editor.setAttribute("data-estilo-papel", papel.id);
+    var c = papel.css || {};
+    editor.style.backgroundColor = c.background || "#FFFFFF";
+    editor.style.color = c.color || "#222222";
+    editor.style.fontFamily = c.fontFamily || "Georgia, serif";
+    editor.style.lineHeight = c.lineHeight || 1.7;
+    editor.style.padding = "22px 24px";
+    editor.style.boxShadow = "0 2px 12px rgba(35,25,10,.10)";
+    editor.style.border = "1px solid rgba(120,100,65,.24)";
+    editor.style.borderRadius = "4px";
+    if(papel.n === 2){
+      editor.style.fontSize = "1.02em";
+      editor.style.letterSpacing = ".01em";
+      editor.style.borderTop = "4px solid #A9822E";
+    } else if(papel.n === 3){
+      editor.style.backgroundColor = "#F9F9F8";
+      editor.style.fontFamily = "Georgia, 'Times New Roman', serif";
+      editor.style.lineHeight = "1.62";
+      editor.style.borderLeft = "4px double #777";
+    } else if(papel.n === 4){
+      editor.style.backgroundColor = "#FAF6EE";
+      editor.style.color = "#3B3023";
+      editor.style.border = "2px solid #D8C7A2";
+      editor.style.boxShadow = "inset 0 0 0 5px rgba(216,199,162,.16)";
+    } else if(papel.n === 5){
+      editor.style.fontSize = "1.12em";
+      editor.style.lineHeight = "1.85";
+      editor.style.borderRadius = "14px";
+      editor.style.border = "2px solid #E7D9B9";
+    } else if(papel.n === 6){
+      editor.style.border = "3px solid #222";
+      editor.style.borderRadius = "2px";
+      editor.style.fontFamily = "Arial, Helvetica, sans-serif";
+      editor.style.fontWeight = "500";
+    } else if(papel.n === 7){
+      editor.style.backgroundColor = "#FFFEFA";
+      editor.style.backgroundImage = "repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(105,150,190,.20) 32px)";
+      editor.style.backgroundPosition = "0 8px";
+      editor.style.borderLeft = "5px solid #D9B96D";
+      editor.style.paddingLeft = "28px";
+    } else if(papel.n === 8){
+      editor.style.backgroundColor = "#FFFFFF";
+      editor.style.color = "#000000";
+      editor.style.fontFamily = "Arial, Helvetica, sans-serif";
+      editor.style.lineHeight = "1.65";
+      editor.style.border = "1px solid #000";
+      editor.style.boxShadow = "none";
+      editor.style.textShadow = "none";
+    }
+  }
 
   function escolher(n){
     $("apValor").value = n || "";
@@ -538,7 +606,8 @@ if($("ecTemVideo").value === "sim"){
     var p = window.PS_PAPEIS.filter(function(x){ return x.n === Number(n); })[0];
     b.textContent = p ? (TEXTO + ": " + p.nome) : (TEXTO + " ▾");
     b.classList.toggle("sel", !!p);
-    detalhe.textContent = p ? (p.n + ". " + p.nome + " — " + p.descricao + " A escolha será gravada no código do estudo.") : "Escolha um estilo. A seleção será incorporada ao código gerado, incluindo orientações para a página, para a gravura e para a impressão A4.";
+    detalhe.textContent = p ? (p.n + ". " + p.nome + " — " + p.descricao + " Prévia aplicada ao editor à direita. A escolha também será gravada no código do estudo.") : "Escolha um estilo. A seleção será incorporada ao código gerado, incluindo orientações para a página, para a gravura e para a impressão A4. A prévia será aplicada ao editor à direita.";
+    aplicarPrevia(p);
   }
 
   b.addEventListener("click", function(){ menu.classList.toggle("on"); });
@@ -1021,7 +1090,3 @@ if($("ecTemVideo").value === "sim"){
 
 
 <!-- ===== FIM: MOLDURA DA GRAVURA (tipo Padrão) ===== -->
-
-
-
-
