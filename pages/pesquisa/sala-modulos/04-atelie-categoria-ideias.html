@@ -463,17 +463,36 @@ if($("ecTemVideo").value === "sim"){
 
 <!-- ===== INÍCIO: BOTÃO APARÊNCIA / ESTILO DE PAPEL ===== -->
 <style>
-#ecPainel .ap-linha{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;min-width:0}
+#ecPainel .ap-linha{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;min-width:0;position:relative}
 #ecPainel .ap-linha > label{flex:1 1 260px;min-width:0}
-#ecPainel .ap-linha > .at-btn{flex:0 0 auto;height:40px;white-space:nowrap}
+#ecPainel .ap-linha > .at-btn{flex:0 0 auto;height:40px;margin-top:17px;white-space:nowrap}
 #ecPainel .ap-linha > .at-btn.sel{background:var(--brass,#a8832f);color:#fff}
+#ecPainel .ap-menu{display:none;flex:1 1 100%;flex-direction:column;gap:4px;padding:8px;border:1px solid var(--paper-line,#ccc);border-radius:8px;background:#fffdf6}
+#ecPainel .ap-menu.on{display:flex}
+#ecPainel .ap-item{display:flex;align-items:center;gap:8px;text-align:left;width:100%;padding:9px 12px;border:2px solid var(--paper-line,#ccc);border-radius:6px;background:#fff;color:var(--ink,#222);cursor:pointer;font:600 13.5px "Segoe UI",Arial,sans-serif}
+#ecPainel .ap-item:hover{border-color:var(--brass,#a8832f)}
+#ecPainel .ap-item.sel{border-color:var(--brass,#a8832f);background:var(--brass-wash,#f3e9cc)}
+#ecPainel .ap-item.sel::after{content:"✔ ESCOLHIDO";margin-left:auto;font:700 11px "Segoe UI",Arial,sans-serif;color:#fff;background:var(--brass,#a8832f);padding:2px 8px;border-radius:10px}
 </style>
 <script>
 (function(){
-  var lay = document.getElementById("ecLayout");
-  if(!lay || document.getElementById("apBtn")) return;
+  var $ = function(id){ return document.getElementById(id); };
+  var lay = $("ecLayout");
+  if(!lay || $("apBtn")) return;
   var lab = lay.closest("label");
   if(!lab) return;
+
+  window.PS_PAPEIS = [
+    {n:1, nome:"Editorial / Apostila (Padrão)"},
+    {n:2, nome:"Revista Informativa"},
+    {n:3, nome:"Jornal Impresso"},
+    {n:4, nome:"Pergaminho Histórico"},
+    {n:5, nome:"Livro Infantil"},
+    {n:6, nome:"Gibi / Quadrinhos"},
+    {n:7, nome:"Caderno de Estudo"},
+    {n:8, nome:"Preto e Branco (Impressão)"}
+  ];
+  var TEXTO = "Aparência / Estilo de Papel";
 
   var linha = document.createElement("div");
   linha.className = "ap-linha";
@@ -482,8 +501,35 @@ if($("ecTemVideo").value === "sim"){
 
   var b = document.createElement("button");
   b.type = "button"; b.id = "apBtn"; b.className = "at-btn";
-  b.textContent = "Aparência / Estilo de Papel";
+  b.textContent = TEXTO + " ▾";
   linha.appendChild(b);
+
+  var menu = document.createElement("div");
+  menu.className = "ap-menu"; menu.id = "apMenu";
+  menu.innerHTML = window.PS_PAPEIS.map(function(p){
+    return '<button type="button" class="ap-item" data-ap="' + p.n + '">' + p.n + '. ' + p.nome + '</button>';
+  }).join("") + '<input type="hidden" id="apValor" value="">';
+  linha.appendChild(menu);
+
+  function escolher(n){
+    $("apValor").value = n || "";
+    Array.prototype.forEach.call(menu.querySelectorAll(".ap-item"), function(i){
+      i.classList.toggle("sel", String(i.dataset.ap) === String(n));
+    });
+    var p = window.PS_PAPEIS.filter(function(x){ return x.n === Number(n); })[0];
+    b.textContent = p ? (TEXTO + ": " + p.nome) : (TEXTO + " ▾");
+    b.classList.toggle("sel", !!p);
+  }
+
+  b.addEventListener("click", function(){ menu.classList.toggle("on"); });
+  menu.addEventListener("click", function(ev){
+    var i = ev.target.closest("[data-ap]");
+    if(!i) return;
+    escolher(i.dataset.ap);
+    menu.classList.remove("on");
+  });
+  var limpar = $("ecLimpar");
+  if(limpar) limpar.addEventListener("click", function(){ escolher(""); menu.classList.remove("on"); });
 })();
 </script>
 <!-- ===== FIM: BOTÃO APARÊNCIA / ESTILO DE PAPEL ===== -->
