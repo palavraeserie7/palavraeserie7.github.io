@@ -3032,7 +3032,7 @@ texto: $("esTexto").value
     var tipo = document.querySelector('#esTipos [aria-pressed="true"]');
     var f = $("esFormato"), fNome = f && f.options[f.selectedIndex] ? f.options[f.selectedIndex].textContent : "";
     el.innerHTML = '<b>' + esc(tipo ? tipo.dataset.t : "") + '</b> · tom ' + esc($("esTom").value.toLowerCase()) + ' · ' + p + ' palavras · ' +
-     $("esFotos").querySelectorAll("img").length + ' imagem(ns) · ' + ($("esMusica").value ? "com música" : "sem música") + ' · ' + esc(fNome);
+     ("esFotos").querySelectorAll("img").length+'imagem(ns)·'+(("esMusica").value ? "com música" : "sem música") + ' · ' + esc(fNome);
   }
   painel.addEventListener("click", function(ev){
     if(ev.target.closest && ev.target.closest('.es-passos [data-p="3"]')) setTimeout(resumo, 0);
@@ -4394,8 +4394,8 @@ await trab();
   /* ---------- 9. renderização do MP4 ---------- */
   async function renderizar(det){
     var TAIL_FALA = 3, TAIL_SILENCIO = 5;     /* segundos com a marca-d'água depois da última palavra */
-    var cfg = {slot: Number($("sxImg").value) || 0, zoom: Number($("sxZoom").value) || 0,
-      velMus: Number($("sxMus").value) || 1, preciso: $("sxSinc").value === "precisa", leg: Number($("sxLeg").value) || 140};
+    var cfg = {slot: Number(("sxImg").value)||0,zoom:Number(("sxZoom").value) || 0,
+      velMus: Number($("sxMus").value) || 1, preciso: ("sxSinc").value==="precisa",leg:Number(("sxLeg").value) || 140};
     var ac = new (window.AudioContext || window.webkitAudioContext)();
     if(ac.state === "suspended") await ac.resume();
     var dims = TAM[det.formato] || TAM.f916, W = dims[0], H = dims[1];
@@ -4968,7 +4968,7 @@ await trab();
             method: "POST", headers: {"Content-Type": "application/json"},
             body: JSON.stringify({snippet: {playlistId: pl, resourceId: {kind: "youtube#video", videoId: video.id}}})
           });
-         extra = " Adicionado à playlist “" + $("ytPl").options[$("ytPl").selectedIndex].textContent + "”.";
+         extra = " Adicionado à playlist “" + ("ytPl").options[("ytPl").selectedIndex].textContent + "”.";
         }catch(e){ extra = " O vídeo foi enviado, mas não entrou na playlist: " + e.message; }
       }
       $("ytBarra").firstChild.style.width = "100%";
@@ -5019,16 +5019,15 @@ await trab();
 
   /* um modelo para cada playlist */
   var MODELOS = {
-  "Salmos e reflexões bíblicas": {
-      tituloRot: "Dor ou tema do Salmo (Manhã)", tituloPh: "Ex.: Força para enfrentar o dia | Salmo 27",
-      assuntoRot: "Apresentação do Salmo e comentário", assuntoPh: "Ex.: o Salmo 27, um hino de coragem e confiança para começar o dia",
-      tit: "[DOR OU TEMA DO SALMO]", apr: "[apresentação do Salmo e comentário]",
-      a1: "Neste vídeo da manhã, vamos meditar em ",
-      a2: ".\n\nOs Salmos são hinos escritos para situações reais da vida. Acompanhe uma breve explicação e a leitura deste Salmo para alinhar o seu coração com a Palavra de Deus logo no início do dia.",
-      p2: "Comece o seu dia com direção, fé e clareza espiritual. Permita que os ensinamentos dos Salmos fortaleçam seus passos e guiem suas decisões hoje.",
-      p3: "Este conteúdo faz parte da playlist Salmos e reflexões bíblicas, dedicada a estudar e meditar nos hinos do Saltério para a caminhada cristã.",
-      link: BASE + "cat-salmos", ass: "Palavra & Série — Salmos e reflexões bíblicas"
-    },
+    "Salmos e reflexões bíblicas": {
+      tituloRot: "Título ou assunto do estudo", tituloPh: "Ex.: 91 | Confiança em tempos difíceis",
+      assuntoRot: "Apresentação do Salmo ou trecho abordado", assuntoPh: "Ex.: o Salmo 91",
+     tit: "[TÍTULO OU ASSUNTO DO ESTUDO]", apr: "[apresentação do Salmo ou trecho abordado]",
+           a1: "Neste vídeo: ",
+      a2: ".\n\nReserve alguns minutos do seu dia para ouvir um Salmo por dia, seguindo a sequência das Escrituras. Faça desse momento uma pausa para se aproximar de Deus, aquietar o coração e alimentar sua fé.",
+      p2: "Encontre nos Salmos consolo, paz e esperança. Permita que cada leitura fortaleça seu espírito, renove seu coração e aprofunde sua comunhão com o Senhor.",
+      p3: "Um Salmo por dia. Um momento com Deus. Uma fé fortalecida a cada dia.",
+     link: BASE + "cat-salmos", ass: "Palavra & Série — Salmos e reflexões bíblicas"
     },
        "Bíblia e direção de vida": {
       tituloRot: "Título ou passagem bíblica", tituloPh: "Ex.: 1 João 3:9 — Quem é nascido de Deus não peca?",
@@ -5040,16 +5039,15 @@ await trab();
       p3: "Este conteúdo faz parte da playlist Bíblia e direção de vida, dedicada a esclarecer textos bíblicos pouco compreendidos e a orientar a vida cristã com base nas Escrituras.",
       link: BASE + "cat-direcao", ass: "Palavra & Série — Bíblia e direção de vida"
     },
-    "Momentos de oração": {
-      tituloRot: "Oração da noite com o Salmo", tituloPh: "Ex.: Oração da noite para acalmar a mente | Salmo 4",
-      assuntoRot: "Salmo e tema da oração noturna", assuntoPh: "Ex.: uma oração inspirada no Salmo 4 para entregar o dia e descansar em paz",
-      tit: "[ORAÇÃO DA NOITE COM O SALMO]", apr: "[salmo e tema da oração noturna]",
-      a1: "Neste momento de oração da noite, vamos orar com ",
-      a2: ".\n\nEncerre o seu dia diante de Deus com as próprias palavras e verdades dos Salmos. Aquiete o coração, solte as preocupações e descanse sob o cuidado do Senhor.",
-      p2: "A Palavra de Deus acalma a alma e renova as forças. Ouça o Salmo, ore junto e entregue a sua noite nas mãos de Deus.",
-      p3: "Este conteúdo faz parte da playlist Momentos de oração, dedicada a transformar os Salmos em oração para o encerramento do dia.",
+        "Momentos de oração": {
+      tituloRot: "Título ou passagem da oração", tituloPh: "Ex.: Salmo 23 — Oração de confiança no Pastor",
+      assuntoRot: "Apresentação do texto e do tema da oração", assuntoPh: "Ex.: o Salmo 23 e uma oração de confiança e descanso em Deus",
+      tit: "[TÍTULO OU PASSAGEM DA ORAÇÃO]", apr: "[apresentação do texto e do tema da oração]",
+      a1: "Neste vídeo, você vai ouvir ",
+      a2: ", seguido de uma oração baseada na mensagem do texto.",
+      p2: "A Palavra de Deus nos mostra o caminho, e a oração nos leva a responder a ela. Ouça o texto com atenção, aquiete o coração e ore junto, apresentando a Deus sua fé, sua gratidão e sua necessidade.",
+      p3: "Este conteúdo faz parte da playlist Momentos de oração, dedicada a unir a leitura da Palavra e a oração, para que cada pessoa se aproxime de Deus e seja fortalecida pela Palavra e pela oração.",
       link: BASE + "cat-oracao", ass: "Palavra & Série — Momentos de oração"
-    },
     
     },
         "A Bíblia Responde": {
@@ -5175,7 +5173,7 @@ await trab();
   /* ---------- texto da descrição (segue o modelo da playlist) ---------- */
   function montar(){
   var m = modelo(); if(!m) return "";
-var titulo = traco(limpar($("fxTitulo").value).replace(/^["“”]+|["“”]+$/g, "")) || m.tit;
+var titulo = traco(limpar(("fxTitulo").value).replace(/["“”]+|["“”]+/g, "")) || m.tit;
   var assunto = limpar($("fxAssunto").value).replace(/[.\s]+$/, "") || m.apr;
   return "\"" + titulo + "\"\n\n" +
     m.a1 + assunto + m.a2 + "\n\n" +
@@ -5188,7 +5186,7 @@ var titulo = traco(limpar($("fxTitulo").value).replace(/^["“”]+|["“”]+$/
  function atualizarPrevia(){
     var m = modelo(); if(!m) return;
     var e = function(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); };
-   var tOk = limpar($("fxTitulo").value), aOk = limpar($("fxAssunto").value).replace(/[.\s]+$/, "");
+   var tOk = limpar(("fxTitulo").value),aOk=limpar(("fxAssunto").value).replace(/[.\s]+$/, "");
   var tSem = tOk.replace(/^["“”]+|["“”]+$/g, "");
 var tSem = traco(tOk.replace(/^["“”]+|["“”]+$/g, ""));
 var vt = '<span class="v' + (tSem ? '' : ' vazio') + '">&quot;' + e(tSem || m.tit) + '&quot;</span>';
@@ -6133,7 +6131,7 @@ pararAmostra();
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var painel = $("esPainel"), lista = $("cpLista"), baixar = $("f1Baixar");
-  if(!painel || !lista || !baixar || !$("ytCard") || !$("fxFicha")) return;
+  if(!painel || !lista || !baixar || !("ytCard")||!("fxFicha")) return;
   if(window.__rfBloco) return;
   window.__rfBloco = true;
 
@@ -6221,164 +6219,7 @@ pararAmostra();
 })();
 </script>
 <!-- ===== FIM: REFAZER FICHA DE UM VÍDEO JÁ GUARDADO ===== -->
-<!-- ===== INÍCIO: BOTÕES ATALHO DO SITE E FICHA DE INÍCIO, MEIO E FIM (PRÉVIA) ===== -->
-<style>
-.imf-wrap{position:relative;display:inline-block}
-.imf-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:300px;max-width:min(92vw,360px);padding:6px;background:var(--paper-card);border:1px solid var(--paper-line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.2);display:flex;flex-direction:column}
-.imf-menu[hidden]{display:none!important}
-.imf-menu a,.imf-menu button{display:block;width:100%;box-sizing:border-box;text-align:left;padding:10px 12px;border:0;border-radius:6px;background:transparent;color:var(--ink);text-decoration:none;cursor:pointer;font:14px/1.3 "Segoe UI",Arial,sans-serif}
-.imf-menu a:hover,.imf-menu a:focus-visible,.imf-menu button:hover:not(:disabled),.imf-menu button:focus-visible{background:var(--brass);color:#fffdf6;outline:none}
-.imf-menu button:disabled{opacity:.5;cursor:default}
-#imfPainel{border:1px solid var(--brass);border-radius:8px;background:#fffdf6;color:var(--ink);padding:16px;margin:10px 0;display:flex;flex-direction:column;gap:12px}
-#imfPainel[hidden]{display:none!important}
-#imfPainel h4{margin:0;font:600 18px Georgia,serif}
-#imfPainel label{display:flex;flex-direction:column;gap:5px;font:700 13px/1.4 "Segoe UI",Arial,sans-serif;color:var(--ink)}
-#imfPainel select{box-sizing:border-box;width:100%;padding:10px;border:1px solid var(--paper-line);border-radius:6px;background:#fff;color:var(--ink);font:14px "Segoe UI",Arial,sans-serif}
-#imfStatus{margin:0;padding:10px 12px;border-left:3px solid var(--brass);background:var(--brass-wash);font:600 13.5px/1.5 "Segoe UI",Arial,sans-serif}
-#imfStatus.ruim{border-left-color:#a14747;color:#a14747}
-#imfStatus.bom{color:#2f6b3a;border-left-color:#2f6b3a}
-#imfMomento{margin:0;padding:10px 12px;border-left:3px solid var(--brass);background:var(--brass-wash);font:13.5px/1.5 "Segoe UI",Arial,sans-serif}
-</style>
-<script>
-(function(){
-  var $ = function(id){ return document.getElementById(id); };
-  var parar = $("esParar");
-  if(!parar || $("imfAtalhoWrap")) return;
-  var antigo = $("imfWrap"); if(antigo) antigo.remove();
+ 
+<!-- ===== FIM: TEMPO DA FALA (META + VELOCIDADE + AJUSTAR) ===== -->
 
-  var B = "https://palavraeserie7.github.io/pages/estudos-pastas/estudos/";
-  var LISTA = [
-    ["Livro a Livro", "livro-a-livro/"],
-    ["Momentos de oração", "momentos-de-oracao/"],
-    ["A Bíblia Responde", "a-biblia-responde/"],
-    ["Bíblia e direção de vida", "biblia-e-direcao-de-vida/"],
-    ["Salmos e reflexões bíblicas", "salmos-e-reflexoes-biblicas/"],
-    ["Milagres e Curas Realizados por Jesus", "milagres-e-curas-jesus/"],
-    ["Os Milagres dos Apóstolos", "milagres-dos-apostolos/"],
-    ["Parábolas de Jesus", "parabolas-de-jesus/"],
-    ["Os Milagres dos Profetas", "milagres-dos-profetas/"],
-    ["As Intervenções Extraordinárias de Deus", "intervencoes-extraordinarias-de-deus/"],
-    ["Profecias Bíblicas e Seu Cumprimento", "profecias-biblicas-e-seu-cumprimento/"]
-  ];
-
-  /* só estas 3 têm conferência por enquanto */
-  /* momento do dia e regra de fidelidade (só onde existe horário definido) */
-  var MOMENTOS = {
-    "Salmos e reflexões bíblicas": {
-      icone: "☀", rotulo: "Manhã",
-      regra: "Este conteúdo é da MANHÃ. Fale em começar o dia, direção e disposição para o que vem pela frente. Não use despedida de noite, nem 'boa noite', nem 'descanse'.",
-      pergunta: "O vídeo fala como um conteúdo da MANHÃ, sem expressões de noite ('boa noite', 'descanse', 'encerrar o dia')?"
-    },
-    "Momentos de oração": {
-      icone: "🌙", rotulo: "Noite",
-      regra: "Este conteúdo é da NOITE. Fale em encerrar o dia, entregar as preocupações e descansar. Não use saudação de manhã, nem 'bom dia', nem 'comece o seu dia'.",
-      pergunta: "O vídeo fala como um conteúdo da NOITE, sem expressões de manhã ('bom dia', 'comece o seu dia', 'logo cedo')?"
-    }
-  };
-  var FICHAS = {
-    "Salmos e reflexões bíblicas": [
-      ["Início", "O início abre direto com a dor ou necessidade real do dia (em vez de enrolar ou só anunciar o número do Salmo)?"],
-      ["Meio", "O meio entrega o comentário sobre o Salmo como hino e a leitura/reflexão fiel ao contexto?"],
-      ["Fim", "O encerramento deixa uma aplicação prática para o dia e convida a continuar na plataforma/canal?"]
-    ],
-    "Momentos de oração": [
-      ["Início", "O início convida a desacelerar e apresenta o tema/passagem da Oração da noite na Palavra?"],
-      ["Meio", "O meio conduz a oração fundamentada na Palavra, com ritmo calmo para entregar o dia?"],
-      ["Fim", "O encerramento deixa a pessoa em paz para descansar e aponta para a rotina do canal?"]
-    ],
-    "Bíblia e direção de vida": [
-      ["Início", "O início apresenta a dúvida, conflito ou passagem bíblica que será esclarecida?"],
-      ["Meio", "O meio analisa o texto bíblico no seu contexto real (sem tirar versículo isolado)?"],
-      ["Fim", "O encerramento traz aplicação clara para a vida cristã e leva ao estudo na plataforma?"]
-    ]
-  };
-  var respostas = {};   /* guarda as marcações enquanto a página estiver aberta */
-
-  function criar(id, rotulo, itensHtml){
-    var w = document.createElement("span");
-    w.className = "imf-wrap"; w.id = id;
-    w.innerHTML = '<button type="button" class="at-btn" aria-haspopup="true" aria-expanded="false">' + rotulo + ' ▾</button>' +
-      '<div class="imf-menu" role="menu" hidden>' + itensHtml + '</div>';
-    return w;
-  }
-  var atalho = criar("imfAtalhoWrap", "ATALHO DO SITE", LISTA.map(function(l){
-    return '<a role="menuitem" target="_blank" rel="noopener" href="' + B + l[1] + '">' + l[0] + '</a>';
-  }).join(""));
-  var ficha = criar("imfFichaWrap", "FICHA DE INÍCIO, MEIO E FIM", LISTA.map(function(l){
-    var ativo = !!FICHAS[l[0]];
-    return '<button type="button" role="menuitem" data-nome="' + l[0] + '"' + (ativo ? '' : ' disabled') + '>' + l[0] + (ativo ? '' : ' — em breve') + '</button>';
-  }).join(""));
-  parar.insertAdjacentElement("afterend", atalho);
-  atalho.insertAdjacentElement("afterend", ficha);
-
-  /* painel com as 3 perguntas */
-  var painel = document.createElement("section");
-  painel.id = "imfPainel"; painel.hidden = true;
-  parar.parentElement.insertAdjacentElement("afterend", painel);
-  var atual = "";
-
-  function avaliar(){
-    var sels = painel.querySelectorAll("select"), vazio = false, nao = false;
-    Array.prototype.forEach.call(sels, function(s){
-      respostas[atual][s.dataset.i] = s.value;
-      if(!s.value) vazio = true; else if(s.value === "nao") nao = true;
-    });
-    var st = $("imfStatus");
-    if(nao){ st.className = "ruim"; st.textContent = "⚠ Alguma etapa precisa de ajuste antes de publicar."; }
-    else if(vazio){ st.className = ""; st.textContent = "Responda todas as etapas."; }
-    else{ st.className = "bom"; st.textContent = "✓ Início, meio e fim conferidos."; }
-  }
-   function abrirFicha(nome){
-    var q = FICHAS[nome]; if(!q) return;
-    var m = MOMENTOS[nome];
-    var itens = q.slice();
-    if(m) itens.push(["Fidelidade", m.pergunta]);     /* quarta pergunta, só onde há horário */
-    atual = nome; respostas[nome] = respostas[nome] || {};
-    painel.innerHTML = '<h4>Início, Meio e Fim — ' + nome + '</h4>' +
-      (m ? '<p id="imfMomento"><b>' + m.icone + ' ' + m.rotulo + '</b> — ' + m.regra + '</p>' : '') +
-      itens.map(function(it, i){
-        return '<label>' + it[0] + ': ' + it[1] +
-          '<select data-i="' + i + '"><option value="">Selecione…</option>' +
-          '<option value="sim">Sim, está definido e coerente</option>' +
-          '<option value="nao">Não, precisa ajustar essa parte</option></select></label>';
-      }).join("") +
-      '<p id="imfStatus" role="status"></p>' +
-      '<div><button type="button" class="at-btn" id="imfFechar">FECHAR</button></div>';
-    Array.prototype.forEach.call(painel.querySelectorAll("select"), function(s){
-      s.value = respostas[nome][s.dataset.i] || "";
-      s.addEventListener("change", avaliar);
-    });
-    $("imfFechar").addEventListener("click", function(){ painel.hidden = true; });
-    painel.hidden = false; avaliar();
-    painel.scrollIntoView({behavior:"smooth", block:"nearest"});
-  }
-
-  function fecharTodos(){
-    [atalho, ficha].forEach(function(w){
-      w.querySelector(".imf-menu").hidden = true;
-      w.querySelector(".at-btn").setAttribute("aria-expanded", "false");
-    });
-  }
-  [atalho, ficha].forEach(function(w){
-    var btn = w.querySelector(".at-btn"), menu = w.querySelector(".imf-menu");
-    btn.addEventListener("click", function(ev){
-      ev.stopPropagation();
-      var abrir = menu.hidden;
-      fecharTodos();
-      menu.hidden = !abrir;
-      btn.setAttribute("aria-expanded", String(abrir));
-    });
-    menu.addEventListener("click", function(){ setTimeout(fecharTodos, 0); });
-  });
-  ficha.querySelector(".imf-menu").addEventListener("click", function(ev){
-    var b = ev.target.closest("[data-nome]");
-    if(b && !b.disabled) abrirFicha(b.dataset.nome);
-  });
-  document.addEventListener("click", function(ev){
-    if(!atalho.contains(ev.target) && !ficha.contains(ev.target)) fecharTodos();
-  });
-  document.addEventListener("keydown", function(ev){ if(ev.key === "Escape") fecharTodos(); });
-})();
-</script>
-<!-- ===== FIM: BOTÕES ATALHO DO SITE E FICHA DE INÍCIO, MEIO E FIM (PRÉVIA) ===== -->
 
