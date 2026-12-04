@@ -280,6 +280,7 @@ Para refletir
 const app = document.getElementById("app");
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const CAT = CATEGORIAS.find(c => c.id === MINHA);
+const MEUS_ESTUDOS = ESTUDOS.filter(e => e.categoria === MINHA);
 
 document.getElementById("cats").innerHTML = CATEGORIAS.map(c =>
   `<a href="../${c.pasta}/"${c.id === MINHA ? ' class="on"' : ''}>${esc(c.nome)}</a>`).join("");
@@ -315,7 +316,7 @@ function categoria(){
     <p class="sub"><a href="${VOLTAR}">Estudos</a></p>
     <h1>${esc(CAT.nome)}</h1>
     <p class="sub">${esc(CAT.desc)}</p>
-    ${ESTUDOS.length ? `<div class="lista">${ESTUDOS.map(e => `
+    ${MEUS_ESTUDOS.length ? `<div class="lista">${MEUS_ESTUDOS.map(e => `
       <a class="card" href="#${esc(e.id)}">
         <small>${esc(e.texto)}</small>
         <h3>${esc(e.titulo)}</h3>
@@ -334,7 +335,7 @@ function estudo(e){
   const secs = e.secoes || [];
   const abertas = secs.filter(s => !s.aprofundamento);
   const fundas = secs.filter(s => s.aprofundamento);
-  const outros = ESTUDOS.filter(x => x.id !== e.id);
+  const outros = MEUS_ESTUDOS.filter(x => x.id !== e.id);
   const linkCanal = e.video ? "https://www.youtube.com/watch?v=" + esc(e.video) : esc(c.playlist);
   app.innerHTML = `
     <p class="sub"><a href="./">${esc(c.nome)}</a> · ${esc(e.texto)}</p>
@@ -363,7 +364,7 @@ function estudo(e){
 function rota(){
   const id = decodeURIComponent(location.hash.slice(1));
   if (!id) return categoria();
-  const e = ESTUDOS.find(x => x.id === id);
+  const e = MEUS_ESTUDOS.find(x => x.id === id);
   if (e) return estudo(e);
   document.title = "Estudo não encontrado · Palavra e Série";
   app.innerHTML = `<div class="nf"><h1>Estudo não encontrado</h1>
