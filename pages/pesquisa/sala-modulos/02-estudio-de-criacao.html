@@ -6261,6 +6261,19 @@ pararAmostra();
   ];
 
   /* só estas 3 têm conferência por enquanto */
+  /* momento do dia e regra de fidelidade (só onde existe horário definido) */
+  var MOMENTOS = {
+    "Salmos e reflexões bíblicas": {
+      icone: "☀", rotulo: "Manhã",
+      regra: "Este conteúdo é da MANHÃ. Fale em começar o dia, direção e disposição para o que vem pela frente. Não use despedida de noite, nem 'boa noite', nem 'descanse'.",
+      pergunta: "O vídeo fala como um conteúdo da MANHÃ, sem expressões de noite ('boa noite', 'descanse', 'encerrar o dia')?"
+    },
+    "Momentos de oração": {
+      icone: "🌙", rotulo: "Noite",
+      regra: "Este conteúdo é da NOITE. Fale em encerrar o dia, entregar as preocupações e descansar. Não use saudação de manhã, nem 'bom dia', nem 'comece o seu dia'.",
+      pergunta: "O vídeo fala como um conteúdo da NOITE, sem expressões de manhã ('bom dia', 'comece o seu dia', 'logo cedo')?"
+    }
+  };
   var FICHAS = {
     "Salmos e reflexões bíblicas": [
       ["Início", "O início abre direto com a dor ou necessidade real do dia (em vez de enrolar ou só anunciar o número do Salmo)?"],
@@ -6314,11 +6327,15 @@ pararAmostra();
     else if(vazio){ st.className = ""; st.textContent = "Responda as três etapas."; }
     else{ st.className = "bom"; st.textContent = "✓ Início, meio e fim conferidos."; }
   }
-  function abrirFicha(nome){
+   function abrirFicha(nome){
     var q = FICHAS[nome]; if(!q) return;
+    var m = MOMENTOS[nome];
+    var itens = q.slice();
+    if(m) itens.push(["Fidelidade", m.pergunta]);     /* quarta pergunta, só onde há horário */
     atual = nome; respostas[nome] = respostas[nome] || {};
     painel.innerHTML = '<h4>Início, Meio e Fim — ' + nome + '</h4>' +
-      q.map(function(it, i){
+      (m ? '<p id="imfMomento"><b>' + m.icone + ' ' + m.rotulo + '</b> — ' + m.regra + '</p>' : '') +
+      itens.map(function(it, i){
         return '<label>' + it[0] + ': ' + it[1] +
           '<select data-i="' + i + '"><option value="">Selecione…</option>' +
           '<option value="sim">Sim, está definido e coerente</option>' +
