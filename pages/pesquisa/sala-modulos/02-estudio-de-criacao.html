@@ -6227,7 +6227,16 @@ pararAmostra();
 .imf-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:300px;max-width:min(92vw,360px);padding:6px;background:var(--paper-card);border:1px solid var(--paper-line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.2);display:flex;flex-direction:column}
 .imf-menu[hidden]{display:none!important}
 .imf-menu a,.imf-menu button{display:block;width:100%;box-sizing:border-box;text-align:left;padding:10px 12px;border:0;border-radius:6px;background:transparent;color:var(--ink);text-decoration:none;cursor:pointer;font:14px/1.3 "Segoe UI",Arial,sans-serif}
-.imf-menu a:hover,.imf-menu a:focus-visible,.imf-menu button:hover,.imf-menu button:focus-visible{background:var(--brass);color:#fffdf6;outline:none}
+.imf-menu a:hover,.imf-menu a:focus-visible,.imf-menu button:hover:not(:disabled),.imf-menu button:focus-visible{background:var(--brass);color:#fffdf6;outline:none}
+.imf-menu button:disabled{opacity:.5;cursor:default}
+#imfPainel{border:1px solid var(--brass);border-radius:8px;background:#fffdf6;color:var(--ink);padding:16px;margin:10px 0;display:flex;flex-direction:column;gap:12px}
+#imfPainel[hidden]{display:none!important}
+#imfPainel h4{margin:0;font:600 18px Georgia,serif}
+#imfPainel label{display:flex;flex-direction:column;gap:5px;font:700 13px/1.4 "Segoe UI",Arial,sans-serif;color:var(--ink)}
+#imfPainel select{box-sizing:border-box;width:100%;padding:10px;border:1px solid var(--paper-line);border-radius:6px;background:#fff;color:var(--ink);font:14px "Segoe UI",Arial,sans-serif}
+#imfStatus{margin:0;padding:10px 12px;border-left:3px solid var(--brass);background:var(--brass-wash);font:600 13.5px/1.5 "Segoe UI",Arial,sans-serif}
+#imfStatus.ruim{border-left-color:#a14747;color:#a14747}
+#imfStatus.bom{color:#2f6b3a;border-left-color:#2f6b3a}
 </style>
 <script>
 (function(){
@@ -6251,6 +6260,26 @@ pararAmostra();
     ["Profecias Bíblicas e Seu Cumprimento", "profecias-biblicas-e-seu-cumprimento/"]
   ];
 
+  /* só estas 3 têm conferência por enquanto */
+  var FICHAS = {
+    "Salmos e reflexões bíblicas": [
+      ["Início", "O início abre direto com a dor ou necessidade real do dia (em vez de enrolar ou só anunciar o número do Salmo)?"],
+      ["Meio", "O meio entrega o comentário sobre o Salmo como hino e a leitura/reflexão fiel ao contexto?"],
+      ["Fim", "O encerramento deixa uma aplicação prática para o dia e convida a continuar na plataforma/canal?"]
+    ],
+    "Momentos de oração": [
+      ["Início", "O início convida a desacelerar e apresenta o tema/passagem da Oração da noite na Palavra?"],
+      ["Meio", "O meio conduz a oração fundamentada na Palavra, com ritmo calmo para entregar o dia?"],
+      ["Fim", "O encerramento deixa a pessoa em paz para descansar e aponta para a rotina do canal?"]
+    ],
+    "Bíblia e direção de vida": [
+      ["Início", "O início apresenta a dúvida, conflito ou passagem bíblica que será esclarecida?"],
+      ["Meio", "O meio analisa o texto bíblico no seu contexto real (sem tirar versículo isolado)?"],
+      ["Fim", "O encerramento traz aplicação clara para a vida cristã e leva ao estudo na plataforma?"]
+    ]
+  };
+  var respostas = {};   /* guarda as marcações enquanto a página estiver aberta */
+
   function criar(id, rotulo, itensHtml){
     var w = document.createElement("span");
     w.className = "imf-wrap"; w.id = id;
@@ -6258,16 +6287,53 @@ pararAmostra();
       '<div class="imf-menu" role="menu" hidden>' + itensHtml + '</div>';
     return w;
   }
-
   var atalho = criar("imfAtalhoWrap", "ATALHO DO SITE", LISTA.map(function(l){
     return '<a role="menuitem" target="_blank" rel="noopener" href="' + B + l[1] + '">' + l[0] + '</a>';
   }).join(""));
   var ficha = criar("imfFichaWrap", "FICHA DE INÍCIO, MEIO E FIM", LISTA.map(function(l){
-    return '<button type="button" role="menuitem" data-nome="' + l[0] + '">' + l[0] + '</button>';
+    var ativo = !!FICHAS[l[0]];
+    return '<button type="button" role="menuitem" data-nome="' + l[0] + '"' + (ativo ? '' : ' disabled') + '>' + l[0] + (ativo ? '' : ' — em breve') + '</button>';
   }).join(""));
-
   parar.insertAdjacentElement("afterend", atalho);
   atalho.insertAdjacentElement("afterend", ficha);
+
+  /* painel com as 3 perguntas */
+  var painel = document.createElement("section");
+  painel.id = "imfPainel"; painel.hidden = true;
+  parar.parentElement.insertAdjacentElement("afterend", painel);
+  var atual = "";
+
+  function avaliar(){
+    var sels = painel.querySelectorAll("select"), vazio = false, nao = false;
+    Array.prototype.forEach.call(sels, function(s){
+      respostas[atual][s.dataset.i] = s.value;
+      if(!s.value) vazio = true; else if(s.value === "nao") nao = true;
+    });
+    var st = $("imfStatus");
+    if(nao){ st.className = "ruim"; st.textContent = "⚠ Alguma etapa precisa de ajuste antes de publicar."; }
+    else if(vazio){ st.className = ""; st.textContent = "Responda as três etapas."; }
+    else{ st.className = "bom"; st.textContent = "✓ Início, meio e fim conferidos."; }
+  }
+  function abrirFicha(nome){
+    var q = FICHAS[nome]; if(!q) return;
+    atual = nome; respostas[nome] = respostas[nome] || {};
+    painel.innerHTML = '<h4>Início, Meio e Fim — ' + nome + '</h4>' +
+      q.map(function(it, i){
+        return '<label>' + it[0] + ': ' + it[1] +
+          '<select data-i="' + i + '"><option value="">Selecione…</option>' +
+          '<option value="sim">Sim, está definido e coerente</option>' +
+          '<option value="nao">Não, precisa ajustar essa parte</option></select></label>';
+      }).join("") +
+      '<p id="imfStatus" role="status"></p>' +
+      '<div><button type="button" class="at-btn" id="imfFechar">FECHAR</button></div>';
+    Array.prototype.forEach.call(painel.querySelectorAll("select"), function(s){
+      s.value = respostas[nome][s.dataset.i] || "";
+      s.addEventListener("change", avaliar);
+    });
+    $("imfFechar").addEventListener("click", function(){ painel.hidden = true; });
+    painel.hidden = false; avaliar();
+    painel.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
 
   function fecharTodos(){
     [atalho, ficha].forEach(function(w){
@@ -6286,6 +6352,10 @@ pararAmostra();
     });
     menu.addEventListener("click", function(){ setTimeout(fecharTodos, 0); });
   });
+  ficha.querySelector(".imf-menu").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-nome]");
+    if(b && !b.disabled) abrirFicha(b.dataset.nome);
+  });
   document.addEventListener("click", function(ev){
     if(!atalho.contains(ev.target) && !ficha.contains(ev.target)) fecharTodos();
   });
@@ -6293,4 +6363,4 @@ pararAmostra();
 })();
 </script>
 <!-- ===== FIM: BOTÕES ATALHO DO SITE E FICHA DE INÍCIO, MEIO E FIM (PRÉVIA) ===== -->
-<!-- ===== FIM: TEMPO DA FALA (META + VELOCIDADE + AJUSTAR) ===== -->
+
