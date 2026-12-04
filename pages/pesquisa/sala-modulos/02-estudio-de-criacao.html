@@ -6221,22 +6221,23 @@ pararAmostra();
 })();
 </script>
 <!-- ===== FIM: REFAZER FICHA DE UM VÍDEO JÁ GUARDADO ===== -->
- <!-- ===== INÍCIO: BOTÃO FICHA DE INÍCIO, MEIO E FIM (PRÉVIA) ===== -->
+<!-- ===== INÍCIO: BOTÕES ATALHO DO SITE E FICHA DE INÍCIO, MEIO E FIM (PRÉVIA) ===== -->
 <style>
-#imfWrap{position:relative;display:inline-block}
-#imfMenu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:300px;max-width:min(92vw,360px);padding:6px;background:var(--paper-card);border:1px solid var(--paper-line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.2);display:flex;flex-direction:column}
-#imfMenu[hidden]{display:none!important}
-#imfMenu a{display:block;padding:10px 12px;border-radius:6px;color:var(--ink);text-decoration:none;font:14px/1.3 "Segoe UI",Arial,sans-serif}
-#imfMenu a:hover,#imfMenu a:focus-visible{background:var(--brass);color:#fffdf6;outline:none}
+.imf-wrap{position:relative;display:inline-block}
+.imf-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:300px;max-width:min(92vw,360px);padding:6px;background:var(--paper-card);border:1px solid var(--paper-line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.2);display:flex;flex-direction:column}
+.imf-menu[hidden]{display:none!important}
+.imf-menu a,.imf-menu button{display:block;width:100%;box-sizing:border-box;text-align:left;padding:10px 12px;border:0;border-radius:6px;background:transparent;color:var(--ink);text-decoration:none;cursor:pointer;font:14px/1.3 "Segoe UI",Arial,sans-serif}
+.imf-menu a:hover,.imf-menu a:focus-visible,.imf-menu button:hover,.imf-menu button:focus-visible{background:var(--brass);color:#fffdf6;outline:none}
 </style>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var parar = $("esParar");
-  if(!parar || $("imfWrap")) return;
+  if(!parar || $("imfAtalhoWrap")) return;
+  var antigo = $("imfWrap"); if(antigo) antigo.remove();
 
   var B = "https://palavraeserie7.github.io/pages/estudos-pastas/estudos/";
-  var LINKS = [
+  var LISTA = [
     ["Livro a Livro", "livro-a-livro/"],
     ["Momentos de oração", "momentos-de-oracao/"],
     ["A Bíblia Responde", "a-biblia-responde/"],
@@ -6250,28 +6251,46 @@ pararAmostra();
     ["Profecias Bíblicas e Seu Cumprimento", "profecias-biblicas-e-seu-cumprimento/"]
   ];
 
-  var wrap = document.createElement("span");
-  wrap.id = "imfWrap";
-  wrap.innerHTML =
-    '<button type="button" class="at-btn" id="imfBtn" aria-haspopup="true" aria-expanded="false">FICHA DE INÍCIO, MEIO E FIM ▾</button>' +
-    '<div id="imfMenu" role="menu" hidden>' +
-      LINKS.map(function(l){
-        return '<a role="menuitem" target="_blank" rel="noopener" href="' + B + l[1] + '">' + l[0] + '</a>';
-      }).join("") +
-    '</div>';
-  parar.insertAdjacentElement("afterend", wrap);
+  function criar(id, rotulo, itensHtml){
+    var w = document.createElement("span");
+    w.className = "imf-wrap"; w.id = id;
+    w.innerHTML = '<button type="button" class="at-btn" aria-haspopup="true" aria-expanded="false">' + rotulo + ' ▾</button>' +
+      '<div class="imf-menu" role="menu" hidden>' + itensHtml + '</div>';
+    return w;
+  }
 
-  var btn = $("imfBtn"), menu = $("imfMenu");
-  function fechar(){ menu.hidden = true; btn.setAttribute("aria-expanded", "false"); }
-  btn.addEventListener("click", function(ev){
-    ev.stopPropagation();
-    menu.hidden = !menu.hidden;
-    btn.setAttribute("aria-expanded", String(!menu.hidden));
+  var atalho = criar("imfAtalhoWrap", "ATALHO DO SITE", LISTA.map(function(l){
+    return '<a role="menuitem" target="_blank" rel="noopener" href="' + B + l[1] + '">' + l[0] + '</a>';
+  }).join(""));
+  var ficha = criar("imfFichaWrap", "FICHA DE INÍCIO, MEIO E FIM", LISTA.map(function(l){
+    return '<button type="button" role="menuitem" data-nome="' + l[0] + '">' + l[0] + '</button>';
+  }).join(""));
+
+  parar.insertAdjacentElement("afterend", atalho);
+  atalho.insertAdjacentElement("afterend", ficha);
+
+  function fecharTodos(){
+    [atalho, ficha].forEach(function(w){
+      w.querySelector(".imf-menu").hidden = true;
+      w.querySelector(".at-btn").setAttribute("aria-expanded", "false");
+    });
+  }
+  [atalho, ficha].forEach(function(w){
+    var btn = w.querySelector(".at-btn"), menu = w.querySelector(".imf-menu");
+    btn.addEventListener("click", function(ev){
+      ev.stopPropagation();
+      var abrir = menu.hidden;
+      fecharTodos();
+      menu.hidden = !abrir;
+      btn.setAttribute("aria-expanded", String(abrir));
+    });
+    menu.addEventListener("click", function(){ setTimeout(fecharTodos, 0); });
   });
-  menu.addEventListener("click", function(){ setTimeout(fechar, 0); });
-  document.addEventListener("click", function(ev){ if(!wrap.contains(ev.target)) fechar(); });
-  document.addEventListener("keydown", function(ev){ if(ev.key === "Escape") fechar(); });
+  document.addEventListener("click", function(ev){
+    if(!atalho.contains(ev.target) && !ficha.contains(ev.target)) fecharTodos();
+  });
+  document.addEventListener("keydown", function(ev){ if(ev.key === "Escape") fecharTodos(); });
 })();
 </script>
-<!-- ===== FIM: BOTÃO FICHA DE INÍCIO, MEIO E FIM (PRÉVIA) ===== -->
+<!-- ===== FIM: BOTÕES ATALHO DO SITE E FICHA DE INÍCIO, MEIO E FIM (PRÉVIA) ===== -->
 <!-- ===== FIM: TEMPO DA FALA (META + VELOCIDADE + AJUSTAR) ===== -->
