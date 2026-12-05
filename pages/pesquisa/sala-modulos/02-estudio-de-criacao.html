@@ -6288,3 +6288,132 @@ pararAmostra();
 </script>
 <!-- ATALHO PARA O SITE: fim -->
 
+<!-- ===== INÍCIO: IDENTIDADE DO CANAL (VINHETA + SAUDAÇÃO + INSTRUMENTAL) ===== -->
+<style>
+#idSec{border:1px solid var(--brass);border-radius:8px;background:#fffdf6;color:var(--ink);padding:14px;display:flex;flex-direction:column;gap:10px;margin:10px 0}
+#idSec h4{margin:0;font:600 17px Georgia,"Times New Roman",serif}
+#idSec p{margin:0;font:12.5px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink-soft)}
+#idSec label.id-chk{display:flex;flex-direction:row;align-items:center;gap:8px;font:600 14px "Segoe UI",Arial,sans-serif;color:var(--ink)}
+#idSec label.id-sel{display:flex;flex-direction:column;gap:5px;font:700 12px "Segoe UI",Arial,sans-serif;color:var(--ink-soft)}
+#idSec select{box-sizing:border-box;width:100%;max-width:320px;padding:10px;border:1px solid var(--paper-line);border-radius:6px;background:#fff;color:var(--ink);font:14px "Segoe UI",Arial,sans-serif}
+</style>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var painel = $("esPainel");
+  if(!painel || !$("sxRitmo") || $("idSec") || window.PS_IDENT) return;
+
+  var BASE = "https://palavraeserie7.github.io/pages/pesquisa/sala-modulos/";
+  var URL_VINHETA = BASE + "vinheta-palavra-serie.mp3";
+  var URL_INSTR = BASE + "instrumental-palavra-serie.mp3";
+  var URL_VOZ = "https://sala-escritor.palavraeserie.workers.dev/api/voz";
+  var FRASE = "A paz seja com você.";
+  var VOL_VINHETA = 0.8;
+
+  /* ---------- caixa no passo 2 ---------- */
+  var sec = document.createElement("section");
+  sec.id = "idSec";
+  sec.innerHTML =
+    '<h4>Identidade do canal (vinheta e instrumental)</h4>' +
+    '<label class="id-chk"><input type="checkbox" id="idUsar" checked> Usar a vinheta, a saudação “A paz seja com você.” e o instrumental do canal</label>' +
+    '<label class="id-sel">Volume do instrumental<select id="idNivel">' +
+      '<option value="0.063">Bem baixo (-24 dB)</option><option value="0.08" selected>Baixo (-22 dB)</option><option value="0.126">Médio (-18 dB)</option></select></label>' +
+    '<p>Vale só para o vídeo MP4. O vídeo abre com a vinheta; no fim dela entram a saudação e o instrumental, e em seguida vem o texto. A prévia do passo 3 e o MP3 não mudam. Com a caixa desmarcada, o vídeo sai como antes.</p>';
+  $("sxRitmo").insertAdjacentElement("afterend", sec);
+
+  /* ---------- avisa o exportador se a identidade está ligada ---------- */
+  window.addEventListener("estudio:exportar", function(ev){
+    var d = ev.detail;
+    if(!d || d.tipoArquivo !== "mp4") return;
+    d.identidade = !!$("idUsar").checked;
+  }, true);
+
+  /* ---------- apoio ---------- */
+  var cache = {};
+  function arquivo(url){
+    if(!cache[url]){
+      cache[url] = fetch(url).then(function(r){
+        if(!r.ok) throw new Error("não achei o arquivo " + url.split("/").pop() + " (erro " + r.status + ")");
+        return r.arrayBuffer();
+      }).catch(function(e){ delete cache[url]; throw e; });
+    }
+    return cache[url];
+  }
+  function decodificar(ac, ab){ return ac.decodeAudioData(ab.slice(0)); }
+  function aparar(buf, ac){
+    var n = buf.length, ch = buf.numberOfChannels, dados = [], c, ini = 0, fim = n - 1, lim = 0.03;
+    for(c = 0; c < ch; c++) dados.push(buf.getChannelData(c));
+    function alto(i){ for(var k = 0; k < ch; k++){ if(Math.abs(dados[k][i]) > lim) return true; } return false; }
+    while(ini < n && !alto(ini)) ini++;
+    if(ini >= n) return buf;
+    while(fim > ini && !alto(fim)) fim--;
+    var m = Math.round(0.04 * buf.sampleRate);
+    ini = Math.max(0, ini - m); fim = Math.min(n - 1, fim + m);
+    var out = ac.createBuffer(ch, fim - ini + 1, buf.sampleRate);
+    for(c = 0; c < ch; c++) out.getChannelData(c).set(dados[c].subarray(ini, fim + 1));
+    return out;
+  }
+  async function pedirSaudacao(voz, velocidade){
+    var s = (await supabaseClient.auth.getSession()).data.session;
+    if(!s) throw new Error("Sessão encerrada. Entre de novo.");
+    for(var t = 0; t < 3; t++){
+      var r = await fetch(URL_VOZ, {method: "POST",
+        headers: {"Content-Type": "application/json", "Authorization": "Bearer " + s.access_token},
+        body: JSON.stringify({texto: FRASE, voz: voz, velocidade: velocidade})});
+      if(r.ok){
+        if((r.headers.get("content-type") || "").indexOf("audio") !== 0) throw new Error("O Worker não devolveu áudio para a saudação.");
+        return r.arrayBuffer();
+      }
+      var j = await r.json().catch(function(){ return {}; });
+      var m = j.error || ("erro " + r.status);
+      if(!(r.status === 429 || /quota|rate limit|retry in/i.test(m)) || t === 2) throw new Error(m);
+      var w = /retry in ([\d.]+)s/i.exec(m);
+      await new Promise(function(ok){ setTimeout(ok, ((w ? Number(w[1]) : 20) + 2) * 1000); });
+    }
+  }
+
+  /* ---------- prepara os três sons (chamado pelo exportador de MP4) ---------- */
+  async function preparar(ac, det){
+    var info = $("f1Info"); if(info) info.textContent = "Preparando a vinheta e a saudação…";
+    var voz = ($("vtV1") && $("vtV1").value) || ($("f1Voz") && $("f1Voz").value) || "";
+    var vel = det.velocidade || 1, chave = "saud|" + voz + "|" + vel;
+    if(!cache[chave]) cache[chave] = pedirSaudacao(voz, vel).catch(function(e){ delete cache[chave]; throw e; });
+    var b = await Promise.all([arquivo(URL_VINHETA), arquivo(URL_INSTR), cache[chave]]);
+    var vin = await decodificar(ac, b[0]), ins = await decodificar(ac, b[1]);
+    var sg = aparar(await decodificar(ac, b[2]), ac);
+    var vinDur = Math.min(vin.duration, 8), tSaud = Math.max(0, vinDur - 0.6);
+    return {vin: vin, ins: ins, sg: sg, vinDur: vinDur, tSaud: tSaud,
+      lead: tSaud + sg.duration + 0.3, nivel: Number($("idNivel").value) || 0.08};
+  }
+
+  /* ---------- toca: vinheta, saudação e instrumental ---------- */
+  function tocar(ac, dest, id, ac0, fimVoz, temEnc, total){
+    var g1 = ac.createGain(), s1 = ac.createBufferSource();
+    s1.buffer = id.vin; s1.connect(g1); g1.connect(dest);
+    g1.gain.setValueAtTime(VOL_VINHETA, ac0);
+    g1.gain.setValueAtTime(VOL_VINHETA, ac0 + Math.max(0, id.vinDur - 0.9));
+    g1.gain.linearRampToValueAtTime(0, ac0 + id.vinDur);
+    s1.start(ac0); s1.stop(ac0 + id.vinDur + 0.05);
+
+    var s2 = ac.createBufferSource();
+    s2.buffer = id.sg; s2.connect(dest); s2.start(ac0 + id.tSaud);
+
+    var s3 = ac.createBufferSource(), g3 = ac.createGain(), t0 = ac0 + id.tSaud, n = id.nivel;
+    s3.buffer = id.ins; s3.loop = true; s3.connect(g3); g3.connect(dest);
+    g3.gain.setValueAtTime(0, ac0);
+    g3.gain.setValueAtTime(0, t0);
+    g3.gain.linearRampToValueAtTime(n, t0 + 1.5);
+    var fv = ac0 + Math.max(fimVoz, id.tSaud + 1.5), alto = Math.min(1, n * 1.6);
+    g3.gain.setValueAtTime(n, fv);
+    if(temEnc){
+      g3.gain.linearRampToValueAtTime(alto, fv + 1.2);
+      g3.gain.setValueAtTime(alto, ac0 + total - 1.5);
+    }
+    g3.gain.linearRampToValueAtTime(0, ac0 + total);
+    s3.start(t0);
+  }
+
+  window.PS_IDENT = {preparar: preparar, tocar: tocar};
+})();
+</script>
+<!-- ===== FIM: IDENTIDADE DO CANAL (VINHETA + SAUDAÇÃO + INSTRUMENTAL) ===== -->
