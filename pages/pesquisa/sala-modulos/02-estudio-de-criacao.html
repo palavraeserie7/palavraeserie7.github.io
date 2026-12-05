@@ -6424,3 +6424,43 @@ pararAmostra();
 })();
 </script>
 <!-- ===== FIM: IDENTIDADE DO CANAL (VINHETA + SAUDAÇÃO + INSTRUMENTAL) ===== -->
+
+<!-- ===== INÍCIO: ESCONDER CAMPOS DE MÚSICA QUANDO A IDENTIDADE ESTÁ LIGADA ===== -->
+<style>
+#esPainel.id-on [data-id-oculto]{display:none!important}
+#idAviso{margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--brass);background:var(--brass-wash);font:13px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink)}
+#idAviso[hidden]{display:none!important}
+</style>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var painel = $("esPainel"), usar = $("idUsar"), musica = $("esMusica");
+  if(!painel || !usar || !musica || $("idAviso")) return;
+
+  /* marca o que deve sumir quando a identidade estiver ligada */
+  [musica, $("esVolMus"), $("sxMus")].forEach(function(el){
+    var l = el && el.closest("label");
+    if(l) l.setAttribute("data-id-oculto", "1");
+  });
+  var bib = $("mbBiblioteca");
+  if(bib) bib.setAttribute("data-id-oculto", "1");
+
+  /* aviso curto no lugar dos campos */
+  var aviso = document.createElement("p");
+  aviso.id = "idAviso"; aviso.hidden = true;
+  aviso.textContent = "Identidade do canal ligada: o MP4 usa a vinheta, a saudação e o instrumental do canal. Para usar outra música, desmarque a caixa “Identidade do canal” mais abaixo.";
+  var linha = musica.closest(".at-row");
+  if(linha) linha.insertAdjacentElement("beforebegin", aviso);
+  else musica.closest("label").insertAdjacentElement("beforebegin", aviso);
+
+  function aplicar(){
+    var on = !!usar.checked;
+    painel.classList.toggle("id-on", on);
+    aviso.hidden = !on;
+  }
+  usar.addEventListener("change", aplicar);
+  setInterval(aplicar, 700);      /* acompanha também quando um projeto é aberto */
+  aplicar();
+})();
+</script>
+<!-- ===== FIM: ESCONDER CAMPOS DE MÚSICA QUANDO A IDENTIDADE ESTÁ LIGADA ===== -->
