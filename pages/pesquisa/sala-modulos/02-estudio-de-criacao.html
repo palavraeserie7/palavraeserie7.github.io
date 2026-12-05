@@ -4409,6 +4409,12 @@ await trab();
     catch(e){ console.error(e); aviso = " Sem voz: " + (e.message || "falhou") + " O vídeo sai só com texto e música."; }
 
     var lin = linha(cenasTxt, voz, det, ac);
+       var ident = null, lead = 0;
+    if(det.identidade && window.PS_IDENT){
+      try{ ident = await window.PS_IDENT.preparar(ac, det); }
+      catch(e){ console.error(e); aviso += " Vinheta não aplicada: " + (e.message || "falhou") + "."; }
+      if(ident){ lead = ident.lead; lin.cenas.forEach(function(c){ c.ini += lead; }); lin.fim += lead; }
+    }
 
     /* encerramento: marca-d'água + instrumental depois da última palavra */
     var enc = det.encerramento || null, cauda = 0;
@@ -4430,7 +4436,7 @@ await trab();
     var imgs = (await Promise.all(urls.map(carregarImg))).filter(Boolean);
 
     var mb = null;
-    if(musica && $("esMusica").value){
+  if(!ident && musica && $("esMusica").value){
       try{ mb = await ac.decodeAudioData(await musica.arrayBuffer()); }
       catch(e){ aviso += " A música não pôde ser lida."; }
     }
@@ -4449,7 +4455,8 @@ await trab();
     /* gravação, voz e música começam no mesmo instante */
     rec.start(500);
     var ac0 = ac.currentTime;
-    if(lin.buffer){ var sv = ac.createBufferSource(); sv.buffer = lin.buffer; sv.connect(dest); sv.start(); }
+       if(lin.buffer){ var sv = ac.createBufferSource(); sv.buffer = lin.buffer; sv.connect(dest); sv.start(ac0 + lead); }
+    if(ident) window.PS_IDENT.tocar(ac, dest, ident, ac0, lin.fim, !!enc, total);
     if(mb){
       var sm = ac.createBufferSource(), gn = ac.createGain(), vol = det.volumeMusica / 100, fimVoz = Math.max(0, lin.fim);
       sm.buffer = mb; sm.loop = true; sm.playbackRate.value = cfg.velMus;
