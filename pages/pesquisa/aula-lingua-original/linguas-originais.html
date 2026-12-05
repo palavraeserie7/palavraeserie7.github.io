@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Línguas Originais | Palavra &amp; Série</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1eadb;color:#4a443b;font-family:"Segoe UI",Tahoma,sans-serif}
+header{background:#111b30;padding:14px 16px;text-align:right}
+header a{color:#dbe7f5;border:1px solid #536780;border-radius:7px;padding:8px 11px;font-size:11px;font-weight:900;text-decoration:none}
+main{max-width:980px;margin:0 auto;padding:24px 16px}
+button{font:inherit;cursor:pointer;border:0;border-radius:6px;padding:9px 13px;font-weight:900;font-size:12px;background:#806f53;color:#fffaf0}
+button.on,button.play{background:#20d66b;color:#082218}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.card,.box{background:#fffdf7;border:1px solid #d8cdb8;border-radius:9px;padding:14px}
+.letter{font-size:40px;line-height:1.2}
+.card p{margin:4px 0;font-size:13px}
+.box{margin-top:18px}
+textarea{width:100%;min-height:80px;font-size:22px;padding:9px;border:1px solid #cdbfaa;border-radius:6px;margin-bottom:8px}
+#status{font-size:13px;font-weight:700;min-height:20px}
+.note{font-size:12px;line-height:1.6;color:#665947}
+.layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px}
+nav{display:flex;flex-direction:column;gap:6px;align-self:start}
+nav button{text-align:left}
+#search{width:100%;max-width:420px;padding:9px;border:1px solid #cdbfaa;border-radius:6px;font:inherit;margin-bottom:12px}
+main{max-width:1180px}
+[hidden]{display:none!important}
+@media(max-width:700px){.layout{grid-template-columns:1fr}nav{flex-direction:row;flex-wrap:wrap}}
+#grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.card{min-width:0}
+.letter{font-size:34px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><a href="../biblia.html">← VOLTAR À BÍBLIA</a></header>
+<main>
+<h1>LÍNGUAS ORIGINAIS</h1>
+<p>Aprenda o grego e o hebraico bíblicos: alfabeto, dicionário, temas, nomes e livros, com áudio.</p>
+<div class="layout">
+<nav id="menu" aria-label="Áreas de estudo"></nav>
+<section>
+<h2 id="title"></h2>
+<input id="search" type="search" placeholder="Buscar nesta área (ex.: santo, graça)" aria-label="Buscar">
+<label><input type="checkbox" id="slow"> Devagar</label>
+<p id="status" aria-live="polite"></p>
+<div id="grid"></div>
+<div class="box" id="reader" hidden>
+<textarea id="text" placeholder="Cole aqui um texto em grego ou hebraico"></textarea>
+<button id="read" class="play" type="button">🔊 OUVIR</button>
+<button id="stop" type="button">PARAR</button>
+</div>
+<p class="note">Conteúdo inicial, em ampliação. A voz automática usa a pronúncia <b>moderna</b>; quando houver gravação própria, ela será usada.</p>
+</section>
+</div>
+</main>
+<script src="linguas-dados.js"></script>
+<script>
+const LANG={grego:"el-GR",hebraico:"he-IL"};
+const $=id=>document.getElementById(id);
+let player=null,token=0,current=null;
+function stop(){token++;if(player){player.pause();player=null}if("speechSynthesis" in window)speechSynthesis.cancel()}
+function speak(text,lang){
+  if(!("speechSynthesis" in window)){$("status").textContent="Este navegador não oferece leitura em voz.";return}
+  if(lang==="el-GR")text=text.normalize("NFD").replace(/[\u0300\u0342]/g,"\u0301").replace(/[\u0313\u0314\u0345]/g,"").normalize("NFC");
+  else text=text.replace(/[\u0591-\u05AF]/g,"");
+  const voices=speechSynthesis.getVoices();
+  const voice=voices.find(v=>{const c=v.lang.toLowerCase();return c.startsWith(lang.slice(0,2))||(lang==="he-IL"&&c.startsWith("iw"))});
+  if(!voice&&voices.length){$("status").textContent="Não há voz de "+(lang==="el-GR"?"grego":"hebraico")+" neste aparelho.";return}
+  const u=new SpeechSynthesisUtterance(text);u.lang=lang;if(voice)u.voice=voice;u.rate=$("slow").checked?0.6:0.95;
+  speechSynthesis.speak(u);$("status").textContent="Voz automática (pronúncia moderna).";
+}
+function play(item){
+  stop();const mine=token,lingua=item.lingua||current.lingua;
+  const audio=new Audio("audio/"+lingua+"/"+current.pasta+"/"+item.audio+".mp3");player=audio;
+  audio.playbackRate=$("slow").checked?0.75:1;
+  audio.play().then(()=>{$("status").textContent="Gravação própria."}).catch(()=>{if(mine===token)speak(item.fala||item.original,LANG[lingua])});
+}
+const plain=s=>s.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
+function render(){
+  const grid=$("grid"),q=plain($("search").value.trim());grid.innerHTML="";
+  grid.dir=current.lingua==="hebraico"?"rtl":"ltr";
+  const found=current.itens.filter(i=>(" "+plain(Object.values(i).join(" ")).replace(/[^\p{L}\p{N}]+/gu," ")).includes(q?" "+q:""));
+  if(!found.length)grid.textContent="Nenhum resultado.";
+  found.forEach(i=>{
+    const card=document.createElement("article");card.className="card";card.dir="ltr";
+    const add=(tag,cls,txt)=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;card.appendChild(e);return e};
+    add("div","letter",i.original).dir="auto";
+    add("p","",i.nome);
+    add("p","","Transliteração: "+i.transliteracao);
+    if(i.som)add("p","","Som: "+i.som);
+    if(i.lingua)add("p","","Língua: "+i.lingua);
+    if(i.explicacao)add("p","",i.explicacao);
+    if(i.referencias)add("p","","Referências: "+i.referencias);
+    const b=add("button","play","🔊 OUVIR");b.type="button";b.onclick=()=>play(i);
+    grid.appendChild(card);
+  });
+}
+function open_(id){
+  stop();$("status").textContent="";$("search").value="";
+  current=SECOES.find(s=>s.id===id)||null;
+  const reading=id==="ouvir";if(!current&&!reading){id=SECOES[0].id;current=SECOES[0]}
+  $("title").textContent=reading?"Ouvir um trecho":current.titulo;
+  $("reader").hidden=!reading;$("search").hidden=reading;$("grid").hidden=reading;
+  if(!reading)render();
+  document.querySelectorAll("#menu button").forEach(b=>b.className=b.dataset.id===id?"on":"");
+}
+SECOES.map(s=>[s.id,s.titulo]).concat([["ouvir","Ouvir um trecho"]]).forEach(([id,t])=>{
+  const b=document.createElement("button");b.type="button";b.dataset.id=id;b.textContent=t;
+  b.onclick=()=>{location.hash=id};$("menu").appendChild(b);
+});
+window.addEventListener("hashchange",()=>open_(location.hash.slice(1)));
+$("search").oninput=render;
+$("read").onclick=()=>{
+  const v=$("text").value.trim();stop();
+  if(/[\u0370-\u03FF\u1F00-\u1FFF]/.test(v))speak(v,"el-GR");
+  else if(/[\u0590-\u05FF]/.test(v))speak(v,"he-IL");
+  else $("status").textContent="Cole um texto em grego ou hebraico.";
+};
+$("stop").onclick=()=>{stop();$("status").textContent="Leitura parada."};
+if("speechSynthesis" in window)speechSynthesis.getVoices();
+open_(location.hash.slice(1));
+</script>
+</body>
+</html>
