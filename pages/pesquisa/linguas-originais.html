@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Línguas Originais | Palavra &amp; Série</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1eadb;color:#4a443b;font-family:"Segoe UI",Tahoma,sans-serif}
+header{background:#111b30;padding:14px 16px;text-align:right}
+header a{color:#dbe7f5;border:1px solid #536780;border-radius:7px;padding:8px 11px;font-size:11px;font-weight:900;text-decoration:none}
+main{max-width:980px;margin:0 auto;padding:24px 16px}
+button{font:inherit;cursor:pointer;border:0;border-radius:6px;padding:9px 13px;font-weight:900;font-size:12px;background:#806f53;color:#fffaf0}
+button.on,button.play{background:#20d66b;color:#082218}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.card,.box{background:#fffdf7;border:1px solid #d8cdb8;border-radius:9px;padding:14px}
+.letter{font-size:40px;line-height:1.2}
+.card p{margin:4px 0;font-size:13px}
+.box{margin-top:18px}
+textarea{width:100%;min-height:80px;font-size:22px;padding:9px;border:1px solid #cdbfaa;border-radius:6px;margin-bottom:8px}
+#status{font-size:13px;font-weight:700;min-height:20px}
+.note{font-size:12px;line-height:1.6;color:#665947}
+</style>
+</head>
+<body>
+<header><a href="biblia.html">← VOLTAR À BÍBLIA</a></header>
+<main>
+<h1>LÍNGUAS ORIGINAIS</h1>
+<p>Estudo do alfabeto grego e hebraico, com áudio.</p>
+<div class="bar">
+<button id="tab-grego" type="button">ALFABETO GREGO</button>
+<button id="tab-hebraico" type="button">ALFABETO HEBRAICO</button>
+<label><input type="checkbox" id="slow"> Devagar</label>
+</div>
+<p id="status" aria-live="polite"></p>
+<div id="grid"></div>
+<div class="box">
+<h2>Ouvir um trecho</h2>
+<textarea id="text" placeholder="Cole aqui um texto em grego ou hebraico"></textarea>
+<button id="read" class="play" type="button">🔊 OUVIR</button>
+<button id="stop" type="button">PARAR</button>
+</div>
+<p class="note">A coluna “som” orienta a pronúncia de estudo (no grego, a erasmiana). A voz automática do aparelho usa a pronúncia <b>moderna</b> e pode ser diferente. Quando houver uma gravação própria, ela será usada no lugar da voz automática.</p>
+</main>
+<script>
+const DATA={grego:[["Α α", "alfa", "άλφα", "a", "a de casa", "alfa"], ["Β β", "beta", "βήτα", "b", "b de bola", "beta"], ["Γ γ", "gama", "γάμμα", "g", "g de gato", "gama"], ["Δ δ", "delta", "δέλτα", "d", "d de dado", "delta"], ["Ε ε", "épsilon", "έψιλον", "e", "e breve", "epsilon"], ["Ζ ζ", "zeta", "ζήτα", "z", "dz", "zeta"], ["Η η", "eta", "ήτα", "ē", "é longo", "eta"], ["Θ θ", "theta", "θήτα", "th", "th do inglês “think”", "theta"], ["Ι ι", "iota", "ιώτα", "i", "i de vida", "iota"], ["Κ κ", "kapa", "κάππα", "k", "c de casa", "kapa"], ["Λ λ", "lambda", "λάμδα", "l", "l de lua", "lambda"], ["Μ μ", "mi", "μι", "m", "m de mão", "mi"], ["Ν ν", "ni", "νι", "n", "n de nave", "ni"], ["Ξ ξ", "csi", "ξι", "x", "cs, como em “táxi”", "csi"], ["Ο ο", "ômicron", "όμικρον", "o", "o breve", "omicron"], ["Π π", "pi", "πι", "p", "p de pai", "pi"], ["Ρ ρ", "rô", "ρο", "r", "r vibrante, como em “caro”", "ro"], ["Σ σ ς", "sigma", "σίγμα", "s", "s de sapo (ς no fim da palavra)", "sigma"], ["Τ τ", "tau", "ταυ", "t", "t de teto", "tau"], ["Υ υ", "úpsilon", "ύψιλον", "y, u", "u francês (biquinho e som de i)", "upsilon"], ["Φ φ", "fi", "φι", "ph", "f de faca", "fi"], ["Χ χ", "qui", "χι", "ch", "r aspirado, como no alemão “Bach”", "qui"], ["Ψ ψ", "psi", "ψι", "ps", "ps", "psi"], ["Ω ω", "ômega", "ωμέγα", "ō", "ó longo", "omega"]],hebraico:[["א", "álef", "אָלֶף", "ʾ", "sem som próprio; apoia a vogal", "alef"], ["ב", "bet", "בֵּית", "b, v", "b (com ponto) ou v", "bet"], ["ג", "guímel", "גִּימֶל", "g", "g de gato", "guimel"], ["ד", "dálet", "דָּלֶת", "d", "d de dado", "dalet"], ["ה", "hê", "הֵא", "h", "h aspirado", "he"], ["ו", "vav", "וָו", "v, w", "v; também marca as vogais o e u", "vav"], ["ז", "záin", "זַיִן", "z", "z de zebra", "zain"], ["ח", "het", "חֵית", "ḥ", "r aspirado forte", "het"], ["ט", "tet", "טֵית", "ṭ", "t", "tet"], ["י", "iod", "יוֹד", "y", "i de “iate”", "iod"], ["כ ך", "kaf", "כַּף", "k, kh", "c de casa (com ponto) ou r aspirado", "kaf"], ["ל", "lámed", "לָמֶד", "l", "l de lua", "lamed"], ["מ ם", "mem", "מֵם", "m", "m de mão", "mem"], ["נ ן", "nun", "נוּן", "n", "n de nave", "nun"], ["ס", "sámeq", "סָמֶךְ", "s", "s de sapo", "sameq"], ["ע", "áin", "עַיִן", "ʿ", "som gutural; hoje quase mudo", "ain"], ["פ ף", "pê", "פֵּא", "p, f", "p (com ponto) ou f", "pe"], ["צ ץ", "tsade", "צָדִי", "ṣ", "ts", "tsade"], ["ק", "qof", "קוֹף", "q", "c gutural", "qof"], ["ר", "resh", "רֵישׁ", "r", "r", "resh"], ["ש", "shin / sin", "שִׁין", "š, ś", "ch de “chave” ou s", "shin"], ["ת", "tav", "תָּו", "t", "t de teto", "tav"]]};
+const LANG={grego:"el-GR",hebraico:"he-IL"};
+const $=id=>document.getElementById(id);
+let player=null,token=0,current="grego";
+function stop(){token++;if(player){player.pause();player=null}if("speechSynthesis" in window)speechSynthesis.cancel()}
+function speak(text,lang){
+  if(!("speechSynthesis" in window)){$("status").textContent="Este navegador não oferece leitura em voz.";return}
+  if(lang==="el-GR")text=text.normalize("NFD").replace(/[\u0300\u0342]/g,"\u0301").replace(/[\u0313\u0314\u0345]/g,"").normalize("NFC");
+  else text=text.replace(/[\u0591-\u05AF]/g,"");
+  const voices=speechSynthesis.getVoices();
+  const voice=voices.find(v=>{const c=v.lang.toLowerCase();return c.startsWith(lang.slice(0,2))||(lang==="he-IL"&&c.startsWith("iw"))});
+  if(!voice&&voices.length){$("status").textContent="Não há voz de "+(lang==="el-GR"?"grego":"hebraico")+" neste aparelho.";return}
+  const u=new SpeechSynthesisUtterance(text);u.lang=lang;if(voice)u.voice=voice;u.rate=$("slow").checked?0.6:0.95;
+  speechSynthesis.speak(u);$("status").textContent="Voz automática (pronúncia moderna).";
+}
+function playLetter(item){
+  stop();const mine=token,tab=current;
+  const audio=new Audio("audio/"+tab+"/alfabeto/"+item[5]+".mp3");player=audio;
+  audio.playbackRate=$("slow").checked?0.75:1;
+  audio.play().then(()=>{$("status").textContent="Gravação própria."}).catch(()=>{if(mine===token)speak(item[2],LANG[tab])});
+}
+function show(tab){
+  stop();current=tab;$("status").textContent="";
+  $("tab-grego").className=tab==="grego"?"on":"";$("tab-hebraico").className=tab==="hebraico"?"on":"";
+  const grid=$("grid");grid.innerHTML="";grid.dir=tab==="hebraico"?"rtl":"ltr";
+  DATA[tab].forEach(item=>{
+    const card=document.createElement("div");card.className="card";card.dir="ltr";
+    const add=(tag,cls,txt)=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;card.appendChild(e);return e};
+    add("div","letter",item[0]);add("p","",item[1]);add("p","","Transliteração: "+item[3]);add("p","","Som: "+item[4]);
+    const b=add("button","play","🔊 OUVIR");b.type="button";b.onclick=()=>playLetter(item);
+    grid.appendChild(card);
+  });
+}
+$("tab-grego").onclick=()=>show("grego");
+$("tab-hebraico").onclick=()=>show("hebraico");
+$("read").onclick=()=>{
+  const v=$("text").value.trim();stop();
+  if(/[\u0370-\u03FF\u1F00-\u1FFF]/.test(v))speak(v,"el-GR");
+  else if(/[\u0590-\u05FF]/.test(v))speak(v,"he-IL");
+  else $("status").textContent="Cole um texto em grego ou hebraico.";
+};
+$("stop").onclick=()=>{stop();$("status").textContent="Leitura parada."};
+if("speechSynthesis" in window)speechSynthesis.getVoices();
+show("grego");
+</script>
+</body>
+</html>
