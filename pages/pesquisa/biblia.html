@@ -433,7 +433,7 @@
  
     .versions-bar{
       display:grid;
-      grid-template-columns:minmax(0,1fr) auto;
+      grid-template-columns:minmax(0,1fr) auto auto;
       gap:8px;
       align-items:end;
       margin-bottom:12px;
@@ -488,6 +488,13 @@
  
     .theme-toggle:hover{background:#f1eadb}
  
+    .audio-button{
+      justify-self:end;
+      min-height:34px;
+      min-width:104px;
+      margin-left:16px;
+    }
+
     /* ---------- Reading panel ---------- */
  
     .reading-panel{
@@ -784,6 +791,11 @@
       .reading-controls{
         justify-content:space-between;
       }
+
+      .audio-button{
+        justify-self:stretch;
+        margin-left:0;
+      }
  
       .reading-content{
         padding:15px;
@@ -900,6 +912,8 @@
               <button id="font-plus" class="icon-button" type="button" aria-label="Aumentar fonte">A+</button>
               <button id="theme-toggle" class="theme-toggle" type="button">TEMA: CLARO</button>
             </div>
+
+            <button id="audio-button" class="reader-button primary audio-button" type="button">🔊 OUVIR</button>
           </div>
  
           <section class="reading-panel" id="reading-panel" data-theme="light" aria-live="polite" aria-label="Leitura bíblica">
@@ -1785,6 +1799,98 @@
     createVersionOptions();
     applyFontSize();
     renderAll();
+  </script>
+  <script>
+    /* ---------- Áudio: lê o trecho selecionado ou o capítulo aberto ---------- */
+    (function () {
+      const button = document.getElementById("audio-button");
+      if (!("speechSynthesis" in window)) {
+        button.disabled = true;
+        button.title = "Este navegador não oferece leitura em voz.";
+        return;
+      }
+
+      let selected = "";
+      let session = 0;
+      let playing = false;
+      let queue = [];
+
+      speechSynthesis.getVoices();
+
+      document.addEventListener("selectionchange", () => {
+        const body = document.getElementById("reading-body");
+        const selection = window.getSelection();
+        const text = selection.toString().trim();
+        selected = text && body.contains(selection.anchorNode) ? text : "";
+      });
+
+      // o clique no botão não deve desfazer a seleção
+      button.addEventListener("mousedown", event => event.preventDefault());
+
+      function stop() {
+        session += 1;
+        playing = false;
+        queue = [];
+        speechSynthesis.cancel();
+        button.textContent = "🔊 OUVIR";
+      }
+
+      function chapterTexts() {
+        return Array.from(document.querySelectorAll("#reading-body .verse-text"))
+          .map(el => el.firstChild ? el.firstChild.textContent.trim() : "")
+          .filter(Boolean);
+      }
+
+      function prepare(text) {
+        let lang = "pt-BR";
+        if (/[\u0370-\u03FF\u1F00-\u1FFF]/.test(text)) {
+          lang = "el-GR";
+          text = text.normalize("NFD").replace(/[\u0300\u0342]/g, "\u0301")
+                     .replace(/[\u0313\u0314\u0345]/g, "").normalize("NFC");
+        } else if (/[\u0590-\u05FF]/.test(text)) {
+          lang = "he-IL";
+          text = text.replace(/[\u0591-\u05AF]/g, "");
+        }
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = lang;
+        const prefix = lang.slice(0, 2);
+        const voice = speechSynthesis.getVoices().find(v => {
+          const code = v.lang.toLowerCase();
+          return code.startsWith(prefix) || (prefix === "he" && code.startsWith("iw"));
+        });
+        if (voice) utterance.voice = voice;
+        return utterance;
+      }
+
+      button.addEventListener("click", () => {
+        if (playing) { stop(); return; }
+
+        const texts = selected ? [selected] : chapterTexts();
+        if (!texts.length) return;
+
+        stop();
+        const current = session;
+        playing = true;
+        button.textContent = "■ PARAR";
+
+        // um versículo por vez, para o navegador não interromper textos longos
+        queue = texts.map(prepare);
+        queue.forEach((utterance, index) => {
+          utterance.onend = () => {
+            if (current === session && index === queue.length - 1) stop();
+          };
+          utterance.onerror = () => { if (current === session) stop(); };
+          speechSynthesis.speak(utterance);
+        });
+      });
+
+      // trocar de capítulo, livro ou versão interrompe a leitura
+      new MutationObserver(mutations => {
+        if (playing && mutations.some(m => m.target.id === "reading-body")) stop();
+      }).observe(document.getElementById("reading-body"), { childList: true });
+
+      window.addEventListener("pagehide", stop);
+    })();
   </script>
 <script>
 (function(){
