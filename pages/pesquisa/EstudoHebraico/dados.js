@@ -81,3 +81,40 @@ const MODULOS_ESTUDO = [
     ]
   }
 ];
+
+// INTEGRAÇÃO AUTOMÁTICA DO DICIONÁRIO STRONG HEBRAICO
+if (typeof strongsHebrewDictionary !== "undefined") {
+  const itensStrong = Object.entries(strongsHebrewDictionary).map(([codigo, verbete]) => {
+    const textoSemVogais = (verbete.lemma || "").replace(/[\u0591-\u05C7]/g, "");
+
+    return {
+      id: codigo.toLowerCase(),
+      original: verbete.lemma || codigo,
+      traducao: `${codigo} • ${verbete.xlit || verbete.translit || ""}`,
+      classe: "Dicionário Strong (Hebraico)",
+      sefardita: {
+        translit: verbete.xlit || "-",
+        som: verbete.pron || "-",
+        tts: textoSemVogais,
+        mp3: ""
+      },
+      tiberiana: {
+        translit: verbete.xlit || "-",
+        som: verbete.pron || "-",
+        tts: textoSemVogais,
+        mp3: ""
+      },
+      explicacao: `<strong>Definição Strong:</strong> ${verbete.strongs_def || "Sem definição"}<br><strong>Traduções KJV:</strong> ${verbete.kjv_def || "-"}<br><strong>Derivação:</strong> ${verbete.derivation || "Raiz primária"}`
+    };
+  });
+
+  MODULOS_ESTUDO.push({
+    id: "mod-strong",
+    menuNome: "3. Dicionário Strong",
+    tag: "Léxico Completo • 8.674 verbetes",
+    titulo: "Dicionário Bíblico Strong (Hebraico)",
+    descricao: "Pesquise pelo número Strong (ex: H430, H7965), transliteração ou significado em inglês. Clique na linha para ver a definição completa.",
+    itens: itensStrong
+  });
+}
+
