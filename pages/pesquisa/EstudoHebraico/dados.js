@@ -1,5 +1,5 @@
 const MODULOS_ESTUDO = [
-  const MODULOS_ESTUDO = [
+  
   {
     id: "mod-alfabeto",
     menuNome: "1. Alfabeto (Alef-Bet)",
