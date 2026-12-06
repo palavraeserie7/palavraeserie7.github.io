@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
   <title>Estudo de Hebraico Bíblico — Áudio &amp; Fonética</title>
   <style>
     :root {
@@ -87,6 +88,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       width: 100%;
       padding: 10px;
       border: 1px solid transparent;
@@ -222,7 +224,17 @@
       color: var(--ink);
       font-size: 12px;
       font-weight: 700;
+      cursor: pointer;
     }
+
+    .status-line {
+      flex: 1 1 100%;
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .status-line.warn { color: #9a4a12; font-weight: 700; }
 
     .cards-stack {
       display: flex;
@@ -258,6 +270,7 @@
     .meaning-col {
       display: flex;
       flex-direction: column;
+      min-width: 0;
     }
 
     .meaning-title {
@@ -273,6 +286,11 @@
 
     .phonetic-preview { font-size: 13px; }
     .phonetic-preview strong { color: #186a3b; }
+
+    .play-group {
+      display: flex;
+      gap: 6px;
+    }
 
     .btn-play {
       padding: 8px 14px;
@@ -366,6 +384,11 @@
       background: rgba(255, 253, 247, .55);
     }
 
+    .more-wrap {
+      margin-top: 14px;
+      text-align: center;
+    }
+
     .cards-stack.compact-mode .item-bar {
       grid-template-columns: 95px 140px 1fr auto;
       padding: 8px 14px;
@@ -374,6 +397,14 @@
     .cards-stack.compact-mode .script-text { font-size: 22px; }
     .cards-stack.compact-mode .btn-toggle,
     .cards-stack.compact-mode .item-drawer { display: none !important; }
+
+    .btn-play:focus-visible,
+    .btn-toggle:focus-visible,
+    .nav-btn:focus-visible,
+    .seg-btn:focus-visible {
+      outline: 2px solid #186a3b;
+      outline-offset: 2px;
+    }
 
     @media (max-width: 800px) {
       .studio-shell { display: block; }
@@ -386,4 +417,335 @@
       .nav-btn { width: auto; }
       .workspace { padding: 22px 14px; }
       .item-bar { grid-template-columns: 72px 1fr auto; gap: 10px; }
-      .phonetic-preview { gr
+      .phonetic-preview { grid-column: 1 / -1; order: 5; }
+      .btn-toggle { grid-column: 1 / -1; order: 6; }
+      .cards-stack.compact-mode .item-bar { grid-template-columns: 60px 1fr auto; }
+      .cards-stack.compact-mode .phonetic-preview { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-title">Hebraico Bíblico</span>
+        <span class="brand-sub">Áudio &amp; Fonética</span>
+      </div>
+      <div class="nav-group-label">Módulos</div>
+      <nav class="nav-list" id="navList"></nav>
+    </aside>
+
+    <main class="workspace">
+      <div class="container">
+        <header class="lesson-header">
+          <span class="lesson-tag" id="lessonTag"></span>
+          <h1 id="lessonTitle">Carregando…</h1>
+          <p class="lesson-desc" id="lessonDesc"></p>
+        </header>
+
+        <section class="toolbar" aria-label="Filtros">
+          <input type="search" id="searchBox" class="search-box" placeholder="Buscar por letra, palavra, transliteração, número Strong ou significado…" autocomplete="off">
+          <div class="segmented" id="segSys" role="group" aria-label="Sistema de pronúncia">
+            <button class="seg-btn active" data-sys="both">Ambos</button>
+            <button class="seg-btn" data-sys="sef">Sefardita</button>
+            <button class="seg-btn" data-sys="tib">Tiberiana</button>
+          </div>
+          <div class="segmented" id="segMode" role="group" aria-label="Modo de exibição">
+            <button class="seg-btn active" data-mode="full">Detalhado</button>
+            <button class="seg-btn" data-mode="compact">Compacto</button>
+          </div>
+          <label class="check-pill" id="expandPill">
+            <input type="checkbox" id="expandAll"> Expandir tudo
+          </label>
+          <p class="status-line" id="statusLine"></p>
+        </section>
+
+        <div id="cardsStack" class="cards-stack"></div>
+        <div class="more-wrap" id="moreWrap"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Ordem importa: dicionário primeiro, depois dados.js (que o consome), depois a lógica -->
+  <script src="strongs-hebrew-dictionary.js"></script>
+  <script src="dados.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    var PAGE_SIZE = 60;
+
+    var $ = function (id) { return document.getElementById(id); };
+    var navList = $("navList"), cardsStack = $("cardsStack"), moreWrap = $("moreWrap");
+    var statusLine = $("statusLine"), searchBox = $("searchBox");
+
+    var state = { mod: 0, q: "", sys: "both", compact: false, expandAll: false, limit: PAGE_SIZE };
+    var filtered = [];
+    var expandedIds = {};
+    var searchCache = new WeakMap();
+
+    /* ---------- utilidades ---------- */
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function norm(s) {
+      return String(s || "").toLowerCase()
+        .normalize("NFD").replace(/[\u0591-\u05C7]/g, "")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+    function stripTags(s) { return String(s || "").replace(/<[^>]*>/g, " "); }
+    function haystack(it) {
+      var h = searchCache.get(it);
+      if (!h) {
+        h = norm([
+          it.id, it.original, it.traducao, it.classe,
+          it.sefardita && it.sefardita.translit, it.sefardita && it.sefardita.som,
+          it.tiberiana && it.tiberiana.translit, it.tiberiana && it.tiberiana.som,
+          stripTags(it.explicacao)
+        ].join(" "));
+        searchCache.set(it, h);
+      }
+      return h;
+    }
+    function setStatus(msg, warn) {
+      statusLine.textContent = msg || "";
+      statusLine.classList.toggle("warn", !!warn);
+    }
+
+    /* ---------- áudio ---------- */
+    var currentAudio = null, hebrewVoice = null;
+
+    function pickVoice() {
+      if (!("speechSynthesis" in window)) return;
+      var voices = speechSynthesis.getVoices() || [];
+      hebrewVoice = voices.filter(function (v) {
+        return /^(he|iw)\b/i.test(v.lang);
+      })[0] || null;
+    }
+    if ("speechSynthesis" in window) {
+      pickVoice();
+      speechSynthesis.onvoiceschanged = pickVoice;
+    }
+
+    function stopAudio() {
+      if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+      if ("speechSynthesis" in window) speechSynthesis.cancel();
+    }
+
+    function play(item, which) {
+      stopAudio();
+      var sys = which === "tib" ? item.tiberiana : item.sefardita;
+      if (sys && sys.mp3) {
+        currentAudio = new Audio(sys.mp3);
+        currentAudio.play().catch(function () {
+          setStatus("Não foi possível reproduzir o arquivo de áudio: " + sys.mp3, true);
+        });
+        return;
+      }
+      if (!("speechSynthesis" in window)) {
+        setStatus("Este navegador não suporta síntese de voz.", true);
+        return;
+      }
+      var text = (sys && sys.tts) || String(item.original || "").replace(/[\u0591-\u05C7]/g, "");
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "he-IL";
+      if (hebrewVoice) u.voice = hebrewVoice;
+      u.rate = which === "tib" ? 0.7 : 0.9;
+      speechSynthesis.speak(u);
+      if (!hebrewVoice) {
+        setStatus("Nenhuma voz em hebraico encontrada neste dispositivo; o áudio pode soar incorreto. Instale a voz hebraica nas configurações do sistema ou adicione arquivos mp3 em dados.js.", true);
+      } else {
+        setStatus("");
+      }
+    }
+
+    /* ---------- renderização ---------- */
+    function currentModule() { return MODULOS_ESTUDO[state.mod]; }
+
+    function renderNav() {
+      navList.innerHTML = MODULOS_ESTUDO.map(function (m, i) {
+        return '<button class="nav-btn' + (i === state.mod ? " active" : "") + '" data-mod="' + i + '">' +
+          "<span>" + esc(m.menuNome) + '</span><span class="nav-badge">' + m.itens.length + "</span></button>";
+      }).join("");
+    }
+
+    function renderHeader() {
+      var m = currentModule();
+      $("lessonTag").textContent = m.tag || "";
+      $("lessonTitle").textContent = m.titulo || "";
+      $("lessonDesc").textContent = m.descricao || "";
+      document.title = (m.titulo || "Estudo de Hebraico") + " — Estudo de Hebraico Bíblico";
+    }
+
+    function phoneticPreview(it) {
+      var s = it.sefardita || {}, t = it.tiberiana || {};
+      if (state.sys === "sef") return "<strong>" + esc(s.translit) + "</strong> · " + esc(s.som);
+      if (state.sys === "tib") return "<strong>" + esc(t.translit) + "</strong> · " + esc(t.som);
+      if (s.translit === t.translit && s.som === t.som) {
+        return "<strong>" + esc(s.translit) + "</strong> · " + esc(s.som);
+      }
+      return "Sef.: <strong>" + esc(s.translit) + "</strong> · Tib.: <strong>" + esc(t.translit) + "</strong>";
+    }
+
+    function playButtons(i) {
+      var out = "";
+      if (state.sys !== "tib") out += '<button class="btn-play" data-play="sef" data-i="' + i + '">▶ Sefardita</button>';
+      if (state.sys !== "sef") out += '<button class="btn-play alt" data-play="tib" data-i="' + i + '">▶ Tiberiana</button>';
+      return '<div class="play-group">' + out + "</div>";
+    }
+
+    function sysPanel(label, sys, which, i) {
+      sys = sys || {};
+      return '<div class="sys-panel"><div class="sys-top"><span class="sys-label">' + label + "</span>" +
+        '<button class="btn-play' + (which === "tib" ? " alt" : "") + '" data-play="' + which + '" data-i="' + i + '">▶ Ouvir</button></div>' +
+        '<p class="sys-line"><strong>Transliteração:</strong> ' + esc(sys.translit) + "</p>" +
+        '<p class="sys-line"><strong>Pronúncia:</strong> ' + esc(sys.som) + "</p></div>";
+    }
+
+    function cardHTML(it, i) {
+      var open = state.expandAll || expandedIds[it.id];
+      var drawer = "";
+      if (!state.compact) {
+        drawer = '<div class="item-drawer"><div class="compare-grid">' +
+          (state.sys !== "tib" ? sysPanel("Leitura Sefardita", it.sefardita, "sef", i) : "") +
+          (state.sys !== "sef" ? sysPanel("Pronúncia Tiberiana", it.tiberiana, "tib", i) : "") +
+          '</div><div class="explanation-box">' + (it.explicacao || "") + "</div></div>";
+      }
+      return '<article class="item-card' + (open && !state.compact ? " expanded" : "") + '" data-id="' + esc(it.id) + '">' +
+        '<div class="item-bar">' +
+        '<div class="script-text" lang="he">' + esc(it.original) + "</div>" +
+        '<div class="meaning-col"><span class="meaning-title">' + esc(it.traducao) + '</span><span class="meaning-sub">' + esc(it.classe) + "</span></div>" +
+        '<div class="phonetic-preview">' + phoneticPreview(it) + "</div>" +
+        playButtons(i) +
+        '<button class="btn-toggle" data-toggle="1">' + (open ? "Fechar ▴" : "Detalhes ▾") + "</button>" +
+        "</div>" + drawer + "</article>";
+    }
+
+    function applyFilter() {
+      var m = currentModule();
+      var q = norm(state.q).trim();
+      var terms = q ? q.split(/\s+/) : [];
+      filtered = !terms.length ? m.itens : m.itens.filter(function (it) {
+        var h = haystack(it);
+        return terms.every(function (t) { return h.indexOf(t) !== -1; });
+      });
+    }
+
+    function renderList() {
+      var shown = filtered.slice(0, state.limit);
+      cardsStack.classList.toggle("compact-mode", state.compact);
+
+      if (!filtered.length) {
+        cardsStack.innerHTML = '<div class="empty-state">Nada encontrado para “' + esc(state.q) +
+          '”. Tente outro termo, como um número Strong (H430), uma transliteração ou um significado em inglês.</div>';
+        moreWrap.innerHTML = "";
+        return;
+      }
+
+      cardsStack.innerHTML = shown.map(cardHTML).join("");
+
+      if (filtered.length > shown.length) {
+        moreWrap.innerHTML = '<button class="btn-play" id="btnMore">Mostrar mais ' +
+          Math.min(PAGE_SIZE, filtered.length - shown.length) + "</button>" +
+          '<p class="lesson-desc">Mostrando ' + shown.length + " de " + filtered.length + " itens.</p>";
+      } else {
+        moreWrap.innerHTML = '<p class="lesson-desc">' + filtered.length + (filtered.length === 1 ? " item." : " itens.") + "</p>";
+      }
+    }
+
+    function refresh(resetLimit) {
+      if (resetLimit) state.limit = PAGE_SIZE;
+      applyFilter();
+      renderList();
+    }
+
+    /* ---------- eventos ---------- */
+    navList.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-mod]");
+      if (!b) return;
+      stopAudio();
+      state.mod = +b.dataset.mod;
+      expandedIds = {};
+      renderNav();
+      renderHeader();
+      refresh(true);
+    });
+
+    var timer;
+    searchBox.addEventListener("input", function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () { state.q = searchBox.value; refresh(true); }, 150);
+    });
+
+    function bindSegmented(id, attr, onChange) {
+      $(id).addEventListener("click", function (e) {
+        var b = e.target.closest("[data-" + attr + "]");
+        if (!b) return;
+        Array.prototype.forEach.call($(id).children, function (c) { c.classList.toggle("active", c === b); });
+        onChange(b.dataset[attr]);
+      });
+    }
+    bindSegmented("segSys", "sys", function (v) { state.sys = v; renderList(); });
+    bindSegmented("segMode", "mode", function (v) {
+      state.compact = v === "compact";
+      $("expandPill").style.display = state.compact ? "none" : "";
+      renderList();
+    });
+
+    $("expandAll").addEventListener("change", function (e) {
+      state.expandAll = e.target.checked;
+      expandedIds = {};
+      renderList();
+    });
+
+    cardsStack.addEventListener("click", function (e) {
+      var playBtn = e.target.closest("[data-play]");
+      if (playBtn) {
+        e.stopPropagation();
+        play(filtered[+playBtn.dataset.i], playBtn.dataset.play);
+        return;
+      }
+      if (state.compact) return;
+      var bar = e.target.closest(".item-bar");
+      if (!bar) return;
+      var card = bar.parentElement;
+      var id = card.dataset.id;
+      var nowOpen = !card.classList.contains("expanded");
+      card.classList.toggle("expanded", nowOpen);
+      if (state.expandAll && !nowOpen) {
+        state.expandAll = false;
+        $("expandAll").checked = false;
+      }
+      expandedIds[id] = nowOpen;
+      bar.querySelector("[data-toggle]").textContent = nowOpen ? "Fechar ▴" : "Detalhes ▾";
+    });
+
+    moreWrap.addEventListener("click", function (e) {
+      if (e.target.id === "btnMore") {
+        state.limit += PAGE_SIZE;
+        renderList();
+      }
+    });
+
+    /* ---------- inicialização ---------- */
+    if (typeof MODULOS_ESTUDO === "undefined" || !MODULOS_ESTUDO.length) {
+      $("lessonTitle").textContent = "Não foi possível carregar os módulos";
+      $("lessonDesc").textContent = "O arquivo dados.js não foi encontrado ou não define MODULOS_ESTUDO. Verifique o nome e a pasta do arquivo.";
+      console.error("MODULOS_ESTUDO não definido: confira dados.js");
+      return;
+    }
+
+    if (typeof strongsHebrewDictionary === "undefined") {
+      console.warn("strongsHebrewDictionary não definido: o módulo Dicionário Strong não será exibido. Confira o nome da variável em strongs-hebrew-dictionary.js.");
+      setStatus("O Dicionário Strong não foi carregado (variável strongsHebrewDictionary não encontrada). Os demais módulos funcionam normalmente.", true);
+    }
+
+    renderNav();
+    renderHeader();
+    refresh(true);
+  })();
+  </script>
+</body>
+</html>
