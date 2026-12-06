@@ -112,7 +112,25 @@
   Views.register("inicio", {
     title: "Início",
     render(root /*, state */) {
-      Dom.mount(root, "");
+      const mods = Data.modules();
+      const total = mods.reduce((n, m) => n + m.itens.length, 0);
+      const resumo = mods.length
+        ? `${mods.length} módulos e ${total.toLocaleString("pt-BR")} entradas para ouvir e comparar.`
+        : "Nenhum módulo carregado. Confira o arquivo dados.js.";
+
+      Dom.mount(root, `
+        <section class="banner" aria-labelledby="bannerTitulo">
+          <div class="banner__texto">
+            <h1 class="banner__titulo" id="bannerTitulo">Hebraico Bíblico</h1>
+            <p class="banner__sub">Ouça cada palavra e compare a leitura Sefardita com a pronúncia Tiberiana.</p>
+            <p class="banner__resumo">${Dom.esc(resumo)}</p>
+          </div>
+          <div class="banner__palavra" aria-hidden="true">
+            <span class="banner__he he" lang="he">שְׁמַע</span>
+            <span class="banner__trans">Shemá: ouve</span>
+          </div>
+        </section>
+      `);
     }
   });
 
