@@ -488,15 +488,27 @@
         return;
       }
 
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        const fala = new SpeechSynthesisUtterance(dados.tts || item.original);
-        fala.lang = "he-IL";
-        fala.rate = velocidade;
-        window.speechSynthesis.speak(fala);
-      } else {
-        alert("A reprodução de voz não é compatível com este navegador.");
-      }
+       if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+    
+    const vozes = window.speechSynthesis.getVoices();
+    const temHebraico = vozes.some(v => v.lang.includes("he"));
+    const fala = new SpeechSynthesisUtterance();
+
+    if (temHebraico) {
+      fala.text = dados.tts || item.original;
+      fala.lang = "he-IL";
+    } else {
+      fala.text = dados.som || dados.translit;
+      fala.lang = "pt-BR";
+    }
+
+    fala.rate = velocidade;
+    window.speechSynthesis.speak(fala);
+  } else {
+    alert("A reprodução de voz não é compatível com este navegador.");
+  }
+
     }
 
     function renderMenu() {
