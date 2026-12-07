@@ -58,6 +58,7 @@
 '<label id="ecVideoBox" style="display:none">Link do vídeo no YouTube (obrigatório)<input id="ecVideo" type="text" placeholder="https://youtu.be/..."></label>' +
     '</div>' +
     '<label>Resumo (uma frase, aparece no cartão)<input id="ecResumo" type="text"></label>' +
+        '<label id="ecFonteBox" style="display:none">Fonte (rodapé da janela, opcional)<input id="ecFonte" type="text" placeholder="Fonte: Revista ATOS — World MAP"></label>' +
 
     '<div class="ec-linha"><button type="button" class="at-btn gold" id="ecCopiar">COPIAR CÓDIGO</button><button type="button" class="at-btn" id="ecGerar">SÓ GERAR</button><button type="button" class="at-btn" id="ecLimpar">LIMPAR FICHA</button><button type="button" class="at-btn" id="ecFechar">FECHAR</button></div>' +
     '<p class="ec-msg" id="ecMsg" role="status"></p>' +
@@ -149,7 +150,25 @@
     if(d.secoes.length){ d.como = "títulos em maiúsculas"; return d; }
     return {abertura: texto.trim(), secoes: [], como: "texto corrido"};
   }
-
+  /* só para a janela: junta linhas quebradas e tira o título repetido */
+  function juntarLinhas(t){
+    var out = [], atual = "";
+    String(t).replace(/\r/g,"").split("\n").forEach(function(l){
+      l = l.trim();
+      if(!l){ if(atual){ out.push(atual); atual = ""; } return; }
+      if(GRAV.test(l)){ if(atual){ out.push(atual); atual = ""; } out.push(l); return; }
+      atual = atual ? atual + " " + l : l;
+      if(/[.!?”"»]$/.test(l)){ out.push(atual); atual = ""; }
+    });
+    if(atual) out.push(atual);
+    return out.join("\n\n");
+  }
+  function tirarTituloRepetido(t, titulo){
+    var L = String(t).split("\n"), i = 0;
+    while(i < L.length && !L[i].trim()) i++;
+    if(i < L.length && slug(L[i]) === slug(titulo)) L.splice(i, 1);
+    return L.join("\n");
+  }
   function gerar(){
     var cat = CATS[Number($("ecCat").value)];
     var titulo = $("ecTitulo").value.trim(), pass = $("ecPassagem").value.trim(),
@@ -182,11 +201,18 @@ if($("ecTemVideo").value === "sim"){
 }
     var id = slug(titulo), d = dividir(estudo, $("ecModo").value);
        var ga = extrairGrav(d.abertura); d.abertura = ga.resto.trim();
+        var fonteJ = "";
+    if(cat[0] === "janela"){
+      d.abertura = juntarLinhas(tirarTituloRepetido(d.abertura, titulo));
+      d.secoes.forEach(function(s){ s.texto = juntarLinhas(s.texto); });
+      fonteJ = $("ecFonte").value.trim();
+    }
     var cod = ' {\n' +
       '  id: ' + JSON.stringify(id) + ',\n' +
       '  categoria: ' + JSON.stringify(cat[0]) + ',\n' +
       '  titulo: ' + JSON.stringify(titulo) + ',\n' +
       '  texto: ' + JSON.stringify(pass) + ',\n' +
+      (fonteJ ? '  fonte: ' + crase(fonteJ) + ',\n' : '') +
       '  resumo: ' + JSON.stringify(resumo) + ',\n' +
       '  conteudo: ' + JSON.stringify(pass) + ',\n' +
       '  video: ' + crase(vid) + ',\n' +
@@ -219,8 +245,14 @@ if($("ecTemVideo").value === "sim"){
   $("ecVideoBox").style.display = this.value === "sim" ? "flex" : "none";
   if(this.value !== "sim") $("ecVideo").value = "";
 });
+    function mostrarFonte(){
+    var j = CATS[Number($("ecCat").value)][0] === "janela";
+    $("ecFonteBox").style.display = j ? "flex" : "none";
+    if(!j) $("ecFonte").value = "";
+  }
+  $("ecCat").addEventListener("change", mostrarFonte);
   $("ecLimpar").addEventListener("click", function(){
-  ["ecTitulo","ecPassagem","ecResumo","ecVideo","ecSaida"].forEach(function(id){ $(id).value = ""; });
+["ecTitulo","ecPassagem","ecResumo","ecVideo","ecSaida","ecFonte"].forEach(function(id){ $(id).value = ""; });
   $("ecTemVideo").value = "nao"; $("ecVideoBox").style.display = "none";
   $("ecLayout").value = ""; $("ecModo").value = "auto";
   msg("Ficha limpa.");
