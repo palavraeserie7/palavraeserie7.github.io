@@ -65,29 +65,36 @@ toda a humanidade!`,
    
 /* >>>><<<<<<<<<<<<<<<<<<<<<<<<>>>>>> COLE O PRÓXIMO TRECHO AQUI, ACIMA DESTA LINHA <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<< */
 ];
+
 /* ==========================================================
    DAQUI PARA BAIXO: FUNCIONAMENTO DO PAINEL (não precisa mexer)
    ========================================================== */
 (function(){
   var css = `
-.destaque{margin:30px 0 0;border:1px solid var(--gold-d);background:linear-gradient(180deg,#1a1208,var(--panel));padding:22px 26px;border-radius:2px}
-.destaque + .grid{margin-top:36px}
-.destaque-topo{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-start;justify-content:space-between}
-.destaque-tag{display:block;font-family:var(--ui);font-size:.72rem;font-weight:700;letter-spacing:.14em;color:var(--gold);margin-bottom:6px;text-transform:uppercase}
-.destaque-titulo{font-family:var(--serif);font-size:1.7rem;font-weight:700;color:var(--text);margin:0}
-.destaque-trava{font-family:var(--ui);font-size:.8rem;font-weight:600;color:var(--gold);background:transparent;border:1px solid var(--gold-d);padding:8px 14px;cursor:pointer}
+body{overflow-x:hidden}
+.destaque{margin:34px calc(50% - 50vw) 0;border-top:1px solid var(--gold-d);border-bottom:1px solid var(--gold-d);background:radial-gradient(ellipse 45% 160% at 0% 0%,rgba(212,161,50,.16),transparent 70%),linear-gradient(180deg,#1a1208,#0e0a06)}
+.destaque + .grid{margin-top:40px}
+.destaque-in{max-width:1320px;margin:0 auto;padding:30px clamp(20px,4vw,56px) 24px}
+.destaque-topo{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-start;justify-content:space-between}
+.destaque-tag{display:flex;align-items:center;gap:10px;font-family:var(--ui);font-size:.72rem;font-weight:700;letter-spacing:.16em;color:var(--gold);margin-bottom:8px;text-transform:uppercase}
+.destaque-tag::before{content:"";width:30px;height:2px;background:var(--gold)}
+.destaque-titulo{font-family:var(--serif);font-size:clamp(1.8rem,2.6vw,2.4rem);font-weight:700;color:var(--text);margin:0;line-height:1.15}
+.destaque-trava{font-family:var(--ui);font-size:.8rem;font-weight:600;color:var(--gold);background:transparent;border:1px solid var(--gold-d);padding:9px 16px;cursor:pointer}
 .destaque-trava:hover{background:var(--panel-hover)}
 .destaque-trava[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1a1208}
-.destaque-texto{max-width:820px;margin:18px 0 0;min-height:180px;font-size:1.05rem}
-.destaque-base{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.destaque-texto{margin:24px 0 0;min-height:200px;font-size:1.1rem;column-width:440px;column-gap:56px;column-rule:1px solid var(--line)}
+.destaque-texto p{orphans:3;widows:3}
+.destaque-texto > :first-child{margin-top:0}
+.destaque-texto .s3{break-after:avoid;margin:22px 0 8px}
+.destaque-base{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
 .destaque-fonte{font-family:var(--ui);font-size:.8rem;color:var(--muted)}
 .destaque-nav{display:flex;align-items:center;gap:12px}
-.destaque-seta{width:34px;height:34px;border:1px solid var(--gold-d);background:transparent;color:var(--gold);font-size:1.2rem;line-height:1;cursor:pointer}
+.destaque-seta{width:36px;height:36px;border:1px solid var(--gold-d);background:transparent;color:var(--gold);font-size:1.2rem;line-height:1;cursor:pointer}
 .destaque-seta:hover{background:var(--panel-hover)}
 .destaque-dots{display:flex;gap:8px}
 .destaque-dot{width:10px;height:10px;border-radius:50%;border:1px solid var(--gold);background:transparent;padding:0;cursor:pointer}
 .destaque-dot.on{background:var(--gold)}
-@media (max-width:560px){.destaque{padding:18px 16px}.destaque-titulo{font-size:1.35rem}.destaque-texto{min-height:0}}
+@media (max-width:560px){.destaque-in{padding:22px 16px 18px}.destaque-texto{min-height:0;column-width:auto}}
 `;
   var estilo = document.createElement("style");
   estilo.textContent = css;
@@ -192,17 +199,19 @@ toda a humanidade!`,
     sec.id = "destaque";
     sec.setAttribute("aria-label", "Leitura em destaque");
     sec.innerHTML =
-      '<div class="destaque-topo">' +
-        '<div><span class="destaque-tag"></span><h2 class="destaque-titulo"></h2></div>' +
-        '<button type="button" class="destaque-trava" aria-pressed="false">🔒 Travar leitura</button>' +
-      '</div>' +
-      '<div class="destaque-texto" aria-live="polite"></div>' +
-      '<div class="destaque-base">' +
-        '<span class="destaque-fonte"></span>' +
-        '<div class="destaque-nav">' +
-          '<button type="button" class="destaque-seta destaque-ant" aria-label="Trecho anterior">‹</button>' +
-          '<span class="destaque-dots"></span>' +
-          '<button type="button" class="destaque-seta destaque-prox" aria-label="Próximo trecho">›</button>' +
+      '<div class="destaque-in">' +
+        '<div class="destaque-topo">' +
+          '<div><span class="destaque-tag"></span><h2 class="destaque-titulo"></h2></div>' +
+          '<button type="button" class="destaque-trava" aria-pressed="false">🔒 Travar leitura</button>' +
+        '</div>' +
+        '<div class="destaque-texto" aria-live="polite"></div>' +
+        '<div class="destaque-base">' +
+          '<span class="destaque-fonte"></span>' +
+          '<div class="destaque-nav">' +
+            '<button type="button" class="destaque-seta destaque-ant" aria-label="Trecho anterior">‹</button>' +
+            '<span class="destaque-dots"></span>' +
+            '<button type="button" class="destaque-seta destaque-prox" aria-label="Próximo trecho">›</button>' +
+          '</div>' +
         '</div>' +
       '</div>';
     grid.parentNode.insertBefore(sec, grid);
