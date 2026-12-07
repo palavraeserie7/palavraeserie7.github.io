@@ -124,11 +124,11 @@
       '</div>' +
       '<p class="es-nota">As vozes desta lista vêm do seu navegador, são só para ouvir e testar. As vozes profissionais para gerar o arquivo entram quando ligarmos o serviço de voz.</p>' +
       '<div class="at-row">' +
-        '<label class="es-campo">Música de fundo<select id="esMusica" class="at-sel"><option value="">Sem música</option><option value="propria">Usar um arquivo meu…</option></select></label>' +
+        '<label class="es-campo">Áudio personalizado<select id="esMusica" class="at-sel"><option value="">Sem música</option><option value="propria">Usar um arquivo meu…</option></select></label>' +
         '<label class="es-campo">Volume da música<input id="esVolMus" type="range" min="0" max="100" value="25"></label>' +
         '<input id="esMusArq" type="file" accept="audio/*" hidden>' +
       '</div>' +
-      '<p class="es-nota">Use somente músicas e imagens que você tenha licença para publicar nas redes. Senão a rede pode bloquear ou remover o vídeo.</p>' +
+      '<p class="es-nota">Use somente músicas e imagens que você tenha licença para publicar nas redes. Senão a rede pode bloquear ou remover o vídeo.</p><p class="es-nota" id="esMidiaAjuda"><b>Imagens e vídeos de fundo:</b> use os botões abaixo para escolher arquivos do computador ou a biblioteca. Você pode adicionar vários.</p>' +
       '<div class="at-row"><button type="button" class="at-btn" id="esAddFoto">ADICIONAR IMAGENS DE FUNDO</button><input id="esFotoArq" type="file" accept="image/*" multiple hidden>' +
         '<span class="es-nota">As imagens não precisam ter relação com o que é dito.</span></div>' +
       '<div class="es-fotos" id="esFotos"></div>' +
@@ -3072,7 +3072,7 @@ texto: $("esTexto").value
 
   /* a biblioteca começa fechada */
   wrap.classList.add("mb-fechada");
-  if(sel.options[1]) sel.options[1].textContent = "Escolher na biblioteca…";
+  if(sel.options[1]) sel.options[1].textContent = "Escolher áudio personalizado…";
 
   /* botão para fechar, logo abaixo do título da biblioteca */
   var fechar = document.createElement("button");
@@ -3554,12 +3554,18 @@ texto: $("esTexto").value
     if(aba) aba.click();
     wrap.scrollIntoView({behavior:"smooth", block:"start"});
   }
-  document.addEventListener("click", function(ev){
-    var t = ev.target.closest && ev.target.closest("#esAddFoto,#f6AddVideo");
-    if(!t) return;
-    ev.stopPropagation(); ev.preventDefault();
-    abrir(t.id === "esAddFoto" ? "imagem" : "video");
-  }, true);
+  /* Os botões principais abrem o computador diretamente.
+     A biblioteca fica disponível em botões separados, sem bloquear os seletores locais. */
+  var barra = document.createElement("div");
+  barra.className = "at-row";
+  barra.style.marginTop = "6px";
+  barra.innerHTML =
+    '<button type="button" class="at-btn" id="esAbrirBibliotecaImagem">ESCOLHER IMAGENS DA BIBLIOTECA</button>' +
+    '<button type="button" class="at-btn" id="esAbrirBibliotecaVideo">ESCOLHER VÍDEOS DA BIBLIOTECA</button>';
+  var ref = document.getElementById("f6Arq") || document.getElementById("esFotoArq");
+  if(ref) ref.insertAdjacentElement("afterend", barra);
+  document.getElementById("esAbrirBibliotecaImagem").addEventListener("click", function(){ abrir("imagem"); });
+  document.getElementById("esAbrirBibliotecaVideo").addEventListener("click", function(){ abrir("video"); });
 })();
 </script>
 <!-- ===== FIM: BIBLIOTECA DE IMAGENS E VÍDEOS (ABAS VISÍVEIS) ===== -->
@@ -6325,7 +6331,7 @@ pararAmostra();
     '<label class="id-chk"><input type="checkbox" id="idUsar" checked> Usar a vinheta, a saudação “A paz seja com você.” e o instrumental do canal</label>' +
     '<label class="id-sel">Volume do instrumental<select id="idNivel">' +
       '<option value="0.063">Bem baixo (-24 dB)</option><option value="0.08" selected>Baixo (-22 dB)</option><option value="0.126">Médio (-18 dB)</option></select></label>' +
-    '<p>Vale só para o vídeo MP4. O vídeo abre com a vinheta; no fim dela entram a saudação e o instrumental, e em seguida vem o texto. A prévia do passo 3 e o MP3 não mudam. Com a caixa desmarcada, o vídeo sai como antes.</p>';
+    '<p>Quando ativada, a vinheta, a saudação e o instrumental oficiais são aplicados automaticamente ao vídeo MP4. Desmarque para liberar a escolha de outro áudio. As imagens e os vídeos de fundo continuam disponíveis nas duas opções.</p>';
   $("sxRitmo").insertAdjacentElement("afterend", sec);
 
   /* ---------- avisa o exportador se a identidade está ligada ---------- */
@@ -6448,7 +6454,7 @@ pararAmostra();
   /* aviso curto no lugar dos campos */
   var aviso = document.createElement("p");
   aviso.id = "idAviso"; aviso.hidden = true;
-  aviso.textContent = "Identidade do canal ligada: o MP4 usa a vinheta, a saudação e o instrumental do canal. Para usar outra música, desmarque a caixa “Identidade do canal” mais abaixo.";
+  aviso.textContent = "Áudio e vinheta oficiais ativados: o MP4 usará automaticamente a vinheta, a saudação e o instrumental do canal. Desmarque a caixa acima para escolher outro áudio.";
   var linha = musica.closest(".at-row");
   if(linha) linha.insertAdjacentElement("beforebegin", aviso);
   else musica.closest("label").insertAdjacentElement("beforebegin", aviso);
@@ -6457,6 +6463,13 @@ pararAmostra();
     var on = !!usar.checked;
     painel.classList.toggle("id-on", on);
     aviso.hidden = !on;
+    /* O áudio personalizado fica disponível somente quando o áudio oficial é desligado. */
+    var personalizado = musica.closest(".at-row");
+    if(personalizado) personalizado.setAttribute("aria-hidden", on ? "true" : "false");
+    if(on){
+      var sel = document.getElementById("esMusica");
+      if(sel) sel.value = "";
+    }
   }
   usar.addEventListener("change", aplicar);
   setInterval(aplicar, 700);      /* acompanha também quando um projeto é aberto */
