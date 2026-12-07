@@ -4436,7 +4436,7 @@ await trab();
     var imgs = (await Promise.all(urls.map(carregarImg))).filter(Boolean);
 
     var mb = null;
-  if(!ident && musica && $("esMusica").value){
+ if(musica && $("esMusica").value){
       try{ mb = await ac.decodeAudioData(await musica.arrayBuffer()); }
       catch(e){ aviso += " A música não pôde ser lida."; }
     }
@@ -4456,11 +4456,14 @@ await trab();
     rec.start(500);
     var ac0 = ac.currentTime;
        if(lin.buffer){ var sv = ac.createBufferSource(); sv.buffer = lin.buffer; sv.connect(dest); sv.start(ac0 + lead); }
+   if(ident && mb) ident.nivel = 0;   // música escolhida pelo usuário substitui o instrumental do canal
     if(ident) window.PS_IDENT.tocar(ac, dest, ident, ac0, lin.fim, !!enc, total);
     if(mb){
       var sm = ac.createBufferSource(), gn = ac.createGain(), vol = det.volumeMusica / 100, fimVoz = Math.max(0, lin.fim);
       sm.buffer = mb; sm.loop = true; sm.playbackRate.value = cfg.velMus;
-      gn.gain.setValueAtTime(vol, ac0);
+     var tIni = ident ? ident.tSaud : 0;
+gn.gain.setValueAtTime(ident ? 0 : vol, ac0);
+if(ident){ gn.gain.setValueAtTime(0, ac0 + tIni); gn.gain.linearRampToValueAtTime(vol, ac0 + tIni + 1.5); }
       gn.gain.setValueAtTime(vol, ac0 + fimVoz);
       if(enc){
         var alto = Math.min(1, vol * 1.6);          /* o instrumental sobe um pouco quando a voz termina */
@@ -4468,7 +4471,7 @@ await trab();
         gn.gain.setValueAtTime(alto, ac0 + total - 1.5);
       }
       gn.gain.linearRampToValueAtTime(0, ac0 + total);
-      sm.connect(gn); gn.connect(dest); sm.start();
+sm.connect(gn); gn.connect(dest); sm.start(ac0 + tIni);
     }
     var ini = performance.now();
 
