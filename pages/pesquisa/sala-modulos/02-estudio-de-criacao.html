@@ -6548,3 +6548,105 @@ pararAmostra();
 })();
 </script>
 <!-- ===== FIM: NORMAS DAS REDES (TRAVA DO MP4) ===== -->
+
+<!-- ===== INÍCIO: PLANO DA VOZ (GRATUITA / PAGA / AUTOMÁTICA) + AVISO "LIGAR O PLANO" =====
+     COLE no FIM da página (depois de todos os outros blocos), antes de </body>. Não apague nada.
+     Requer o Worker com a função handleVoz nova e o segredo GEMINI_API_KEY_PAGA. -->
+<style>
+#plSec{border:1px solid var(--paper-line);border-radius:8px;background:#fffdf6;color:var(--ink);padding:12px 14px;display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
+#plSec label{display:flex;flex-direction:column;gap:5px;max-width:420px;font:700 12px "Segoe UI",Arial,sans-serif;color:var(--ink-soft)}
+#plSec select{box-sizing:border-box;width:100%;padding:10px;border:1px solid var(--paper-line);border-radius:6px;background:#fff;color:var(--ink);font:14px "Segoe UI",Arial,sans-serif}
+#plAviso{margin:0;padding:10px 12px;border-left:3px solid var(--brass);background:var(--brass-wash);font:13.5px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#plAviso.pago{border-left-color:#2f6b3a}
+#plAviso[hidden]{display:none!important}
+#plAviso span{flex:1 1 260px}
+</style>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var painel = $("esPainel");
+  var box4 = painel && painel.querySelector('.es-box[data-passo="4"]');
+  if(!painel || !box4 || $("plSec")) return;
+
+  var URL_VOZ = "https://sala-escritor.palavraeserie.workers.dev/api/voz";
+  var LIMITE = 240;   /* segundos: acima disso o aviso aparece (mude aqui se quiser) */
+
+  /* ---------- interface ---------- */
+  var sec = document.createElement("section");
+  sec.id = "plSec";
+  sec.innerHTML =
+    '<label>Voz do arquivo final<select id="plModo">' +
+      '<option value="gratis">Gratuita (padrão)</option>' +
+      '<option value="pago">Plano pago (cobra do seu crédito)</option>' +
+      '<option value="auto">Automática: gratuita e, se o limite estourar, plano pago</option>' +
+    '</select></label>' +
+    '<p id="plAviso" hidden></p>';
+  var bt = box4.querySelector("[data-exp]");
+  var linha = bt && bt.closest(".at-row");
+  if(linha) linha.insertAdjacentElement("beforebegin", sec); else box4.appendChild(sec);
+
+  /* ---------- estimativa de duração do vídeo ---------- */
+  function segundos(){
+    var t = $("esTexto").value.trim(), p = t ? t.split(/\s+/).length : 0;
+    var v = Number(($("esVel") || {}).value) || 1;
+    return p / 130 * 60 / v + (($("idUsar") && $("idUsar").checked) ? 9 : 0) + 6;
+  }
+  function fmt(s){ s = Math.round(s); return s < 60 ? s + " s" : Math.floor(s / 60) + " min" + (s % 60 ? " " + (s % 60) + " s" : ""); }
+
+  /* ---------- aviso ---------- */
+  function avisar(){
+    var a = $("plAviso"), modo = $("plModo").value, s = segundos(), longo = s > LIMITE;
+    if(modo === "pago"){
+      a.hidden = false; a.className = "pago";
+      a.innerHTML = '<span><b>Plano pago ligado.</b> A voz deste arquivo será cobrada do seu crédito. Ao terminar a exportação, volta sozinho para o gratuito.</span>' +
+        '<button type="button" class="at-btn" data-pl="gratis">VOLTAR AO GRATUITO</button>';
+    }else if(modo === "auto"){
+      a.hidden = false; a.className = "";
+      a.innerHTML = '<span><b>Automática.</b> Usa a voz gratuita e só passa para o plano pago se o limite gratuito estourar.</span>' +
+        '<button type="button" class="at-btn" data-pl="gratis">VOLTAR AO GRATUITO</button>';
+    }else if(longo){
+      a.hidden = false; a.className = "";
+      a.innerHTML = '<span><b>Este vídeo é longo (cerca de ' + fmt(s) + ').</b> No plano gratuito a voz pode falhar no meio e o vídeo sair sem áudio. Se quiser, ligue o plano pago só para este vídeo.</span>' +
+        '<button type="button" class="at-btn gold" data-pl="pago">LIGAR O PLANO</button>';
+    }else{
+      a.hidden = true; a.innerHTML = "";
+    }
+  }
+  sec.addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-pl]"); if(!b) return;
+    $("plModo").value = b.dataset.pl; avisar();
+  });
+  $("plModo").addEventListener("change", avisar);
+  painel.addEventListener("input", function(){ setTimeout(avisar, 30); });
+  painel.addEventListener("click", function(){ setTimeout(avisar, 30); });
+  setInterval(avisar, 1000);
+
+  /* ---------- manda o plano escolhido junto com cada pedido de voz ---------- */
+  var fetchOrig = window.fetch.bind(window);
+  window.fetch = function(input, init){
+    var u = typeof input === "string" ? input : ((input && input.url) || "");
+    if(u === URL_VOZ && init && typeof init.body === "string"){
+      try{
+        var c = JSON.parse(init.body);
+        if(!c.amostra && !c.plano){
+          c.plano = $("plModo").value;
+          init = Object.assign({}, init, {body: JSON.stringify(c)});
+        }
+      }catch(e){}
+    }
+    return fetchOrig(input, init);
+  };
+
+  /* ---------- depois de pronto, volta para o gratuito (para não esquecer ligado) ---------- */
+  var info = $("f1Info");
+  if(info) new MutationObserver(function(){
+    if(/^(Vídeo|Áudio) pronto/.test(info.textContent || "") && $("plModo").value !== "gratis"){
+      $("plModo").value = "gratis"; avisar();
+    }
+  }).observe(info, {childList: true, characterData: true, subtree: true});
+
+  avisar();
+})();
+</script>
+<!-- ===== FIM: PLANO DA VOZ (GRATUITA / PAGA / AUTOMÁTICA) ===== -->
+
