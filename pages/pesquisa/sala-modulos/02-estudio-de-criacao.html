@@ -6548,7 +6548,85 @@ pararAmostra();
 })();
 </script>
 <!-- ===== FIM: NORMAS DAS REDES (TRAVA DO MP4) ===== -->
+// ---------- /api/voz (com escolha de plano: gratis | pago | auto) ----------
+// SUBSTITUA a função handleVoz inteira por esta.
+// Requer o segredo GEMINI_API_KEY_PAGA no Cloudflare (chave de um projeto com cobrança).
+async function handleVoz(request,env){
+  const origin=normalizeOrigin(request,env);
+  let body;try{body=await request.json();}catch{return json({error:'Corpo JSON inválido.'},400,origin);}
+  const user=await getUserFromRequest(request,env);
+  if(!user)return json({error:'Entre na sua conta para gerar a voz.'},401,origin);
+  if(!ehAutor(user,env))return json({error:'Acesso restrito ao autor.'},403,origin);
+  if(!env.GEMINI_API_KEY)return json({error:'GEMINI_API_KEY não configurada.'},500,origin);
 
+  const texto=safeString(body.texto,5000).replace(/\s+\n/g,'\n').trim();
+  if(!texto)return json({error:'Não há texto para narrar.'},400,origin);
+
+  const VOZES={f1:'Kore',m1:'Charon',n1:'Orus'};
+  const LISTA=['Zephyr','Puck','Charon','Kore','Fenrir','Leda','Orus','Aoede','Autonoe','Enceladus','Iapetus','Umbriel','Algieba','Despina','Erinome','Algenib','Rasalgethi','Laomedeia','Achernar','Alnilam','Schedar','Gacrux','Pulcherrima','Achird','Zubenelgenubi','Vindemiatrix','Sadachbia','Sadaltager','Sulafat'];
+  const pedida=safeString(body.voz,30).trim();
+  const voz=VOZES[pedida]||LISTA.find(n=>n.toLowerCase()===pedida.toLowerCase())||VOZES.f1;
+  const vel=Number(body.velocidade)||1;
+  const ritmo=vel<0.95?'em ritmo lento e pausado':(vel>1.05?'em ritmo um pouco mais rápido':'em ritmo natural');
+  const instrucao='Narre em português do Brasil, com voz calma, clara e reverente, '+ritmo+'. Leia exatamente o texto a seguir, sem acrescentar nada:\n\n';
+
+  // ----- escolha da chave -----
+  const plano=safeString(body.plano,10).trim().toLowerCase();
+  const chaveGratis=String(env.GEMINI_API_KEY||'').trim();
+  const chavePaga=String(env.GEMINI_API_KEY_PAGA||'').trim();
+  if(plano==='pago'&&!chavePaga)
+    return json({error:'O plano pago ainda não foi configurado no Worker (falta o segredo GEMINI_API_KEY_PAGA).'},400,origin);
+  const chaves=plano==='pago'?[chavePaga]:(plano==='auto'&&chavePaga?[chaveGratis,chavePaga]:[chaveGratis]);
+
+  const modelo=String(env.GEMINI_TTS_MODEL||'gemini-2.5-flash-preview-tts').trim();
+  const corpo=JSON.stringify({contents:[{parts:[{text:instrucao+texto}]}],
+    generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voz}}}}});
+
+  let d=null,erro=null;
+  for(let i=0;i<chaves.length;i++){
+    const endpoint='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(modelo)+':generateContent?key='+encodeURIComponent(chaves[i]);
+    const c=new AbortController();const t=setTimeout(()=>c.abort(),60000);
+    try{
+      const r=await fetch(endpoint,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json'},body:corpo});
+      const raw=await r.text();
+      let j;try{j=JSON.parse(raw);}catch{erro={status:502,msg:'Resposta inválida do serviço de voz ('+r.status+').'};continue;}
+      if(!r.ok){
+        console.error('VOZ_FALHA',modelo,i===0&&chaves.length>1?'gratis':(plano==='pago'?'paga':'unica'),r.status,String(j?.error?.message||'').slice(0,500));
+        erro={status:r.status===429?429:502,msg:j?.error?.message||('Falha no serviço de voz ('+r.status+').')};
+        if(r.status===429&&i<chaves.length-1)continue;   // automático: gratuita estourou, tenta a paga
+        break;
+      }
+      d=j;break;
+    }catch(e){
+      erro={status:502,msg:e?.name==='AbortError'?'A geração da voz demorou demais. Tente com um texto menor.':(e?.message||'Falha ao gerar a voz.')};
+      break;
+    }finally{clearTimeout(t);}
+  }
+  if(!d)return json({error:erro?.msg||'Falha ao gerar a voz.'},erro?.status||502,origin);
+
+  const parte=(d?.candidates?.[0]?.content?.parts||[]).find(p=>p?.inlineData?.data);
+  if(!parte)return json({error:'O serviço de voz não devolveu áudio.'},502,origin);
+
+  const mime=String(parte.inlineData.mimeType||'');
+  const taxa=Number((mime.match(/rate=(\d+)/)||[])[1])||24000;
+  const bin=atob(parte.inlineData.data);
+  const pcm=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)pcm[i]=bin.charCodeAt(i);
+  const wav=new Uint8Array(44+pcm.length);
+  const v=new DataView(wav.buffer);
+  const txt=(pos,s)=>{for(let i=0;i<s.length;i++)wav[pos+i]=s.charCodeAt(i);};
+  txt(0,'RIFF');v.setUint32(4,36+pcm.length,true);txt(8,'WAVE');txt(12,'fmt ');
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,taxa,true);v.setUint32(28,taxa*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+  txt(36,'data');v.setUint32(40,pcm.length,true);
+  wav.set(pcm,44);
+  return new Response(wav,{status:200,headers:{'Content-Type':'audio/wav','Cache-Control':'no-store',...corsHeaders(origin)}});
+}
+
+<!-- ################################################################################
+     ATENÇÃO: ESTE BLOCO TEM QUE SER O ÚLTIMO DO ARQUIVO.
+     NÃO COLE NADA DEPOIS DELE. Se precisar colar um bloco novo, cole ANTES deste.
+     ################################################################################ -->
 <!-- ===== INÍCIO: PLANO DA VOZ (GRATUITA / PAGA / AUTOMÁTICA) + AVISO "LIGAR O PLANO" =====
      COLE no FIM da página (depois de todos os outros blocos), antes de </body>. Não apague nada.
      Requer o Worker com a função handleVoz nova e o segredo GEMINI_API_KEY_PAGA. -->
@@ -6649,4 +6727,9 @@ pararAmostra();
 })();
 </script>
 <!-- ===== FIM: PLANO DA VOZ (GRATUITA / PAGA / AUTOMÁTICA) ===== -->
+<!-- ################################################################################
+     ⛔ NÃO COLE NADA DEPOIS DESTA LINHA. Este é o último bloco do arquivo.
+     Blocos novos entram ANTES de "INÍCIO: PLANO DA VOZ".
+     ################################################################################ -->
+
 
