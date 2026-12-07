@@ -74,7 +74,7 @@ toda a humanidade!`,
 body{overflow-x:hidden}
 .destaque{margin:34px calc(50% - 50vw) 0;border-top:1px solid var(--gold-d);border-bottom:1px solid var(--gold-d);background:radial-gradient(ellipse 45% 160% at 0% 0%,rgba(212,161,50,.16),transparent 70%),linear-gradient(180deg,#1a1208,#0e0a06)}
 .destaque + .grid{margin-top:40px}
-.destaque-in{max-width:1320px;margin:0 auto;padding:30px clamp(20px,4vw,56px) 24px}
+.destaque-in{max-width:2000px;margin:0 auto;padding:32px clamp(24px,5vw,110px) 26px}
 .destaque-topo{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-start;justify-content:space-between}
 .destaque-tag{display:flex;align-items:center;gap:10px;font-family:var(--ui);font-size:.72rem;font-weight:700;letter-spacing:.16em;color:var(--gold);margin-bottom:8px;text-transform:uppercase}
 .destaque-tag::before{content:"";width:30px;height:2px;background:var(--gold)}
@@ -82,7 +82,7 @@ body{overflow-x:hidden}
 .destaque-trava{font-family:var(--ui);font-size:.8rem;font-weight:600;color:var(--gold);background:transparent;border:1px solid var(--gold-d);padding:9px 16px;cursor:pointer}
 .destaque-trava:hover{background:var(--panel-hover)}
 .destaque-trava[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1a1208}
-.destaque-texto{margin:24px 0 0;min-height:200px;font-size:1.1rem;column-width:440px;column-gap:56px;column-rule:1px solid var(--line)}
+.destaque-texto{margin:26px 0 0;min-height:200px;font-size:clamp(1.1rem,.55vw + .85rem,1.4rem);columns:460px 4;column-gap:64px;column-rule:1px solid var(--line)}
 .destaque-texto p{orphans:3;widows:3}
 .destaque-texto > :first-child{margin-top:0}
 .destaque-texto .s3{break-after:avoid;margin:22px 0 8px}
