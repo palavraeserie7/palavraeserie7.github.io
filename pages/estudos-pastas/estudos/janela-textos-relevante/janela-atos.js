@@ -23,14 +23,7 @@ Parágrafo 2.`
 
 var JANELA_TEXTOS = [
 
-  {
-    etiqueta: `ACERVO REVISTA ATOS`,
-    titulo: `Adotados por Deus`,
-    fonte: `Fonte: Revista ATOS — World MAP`,
-    texto: `COLE AQUI O PRIMEIRO PARÁGRAFO.
-
-COLE AQUI O SEGUNDO PARÁGRAFO.`
-  },
+ 
 
 /* >>>>>>>>>> COLE O PRÓXIMO TRECHO AQUI, ACIMA DESTA LINHA <<<<<<<<<< */
 
