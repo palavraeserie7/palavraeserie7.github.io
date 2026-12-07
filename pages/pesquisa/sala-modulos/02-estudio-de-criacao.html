@@ -6464,3 +6464,80 @@ pararAmostra();
 })();
 </script>
 <!-- ===== FIM: ESCONDER CAMPOS DE MÚSICA QUANDO A IDENTIDADE ESTÁ LIGADA ===== -->
+<!-- ===== INÍCIO: NORMAS DO YOUTUBE (TRAVA DO MP4) ===== -->
+<style>
+#ytNormas{margin-top:4px;padding:12px 14px;border:1px solid var(--brass);border-radius:8px;background:var(--brass-wash);color:var(--ink);display:none;flex-direction:column;gap:4px;font:13.5px/1.5 "Segoe UI",Arial,sans-serif}
+#ytNormas.on{display:flex}
+#ytNormas b{font:600 15px Georgia,serif}
+#ytNormas .ok{color:#2f6b3a;font-weight:600}
+#ytNormas .no{color:#a14747;font-weight:600}
+</style>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var sec = $("rdTrabalho");
+  if(!sec || $("ytNormas")) return;
+
+  var MIN = 181, MAX = 43200, BASE = 130;
+  var caixa = document.createElement("div");
+  caixa.id = "ytNormas";
+  sec.appendChild(caixa);
+
+  function fmt(s){
+    s = Math.round(s);
+    if(s < 60) return s + " s";
+    var m = Math.floor(s / 60), r = s % 60;
+    return m + " min" + (r ? " " + r + " s" : "");
+  }
+  function ativo(){
+    var b = sec.querySelector('.rd-btn[aria-pressed="true"]');
+    return !!b && b.dataset.n === "YouTube";
+  }
+  function checar(){
+    var t = $("esTexto").value.trim();
+    var p = t ? t.split(/\s+/).length : 0;
+    var vel = Number($("esVel").value) || 1;
+    var seg = p / BASE * 60 / vel;
+    var temMusica = !!$("esMusica").value || ($("idUsar") && $("idUsar").checked);
+    var itens = [
+      [$("esFormato").value === "f169", "Formato horizontal 16:9 (1920 × 1080)", "o formato precisa ser 16:9"],
+      [seg >= MIN, "Duração mínima de 3 min 01 s (agora: cerca de " + fmt(seg) + ")", "o vídeo está curto: precisa de pelo menos 3 min 01 s (agora cerca de " + fmt(seg) + ")"],
+      [seg <= MAX, "Duração máxima de 12 h", "o vídeo passa de 12 horas"],
+      [!!$("esTitulo").value.trim(), "Título preenchido", "falta o título (campo Título, no passo 1)"],
+      [p > 0 || temMusica, "Narração ou música", "falta o texto da narração (passo 1)"]
+    ];
+    return {ok: itens.every(function(i){ return i[0]; }), itens: itens};
+  }
+  function desenhar(){
+    var on = ativo();
+    caixa.classList.toggle("on", on);
+    if(!on) return;
+    var r = checar();
+    caixa.innerHTML = "<b>Normas do YouTube " + (r.ok ? "— tudo certo" : "— falta ajustar") + "</b>" +
+      r.itens.map(function(i){
+        return '<span class="' + (i[0] ? "ok" : "no") + '">' + (i[0] ? "✓ " : "✗ ") + i[1] + "</span>";
+      }).join("") +
+      '<span>O tempo é uma estimativa só da fala; a vinheta e o encerramento somam alguns segundos.</span>';
+  }
+  sec.addEventListener("click", function(){ setTimeout(desenhar, 0); });
+  setInterval(desenhar, 700);
+  desenhar();
+
+  /* trava a exportação do MP4 (roda antes dos outros blocos) */
+  window.addEventListener("estudio:exportar", function(ev){
+    var d = ev.detail;
+    if(!d || d.tipoArquivo !== "mp4" || !ativo()) return;
+    var r = checar();
+    if(r.ok) return;
+    ev.stopImmediatePropagation();
+    d.tratado = true;
+    var falhas = r.itens.filter(function(i){ return !i[0]; }).map(function(i){ return i[2]; });
+    var m = $("esMsg4");
+    if(m){
+      m.className = "es-msg erro";
+      m.textContent = "Exportação travada pelas normas do YouTube: " + falhas.join("; ") + ".";
+    }
+  }, true);
+})();
+</script>
+<!-- ===== FIM: NORMAS DO YOUTUBE (TRAVA DO MP4) ===== -->
