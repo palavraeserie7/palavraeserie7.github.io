@@ -6464,13 +6464,15 @@ pararAmostra();
 })();
 </script>
 <!-- ===== FIM: ESCONDER CAMPOS DE MÚSICA QUANDO A IDENTIDADE ESTÁ LIGADA ===== -->
-<!-- ===== INÍCIO: NORMAS DO YOUTUBE (TRAVA DO MP4) ===== -->
+<!-- ===== INÍCIO: NORMAS DAS REDES (TRAVA DO MP4) ===== -->
 <style>
 #ytNormas{margin-top:4px;padding:12px 14px;border:1px solid var(--brass);border-radius:8px;background:var(--brass-wash);color:var(--ink);display:none;flex-direction:column;gap:4px;font:13.5px/1.5 "Segoe UI",Arial,sans-serif}
 #ytNormas.on{display:flex}
 #ytNormas b{font:600 15px Georgia,serif}
 #ytNormas .ok{color:#2f6b3a;font-weight:600}
 #ytNormas .no{color:#a14747;font-weight:600}
+#ytNormas .av{color:var(--brass-deep);font-weight:600}
+#ytNormas .nt{color:var(--ink-soft);font-size:12.5px}
 </style>
 <script>
 (function(){
@@ -6478,7 +6480,30 @@ pararAmostra();
   var sec = $("rdTrabalho");
   if(!sec || $("ytNormas")) return;
 
-  var MIN = 181, MAX = 43200, BASE = 130;
+  /* ---------- AJUSTES (mude só aqui) ---------- */
+  var BASE = 130;          /* palavras por minuto na velocidade Normal */
+  var EXTRA_IDENT = 9;     /* segundos somados quando a vinheta/saudação do canal está ligada */
+  var EXTRA_FECHO = 4;     /* segundos somados pelo encerramento com marca-d'água */
+
+  var FMT = {f916:"vertical 9:16", f11:"quadrado 1:1", f169:"horizontal 16:9"};
+
+  /* uma linha por rede: nome igual ao do botão em "Para qual rede é o trabalho de agora?"
+     fmt = formatos aceitos | min/max = duração em segundos | titulo = título obrigatório
+     monetiza = só aviso (não trava) */
+  var NORMAS = {
+    "YouTube":                      {fmt:["f169"],        min:181, max:43200, titulo:true},
+    "YouTube Shorts":               {fmt:["f916","f11"],  min:15,  max:180},
+    "TikTok":                       {fmt:["f916"],        min:5,   max:600,   monetiza:61},
+    "Instagram Reels":              {fmt:["f916"],        min:5,   max:900},
+    "Facebook Reels":               {fmt:["f916"],        min:5,   max:90},
+    "Kwai":                         {fmt:["f916"],        min:7,   max:300},
+    "Status do WhatsApp":           {fmt:["f916"],        min:3,   max:30},
+    "Instagram Feed":               {fmt:["f11"],         min:15,  max:3600},
+    "Facebook Feed":                {fmt:["f11"],         min:15,  max:14400},
+    "LinkedIn":                     {fmt:["f11","f169"],  min:15,  max:600},
+    "Facebook (vídeo horizontal)":  {fmt:["f169"],        min:61,  max:14400}
+  };
+
   var caixa = document.createElement("div");
   caixa.id = "ytNormas";
   sec.appendChild(caixa);
@@ -6486,38 +6511,53 @@ pararAmostra();
   function fmt(s){
     s = Math.round(s);
     if(s < 60) return s + " s";
-    var m = Math.floor(s / 60), r = s % 60;
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+    if(h) return h + " h" + (m ? " " + m + " min" : "");
     return m + " min" + (r ? " " + r + " s" : "");
   }
-  function ativo(){
+  function nomeAtivo(){
     var b = sec.querySelector('.rd-btn[aria-pressed="true"]');
-    return !!b && b.dataset.n === "YouTube";
+    return b ? b.dataset.n : "";
   }
-  function checar(){
+  function nomesFmt(N){ return N.fmt.map(function(f){ return FMT[f]; }).join(" ou "); }
+
+  function checar(nome, N){
     var t = $("esTexto").value.trim();
     var p = t ? t.split(/\s+/).length : 0;
     var vel = Number($("esVel").value) || 1;
-    var seg = p / BASE * 60 / vel;
-    var temMusica = !!$("esMusica").value || ($("idUsar") && $("idUsar").checked);
+    var fala = p / BASE * 60 / vel;
+    var ident = $("idUsar") && $("idUsar").checked;
+    var seg = p ? fala + (ident ? EXTRA_IDENT : 0) + EXTRA_FECHO : 0;
+    var temMusica = !!$("esMusica").value || ident;
     var itens = [
-      [$("esFormato").value === "f169", "Formato horizontal 16:9 (1920 × 1080)", "o formato precisa ser 16:9"],
-      [seg >= MIN, "Duração mínima de 3 min 01 s (agora: cerca de " + fmt(seg) + ")", "o vídeo está curto: precisa de pelo menos 3 min 01 s (agora cerca de " + fmt(seg) + ")"],
-      [seg <= MAX, "Duração máxima de 12 h", "o vídeo passa de 12 horas"],
-      [!!$("esTitulo").value.trim(), "Título preenchido", "falta o título (campo Título, no passo 1)"],
-      [p > 0 || temMusica, "Narração ou música", "falta o texto da narração (passo 1)"]
+      [N.fmt.indexOf($("esFormato").value) > -1,
+        "Formato " + nomesFmt(N),
+        "o formato precisa ser " + nomesFmt(N)],
+      [seg >= N.min,
+        "Duração mínima de " + fmt(N.min) + " (agora: cerca de " + fmt(seg) + ")",
+        "o vídeo está curto: precisa de pelo menos " + fmt(N.min) + " (agora cerca de " + fmt(seg) + ")"],
+      [seg <= N.max,
+        "Duração máxima de " + fmt(N.max) + " (agora: cerca de " + fmt(seg) + ")",
+        "o vídeo passa do máximo de " + fmt(N.max) + " (agora cerca de " + fmt(seg) + ")"]
     ];
-    return {ok: itens.every(function(i){ return i[0]; }), itens: itens};
+    if(N.titulo) itens.push([!!$("esTitulo").value.trim(), "Título preenchido", "falta o título (campo Título, no passo 1)"]);
+    itens.push([p > 0 || temMusica, "Narração ou música", "falta o texto da narração (passo 1)"]);
+    var avisos = [];
+    if(N.monetiza && seg > 0 && seg < N.monetiza) avisos.push("Para monetizar no " + nome + ", o vídeo precisa ter mais de " + N.monetiza + " s (não trava a exportação).");
+    return {ok: itens.every(function(i){ return i[0]; }), itens: itens, avisos: avisos};
   }
+
   function desenhar(){
-    var on = ativo();
-    caixa.classList.toggle("on", on);
-    if(!on) return;
-    var r = checar();
-    caixa.innerHTML = "<b>Normas do YouTube " + (r.ok ? "— tudo certo" : "— falta ajustar") + "</b>" +
+    var nome = nomeAtivo(), N = NORMAS[nome];
+    caixa.classList.toggle("on", !!N);
+    if(!N) return;
+    var r = checar(nome, N);
+    caixa.innerHTML = "<b>Normas — " + nome + (r.ok ? " — tudo certo" : " — falta ajustar") + "</b>" +
       r.itens.map(function(i){
         return '<span class="' + (i[0] ? "ok" : "no") + '">' + (i[0] ? "✓ " : "✗ ") + i[1] + "</span>";
       }).join("") +
-      '<span>O tempo é uma estimativa só da fala; a vinheta e o encerramento somam alguns segundos.</span>';
+      r.avisos.map(function(a){ return '<span class="av">ℹ ' + a + "</span>"; }).join("") +
+      '<span class="nt">O tempo é uma estimativa: fala mais vinheta e encerramento. O tempo real depende da voz escolhida.</span>';
   }
   sec.addEventListener("click", function(){ setTimeout(desenhar, 0); });
   setInterval(desenhar, 700);
@@ -6526,8 +6566,10 @@ pararAmostra();
   /* trava a exportação do MP4 (roda antes dos outros blocos) */
   window.addEventListener("estudio:exportar", function(ev){
     var d = ev.detail;
-    if(!d || d.tipoArquivo !== "mp4" || !ativo()) return;
-    var r = checar();
+    if(!d || d.tipoArquivo !== "mp4") return;
+    var nome = nomeAtivo(), N = NORMAS[nome];
+    if(!N) return;
+    var r = checar(nome, N);
     if(r.ok) return;
     ev.stopImmediatePropagation();
     d.tratado = true;
@@ -6535,9 +6577,9 @@ pararAmostra();
     var m = $("esMsg4");
     if(m){
       m.className = "es-msg erro";
-      m.textContent = "Exportação travada pelas normas do YouTube: " + falhas.join("; ") + ".";
+      m.textContent = "Exportação travada pelas normas do " + nome + ": " + falhas.join("; ") + ".";
     }
   }, true);
 })();
 </script>
-<!-- ===== FIM: NORMAS DO YOUTUBE (TRAVA DO MP4) ===== -->
+<!-- ===== FIM: NORMAS DAS REDES (TRAVA DO MP4) ===== -->
