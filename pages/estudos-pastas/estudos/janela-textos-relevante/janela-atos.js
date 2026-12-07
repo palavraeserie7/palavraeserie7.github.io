@@ -1,1 +1,166 @@
 
+/* ==========================================================
+   PAINEL EM DESTAQUE — ÁREA DOS TEXTOS (é aqui que você mexe)
+
+   Para ADICIONAR um trecho: copie o modelo abaixo e cole ACIMA
+   da linha ">>>>> COLE O PRÓXIMO TRECHO AQUI <<<<<".
+   Entre um trecho e outro vai uma VÍRGULA (depois da chave }).
+   Os textos ficam entre ACENTOS GRAVES ( ` ), não entre aspas.
+   Não use o próprio acento grave dentro do texto.
+   Em "texto", deixe uma LINHA EM BRANCO entre parágrafos.
+   "fonte" pode ficar vazia: fonte: ``
+
+   MODELO:
+   {
+     etiqueta: `ACERVO REVISTA ATOS`,
+     titulo: `Título do trecho`,
+     fonte: `Fonte: Revista ATOS — World MAP`,
+     texto: `Parágrafo 1.
+
+Parágrafo 2.`
+   },
+   ========================================================== */
+
+var JANELA_TEXTOS = [
+
+  {
+    etiqueta: `ACERVO REVISTA ATOS`,
+    titulo: `Adotados por Deus`,
+    fonte: `Fonte: Revista ATOS — World MAP`,
+    texto: `COLE AQUI O PRIMEIRO PARÁGRAFO.
+
+COLE AQUI O SEGUNDO PARÁGRAFO.`
+  },
+
+/* >>>>>>>>>> COLE O PRÓXIMO TRECHO AQUI, ACIMA DESTA LINHA <<<<<<<<<< */
+
+];
+
+
+/* ==========================================================
+   DAQUI PARA BAIXO: FUNCIONAMENTO DO PAINEL (não precisa mexer)
+   ========================================================== */
+(function(){
+  var css = `
+.destaque{margin:30px 0 0;border:1px solid var(--gold-d);background:linear-gradient(180deg,#1a1208,var(--panel));padding:22px 26px;border-radius:2px}
+.destaque + .grid{margin-top:36px}
+.destaque-topo{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-start;justify-content:space-between}
+.destaque-tag{display:block;font-family:var(--ui);font-size:.72rem;font-weight:700;letter-spacing:.14em;color:var(--gold);margin-bottom:6px}
+.destaque-titulo{font-family:var(--serif);font-size:1.7rem;font-weight:700;color:var(--text);margin:0}
+.destaque-trava{font-family:var(--ui);font-size:.8rem;font-weight:600;color:var(--gold);background:transparent;border:1px solid var(--gold-d);padding:8px 14px;cursor:pointer}
+.destaque-trava:hover{background:var(--panel-hover)}
+.destaque-trava[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1a1208}
+.destaque-texto{max-width:820px;margin:18px 0 0;min-height:180px;font-size:1.05rem}
+.destaque-base{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.destaque-fonte{font-family:var(--ui);font-size:.8rem;color:var(--muted)}
+.destaque-nav{display:flex;align-items:center;gap:12px}
+.destaque-seta{width:34px;height:34px;border:1px solid var(--gold-d);background:transparent;color:var(--gold);font-size:1.2rem;line-height:1;cursor:pointer}
+.destaque-seta:hover{background:var(--panel-hover)}
+.destaque-dots{display:flex;gap:8px}
+.destaque-dot{width:10px;height:10px;border-radius:50%;border:1px solid var(--gold);background:transparent;padding:0;cursor:pointer}
+.destaque-dot.on{background:var(--gold)}
+@media (max-width:560px){.destaque{padding:18px 16px}.destaque-titulo{font-size:1.35rem}.destaque-texto{min-height:0}}
+`;
+  var estilo = document.createElement("style");
+  estilo.textContent = css;
+  document.head.appendChild(estilo);
+
+  var lista = (window.JANELA_TEXTOS || []).filter(function(x){ return x && x.titulo && x.texto; });
+  if (!lista.length) return;
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
+    });
+  }
+  function paragrafos(t){
+    return String(t).trim().split(/\n\s*\n/).map(function(p){
+      return "<p>" + esc(p.trim()).replace(/\n/g, "<br>") + "</p>";
+    }).join("");
+  }
+
+  var timer = null, i = 0, travado = false;
+
+  function ligar(sec){
+    var tag    = sec.querySelector(".destaque-tag");
+    var titulo = sec.querySelector(".destaque-titulo");
+    var texto  = sec.querySelector(".destaque-texto");
+    var fonte  = sec.querySelector(".destaque-fonte");
+    var dots   = sec.querySelector(".destaque-dots");
+    var trava  = sec.querySelector(".destaque-trava");
+
+    i = 0; travado = false;
+    dots.innerHTML = lista.map(function(_, n){
+      return '<button type="button" class="destaque-dot" data-n="' + n + '" aria-label="Trecho ' + (n + 1) + '"></button>';
+    }).join("");
+
+    function mostrar(n){
+      i = (n + lista.length) % lista.length;
+      var s = lista[i];
+      tag.textContent = s.etiqueta || "";
+      tag.style.display = s.etiqueta ? "" : "none";
+      titulo.textContent = s.titulo;
+      fonte.textContent = s.fonte || "";
+      texto.innerHTML = paragrafos(s.texto);
+      Array.prototype.forEach.call(dots.children, function(d, k){
+        d.classList.toggle("on", k === i);
+      });
+    }
+    function agendar(){
+      clearInterval(timer);
+      timer = setInterval(function(){
+        if (!document.getElementById("destaque")) { clearInterval(timer); return; }
+        if (!travado) mostrar(i + 1);
+      }, 15000);
+    }
+
+    sec.querySelector(".destaque-ant").onclick  = function(){ mostrar(i - 1); agendar(); };
+    sec.querySelector(".destaque-prox").onclick = function(){ mostrar(i + 1); agendar(); };
+    dots.onclick = function(ev){
+      var b = ev.target.closest(".destaque-dot");
+      if (b) { mostrar(Number(b.getAttribute("data-n"))); agendar(); }
+    };
+    trava.onclick = function(){
+      travado = !travado;
+      trava.setAttribute("aria-pressed", travado);
+      trava.textContent = travado ? "🔓 Destravar leitura" : "🔒 Travar leitura";
+    };
+
+    mostrar(0);
+    agendar();
+  }
+
+  function montar(){
+    var app = document.getElementById("app");
+    if (!app) return;
+    var grid = app.querySelector(".grid");
+    if (!grid) { clearInterval(timer); return; }
+    if (document.getElementById("destaque")) return;
+
+    var sec = document.createElement("section");
+    sec.className = "destaque";
+    sec.id = "destaque";
+    sec.setAttribute("aria-label", "Leitura em destaque");
+    sec.innerHTML =
+      '<div class="destaque-topo">' +
+        '<div><span class="destaque-tag"></span><h2 class="destaque-titulo"></h2></div>' +
+        '<button type="button" class="destaque-trava" aria-pressed="false">🔒 Travar leitura</button>' +
+      '</div>' +
+      '<div class="destaque-texto" aria-live="polite"></div>' +
+      '<div class="destaque-base">' +
+        '<span class="destaque-fonte"></span>' +
+        '<div class="destaque-nav">' +
+          '<button type="button" class="destaque-seta destaque-ant" aria-label="Trecho anterior">‹</button>' +
+          '<span class="destaque-dots"></span>' +
+          '<button type="button" class="destaque-seta destaque-prox" aria-label="Próximo trecho">›</button>' +
+        '</div>' +
+      '</div>';
+    grid.parentNode.insertBefore(sec, grid);
+    ligar(sec);
+  }
+
+  var app = document.getElementById("app");
+  if (!app) return;
+  montar();
+  new MutationObserver(montar).observe(app, { childList: true });
+})();
