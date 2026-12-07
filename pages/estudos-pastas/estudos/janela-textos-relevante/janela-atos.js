@@ -42,7 +42,6 @@ var JANELA_TEXTOS = [
   abertura: `A Nossa Porta de Acesso
 A humanidade foi criada para um relacionamento
 com o nosso Criador, o nosso Deus e Pai. Quando o pecado destruiu esta possibilidade, Deus enviou o Seu Filho para tomar a penalidade de morte pelo nosso pecado.
-[ porta-de-acesso jpg |  | paragrafo]
 O sacrifício de Jesus por nós reabriu a porta a Deus que
 o pecado havia fechado.
 A adoração no Templo nos dias de Jesus incluía um
