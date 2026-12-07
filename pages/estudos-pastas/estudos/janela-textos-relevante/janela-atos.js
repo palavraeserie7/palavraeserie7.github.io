@@ -19,12 +19,53 @@
    ========================================================== */
 
 var JANELA_TEXTOS = [
+ {
+  id: "a-nossa-porta-de-acesso",
+  categoria: "janela",
+  titulo: "A Nossa Porta de Acesso",
+  texto: "(Mc 15:38)",
+  resumo: "Jesus por nós reabriu a porta a Deus que o pecado havia fechado",
+  conteudo: "(Mc 15:38)",
+  video: ``,
+  papel: {
+    "id": 2,
+    "nome": "Revista Informativa",
+    "tela": "Títulos em destaque, subtítulos coloridos, blocos organizados e citações marcadas.",
+    "arte": "Infográfico editorial refinado, ícones modernos, setas elegantes e fonte limpa.",
+    "fundoImpressao": "Fundo branco; mix-blend-mode: multiply na tela.",
+    "cssTexto": "background:#FFFFFF;color:#1f2933;font-family:'Segoe UI',Arial,sans-serif;line-height:1.75;border-top:5px solid #c0392b",
+    "cssTitulos": "color:#c0392b;font-weight:800",
+    "cssGravura": "mix-blend-mode:multiply",
+    "cssImpressao": "background:#FFFFFF",
+    "colunas": 1
+  },
+  abertura: `A Nossa Porta de Acesso
+A humanidade foi criada para um relacionamento
+com o nosso Criador, o nosso Deus e Pai. Quando o pecado destruiu esta possibilidade, Deus enviou o Seu Filho para tomar a penalidade de morte pelo nosso pecado.
+[ porta-de-acesso jpg |  | paragrafo]
+O sacrifício de Jesus por nós reabriu a porta a Deus que
+o pecado havia fechado.
+A adoração no Templo nos dias de Jesus incluía um
+lugar recluso, o Santo dos Santos. Somente o Sumo Sacerdote podia entrar lá para falar com Deus a favor do
+povo (Hb 9:6-9). Ele era coberto por um grande e espesso tecido conhecido como “véu”.
+A Bíblia revela que, quando Jesus morreu, o véu do
+Templo que cobria o Santo dos Santos foi sobrenaturalmente rasgado em dois (Mc 15:38). O rasgamento deste
+pesado tecido do véu de alto a baixo significa para nós
+que, através da morte de Cristo, uma vez mais havia sido
+aberta, por Deus, a porta de acesso entre Ele Mesmo e
+toda a humanidade!`,
+  secoes: [
+  ]
+ },
 
-/* >>>>>>>>>> COLE O PRÓXIMO TRECHO AQUI, ACIMA DESTA LINHA <<<<<<<<<< */
-
+   
+   
+   
+   
+   
+   
+/* >>>><<<<<<<<<<<<<<<<<<<<<<<<>>>>>> COLE O PRÓXIMO TRECHO AQUI, ACIMA DESTA LINHA <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<< */
 ];
-
-
 /* ==========================================================
    DAQUI PARA BAIXO: FUNCIONAMENTO DO PAINEL (não precisa mexer)
    ========================================================== */
