@@ -1,29 +1,24 @@
-
 /* ==========================================================
    PAINEL EM DESTAQUE — ÁREA DOS TEXTOS (é aqui que você mexe)
 
-   Para ADICIONAR um trecho: copie o modelo abaixo e cole ACIMA
-   da linha ">>>>> COLE O PRÓXIMO TRECHO AQUI <<<<<".
-   Entre um trecho e outro vai uma VÍRGULA (depois da chave }).
-   Os textos ficam entre ACENTOS GRAVES ( ` ), não entre aspas.
-   Não use o próprio acento grave dentro do texto.
-   Em "texto", deixe uma LINHA EM BRANCO entre parágrafos.
-   "fonte" pode ficar vazia: fonte: ``
+   Cole aqui o MESMO bloco que o Ateliê gera para os cartões
+   (os que começam com { id: "..." e terminam com },).
+   Cole ACIMA da linha ">>>>> COLE O PRÓXIMO TRECHO AQUI <<<<<".
 
-   MODELO:
-   {
-     etiqueta: `ACERVO REVISTA ATOS`,
-     titulo: `Título do trecho`,
-     fonte: `Fonte: Revista ATOS — World MAP`,
-     texto: `Parágrafo 1.
+   O painel usa:
+   - texto   -> etiqueta dourada pequena (ex.: Acervo Revista ATOS)
+   - titulo  -> título grande
+   - abertura e secoes -> o conteúdo (seções de aprofundamento ficam de fora)
+   - fonte   -> opcional, aparece no rodapé. Para usar, acrescente
+               uma linha no bloco:  fonte: `Fonte: Revista ATOS — World MAP`,
+   Ficam ignorados: id, categoria, resumo, conteudo, video, papel, imagens.
 
-Parágrafo 2.`
-   },
+   A ordem dos blocos aqui é a ordem no painel.
+   Se este arquivo tiver algum erro, só o painel deixa de aparecer;
+   o resto da página continua funcionando.
    ========================================================== */
 
 var JANELA_TEXTOS = [
-
- 
 
 /* >>>>>>>>>> COLE O PRÓXIMO TRECHO AQUI, ACIMA DESTA LINHA <<<<<<<<<< */
 
@@ -38,7 +33,7 @@ var JANELA_TEXTOS = [
 .destaque{margin:30px 0 0;border:1px solid var(--gold-d);background:linear-gradient(180deg,#1a1208,var(--panel));padding:22px 26px;border-radius:2px}
 .destaque + .grid{margin-top:36px}
 .destaque-topo{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-start;justify-content:space-between}
-.destaque-tag{display:block;font-family:var(--ui);font-size:.72rem;font-weight:700;letter-spacing:.14em;color:var(--gold);margin-bottom:6px}
+.destaque-tag{display:block;font-family:var(--ui);font-size:.72rem;font-weight:700;letter-spacing:.14em;color:var(--gold);margin-bottom:6px;text-transform:uppercase}
 .destaque-titulo{font-family:var(--serif);font-size:1.7rem;font-weight:700;color:var(--text);margin:0}
 .destaque-trava{font-family:var(--ui);font-size:.8rem;font-weight:600;color:var(--gold);background:transparent;border:1px solid var(--gold-d);padding:8px 14px;cursor:pointer}
 .destaque-trava:hover{background:var(--panel-hover)}
@@ -58,19 +53,41 @@ var JANELA_TEXTOS = [
   estilo.textContent = css;
   document.head.appendChild(estilo);
 
-  var lista = (window.JANELA_TEXTOS || []).filter(function(x){ return x && x.titulo && x.texto; });
-  if (!lista.length) return;
-
   function esc(s){
     return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
       return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
     });
   }
   function paragrafos(t){
-    return String(t).trim().split(/\n\s*\n/).map(function(p){
-      return "<p>" + esc(p.trim()).replace(/\n/g, "<br>") + "</p>";
+    return String(t || "").trim().split(/\n\s*\n/).map(function(p){
+      return p.trim() ? "<p>" + esc(p.trim()).replace(/\n/g, "<br>") + "</p>" : "";
     }).join("");
   }
+  /* usa a mesma formatação dos cartões (listas, subtítulos) quando disponível */
+  function formatar(t){
+    try {
+      if (typeof blocos === "function") return blocos(t);
+    } catch (e) {}
+    return paragrafos(t);
+  }
+
+  var lista = (window.JANELA_TEXTOS || []).map(function(e){
+    var corpo = "";
+    if (e.abertura) corpo += formatar(e.abertura);
+    (e.secoes || []).forEach(function(s){
+      if (!s || s.aprofundamento) return;
+      if (s.titulo) corpo += '<h3 class="s3">' + esc(s.titulo) + '</h3>';
+      corpo += formatar(s.texto);
+    });
+    return {
+      etiqueta: String(e.etiqueta || e.texto || "").trim(),
+      titulo:   String(e.titulo || "").trim(),
+      fonte:    String(e.fonte || "").trim(),
+      corpo:    corpo
+    };
+  }).filter(function(x){ return x.titulo && x.corpo; });
+
+  if (!lista.length) return;
 
   var timer = null, i = 0, travado = false;
 
@@ -90,11 +107,11 @@ var JANELA_TEXTOS = [
     function mostrar(n){
       i = (n + lista.length) % lista.length;
       var s = lista[i];
-      tag.textContent = s.etiqueta || "";
+      tag.textContent = s.etiqueta;
       tag.style.display = s.etiqueta ? "" : "none";
       titulo.textContent = s.titulo;
-      fonte.textContent = s.fonte || "";
-      texto.innerHTML = paragrafos(s.texto);
+      fonte.textContent = s.fonte;
+      texto.innerHTML = s.corpo;
       Array.prototype.forEach.call(dots.children, function(d, k){
         d.classList.toggle("on", k === i);
       });
