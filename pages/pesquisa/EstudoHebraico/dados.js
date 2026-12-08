@@ -272,8 +272,8 @@ const MODULOS_ESTUDO = [
         original: "\u05D1\u05B8", /* ב + qamats */
         traducao: "Qamats",
         classe: "Classe A • Longa",
-        sefardita: { translit: "A", som: "A (como em 'pato')", tts: "אָב", mp3: "" },
-        tiberiana: { translit: "Ā", som: "Ā longo e arredondado (próximo a 'ó' aberto)", tts: "אָב", mp3: "" },
+        sefardita: { translit: "A", som: "A (como em 'pato')", fala: "av", tts: "אָב", mp3: "" },
+        tiberiana: { translit: "Ā", som: "Ā longo e arredondado (próximo a 'ó' aberto)", fala: "av", tts: "אָב", mp3: "" },
         explicacao: "Tipo (Tiberiano): longa. Exemplo bíblico: אָב (Av = Pai)."
       },
       {
@@ -281,8 +281,8 @@ const MODULOS_ESTUDO = [
         original: "\u05D1\u05B7", /* ב + patach */
         traducao: "Patach",
         classe: "Classe A • Breve",
-        sefardita: { translit: "A", som: "A (igual ao Qamats)", tts: "בַּת", mp3: "" },
-        tiberiana: { translit: "A", som: "A breve e aberto", tts: "בַּת", mp3: "" },
+        sefardita: { translit: "A", som: "A (igual ao Qamats)", fala: "bat", tts: "בַּת", mp3: "" },
+        tiberiana: { translit: "A", som: "A breve e aberto", fala: "bat", tts: "בַּת", mp3: "" },
         explicacao: "Tipo (Tiberiano): breve. Exemplo bíblico: בַּת (Bat = Filha)."
       },
       {
@@ -290,8 +290,8 @@ const MODULOS_ESTUDO = [
         original: "\u05D1\u05B2", /* ב + chatef patach */
         traducao: "Chatef Patach",
         classe: "Classe A • Ultrabreve",
-        sefardita: { translit: "A", som: "A rápido (só em guturais)", tts: "אֲנִי", mp3: "" },
-        tiberiana: { translit: "Ă", som: "Ă ultrabreve", tts: "אֲנִי", mp3: "" },
+        sefardita: { translit: "A", som: "A rápido (só em guturais)", fala: "ani", tts: "אֲנִי", mp3: "" },
+        tiberiana: { translit: "Ă", som: "Ă ultrabreve", fala: "ani", tts: "אֲנִי", mp3: "" },
         explicacao: "Tipo (Tiberiano): ultrabreve. Exemplo bíblico: אֲנִי (Ani = Eu)."
       },
       {
@@ -299,8 +299,8 @@ const MODULOS_ESTUDO = [
         original: "\u05D1\u05B5\u05D9", /* ב + tsere + yod */
         traducao: "Tsere Yod",
         classe: "Classe E • Longa (c/ mater)",
-        sefardita: { translit: "Ê", som: "Ê (como em 'mesa')", tts: "בֵּית", mp3: "" },
-        tiberiana: { translit: "Ê", som: "Ê longo e fechado", tts: "בֵּית", mp3: "" },
+        sefardita: { translit: "Ê", som: "Ê (como em 'mesa')", fala: "beit", tts: "בֵּית", mp3: "" },
+        tiberiana: { translit: "Ê", som: "Ê longo e fechado", fala: "beit", tts: "בֵּית", mp3: "" },
         explicacao: "Tipo (Tiberiano): longa, com mater lectionis (o Yod ajuda a marcar a vogal). Exemplo bíblico: בֵּית (Beit = Casa de)."
       },
       {
@@ -308,8 +308,8 @@ const MODULOS_ESTUDO = [
         original: "\u05D1\u05B5", /* ב + tsere */
         traducao: "Tsere",
         classe: "Classe E • Longa",
-        sefardita: { translit: "Ê", som: "Ê (como em 'mesa')", tts: "אֵם", mp3: "" },
-        tiberiana: { translit: "Ē", som: "Ē longo e fechado", tts: "אֵם", mp3: "" },
+        sefardita: { translit: "Ê", som: "Ê (como em 'mesa')", fala: "em", tts: "אֵם", mp3: "" },
+        tiberiana: { translit: "Ē", som: "Ē longo e fechado", fala: "em", tts: "אֵם", mp3: "" },
         explicacao: "Tipo (Tiberiano): longa. Exemplo bíblico: אֵם (Em = Mãe)."
       },
       {
@@ -317,8 +317,8 @@ const MODULOS_ESTUDO = [
         original: "\u05D1\u05B6", /* ב + segol */
         traducao: "Segol",
         classe: "Classe E • Breve",
-        sefardita: { translit: "É", som: "É (como em 'pedra')", tts: "מֶלֶךְ", mp3: "" },
-        tiberiana: { translit: "E", som: "E breve e aberto", tts: "מֶלֶךְ", mp3: "" },
+        sefardita: { translit: "É", som: "É (como em 'pedra')", fala: "melekh", tts: "מֶלֶךְ", mp3: "" },
+        tiberiana: { translit: "E", som: "E breve e aberto", fala: "melekh", tts: "מֶלֶךְ", mp3: "" },
         explicacao: "Tipo (Tiberiano): breve. Exemplo bíblico: מֶלֶךְ (Melekh = Rei)."
       },
       {
@@ -326,8 +326,8 @@ const MODULOS_ESTUDO = [
         original: "\u05D1\u05B1", /* ב + chatef segol */
         traducao: "Chatef Segol",
         classe: "Classe E • Ultrabreve",
-        sefardita: { translit: "É", som: "É rápido (só em guturais)", tts: "אֱלֹהִים", mp3: "" },
-        tiberiana: { translit: "Ĕ", som: "Ĕ ultrabreve", tts: "אֱלֹהִים", mp3: "" },
+        sefardita: { translit: "É", som: "É rápido (só em guturais)", fala: "elohim", tts: "אֱלֹהִים", mp3: "" },
+        tiberiana: { translit: "Ĕ", som: "Ĕ ultrabreve", fala: "elohim", tts: "אֱלֹהִים", mp3: "" },
         explicacao: "Tipo (Tiberiano): ultrabreve. Exemplo bíblico: אֱלֹהִים (Elohim = Deus)."
       },
       {
@@ -335,8 +335,8 @@ const MODULOS_ESTUDO = [
         original: "\u05D1\u05B4\u05D9", /* ב + chireq + yod */
         traducao: "Chireq Yod",
         classe: "Classe I • Longa (c/ mater)",
-        sefardita: { translit: "I", som: "I (como em 'vida')", tts: "דָּוִיד", mp3: "" },
-        tiberiana: { translit: "Î", som: "Î longo", tts: "דָּוִיד", mp3: "" },
+        sefardita: { translit: "I", som: "I (como em 'vida')", fala: "david", tts: "דָּוִיד", mp3: "" },
+        tiberiana: { translit: "Î", som: "Î longo", fala: "david", tts: "דָּוִיד", mp3: "" },
         explicacao: "Tipo (Tiberiano): longa, com mater lectionis. Exemplo bíblico: דָּוִיד (David = Davi)."
       },
       {
@@ -344,8 +344,8 @@ const MODULOS_ESTUDO = [
         original: "\u05D1\u05B4", /* ב + chireq */
         traducao: "Chireq",
         classe: "Classe I • Breve",
-        sefardita: { translit: "I", som: "I (igual ao Chireq Yod)", tts: "עִם", mp3: "" },
-        tiberiana: { translit: "I", som: "I breve", tts: "עִם", mp3: "" },
+        sefardita: { translit: "I", som: "I (igual ao Chireq Yod)", fala: "im", tts: "עִם", mp3: "" },
+        tiberiana: { translit: "I", som: "I breve", fala: "im", tts: "עִם", mp3: "" },
         explicacao: "Tipo (Tiberiano): breve. Exemplo bíblico: עִם (Im = Com)."
       },
       {
@@ -353,8 +353,8 @@ const MODULOS_ESTUDO = [
         original: "\u05D1\u05D5\u05B9", /* ב + vav + cholem */
         traducao: "Cholem Vav",
         classe: "Classe O • Longa (c/ mater)",
-        sefardita: { translit: "Ô", som: "Ô (como em 'bolo')", tts: "טוֹב", mp3: "" },
-        tiberiana: { translit: "Ô", som: "Ô longo", tts: "טוֹב", mp3: "" },
+        sefardita: { translit: "Ô", som: "Ô (como em 'bolo')", fala: "tov", tts: "טוֹב", mp3: "" },
+        tiberiana: { translit: "Ô", som: "Ô longo", fala: "tov", tts: "טוֹב", mp3: "" },
         explicacao: "Tipo (Tiberiano): longa, com mater lectionis (o Vav ajuda a marcar a vogal). Exemplo bíblico: טוֹב (Tov = Bom)."
       },
       {
@@ -362,8 +362,8 @@ const MODULOS_ESTUDO = [
         original: "\u05D1\u05B9", /* ב + cholem */
         traducao: "Cholem",
         classe: "Classe O • Longa",
-        sefardita: { translit: "Ô", som: "Ô (igual ao Cholem Vav)", tts: "לֹא", mp3: "" },
-        tiberiana: { translit: "Ō", som: "Ō longo", tts: "לֹא", mp3: "" },
+        sefardita: { translit: "Ô", som: "Ô (igual ao Cholem Vav)", fala: "lo", tts: "לֹא", mp3: "" },
+        tiberiana: { translit: "Ō", som: "Ō longo", fala: "lo", tts: "לֹא", mp3: "" },
         explicacao: "Tipo (Tiberiano): longa. Exemplo bíblico: לֹא (Lo = Não)."
       },
       {
@@ -371,8 +371,8 @@ const MODULOS_ESTUDO = [
         original: "\u05D1\u05B8", /* ב + qamats (mesmo sinal do Qamats) */
         traducao: "Qamats Chatuf",
         classe: "Classe O • Breve",
-        sefardita: { translit: "Ó", som: "Ó (como em 'porta')", tts: "כָּל", mp3: "" },
-        tiberiana: { translit: "O", som: "O breve (em sílaba fechada sem acento)", tts: "כָּל", mp3: "" },
+        sefardita: { translit: "Ó", som: "Ó (como em 'porta')", fala: "kol", tts: "כָּל", mp3: "" },
+        tiberiana: { translit: "O", som: "O breve (em sílaba fechada sem acento)", fala: "kol", tts: "כָּל", mp3: "" },
         explicacao: "Tipo (Tiberiano): breve. Tem o mesmo desenho do Qamats; o que decide é a sílaba: fechada e sem acento. Exemplo bíblico: כָּל־ (Kol- = Todo)."
       },
       {
@@ -380,8 +380,8 @@ const MODULOS_ESTUDO = [
         original: "\u05D1\u05B3", /* ב + chatef qamats */
         traducao: "Chatef Qamats",
         classe: "Classe O • Ultrabreve",
-        sefardita: { translit: "Ó", som: "Ó rápido (só em guturais)", tts: "חֳלִי", mp3: "" },
-        tiberiana: { translit: "Ŏ", som: "Ŏ ultrabreve", tts: "חֳלִי", mp3: "" },
+        sefardita: { translit: "Ó", som: "Ó rápido (só em guturais)", fala: "choli", tts: "חֳלִי", mp3: "" },
+        tiberiana: { translit: "Ŏ", som: "Ŏ ultrabreve", fala: "choli", tts: "חֳלִי", mp3: "" },
         explicacao: "Tipo (Tiberiano): ultrabreve. Exemplo bíblico: חֳלִי (Choli = Doença)."
       },
       {
@@ -389,8 +389,8 @@ const MODULOS_ESTUDO = [
         original: "\u05D1\u05D5\u05BC", /* ב + vav + dagesh (shureq) */
         traducao: "Shureq",
         classe: "Classe U • Longa (c/ mater)",
-        sefardita: { translit: "U", som: "U (como em 'lua')", tts: "רוּחַ", mp3: "" },
-        tiberiana: { translit: "Û", som: "Û longo", tts: "רוּחַ", mp3: "" },
+        sefardita: { translit: "U", som: "U (como em 'lua')", fala: "ruach", tts: "רוּחַ", mp3: "" },
+        tiberiana: { translit: "Û", som: "Û longo", fala: "ruach", tts: "רוּחַ", mp3: "" },
         explicacao: "Tipo (Tiberiano): longa, com mater lectionis (o Vav com ponto). Exemplo bíblico: רוּחַ (Ruach = Espírito)."
       },
       {
@@ -398,8 +398,8 @@ const MODULOS_ESTUDO = [
         original: "\u05D1\u05BB", /* ב + qibbuts */
         traducao: "Qibbuts",
         classe: "Classe U • Breve",
-        sefardita: { translit: "U", som: "U (igual ao Shureq)", tts: "שֻׁלְחָן", mp3: "" },
-        tiberiana: { translit: "U", som: "U breve", tts: "שֻׁלְחָן", mp3: "" },
+        sefardita: { translit: "U", som: "U (igual ao Shureq)", fala: "shulchan", tts: "שֻׁלְחָן", mp3: "" },
+        tiberiana: { translit: "U", som: "U breve", fala: "shulchan", tts: "שֻׁלְחָן", mp3: "" },
         explicacao: "Tipo (Tiberiano): breve. Exemplo bíblico: שֻׁלְחָן (Shulchan = Mesa)."
       }
 ,
@@ -408,8 +408,8 @@ const MODULOS_ESTUDO = [
         original: "\u05D1\u05B0", /* ב + sheva */
         traducao: "Sheva Sonoro",
         classe: "Auxiliar • Semivogal",
-        sefardita: { translit: "ə", som: "Som de E muito curto no início da sílaba", tts: "בְּרֵאשִׁית", mp3: "" },
-        tiberiana: { translit: "ə", som: "Som de E muito curto no início da sílaba", tts: "בְּרֵאשִׁית", mp3: "" },
+        sefardita: { translit: "ə", som: "Som de E muito curto no início da sílaba", fala: "bereshit", tts: "בְּרֵאשִׁית", mp3: "" },
+        tiberiana: { translit: "ə", som: "Som de E muito curto no início da sílaba", fala: "bereshit", tts: "בְּרֵאשִׁית", mp3: "" },
         explicacao: "Exemplo bíblico: בְּרֵאשִׁית (Bereshit)."
       },
       {
@@ -417,8 +417,8 @@ const MODULOS_ESTUDO = [
         original: "\u05D1\u05B0", /* ב + sheva */
         traducao: "Sheva Mudo",
         classe: "Auxiliar • Divisor",
-        sefardita: { translit: "—", som: "Sem som; apenas fecha a sílaba", tts: "מַלְכָּה", mp3: "" },
-        tiberiana: { translit: "—", som: "Sem som; apenas fecha a sílaba", tts: "מַלְכָּה", mp3: "" },
+        sefardita: { translit: "—", som: "Sem som; apenas fecha a sílaba", fala: "malkah", tts: "מַלְכָּה", mp3: "" },
+        tiberiana: { translit: "—", som: "Sem som; apenas fecha a sílaba", fala: "malkah", tts: "מַלְכָּה", mp3: "" },
         explicacao: "Exemplo bíblico: מַלְכָּה (Mal-kah)."
       },
       {
@@ -426,8 +426,8 @@ const MODULOS_ESTUDO = [
         original: "\u05D1\u05BC", /* ב + dagesh */
         traducao: "Daguesh",
         classe: "Auxiliar • Ponto interno",
-        sefardita: { translit: "·", som: "Nas Begadkefat endurece o som; nas demais dobra a consoante", tts: "הַמֶּלֶךְ", mp3: "" },
-        tiberiana: { translit: "·", som: "Nas Begadkefat endurece o som; nas demais dobra a consoante", tts: "הַמֶּלֶךְ", mp3: "" },
+        sefardita: { translit: "·", som: "Nas Begadkefat endurece o som; nas demais dobra a consoante", fala: "hammelekh", tts: "הַמֶּלֶךְ", mp3: "" },
+        tiberiana: { translit: "·", som: "Nas Begadkefat endurece o som; nas demais dobra a consoante", fala: "hammelekh", tts: "הַמֶּלֶךְ", mp3: "" },
         explicacao: "Exemplo bíblico: הַמֶּלֶךְ (Ham-me-lekh)."
       }
     ]
@@ -489,8 +489,8 @@ const MODULOS_ESTUDO = [
         original: "הַ־",
         traducao: "Artigo Definido",
         classe: "Prefixo • Artigo",
-        sefardita: { translit: "Ha-", som: "O / A / Os / As (+ Daguesh Forte na letra seguinte)", tts: "הַמֶּלֶךְ", mp3: "" },
-        tiberiana: { translit: "Ha-", som: "O / A / Os / As (+ Daguesh Forte na letra seguinte)", tts: "הַמֶּלֶךְ", mp3: "" },
+        sefardita: { translit: "Ha-", som: "O / A / Os / As (+ Daguesh Forte na letra seguinte)", fala: "hammelekh", tts: "הַמֶּלֶךְ", mp3: "" },
+        tiberiana: { translit: "Ha-", som: "O / A / Os / As (+ Daguesh Forte na letra seguinte)", fala: "hammelekh", tts: "הַמֶּלֶךְ", mp3: "" },
         explicacao: "Forma: הַ־ (+ Daguesh Forte). Significa: O / A / Os / As. Exemplo: הַמֶּלֶךְ (O rei)."
       },
       {
@@ -498,8 +498,8 @@ const MODULOS_ESTUDO = [
         original: "וְ־",
         traducao: "Conjunção Vav",
         classe: "Prefixo • Conjunção",
-        sefardita: { translit: "Ve-", som: "E / Mas", tts: "וְהָאָרֶץ", mp3: "" },
-        tiberiana: { translit: "Ve-", som: "E / Mas", tts: "וְהָאָרֶץ", mp3: "" },
+        sefardita: { translit: "Ve-", som: "E / Mas", fala: "vehaarets", tts: "וְהָאָרֶץ", mp3: "" },
+        tiberiana: { translit: "Ve-", som: "E / Mas", fala: "vehaarets", tts: "וְהָאָרֶץ", mp3: "" },
         explicacao: "Forma: וְ־. Significa: E / Mas. Muda para וּ antes de ב, מ, פ ou Sheva. Exemplo: וְהָאָרֶץ (E a terra)."
       },
       {
@@ -507,8 +507,8 @@ const MODULOS_ESTUDO = [
         original: "בְּ־",
         traducao: "Preposição Be",
         classe: "Prefixo • Preposição",
-        sefardita: { translit: "Be-", som: "Em / Com / Por", tts: "בְּרֵאשִׁית", mp3: "" },
-        tiberiana: { translit: "Be-", som: "Em / Com / Por", tts: "בְּרֵאשִׁית", mp3: "" },
+        sefardita: { translit: "Be-", som: "Em / Com / Por", fala: "bereshit", tts: "בְּרֵאשִׁית", mp3: "" },
+        tiberiana: { translit: "Be-", som: "Em / Com / Por", fala: "bereshit", tts: "בְּרֵאשִׁית", mp3: "" },
         explicacao: "Forma: בְּ־. Significa: Em / Com / Por. Exemplo: בְּרֵאשִׁית (No princípio)."
       },
       {
@@ -516,8 +516,8 @@ const MODULOS_ESTUDO = [
         original: "כְּ־",
         traducao: "Preposição Ke",
         classe: "Prefixo • Preposição",
-        sefardita: { translit: "Ke-", som: "Como / Conforme", tts: "כְּמֶלֶךְ", mp3: "" },
-        tiberiana: { translit: "Ke-", som: "Como / Conforme", tts: "כְּמֶלֶךְ", mp3: "" },
+        sefardita: { translit: "Ke-", som: "Como / Conforme", fala: "kemelekh", tts: "כְּמֶלֶךְ", mp3: "" },
+        tiberiana: { translit: "Ke-", som: "Como / Conforme", fala: "kemelekh", tts: "כְּמֶלֶךְ", mp3: "" },
         explicacao: "Forma: כְּ־. Significa: Como / Conforme. Exemplo: כְּמֶלֶךְ (Como um rei)."
       },
       {
@@ -525,8 +525,8 @@ const MODULOS_ESTUDO = [
         original: "לְ־",
         traducao: "Preposição Le",
         classe: "Prefixo • Preposição",
-        sefardita: { translit: "Le-", som: "Para / A", tts: "לְדָוִד", mp3: "" },
-        tiberiana: { translit: "Le-", som: "Para / A", tts: "לְדָוִד", mp3: "" },
+        sefardita: { translit: "Le-", som: "Para / A", fala: "ledavid", tts: "לְדָוִד", mp3: "" },
+        tiberiana: { translit: "Le-", som: "Para / A", fala: "ledavid", tts: "לְדָוִד", mp3: "" },
         explicacao: "Forma: לְ־. Significa: Para / A. Exemplo: לְדָוִד (Para Davi)."
       },
       {
@@ -534,8 +534,8 @@ const MODULOS_ESTUDO = [
         original: "בַּ־ / כַּ־ / לַ־",
         traducao: "Fusão (Preposição + Artigo)",
         classe: "Prefixo • Fusão",
-        sefardita: { translit: "Ba- / Ka- / La-", som: "O ה do artigo some e deixa sua vogal na preposição", tts: "בַּבַּיִת", mp3: "" },
-        tiberiana: { translit: "Ba- / Ka- / La-", som: "O ה do artigo some e deixa sua vogal na preposição", tts: "בַּבַּיִת", mp3: "" },
+        sefardita: { translit: "Ba- / Ka- / La-", som: "O ה do artigo some e deixa sua vogal na preposição", fala: "babayit", tts: "בַּבַּיִת", mp3: "" },
+        tiberiana: { translit: "Ba- / Ka- / La-", som: "O ה do artigo some e deixa sua vogal na preposição", fala: "babayit", tts: "בַּבַּיִת", mp3: "" },
         explicacao: "O ה do artigo desaparece e deixa a sua vogal na preposição. Exemplo: בַּבַּיִת (Na casa)."
       }
     ]
