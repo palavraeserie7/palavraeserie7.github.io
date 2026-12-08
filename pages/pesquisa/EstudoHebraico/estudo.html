@@ -224,6 +224,20 @@
       font-weight: 700;
     }
 
+    /* aviso quando o navegador não tem voz em hebraico */
+    .voice-note {
+      margin: -8px 0 18px;
+      padding: 9px 12px;
+      border-left: 4px solid #c9a24a;
+      border-radius: 0 6px 6px 0;
+      background: #fff6dc;
+      color: var(--ink);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .voice-note[hidden] { display: none; }
+
     .cards-stack {
       display: flex;
       flex-direction: column;
@@ -250,7 +264,7 @@
     .script-text {
       direction: rtl;
       text-align: right;
-      font-family: "Times New Roman", serif;
+      font-family: "SBL Hebrew", "Ezra SIL", "Times New Roman", "David", serif;
       font-size: 28px;
       font-weight: 700;
     }
@@ -375,6 +389,26 @@
     .cards-stack.compact-mode .btn-toggle,
     .cards-stack.compact-mode .item-drawer { display: none !important; }
 
+    /* ===== Textos hebraicos longos (versículos completos): ocupam a linha toda ===== */
+    .item-card.is-long .item-bar {
+      grid-template-columns: 1fr 1fr auto auto;
+    }
+
+    .item-card.is-long .script-text {
+      grid-column: 1 / -1;
+      font-size: 34px;
+      line-height: 1.7;
+      text-align: right;
+    }
+
+    .cards-stack.compact-mode .item-card.is-long .item-bar {
+      grid-template-columns: 1fr 1fr auto;
+    }
+
+    .cards-stack.compact-mode .item-card.is-long .script-text {
+      font-size: 24px;
+    }
+
     @media (max-width: 800px) {
       .studio-shell { display: block; }
       .sidebar {
@@ -390,6 +424,14 @@
       .item-bar .btn-toggle { grid-column: 3; grid-row: 1; }
       .item-bar .btn-play { grid-column: 3; grid-row: 2; }
       .cards-stack.compact-mode .item-bar { grid-template-columns: 72px 1fr auto; }
+
+      .item-card.is-long .item-bar,
+      .cards-stack.compact-mode .item-card.is-long .item-bar { grid-template-columns: 1fr auto auto; }
+      .item-card.is-long .script-text { font-size: 28px; }
+      .item-card.is-long .meaning-col,
+      .item-card.is-long .phonetic-preview { grid-column: 1 / -1; }
+      .item-card.is-long .item-bar .btn-play,
+      .item-card.is-long .item-bar .btn-toggle { grid-column: auto; grid-row: auto; }
     }
 
     @media (max-width: 520px) {
@@ -402,6 +444,7 @@
       .script-text { text-align: left; }
       .meaning-col, .phonetic-preview { grid-column: 1 / -1; }
       .item-bar .btn-play, .item-bar .btn-toggle { grid-column: 2; grid-row: auto; }
+      .item-card.is-long .script-text { text-align: right; }
     }
   </style>
 </head>
@@ -429,7 +472,7 @@
             type="search"
             id="searchInput"
             class="search-box"
-            placeholder="Filtrar palavra, som ou significado..."
+            placeholder="Filtrar palavra, som, significado ou termo gramatical..."
             aria-label="Filtrar palavras"
           >
 
@@ -450,6 +493,12 @@
           </label>
         </div>
 
+        <p class="voice-note" id="voiceNote" hidden>
+          Este navegador não tem voz em hebraico instalada. O botão OUVIR lê a transliteração em português,
+          que é só uma aproximação. Para o som correto, instale uma voz hebraica no sistema ou preencha o
+          campo <strong>mp3</strong> dos itens com gravações.
+        </p>
+
         <section class="cards-stack" id="cardsStack" aria-live="polite"></section>
       </div>
     </main>
@@ -458,6 +507,8 @@
   <script src="dados.js"></script>
   <script>
     "use strict";
+
+    const LIMITE_CARTOES = 300;
 
     const appState = {
       moduloId: MODULOS_ESTUDO[0].id,
@@ -475,6 +526,57 @@
         .replaceAll("'", "&#039;");
     }
 
+    /* Remove acentos, pontos de vogal e sinais de cantilação: "Qōḏeš" casa com "qodes"
+       e שָׁלוֹם casa com שלום. */
+    function normalizar(valor) {
+      return String(valor)
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f\u0591-\u05C7]/g, "")
+        .toLowerCase();
+    }
+
+    function textoBusca(item) {
+      if (!item._busca) {
+        const explicacao = item.html
+          ? String(item.explicacao).replace(/<[^>]*>/g, " ")
+          : item.explicacao;
+        item._busca = normalizar([
+          item.original,
+          item.traducao,
+          item.classe,
+          item.sefardita.translit,
+          item.sefardita.som,
+          item.tiberiana.translit,
+          item.tiberiana.som,
+          explicacao
+        ].join(" "));
+      }
+      return item._busca;
+    }
+
+    /* ===== Voz hebraica do navegador ===== */
+    let vozesCache = [];
+
+    function vozHebraica() {
+      return vozesCache.find((v) => /^(he|iw)/i.test(v.lang)) || null;
+    }
+
+    function atualizarAvisoVoz() {
+      const aviso = document.getElementById("voiceNote");
+      if (aviso) aviso.hidden = !("speechSynthesis" in window) ? true : !!vozHebraica();
+    }
+
+    function carregarVozes() {
+      if (!("speechSynthesis" in window)) return;
+      vozesCache = window.speechSynthesis.getVoices();
+      atualizarAvisoVoz();
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = carregarVozes;
+      carregarVozes();
+    }
+
     function falarTexto(evento, item, sistema) {
       evento.stopPropagation();
       const dados = item[sistema];
@@ -488,27 +590,27 @@
         return;
       }
 
-       if ("speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-    
-    const vozes = window.speechSynthesis.getVoices();
-    const temHebraico = vozes.some(v => v.lang.includes("he"));
-    const fala = new SpeechSynthesisUtterance();
+      if (!("speechSynthesis" in window)) {
+        alert("A reprodução de voz não é compatível com este navegador.");
+        return;
+      }
 
-    if (temHebraico) {
-      fala.text = dados.tts || item.original;
-      fala.lang = "he-IL";
-    } else {
-      fala.text = dados.som || dados.translit;
-      fala.lang = "pt-BR";
-    }
+      window.speechSynthesis.cancel();
+      const fala = new SpeechSynthesisUtterance();
+      const vozHe = vozHebraica();
 
-    fala.rate = velocidade;
-    window.speechSynthesis.speak(fala);
-  } else {
-    alert("A reprodução de voz não é compatível com este navegador.");
-  }
+      if (vozHe) {
+        fala.text = dados.tts || item.original;
+        fala.lang = "he-IL";
+        fala.voice = vozHe;
+      } else {
+        /* sem voz hebraica: lê a transliteração (ou o campo "fala", se existir), nunca a descrição */
+        fala.text = dados.fala || dados.translit || dados.som;
+        fala.lang = "pt-BR";
+      }
 
+      fala.rate = velocidade;
+      window.speechSynthesis.speak(fala);
     }
 
     function renderMenu() {
@@ -545,15 +647,24 @@
         ? "tiberiana"
         : "sefardita";
 
+      /* texto hebraico comprido (versículos): mostra em linha própria, em fonte grande */
+      const longo = item.original.replace(/[\u0591-\u05C7]/g, "").length > 12;
+
       const previa = (appState.modo === "ambos" || compacto)
         ? `Sef: <strong>${escaparHtml(item.sefardita.som)}</strong> &nbsp;|&nbsp; Tib: <strong>${escaparHtml(item.tiberiana.som)}</strong>`
         : `<em>${escaparHtml(item[sistemaPrincipal].translit)}</em> &nbsp;(<strong>${escaparHtml(item[sistemaPrincipal].som)}</strong>)`;
 
+      const explicacaoHtml = item.html
+        ? item.explicacao
+        : escaparHtml(item.explicacao);
+
       const cartao = document.createElement("article");
-      cartao.className = "item-card" + (aberto ? " expanded" : "");
+      cartao.className = "item-card"
+        + (aberto ? " expanded" : "")
+        + (longo ? " is-long" : "");
       cartao.innerHTML = `
         <div class="item-bar" tabindex="0" role="button" aria-expanded="${aberto}">
-          <div class="script-text">${escaparHtml(item.original)}</div>
+          <div class="script-text" lang="he" dir="rtl">${escaparHtml(item.original)}</div>
           <div class="meaning-col">
             <span class="meaning-title">${escaparHtml(item.traducao)}</span>
             <span class="meaning-sub">${escaparHtml(item.classe)}</span>
@@ -582,7 +693,7 @@
             </div>
           </div>
           <div class="explanation-box">
-            <strong>Explicação:</strong> ${escaparHtml(item.explicacao)}
+            <strong>Explicação:</strong> ${explicacaoHtml}
           </div>
         </div>
       `;
@@ -631,7 +742,7 @@
       );
       const stack = document.getElementById("cardsStack");
       const compacto = document.getElementById("compactView").checked;
-      const busca = appState.busca.toLowerCase().trim();
+      const busca = normalizar(appState.busca).trim();
 
       document.getElementById("lessonTag").textContent = modulo.tag;
       document.getElementById("lessonTitle").textContent = modulo.titulo;
@@ -642,16 +753,7 @@
 
       const itens = modulo.itens.filter((item) => {
         if (!busca) return true;
-        const texto = [
-          item.original,
-          item.traducao,
-          item.classe,
-          item.sefardita.translit,
-          item.sefardita.som,
-          item.tiberiana.translit,
-          item.tiberiana.som
-        ].join(" ").toLowerCase();
-        return texto.includes(busca);
+        return textoBusca(item).includes(busca);
       });
 
       if (itens.length === 0) {
@@ -659,9 +761,16 @@
         return;
       }
 
-      itens.forEach((item) => {
+      itens.slice(0, LIMITE_CARTOES).forEach((item) => {
         stack.appendChild(montarCartao(item, compacto));
       });
+
+      if (itens.length > LIMITE_CARTOES) {
+        const aviso = document.createElement("div");
+        aviso.className = "empty-state";
+        aviso.textContent = `Mostrando ${LIMITE_CARTOES} de ${itens.length} itens. Use o filtro para refinar a busca.`;
+        stack.appendChild(aviso);
+      }
     }
 
     document.getElementById("searchInput").addEventListener("input", (evento) => {
