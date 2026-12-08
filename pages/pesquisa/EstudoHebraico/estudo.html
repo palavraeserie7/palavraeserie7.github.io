@@ -577,6 +577,30 @@
       carregarVozes();
     }
 
+    /* Prepara o texto para a voz em português: sem símbolos (nunca lê "barra", "traço" nem soletra
+       maiúsculas) e com as letras especiais da transliteração trocadas por letras comuns. */
+    function limparFala(texto) {
+      return String(texto == null ? "" : texto)
+        .replace(/\[[^\]]*\]/g, " ")
+        .replace(/\([^)]*\)/g, " ")
+        .replace(/YHWH/g, "Adonai")
+        .normalize("NFD")
+        .replace(/([sS])\u030C/g, "$1h")
+        .replace(/([kK])\u0331/g, "$1h")
+        .replace(/([bB])\u0331/g, "v")
+        .replace(/[pP]\u0304/g, "f")
+        .replace(/\u0259/g, "e")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[\u02BE\u02BF\u02BC'’`´‘]/g, " ")
+        .replace(/[\/|•·◌—–_]/g, ", ")
+        .replace(/-/g, "")
+        .replace(/[^\p{L}\p{N}\s,]/gu, " ")
+        .replace(/\s+/g, " ")
+        .replace(/(\s*,\s*)+/g, ", ")
+        .replace(/^[\s,]+|[\s,]+$/g, "")
+        .toLowerCase();
+    }
+
     function falarTexto(evento, item, sistema) {
       evento.stopPropagation();
       const dados = item[sistema];
@@ -605,7 +629,7 @@
         fala.voice = vozHe;
       } else {
         /* sem voz hebraica: lê a transliteração (ou o campo "fala", se existir), nunca a descrição */
-        fala.text = dados.fala || dados.translit || dados.som;
+        fala.text = limparFala(dados.fala || dados.translit || dados.som) || limparFala(item.traducao);
         fala.lang = "pt-BR";
       }
 
@@ -658,23 +682,22 @@
         ? item.explicacao
         : escaparHtml(item.explicacao);
 
-      const cartao = document.createElement("article");
-      cartao.className = "item-card"
-        + (aberto ? " expanded" : "")
-        + (longo ? " is-long" : "");
-      cartao.innerHTML = `
-        <div class="item-bar" tabindex="0" role="button" aria-expanded="${aberto}">
-          <div class="script-text" lang="he" dir="rtl">${escaparHtml(item.original)}</div>
-          <div class="meaning-col">
-            <span class="meaning-title">${escaparHtml(item.traducao)}</span>
-            <span class="meaning-sub">${escaparHtml(item.classe)}</span>
-          </div>
-          <div class="phonetic-preview">${previa}</div>
-          <button type="button" class="btn-play play-main">OUVIR</button>
-          <span class="btn-toggle">${aberto ? "▲ Fechar" : "▼ Estudar"}</span>
-        </div>
-        <div class="item-drawer">
-          <div class="compare-grid">
+      /* Sefardita e Tiberiana iguais (Aulas 4 a 8): um painel só, sem repetição */
+      const mesmaLeitura = item.sefardita.translit === item.tiberiana.translit
+        && item.sefardita.som === item.tiberiana.som;
+
+      const paineisHtml = mesmaLeitura
+        ? `<div class="compare-grid">
+            <div class="sys-panel">
+              <div class="sys-top">
+                <span class="sys-label">Pronúncia (igual nas duas tradições)</span>
+                <button type="button" class="btn-play play-sef">OUVIR</button>
+              </div>
+              <p class="sys-line"><strong>Transliteração:</strong> ${escaparHtml(item.sefardita.translit)}</p>
+              <p class="sys-line"><strong>Som:</strong> ${escaparHtml(item.sefardita.som)}</p>
+            </div>
+          </div>`
+        : `<div class="compare-grid">
             <div class="sys-panel">
               <div class="sys-top">
                 <span class="sys-label">Sefardita</span>
@@ -691,7 +714,25 @@
               <p class="sys-line"><strong>Transliteração:</strong> ${escaparHtml(item.tiberiana.translit)}</p>
               <p class="sys-line"><strong>Som:</strong> ${escaparHtml(item.tiberiana.som)}</p>
             </div>
+          </div>`;
+
+      const cartao = document.createElement("article");
+      cartao.className = "item-card"
+        + (aberto ? " expanded" : "")
+        + (longo ? " is-long" : "");
+      cartao.innerHTML = `
+        <div class="item-bar" tabindex="0" role="button" aria-expanded="${aberto}">
+          <div class="script-text" lang="he" dir="rtl">${escaparHtml(item.original)}</div>
+          <div class="meaning-col">
+            <span class="meaning-title">${escaparHtml(item.traducao)}</span>
+            <span class="meaning-sub">${escaparHtml(item.classe)}</span>
           </div>
+          <div class="phonetic-preview">${previa}</div>
+          <button type="button" class="btn-play play-main">OUVIR</button>
+          <span class="btn-toggle">${aberto ? "▲ Fechar" : "▼ Estudar"}</span>
+        </div>
+        <div class="item-drawer">
+          ${paineisHtml}
           <div class="explanation-box">
             <strong>Explicação:</strong> ${explicacaoHtml}
           </div>
@@ -711,9 +752,11 @@
         falarTexto(evento, item, "sefardita");
       });
 
-      botaoTiberiana.addEventListener("click", (evento) => {
-        falarTexto(evento, item, "tiberiana");
-      });
+      if (botaoTiberiana) {
+        botaoTiberiana.addEventListener("click", (evento) => {
+          falarTexto(evento, item, "tiberiana");
+        });
+      }
 
       function alternarCartao() {
         if (compacto) return;
