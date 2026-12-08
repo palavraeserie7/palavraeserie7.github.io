@@ -683,6 +683,402 @@ const MODULOS_ESTUDO = [
         explicacao: "Pronome: הֵם / הֵמָּה (Eles). Sufixo: ◌ָם. Exemplo: סוּסָם (Cavalo deles)."
       }
     ]
+  },
+  {
+    id: "mod-verbos",
+    menuNome: "8. Verbos (Qal)",
+    tag: "Aula 08 • Verbos",
+    titulo: "Verbos: Tronco Qal, Perfeito e Imperfeito",
+    descricao: "O verbo hebraico não marca tempo (passado/futuro) como o português, mas ASPECTO: ação concluída ou ação incompleta. Exemplos com a raiz ק־ט־ל (matar). No fim, a regra de ouro da narrativa: o Vav conversivo.",
+    itens: [
+      {
+        id: "perf-3ms",
+        original: "קָטַל",
+        traducao: "Ele matou",
+        classe: "Qal Perfeito • 3ª Masc. Singular",
+        sefardita: { translit: "Qatal", som: "Sem sufixo", tts: "קָטַל", mp3: "" },
+        tiberiana: { translit: "Qatal", som: "Sem sufixo", tts: "קָטַל", mp3: "" },
+        explicacao: "Perfeito: ação concluída, geralmente traduzida no passado; usa SUFIXOS. Raiz ק־ט־ל (matar). Forma: 3ª Masc. Singular. Sem sufixo."
+      },
+      {
+        id: "perf-3fs",
+        original: "קָטְלָה",
+        traducao: "Ela matou",
+        classe: "Qal Perfeito • 3ª Fem. Singular",
+        sefardita: { translit: "Qatlah", som: "Sufixo: ◌ָה", tts: "קָטְלָה", mp3: "" },
+        tiberiana: { translit: "Qatlah", som: "Sufixo: ◌ָה", tts: "קָטְלָה", mp3: "" },
+        explicacao: "Perfeito: ação concluída, geralmente traduzida no passado; usa SUFIXOS. Raiz ק־ט־ל (matar). Forma: 3ª Fem. Singular. Sufixo: ◌ָה."
+      },
+      {
+        id: "perf-2ms",
+        original: "קָטַלְתָּ",
+        traducao: "Tu (m.) mataste",
+        classe: "Qal Perfeito • 2ª Masc. Singular",
+        sefardita: { translit: "Qatalta", som: "Sufixo: ◌תָּ", tts: "קָטַלְתָּ", mp3: "" },
+        tiberiana: { translit: "Qatalta", som: "Sufixo: ◌תָּ", tts: "קָטַלְתָּ", mp3: "" },
+        explicacao: "Perfeito: ação concluída, geralmente traduzida no passado; usa SUFIXOS. Raiz ק־ט־ל (matar). Forma: 2ª Masc. Singular. Sufixo: ◌תָּ."
+      },
+      {
+        id: "perf-2fs",
+        original: "קָטַלְתְּ",
+        traducao: "Tu (f.) mataste",
+        classe: "Qal Perfeito • 2ª Fem. Singular",
+        sefardita: { translit: "Qatalt", som: "Sufixo: ◌תְּ", tts: "קָטַלְתְּ", mp3: "" },
+        tiberiana: { translit: "Qatalt", som: "Sufixo: ◌תְּ", tts: "קָטַלְתְּ", mp3: "" },
+        explicacao: "Perfeito: ação concluída, geralmente traduzida no passado; usa SUFIXOS. Raiz ק־ט־ל (matar). Forma: 2ª Fem. Singular. Sufixo: ◌תְּ."
+      },
+      {
+        id: "perf-1cs",
+        original: "קָטַלְתִּי",
+        traducao: "Eu matei",
+        classe: "Qal Perfeito • 1ª Comum Singular",
+        sefardita: { translit: "Qatalti", som: "Sufixo: ◌תִּי", tts: "קָטַלְתִּי", mp3: "" },
+        tiberiana: { translit: "Qatalti", som: "Sufixo: ◌תִּי", tts: "קָטַלְתִּי", mp3: "" },
+        explicacao: "Perfeito: ação concluída, geralmente traduzida no passado; usa SUFIXOS. Raiz ק־ט־ל (matar). Forma: 1ª Comum Singular. Sufixo: ◌תִּי."
+      },
+      {
+        id: "perf-3cp",
+        original: "קָטְלוּ",
+        traducao: "Eles/Elas mataram",
+        classe: "Qal Perfeito • 3ª Comum Plural",
+        sefardita: { translit: "Qatlu", som: "Sufixo: ◌וּ", tts: "קָטְלוּ", mp3: "" },
+        tiberiana: { translit: "Qatlu", som: "Sufixo: ◌וּ", tts: "קָטְלוּ", mp3: "" },
+        explicacao: "Perfeito: ação concluída, geralmente traduzida no passado; usa SUFIXOS. Raiz ק־ט־ל (matar). Forma: 3ª Comum Plural. Sufixo: ◌וּ."
+      },
+      {
+        id: "perf-2mp",
+        original: "קְטַלְתֶּם",
+        traducao: "Vós (m.) matastes",
+        classe: "Qal Perfeito • 2ª Masc. Plural",
+        sefardita: { translit: "Qetaltem", som: "Sufixo: ◌תֶּם", tts: "קְטַלְתֶּם", mp3: "" },
+        tiberiana: { translit: "Qetaltem", som: "Sufixo: ◌תֶּם", tts: "קְטַלְתֶּם", mp3: "" },
+        explicacao: "Perfeito: ação concluída, geralmente traduzida no passado; usa SUFIXOS. Raiz ק־ט־ל (matar). Forma: 2ª Masc. Plural. Sufixo: ◌תֶּם."
+      },
+      {
+        id: "perf-2fp",
+        original: "קְטַלְתֶּן",
+        traducao: "Vós (f.) matastes",
+        classe: "Qal Perfeito • 2ª Fem. Plural",
+        sefardita: { translit: "Qetalten", som: "Sufixo: ◌תֶּן", tts: "קְטַלְתֶּן", mp3: "" },
+        tiberiana: { translit: "Qetalten", som: "Sufixo: ◌תֶּן", tts: "קְטַלְתֶּן", mp3: "" },
+        explicacao: "Perfeito: ação concluída, geralmente traduzida no passado; usa SUFIXOS. Raiz ק־ט־ל (matar). Forma: 2ª Fem. Plural. Sufixo: ◌תֶּן."
+      },
+      {
+        id: "perf-1cp",
+        original: "קָטַלְנוּ",
+        traducao: "Nós matamos",
+        classe: "Qal Perfeito • 1ª Comum Plural",
+        sefardita: { translit: "Qatalnu", som: "Sufixo: ◌נוּ", tts: "קָטַלְנוּ", mp3: "" },
+        tiberiana: { translit: "Qatalnu", som: "Sufixo: ◌נוּ", tts: "קָטַלְנוּ", mp3: "" },
+        explicacao: "Perfeito: ação concluída, geralmente traduzida no passado; usa SUFIXOS. Raiz ק־ט־ל (matar). Forma: 1ª Comum Plural. Sufixo: ◌נוּ."
+      },
+      {
+        id: "imp-3ms",
+        original: "יִקְטֹל",
+        traducao: "Ele matará",
+        classe: "Qal Imperfeito • 3ª Masc. Singular",
+        sefardita: { translit: "Yiqtol", som: "Prefixo: יִ־", tts: "יִקְטֹל", mp3: "" },
+        tiberiana: { translit: "Yiqtol", som: "Prefixo: יִ־", tts: "יִקְטֹל", mp3: "" },
+        explicacao: "Imperfeito: ação incompleta, geralmente traduzida no futuro; usa PREFIXOS. Raiz ק־ט־ל (matar). Forma: 3ª Masc. Singular. Prefixo: יִ־."
+      },
+      {
+        id: "imp-3fs",
+        original: "תִּקְטֹל",
+        traducao: "Ela matará",
+        classe: "Qal Imperfeito • 3ª Fem. Singular",
+        sefardita: { translit: "Tiqtol", som: "Prefixo: תִּ־", tts: "תִּקְטֹל", mp3: "" },
+        tiberiana: { translit: "Tiqtol", som: "Prefixo: תִּ־", tts: "תִּקְטֹל", mp3: "" },
+        explicacao: "Imperfeito: ação incompleta, geralmente traduzida no futuro; usa PREFIXOS. Raiz ק־ט־ל (matar). Forma: 3ª Fem. Singular. Prefixo: תִּ־."
+      },
+      {
+        id: "imp-2ms",
+        original: "תִּקְטֹל",
+        traducao: "Tu (m.) matarás",
+        classe: "Qal Imperfeito • 2ª Masc. Singular",
+        sefardita: { translit: "Tiqtol", som: "Prefixo: תִּ־", tts: "תִּקְטֹל", mp3: "" },
+        tiberiana: { translit: "Tiqtol", som: "Prefixo: תִּ־", tts: "תִּקְטֹל", mp3: "" },
+        explicacao: "Imperfeito: ação incompleta, geralmente traduzida no futuro; usa PREFIXOS. Raiz ק־ט־ל (matar). Forma: 2ª Masc. Singular. Prefixo: תִּ־."
+      },
+      {
+        id: "imp-2fs",
+        original: "תִּקְטְלִי",
+        traducao: "Tu (f.) matarás",
+        classe: "Qal Imperfeito • 2ª Fem. Singular",
+        sefardita: { translit: "Tiqteli", som: "Prefixo/Sufixo: תִּ־ ... ◌ִי", tts: "תִּקְטְלִי", mp3: "" },
+        tiberiana: { translit: "Tiqteli", som: "Prefixo/Sufixo: תִּ־ ... ◌ִי", tts: "תִּקְטְלִי", mp3: "" },
+        explicacao: "Imperfeito: ação incompleta, geralmente traduzida no futuro; usa PREFIXOS. Raiz ק־ט־ל (matar). Forma: 2ª Fem. Singular. Prefixo/Sufixo: תִּ־ ... ◌ִי."
+      },
+      {
+        id: "imp-1cs",
+        original: "אֶקְטֹל",
+        traducao: "Eu matarei",
+        classe: "Qal Imperfeito • 1ª Comum Singular",
+        sefardita: { translit: "Eqtol", som: "Prefixo: אֶ־", tts: "אֶקְטֹל", mp3: "" },
+        tiberiana: { translit: "Eqtol", som: "Prefixo: אֶ־", tts: "אֶקְטֹל", mp3: "" },
+        explicacao: "Imperfeito: ação incompleta, geralmente traduzida no futuro; usa PREFIXOS. Raiz ק־ט־ל (matar). Forma: 1ª Comum Singular. Prefixo: אֶ־."
+      },
+      {
+        id: "imp-3mp",
+        original: "יִקְטְלוּ",
+        traducao: "Eles matarão",
+        classe: "Qal Imperfeito • 3ª Masc. Plural",
+        sefardita: { translit: "Yiqtlu", som: "Prefixo/Sufixo: יִ־ ... ◌וּ", tts: "יִקְטְלוּ", mp3: "" },
+        tiberiana: { translit: "Yiqtlu", som: "Prefixo/Sufixo: יִ־ ... ◌וּ", tts: "יִקְטְלוּ", mp3: "" },
+        explicacao: "Imperfeito: ação incompleta, geralmente traduzida no futuro; usa PREFIXOS. Raiz ק־ט־ל (matar). Forma: 3ª Masc. Plural. Prefixo/Sufixo: יִ־ ... ◌וּ."
+      },
+      {
+        id: "imp-3fp",
+        original: "תִּקְטֹלְנָה",
+        traducao: "Elas matarão",
+        classe: "Qal Imperfeito • 3ª Fem. Plural",
+        sefardita: { translit: "Tiqtolnah", som: "Prefixo/Sufixo: תִּ־ ... ◌נָה", tts: "תִּקְטֹלְנָה", mp3: "" },
+        tiberiana: { translit: "Tiqtolnah", som: "Prefixo/Sufixo: תִּ־ ... ◌נָה", tts: "תִּקְטֹלְנָה", mp3: "" },
+        explicacao: "Imperfeito: ação incompleta, geralmente traduzida no futuro; usa PREFIXOS. Raiz ק־ט־ל (matar). Forma: 3ª Fem. Plural. Prefixo/Sufixo: תִּ־ ... ◌נָה."
+      },
+      {
+        id: "imp-2mp",
+        original: "תִּקְטְלוּ",
+        traducao: "Vós (m.) matareis",
+        classe: "Qal Imperfeito • 2ª Masc. Plural",
+        sefardita: { translit: "Tiqtlu", som: "Prefixo/Sufixo: תִּ־ ... ◌וּ", tts: "תִּקְטְלוּ", mp3: "" },
+        tiberiana: { translit: "Tiqtlu", som: "Prefixo/Sufixo: תִּ־ ... ◌וּ", tts: "תִּקְטְלוּ", mp3: "" },
+        explicacao: "Imperfeito: ação incompleta, geralmente traduzida no futuro; usa PREFIXOS. Raiz ק־ט־ל (matar). Forma: 2ª Masc. Plural. Prefixo/Sufixo: תִּ־ ... ◌וּ."
+      },
+      {
+        id: "imp-1cp",
+        original: "נִקְטֹל",
+        traducao: "Nós mataremos",
+        classe: "Qal Imperfeito • 1ª Comum Plural",
+        sefardita: { translit: "Niqtol", som: "Prefixo: נִ־", tts: "נִקְטֹל", mp3: "" },
+        tiberiana: { translit: "Niqtol", som: "Prefixo: נִ־", tts: "נִקְטֹל", mp3: "" },
+        explicacao: "Imperfeito: ação incompleta, geralmente traduzida no futuro; usa PREFIXOS. Raiz ק־ט־ל (matar). Forma: 1ª Comum Plural. Prefixo: נִ־."
+      },
+      {
+        id: "vav-imperfeito",
+        original: "וַיִּקְטֹל",
+        traducao: "Vav + Imperfeito — E ele matou",
+        classe: "Vav Conversivo • Regra de Ouro da Narrativa",
+        sefardita: { translit: "Vayiqtol", som: "Converte ação incompleta (futuro) em narrativa passada", tts: "וַיִּקְטֹל", mp3: "" },
+        tiberiana: { translit: "Vayiqtol", som: "Converte ação incompleta (futuro) em narrativa passada", tts: "וַיִּקְטֹל", mp3: "" },
+        explicacao: "Vav + Imperfeito (Vayiqtol): converte uma ação incompleta (futuro) em NARRATIVA PASSADA ('E ele matou'). É a forma mais comum nas histórias do Antigo Testamento. Exemplo: וַיֹּאמֶר אֱלֹהִים = 'E disse Deus'."
+      },
+      {
+        id: "vav-perfeito",
+        original: "וְקָטַל",
+        traducao: "Vav + Perfeito — E ele matará",
+        classe: "Vav Conversivo • Regra de Ouro da Narrativa",
+        sefardita: { translit: "Veqatal", som: "Converte ação concluída (passado) em sequência futura", tts: "וְקָטַל", mp3: "" },
+        tiberiana: { translit: "Veqatal", som: "Converte ação concluída (passado) em sequência futura", tts: "וְקָטַל", mp3: "" },
+        explicacao: "Vav + Perfeito (Veqatal): converte uma ação concluída (passado) em SEQUÊNCIA FUTURA ('E ele matará')."
+      }
+    ]
+  },
+  {
+    id: "mod-laboratorio",
+    menuNome: "9. Laboratório de Tradução",
+    tag: "Aula 09 • Tradução",
+    titulo: "Laboratório de Tradução: Palavra por Palavra",
+    descricao: "Aplique o que viu nas Aulas 02 a 08 em versículos reais. Cada versículo aparece completo e, em seguida, cada palavra numerada (da direita para a esquerda) com transliteração Sefardita e Tiberiana, anatomia gramatical e tradução.",
+    itens: [
+      {
+        id: "gn1-1-verso",
+        original: "בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ",
+        traducao: "Gênesis 1:1 — A Criação",
+        classe: "Versículo completo",
+        sefardita: { translit: "Bereshit bara Elohim et hashamayim ve'et ha'arets", som: "Versículo completo", tts: "בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ", mp3: "" },
+        tiberiana: { translit: "Bərêšîṯ bārā' 'Ĕlōhîm 'Ēṯ Haššāmayim Wə'ēṯ Hā'āreṣ", som: "Versículo completo", tts: "בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ", mp3: "" },
+        explicacao: "Tradução literal: No princípio criou Deus [obj. direto] os céus e [obj. direto] a terra. Leia da direita para a esquerda; abaixo, cada palavra é analisada."
+      },
+      {
+        id: "gn1-1-p1",
+        original: "בְּרֵאשִׁית",
+        traducao: "1 • No princípio",
+        classe: "Gênesis 1:1 • Palavra 1 de 7",
+        sefardita: { translit: "Bereshit", som: "Leitura Sefardita", tts: "בְּרֵאשִׁית", mp3: "" },
+        tiberiana: { translit: "Bərêšîṯ", som: "Leitura Tiberiana", tts: "בְּרֵאשִׁית", mp3: "" },
+        explicacao: "Anatomia: Preposição בְּ (Em/No) + Substantivo רֵאשִׁית (princípio)"
+      },
+      {
+        id: "gn1-1-p2",
+        original: "בָּרָא",
+        traducao: "2 • criou",
+        classe: "Gênesis 1:1 • Palavra 2 de 7",
+        sefardita: { translit: "Bara", som: "Leitura Sefardita", tts: "בָּרָא", mp3: "" },
+        tiberiana: { translit: "Bārā'", som: "Leitura Tiberiana", tts: "בָּרָא", mp3: "" },
+        explicacao: "Anatomia: Verbo Qal Perfeito, 3ª Masc. Sing. (Raiz ב־ר־א = criar)"
+      },
+      {
+        id: "gn1-1-p3",
+        original: "אֱלֹהִים",
+        traducao: "3 • Deus",
+        classe: "Gênesis 1:1 • Palavra 3 de 7",
+        sefardita: { translit: "Elohim", som: "Leitura Sefardita", tts: "אֱלֹהִים", mp3: "" },
+        tiberiana: { translit: "'Ĕlōhîm", som: "Leitura Tiberiana", tts: "אֱלֹהִים", mp3: "" },
+        explicacao: "Anatomia: Substantivo Masc. Plural de majestade (com Chatef Segol na gutural א)"
+      },
+      {
+        id: "gn1-1-p4",
+        original: "אֵת",
+        traducao: "4 • [Marcador de Objeto]",
+        classe: "Gênesis 1:1 • Palavra 4 de 7",
+        sefardita: { translit: "Et", som: "Leitura Sefardita", tts: "אֵת", mp3: "" },
+        tiberiana: { translit: "'Ēṯ", som: "Leitura Tiberiana", tts: "אֵת", mp3: "" },
+        explicacao: "Anatomia: Partícula marcadora de Objeto Direto Definido (não tem tradução em português; aponta quem sofre a ação)"
+      },
+      {
+        id: "gn1-1-p5",
+        original: "הַשָּׁמַיִם",
+        traducao: "5 • os céus",
+        classe: "Gênesis 1:1 • Palavra 5 de 7",
+        sefardita: { translit: "Hashamayim", som: "Leitura Sefardita", tts: "הַשָּׁמַיִם", mp3: "" },
+        tiberiana: { translit: "Haššāmayim", som: "Leitura Tiberiana", tts: "הַשָּׁמַיִם", mp3: "" },
+        explicacao: "Anatomia: Artigo הַ + Daguesh Forte no שׁ + Substantivo Dual שָׁמַיִם (céus)"
+      },
+      {
+        id: "gn1-1-p6",
+        original: "וְאֵת",
+        traducao: "6 • e [Marcador de Objeto]",
+        classe: "Gênesis 1:1 • Palavra 6 de 7",
+        sefardita: { translit: "Ve'et", som: "Leitura Sefardita", tts: "וְאֵת", mp3: "" },
+        tiberiana: { translit: "Wə'ēṯ", som: "Leitura Tiberiana", tts: "וְאֵת", mp3: "" },
+        explicacao: "Anatomia: Conjunção וְ (E) + Marcador de Objeto Direto אֵת"
+      },
+      {
+        id: "gn1-1-p7",
+        original: "הָאָרֶץ",
+        traducao: "7 • a terra",
+        classe: "Gênesis 1:1 • Palavra 7 de 7",
+        sefardita: { translit: "Ha'arets", som: "Leitura Sefardita", tts: "הָאָרֶץ", mp3: "" },
+        tiberiana: { translit: "Hā'āreṣ", som: "Leitura Tiberiana", tts: "הָאָרֶץ", mp3: "" },
+        explicacao: "Anatomia: Artigo הָ (alongado diante da gutural א) + Substantivo אֶרֶץ (terra)"
+      },
+      {
+        id: "sl23-1-verso",
+        original: "מִזְמוֹר לְדָוִד יְהוָה רֹעִי לֹא אֶחְסָר",
+        traducao: "Salmo 23:1 — O Bom Pastor",
+        classe: "Versículo completo",
+        sefardita: { translit: "Mizmor Ledavid Adonai Ro'i Lo Echsar", som: "Versículo completo", tts: "מִזְמוֹר לְדָוִד יְהוָה רֹעִי לֹא אֶחְסָר", mp3: "" },
+        tiberiana: { translit: "Mizmôr Ləḏāwiḏ YHWH Rō'î Lō' 'Eḥsār", som: "Versículo completo", tts: "מִזְמוֹר לְדָוִד יְהוָה רֹעִי לֹא אֶחְסָר", mp3: "" },
+        explicacao: "Tradução literal: Salmo de Davi. O SENHOR [é] meu pastor; não terei falta. Leia da direita para a esquerda; abaixo, cada palavra é analisada."
+      },
+      {
+        id: "sl23-1-p1",
+        original: "מִזְמוֹר",
+        traducao: "1 • Salmo",
+        classe: "Salmo 23:1 • Palavra 1 de 6",
+        sefardita: { translit: "Mizmor", som: "Leitura Sefardita", tts: "מִזְמוֹר", mp3: "" },
+        tiberiana: { translit: "Mizmôr", som: "Leitura Tiberiana", tts: "מִזְמוֹר", mp3: "" },
+        explicacao: "Anatomia: Substantivo Masc. Sing. (com Sheva mudo no ז fechando a primeira sílaba)"
+      },
+      {
+        id: "sl23-1-p2",
+        original: "לְדָוִד",
+        traducao: "2 • de Davi",
+        classe: "Salmo 23:1 • Palavra 2 de 6",
+        sefardita: { translit: "Ledavid", som: "Leitura Sefardita", tts: "לְדָוִד", mp3: "" },
+        tiberiana: { translit: "Ləḏāwiḏ", som: "Leitura Tiberiana", tts: "לְדָוִד", mp3: "" },
+        explicacao: "Anatomia: Preposição לְ (Para / De autoria de) + Nome próprio דָּוִד (Davi)"
+      },
+      {
+        id: "sl23-1-p3",
+        original: "יְהוָה",
+        traducao: "3 • O SENHOR [é]",
+        classe: "Salmo 23:1 • Palavra 3 de 6",
+        sefardita: { translit: "Adonai [leitura tradicional]", som: "Leitura Sefardita", tts: "אֲדֹנָי", mp3: "" },
+        tiberiana: { translit: "YHWH", som: "Leitura Tiberiana", tts: "אֲדֹנָי", mp3: "" },
+        explicacao: "Anatomia: Tetragrama Sagrado (Nome próprio de Deus; verbo 'ser/estar' oculto na frase)"
+      },
+      {
+        id: "sl23-1-p4",
+        original: "רֹעִי",
+        traducao: "4 • meu pastor",
+        classe: "Salmo 23:1 • Palavra 4 de 6",
+        sefardita: { translit: "Ro'i", som: "Leitura Sefardita", tts: "רֹעִי", mp3: "" },
+        tiberiana: { translit: "Rō'î", som: "Leitura Tiberiana", tts: "רֹעִי", mp3: "" },
+        explicacao: "Anatomia: Particípio רֹעֶה (pastor) + Sufixo Possessivo 1ª Sing. ◌ִי (meu)"
+      },
+      {
+        id: "sl23-1-p5",
+        original: "לֹא",
+        traducao: "5 • não",
+        classe: "Salmo 23:1 • Palavra 5 de 6",
+        sefardita: { translit: "Lo", som: "Leitura Sefardita", tts: "לֹא", mp3: "" },
+        tiberiana: { translit: "Lō'", som: "Leitura Tiberiana", tts: "לֹא", mp3: "" },
+        explicacao: "Anatomia: Advérbio de negação absoluta (com Cholem sem Vav)"
+      },
+      {
+        id: "sl23-1-p6",
+        original: "אֶחְסָר",
+        traducao: "6 • terei falta / nada me faltará",
+        classe: "Salmo 23:1 • Palavra 6 de 6",
+        sefardita: { translit: "Echsar", som: "Leitura Sefardita", tts: "אֶחְסָר", mp3: "" },
+        tiberiana: { translit: "'Eḥsār", som: "Leitura Tiberiana", tts: "אֶחְסָר", mp3: "" },
+        explicacao: "Anatomia: Verbo Qal Imperfeito, 1ª Comum Sing. (Prefixo אֶ = Eu; Raiz ח־ס־ר = faltar)"
+      },
+      {
+        id: "dt6-4-verso",
+        original: "שְׁמַע יִשְׂרָאֵל יְהוָה אֱלֹהֵינוּ יְהוָה אֶחָד",
+        traducao: "Deuteronômio 6:4 — O Shemá",
+        classe: "Versículo completo",
+        sefardita: { translit: "Shema Yisra'el Adonai Eloheinu Adonai Echad", som: "Versículo completo", tts: "שְׁמַע יִשְׂרָאֵל יְהוָה אֱלֹהֵינוּ יְהוָה אֶחָד", mp3: "" },
+        tiberiana: { translit: "Šəma' Yiśrā'ēl YHWH 'Ĕlōhênû YHWH 'Eḥāḏ", som: "Versículo completo", tts: "שְׁמַע יִשְׂרָאֵל יְהוָה אֱלֹהֵינוּ יְהוָה אֶחָד", mp3: "" },
+        explicacao: "Tradução literal: Ouve, ó Israel: o SENHOR nosso Deus, o SENHOR [é] um. Leia da direita para a esquerda; abaixo, cada palavra é analisada."
+      },
+      {
+        id: "dt6-4-p1",
+        original: "שְׁמַע",
+        traducao: "1 • Ouve",
+        classe: "Deuteronômio 6:4 • Palavra 1 de 6",
+        sefardita: { translit: "Shema", som: "Leitura Sefardita", tts: "שְׁמַע", mp3: "" },
+        tiberiana: { translit: "Šəma'", som: "Leitura Tiberiana", tts: "שְׁמַע", mp3: "" },
+        explicacao: "Anatomia: Verbo Qal Imperativo, 2ª Masc. Sing. (Raiz שׁ־מ־ע = ouvir/obedecer)"
+      },
+      {
+        id: "dt6-4-p2",
+        original: "יִשְׂרָאֵל",
+        traducao: "2 • ó Israel",
+        classe: "Deuteronômio 6:4 • Palavra 2 de 6",
+        sefardita: { translit: "Yisra'el", som: "Leitura Sefardita", tts: "יִשְׂרָאֵל", mp3: "" },
+        tiberiana: { translit: "Yiśrā'ēl", som: "Leitura Tiberiana", tts: "יִשְׂרָאֵל", mp3: "" },
+        explicacao: "Anatomia: Nome próprio (nota: שׂ com ponto à esquerda tem som de S)"
+      },
+      {
+        id: "dt6-4-p3",
+        original: "יְהוָה",
+        traducao: "3 • o SENHOR",
+        classe: "Deuteronômio 6:4 • Palavra 3 de 6",
+        sefardita: { translit: "Adonai", som: "Leitura Sefardita", tts: "אֲדֹנָי", mp3: "" },
+        tiberiana: { translit: "YHWH", som: "Leitura Tiberiana", tts: "אֲדֹנָי", mp3: "" },
+        explicacao: "Anatomia: Tetragrama Sagrado"
+      },
+      {
+        id: "dt6-4-p4",
+        original: "אֱלֹהֵינוּ",
+        traducao: "4 • nosso Deus",
+        classe: "Deuteronômio 6:4 • Palavra 4 de 6",
+        sefardita: { translit: "Eloheinu", som: "Leitura Sefardita", tts: "אֱלֹהֵינוּ", mp3: "" },
+        tiberiana: { translit: "'Ĕlōhênû", som: "Leitura Tiberiana", tts: "אֱלֹהֵינוּ", mp3: "" },
+        explicacao: "Anatomia: Substantivo אֱלֹהִים (Deus) + Sufixo Possessivo 1ª Plural ◌ֵנוּ (nosso)"
+      },
+      {
+        id: "dt6-4-p5",
+        original: "יְהוָה",
+        traducao: "5 • o SENHOR",
+        classe: "Deuteronômio 6:4 • Palavra 5 de 6",
+        sefardita: { translit: "Adonai", som: "Leitura Sefardita", tts: "אֲדֹנָי", mp3: "" },
+        tiberiana: { translit: "YHWH", som: "Leitura Tiberiana", tts: "אֲדֹנָי", mp3: "" },
+        explicacao: "Anatomia: Tetragrama Sagrado"
+      },
+      {
+        id: "dt6-4-p6",
+        original: "אֶחָד",
+        traducao: "6 • [é] um / único",
+        classe: "Deuteronômio 6:4 • Palavra 6 de 6",
+        sefardita: { translit: "Echad", som: "Leitura Sefardita", tts: "אֶחָד", mp3: "" },
+        tiberiana: { translit: "'Eḥāḏ", som: "Leitura Tiberiana", tts: "אֶחָד", mp3: "" },
+        explicacao: "Anatomia: Numeral / Adjetivo Masc. Sing. (com ח gutural forte)"
+      }
+    ]
   }
 ];
 
@@ -714,7 +1110,7 @@ if (typeof strongsHebrewDictionary !== "undefined") {
 
   MODULOS_ESTUDO.push({
     id: "mod-strong",
-    menuNome: "8. Dicionário Strong",
+    menuNome: "10. Dicionário Strong",
     tag: "Léxico Completo • 8.674 verbetes",
     titulo: "Dicionário Bíblico Strong (Hebraico)",
     descricao: "Pesquise pelo número Strong (ex: H430, H7965), transliteração ou significado em inglês. Clique na linha para ver a definição completa.",
