@@ -262,10 +262,10 @@ const MODULOS_ESTUDO = [
   },
   {
     id: "mod-vogais",
-    menuNome: "3. Vogais (Nikud)",
-    tag: "Aula 03 • Vogais",
-    titulo: "Vogais Hebraicas (Nikud)",
-    descricao: "Veja como cada sinal vocálico soa no Sefardita moderno e no Tiberiano bíblico. A letra ב aparece apenas como suporte visual para mostrar a posição do sinal.",
+    menuNome: "3. Vogais e Sinais",
+    tag: "Aula 03 • Vogais e Sinais",
+    titulo: "Vogais Massoréticas (Nikud) por Classe de Som",
+    descricao: "Vogais agrupadas por classe de som (A, E, I, O, U), mais o Sheva e os sinais auxiliares. A letra ב aparece apenas como suporte visual para mostrar a posição do sinal.",
     itens: [
       {
         id: "qamats",
@@ -402,41 +402,285 @@ const MODULOS_ESTUDO = [
         tiberiana: { translit: "U", som: "U breve", tts: "שֻׁלְחָן", mp3: "" },
         explicacao: "Tipo (Tiberiano): breve. Exemplo bíblico: שֻׁלְחָן (Shulchan = Mesa)."
       }
-    ]
-  },
-  {
-    id: "mod-sheva",
-    menuNome: "4. Sheva e Sinais Especiais",
-    tag: "Aula 04 • Sinais",
-    titulo: "O Sheva e Sinais Especiais",
-    descricao: "Aprenda quando o Sheva soa ou fica mudo e o que o Daguesh faz dentro da letra. A letra ב aparece apenas como suporte visual.",
-    itens: [
+,
       {
         id: "sheva-sonoro",
         original: "\u05D1\u05B0", /* ב + sheva */
         traducao: "Sheva Sonoro",
-        classe: "Sinal Especial • Sheva",
-        sefardita: { translit: "ə", som: "Vogal E bem curta e neutra (tipo 'e' mudo francês)", tts: "בְּרֵאשִׁית", mp3: "" },
-        tiberiana: { translit: "ə", som: "Vogal E bem curta e neutra (tipo 'e' mudo francês)", tts: "בְּרֵאשִׁית", mp3: "" },
-        explicacao: "Regra rápida: aparece no início de uma sílaba. Exemplo: בְּרֵאשִׁית = Bereshit."
+        classe: "Auxiliar • Semivogal",
+        sefardita: { translit: "ə", som: "Som de E muito curto no início da sílaba", tts: "בְּרֵאשִׁית", mp3: "" },
+        tiberiana: { translit: "ə", som: "Som de E muito curto no início da sílaba", tts: "בְּרֵאשִׁית", mp3: "" },
+        explicacao: "Exemplo bíblico: בְּרֵאשִׁית (Bereshit)."
       },
       {
         id: "sheva-mudo",
         original: "\u05D1\u05B0", /* ב + sheva */
         traducao: "Sheva Mudo",
-        classe: "Sinal Especial • Sheva",
-        sefardita: { translit: "—", som: "Sem som (apenas fecha a sílaba)", tts: "מַלְכָּה", mp3: "" },
-        tiberiana: { translit: "—", som: "Sem som (apenas fecha a sílaba)", tts: "מַלְכָּה", mp3: "" },
-        explicacao: "Regra rápida: aparece no fim de uma sílaba fechada. Exemplo: מַלְכָּה = Mal-kah."
+        classe: "Auxiliar • Divisor",
+        sefardita: { translit: "—", som: "Sem som; apenas fecha a sílaba", tts: "מַלְכָּה", mp3: "" },
+        tiberiana: { translit: "—", som: "Sem som; apenas fecha a sílaba", tts: "מַלְכָּה", mp3: "" },
+        explicacao: "Exemplo bíblico: מַלְכָּה (Mal-kah)."
       },
       {
         id: "daguesh",
         original: "\u05D1\u05BC", /* ב + dagesh */
         traducao: "Daguesh",
-        classe: "Sinal Especial • Ponto na letra",
-        sefardita: { translit: "·", som: "Ponto dentro da letra", tts: "בּ", mp3: "" },
-        tiberiana: { translit: "·", som: "Ponto dentro da letra", tts: "בּ", mp3: "" },
-        explicacao: "Regra rápida: nas 6 letras Begadkefat muda o som (ex.: ב = V; בּ = B); nas outras dobra a consoante."
+        classe: "Auxiliar • Ponto interno",
+        sefardita: { translit: "·", som: "Nas Begadkefat endurece o som; nas demais dobra a consoante", tts: "הַמֶּלֶךְ", mp3: "" },
+        tiberiana: { translit: "·", som: "Nas Begadkefat endurece o som; nas demais dobra a consoante", tts: "הַמֶּלֶךְ", mp3: "" },
+        explicacao: "Exemplo bíblico: הַמֶּלֶךְ (Ham-me-lekh)."
+      }
+    ]
+  },
+  {
+    id: "mod-leitura",
+    menuNome: "4. Mecânica de Leitura",
+    tag: "Aula 04 • Leitura",
+    titulo: "Mecânica de Leitura: Sílabas e Daguesh",
+    descricao: "Aprenda a dividir as sílabas e a distinguir o Daguesh Lene (fraco) do Daguesh Forte (duplicador). Clique em Ouvir ou abra a linha para ler a explicação.",
+    itens: [
+      {
+        id: "silaba-aberta",
+        original: "בָּ / רָא",
+        traducao: "Sílaba Aberta (CV)",
+        classe: "Divisão Silábica",
+        sefardita: { translit: "Bā-rā", som: "Termina em vogal (geralmente longa)", tts: "בָּרָא", mp3: "" },
+        tiberiana: { translit: "Bā-rā", som: "Termina em vogal (geralmente longa)", tts: "בָּרָא", mp3: "" },
+        explicacao: "Termina em vogal, geralmente longa. Exemplo: בָּ / רָא (Bā-rā = Criou)."
+      },
+      {
+        id: "silaba-fechada",
+        original: "מֶ / לֶךְ",
+        traducao: "Sílaba Fechada (CVC)",
+        classe: "Divisão Silábica",
+        sefardita: { translit: "Me-lekh", som: "Termina em consoante (geralmente vogal breve)", tts: "מֶלֶךְ", mp3: "" },
+        tiberiana: { translit: "Me-lekh", som: "Termina em consoante (geralmente vogal breve)", tts: "מֶלֶךְ", mp3: "" },
+        explicacao: "Termina em consoante, geralmente com vogal breve. Exemplo: מֶ / לֶךְ (Me-lekh = Rei)."
+      },
+      {
+        id: "daguesh-lene",
+        original: "בֵּית",
+        traducao: "Daguesh Lene (Fraco)",
+        classe: "Daguesh",
+        sefardita: { translit: "Beit", som: "Endurece o som (V→B, F→P, KH→K)", tts: "בֵּית", mp3: "" },
+        tiberiana: { translit: "Beit", som: "Endurece o som (V→B, F→P, KH→K)", tts: "בֵּית", mp3: "" },
+        explicacao: "Só nas 6 Begadkefat, no início de sílaba; endurece o som (V→B, F→P, KH→K). Exemplo: בֵּית (Beit)."
+      },
+      {
+        id: "daguesh-forte",
+        original: "הַמֶּלֶךְ",
+        traducao: "Daguesh Forte (Duplicador)",
+        classe: "Daguesh",
+        sefardita: { translit: "Ham-me-lekh", som: "Dobra a consoante", tts: "הַמֶּלֶךְ", mp3: "" },
+        tiberiana: { translit: "Ham-me-lekh", som: "Dobra a consoante", tts: "הַמֶּלֶךְ", mp3: "" },
+        explicacao: "Qualquer letra (exceto guturais) após vogal breve; dobra a consoante. Exemplo: הַמֶּלֶךְ (Ham-me-lekh)."
+      }
+    ]
+  },
+  {
+    id: "mod-prefixos",
+    menuNome: "5. Prefixos Inseparáveis",
+    tag: "Aula 05 • Prefixos",
+    titulo: "Prefixos Inseparáveis",
+    descricao: "Artigo definido, conjunção Vav e preposições Be, Ke e Le: pequenas partículas coladas à palavra. Clique em Ouvir ou abra a linha para ler a explicação.",
+    itens: [
+      {
+        id: "artigo",
+        original: "הַ־",
+        traducao: "Artigo Definido",
+        classe: "Prefixo • Artigo",
+        sefardita: { translit: "Ha-", som: "O / A / Os / As (+ Daguesh Forte na letra seguinte)", tts: "הַמֶּלֶךְ", mp3: "" },
+        tiberiana: { translit: "Ha-", som: "O / A / Os / As (+ Daguesh Forte na letra seguinte)", tts: "הַמֶּלֶךְ", mp3: "" },
+        explicacao: "Forma: הַ־ (+ Daguesh Forte). Significa: O / A / Os / As. Exemplo: הַמֶּלֶךְ (O rei)."
+      },
+      {
+        id: "conjuncao-vav",
+        original: "וְ־",
+        traducao: "Conjunção Vav",
+        classe: "Prefixo • Conjunção",
+        sefardita: { translit: "Ve-", som: "E / Mas", tts: "וְהָאָרֶץ", mp3: "" },
+        tiberiana: { translit: "Ve-", som: "E / Mas", tts: "וְהָאָרֶץ", mp3: "" },
+        explicacao: "Forma: וְ־. Significa: E / Mas. Muda para וּ antes de ב, מ, פ ou Sheva. Exemplo: וְהָאָרֶץ (E a terra)."
+      },
+      {
+        id: "prep-be",
+        original: "בְּ־",
+        traducao: "Preposição Be",
+        classe: "Prefixo • Preposição",
+        sefardita: { translit: "Be-", som: "Em / Com / Por", tts: "בְּרֵאשִׁית", mp3: "" },
+        tiberiana: { translit: "Be-", som: "Em / Com / Por", tts: "בְּרֵאשִׁית", mp3: "" },
+        explicacao: "Forma: בְּ־. Significa: Em / Com / Por. Exemplo: בְּרֵאשִׁית (No princípio)."
+      },
+      {
+        id: "prep-ke",
+        original: "כְּ־",
+        traducao: "Preposição Ke",
+        classe: "Prefixo • Preposição",
+        sefardita: { translit: "Ke-", som: "Como / Conforme", tts: "כְּמֶלֶךְ", mp3: "" },
+        tiberiana: { translit: "Ke-", som: "Como / Conforme", tts: "כְּמֶלֶךְ", mp3: "" },
+        explicacao: "Forma: כְּ־. Significa: Como / Conforme. Exemplo: כְּמֶלֶךְ (Como um rei)."
+      },
+      {
+        id: "prep-le",
+        original: "לְ־",
+        traducao: "Preposição Le",
+        classe: "Prefixo • Preposição",
+        sefardita: { translit: "Le-", som: "Para / A", tts: "לְדָוִד", mp3: "" },
+        tiberiana: { translit: "Le-", som: "Para / A", tts: "לְדָוִד", mp3: "" },
+        explicacao: "Forma: לְ־. Significa: Para / A. Exemplo: לְדָוִד (Para Davi)."
+      },
+      {
+        id: "fusao",
+        original: "בַּ־ / כַּ־ / לַ־",
+        traducao: "Fusão (Preposição + Artigo)",
+        classe: "Prefixo • Fusão",
+        sefardita: { translit: "Ba- / Ka- / La-", som: "O ה do artigo some e deixa sua vogal na preposição", tts: "בַּבַּיִת", mp3: "" },
+        tiberiana: { translit: "Ba- / Ka- / La-", som: "O ה do artigo some e deixa sua vogal na preposição", tts: "בַּבַּיִת", mp3: "" },
+        explicacao: "O ה do artigo desaparece e deixa a sua vogal na preposição. Exemplo: בַּבַּיִת (Na casa)."
+      }
+    ]
+  },
+  {
+    id: "mod-substantivos",
+    menuNome: "6. Substantivos",
+    tag: "Aula 06 • Substantivos",
+    titulo: "Substantivos: Gênero, Número, Dual e Estado Construto",
+    descricao: "Veja as terminações de masculino, feminino, plural e dual, e como a posse 'de' é formada pelo estado construto. Exemplos com a palavra סוּס (cavalo).",
+    itens: [
+      {
+        id: "masc-sing",
+        original: "סוּס",
+        traducao: "Masculino Singular",
+        classe: "Gênero e Número",
+        sefardita: { translit: "Sus", som: "Sem terminação", tts: "סוּס", mp3: "" },
+        tiberiana: { translit: "Sus", som: "Sem terminação", tts: "סוּס", mp3: "" },
+        explicacao: "Sem terminação. Exemplo: סוּס (Sus = Cavalo)."
+      },
+      {
+        id: "fem-sing",
+        original: "סוּסָה",
+        traducao: "Feminino Singular",
+        classe: "Gênero e Número",
+        sefardita: { translit: "Susah", som: "Terminação ◌ָה ou ◌ֶת", tts: "סוּסָה", mp3: "" },
+        tiberiana: { translit: "Susah", som: "Terminação ◌ָה ou ◌ֶת", tts: "סוּסָה", mp3: "" },
+        explicacao: "Terminação: ◌ָה ou ◌ֶת. Exemplo: סוּסָה (Susah = Égua)."
+      },
+      {
+        id: "masc-plur",
+        original: "סוּסִים",
+        traducao: "Masculino Plural",
+        classe: "Gênero e Número",
+        sefardita: { translit: "Susim", som: "Terminação ◌ִים", tts: "סוּסִים", mp3: "" },
+        tiberiana: { translit: "Susim", som: "Terminação ◌ִים", tts: "סוּסִים", mp3: "" },
+        explicacao: "Terminação: ◌ִים. Exemplo: סוּסִים (Susim = Cavalos)."
+      },
+      {
+        id: "fem-plur",
+        original: "סוּסוֹת",
+        traducao: "Feminino Plural",
+        classe: "Gênero e Número",
+        sefardita: { translit: "Susot", som: "Terminação ◌וֹת", tts: "סוּסוֹת", mp3: "" },
+        tiberiana: { translit: "Susot", som: "Terminação ◌וֹת", tts: "סוּסוֹת", mp3: "" },
+        explicacao: "Terminação: ◌וֹת. Exemplo: סוּסוֹת (Susot = Éguas)."
+      },
+      {
+        id: "dual",
+        original: "יָדַיִם",
+        traducao: "Dual (Pares)",
+        classe: "Número",
+        sefardita: { translit: "Yadayim", som: "Terminação ◌ַיִם", tts: "יָדַיִם", mp3: "" },
+        tiberiana: { translit: "Yadayim", som: "Terminação ◌ַיִם", tts: "יָדַיִם", mp3: "" },
+        explicacao: "Terminação: ◌ַיִם. Exemplo: יָדַיִם (Yadayim = Duas mãos)."
+      },
+      {
+        id: "construto",
+        original: "דְּבַר אֱלֹהִים",
+        traducao: "Estado Construto (Posse 'de')",
+        classe: "Posse",
+        sefardita: { translit: "Devar Elohim", som: "Redução vocálica na primeira palavra", tts: "דְּבַר אֱלֹהִים", mp3: "" },
+        tiberiana: { translit: "Devar Elohim", som: "Redução vocálica na primeira palavra", tts: "דְּבַר אֱלֹהִים", mp3: "" },
+        explicacao: "Posse 'de': a primeira palavra sofre redução vocálica. Exemplo: דְּבַר אֱלֹהִים (Palavra de Deus)."
+      }
+    ]
+  },
+  {
+    id: "mod-pronomes",
+    menuNome: "7. Pronomes e Sufixos",
+    tag: "Aula 07 • Pronomes",
+    titulo: "Pronomes Pessoais e Sufixos Possessivos",
+    descricao: "Cada pronome com o sufixo possessivo correspondente. Base de todos os exemplos: סוּס (cavalo).",
+    itens: [
+      {
+        id: "pron-1-sing",
+        original: "אֲנִי / אָנֹכִי",
+        traducao: "Eu (1ª Singular)",
+        classe: "Pronome + Sufixo • Base סוּס",
+        sefardita: { translit: "Susi", som: "Sufixo ◌ִי • Meu cavalo", tts: "סוּסִי", mp3: "" },
+        tiberiana: { translit: "Susi", som: "Sufixo ◌ִי • Meu cavalo", tts: "סוּסִי", mp3: "" },
+        explicacao: "Pronome: אֲנִי / אָנֹכִי (Eu). Sufixo: ◌ִי. Exemplo: סוּסִי (Meu cavalo)."
+      },
+      {
+        id: "pron-2-masc-sing",
+        original: "אַתָּה",
+        traducao: "Tu, masculino (2ª Masc. Singular)",
+        classe: "Pronome + Sufixo • Base סוּס",
+        sefardita: { translit: "Suseḵa", som: "Sufixo ◌ְךָ • Teu cavalo", tts: "סוּסְךָ", mp3: "" },
+        tiberiana: { translit: "Suseḵa", som: "Sufixo ◌ְךָ • Teu cavalo", tts: "סוּסְךָ", mp3: "" },
+        explicacao: "Pronome: אַתָּה (Tu, masc.). Sufixo: ◌ְךָ. Exemplo: סוּסְךָ (Teu cavalo)."
+      },
+      {
+        id: "pron-2-fem-sing",
+        original: "אַתְּ",
+        traducao: "Tu, feminino (2ª Fem. Singular)",
+        classe: "Pronome + Sufixo • Base סוּס",
+        sefardita: { translit: "Susech", som: "Sufixo ◌ֵךְ • Teu cavalo", tts: "סוּסֵךְ", mp3: "" },
+        tiberiana: { translit: "Susech", som: "Sufixo ◌ֵךְ • Teu cavalo", tts: "סוּסֵךְ", mp3: "" },
+        explicacao: "Pronome: אַתְּ (Tu, fem.). Sufixo: ◌ֵךְ. Exemplo: סוּסֵךְ (Teu cavalo)."
+      },
+      {
+        id: "pron-3-masc-sing",
+        original: "הוּא",
+        traducao: "Ele (3ª Masc. Singular)",
+        classe: "Pronome + Sufixo • Base סוּס",
+        sefardita: { translit: "Suso", som: "Sufixo ◌וֹ • Cavalo dele", tts: "סוּסוֹ", mp3: "" },
+        tiberiana: { translit: "Suso", som: "Sufixo ◌וֹ • Cavalo dele", tts: "סוּסוֹ", mp3: "" },
+        explicacao: "Pronome: הוּא (Ele). Sufixo: ◌וֹ. Exemplo: סוּסוֹ (Cavalo dele)."
+      },
+      {
+        id: "pron-3-fem-sing",
+        original: "הִיא",
+        traducao: "Ela (3ª Fem. Singular)",
+        classe: "Pronome + Sufixo • Base סוּס",
+        sefardita: { translit: "Susah", som: "Sufixo ◌ָהּ • Cavalo dela", tts: "סוּסָהּ", mp3: "" },
+        tiberiana: { translit: "Susah", som: "Sufixo ◌ָהּ • Cavalo dela", tts: "סוּסָהּ", mp3: "" },
+        explicacao: "Pronome: הִיא (Ela). Sufixo: ◌ָהּ. Exemplo: סוּסָהּ (Cavalo dela)."
+      },
+      {
+        id: "pron-1-plur",
+        original: "אֲנַחְנוּ",
+        traducao: "Nós (1ª Plural)",
+        classe: "Pronome + Sufixo • Base סוּס",
+        sefardita: { translit: "Susenu", som: "Sufixo ◌ֵנוּ • Nosso cavalo", tts: "סוּסֵנוּ", mp3: "" },
+        tiberiana: { translit: "Susenu", som: "Sufixo ◌ֵנוּ • Nosso cavalo", tts: "סוּסֵנוּ", mp3: "" },
+        explicacao: "Pronome: אֲנַחְנוּ (Nós). Sufixo: ◌ֵנוּ. Exemplo: סוּסֵנוּ (Nosso cavalo)."
+      },
+      {
+        id: "pron-2-masc-plur",
+        original: "אַתֶּם",
+        traducao: "Vós, masculino (2ª Masc. Plural)",
+        classe: "Pronome + Sufixo • Base סוּס",
+        sefardita: { translit: "Susechem", som: "Sufixo ◌ְכֶם • Vosso cavalo", tts: "סוּסְכֶם", mp3: "" },
+        tiberiana: { translit: "Susechem", som: "Sufixo ◌ְכֶם • Vosso cavalo", tts: "סוּסְכֶם", mp3: "" },
+        explicacao: "Pronome: אַתֶּם (Vós, masc.). Sufixo: ◌ְכֶם. Exemplo: סוּסְכֶם (Vosso cavalo)."
+      },
+      {
+        id: "pron-3-masc-plur",
+        original: "הֵם / הֵמָּה",
+        traducao: "Eles (3ª Masc. Plural)",
+        classe: "Pronome + Sufixo • Base סוּס",
+        sefardita: { translit: "Susam", som: "Sufixo ◌ָם • Cavalo deles", tts: "סוּסָם", mp3: "" },
+        tiberiana: { translit: "Susam", som: "Sufixo ◌ָם • Cavalo deles", tts: "סוּסָם", mp3: "" },
+        explicacao: "Pronome: הֵם / הֵמָּה (Eles). Sufixo: ◌ָם. Exemplo: סוּסָם (Cavalo deles)."
       }
     ]
   }
@@ -470,7 +714,7 @@ if (typeof strongsHebrewDictionary !== "undefined") {
 
   MODULOS_ESTUDO.push({
     id: "mod-strong",
-    menuNome: "5. Dicionário Strong",
+    menuNome: "8. Dicionário Strong",
     tag: "Léxico Completo • 8.674 verbetes",
     titulo: "Dicionário Bíblico Strong (Hebraico)",
     descricao: "Pesquise pelo número Strong (ex: H430, H7965), transliteração ou significado em inglês. Clique na linha para ver a definição completa.",
