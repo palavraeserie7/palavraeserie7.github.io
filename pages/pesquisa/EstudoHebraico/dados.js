@@ -259,6 +259,186 @@ const MODULOS_ESTUDO = [
         explicacao: "No Sefardita é sempre T; no Tiberiano sem ponto tem som de TH soprado."
       }
     ]
+  },
+  {
+    id: "mod-vogais",
+    menuNome: "3. Vogais (Nikud)",
+    tag: "Aula 03 • Vogais",
+    titulo: "Vogais Hebraicas (Nikud)",
+    descricao: "Veja como cada sinal vocálico soa no Sefardita moderno e no Tiberiano bíblico. A letra ב aparece apenas como suporte visual para mostrar a posição do sinal.",
+    itens: [
+      {
+        id: "qamats",
+        original: "\u05D1\u05B8", /* ב + qamats */
+        traducao: "Qamats",
+        classe: "Classe A • Longa",
+        sefardita: { translit: "A", som: "A (como em 'pato')", tts: "אָב", mp3: "" },
+        tiberiana: { translit: "Ā", som: "Ā longo e arredondado (próximo a 'ó' aberto)", tts: "אָב", mp3: "" },
+        explicacao: "Tipo (Tiberiano): longa. Exemplo bíblico: אָב (Av = Pai)."
+      },
+      {
+        id: "patach",
+        original: "\u05D1\u05B7", /* ב + patach */
+        traducao: "Patach",
+        classe: "Classe A • Breve",
+        sefardita: { translit: "A", som: "A (igual ao Qamats)", tts: "בַּת", mp3: "" },
+        tiberiana: { translit: "A", som: "A breve e aberto", tts: "בַּת", mp3: "" },
+        explicacao: "Tipo (Tiberiano): breve. Exemplo bíblico: בַּת (Bat = Filha)."
+      },
+      {
+        id: "chatef-patach",
+        original: "\u05D1\u05B2", /* ב + chatef patach */
+        traducao: "Chatef Patach",
+        classe: "Classe A • Ultrabreve",
+        sefardita: { translit: "A", som: "A rápido (só em guturais)", tts: "אֲנִי", mp3: "" },
+        tiberiana: { translit: "Ă", som: "Ă ultrabreve", tts: "אֲנִי", mp3: "" },
+        explicacao: "Tipo (Tiberiano): ultrabreve. Exemplo bíblico: אֲנִי (Ani = Eu)."
+      },
+      {
+        id: "tsere-yod",
+        original: "\u05D1\u05B5\u05D9", /* ב + tsere + yod */
+        traducao: "Tsere Yod",
+        classe: "Classe E • Longa (c/ mater)",
+        sefardita: { translit: "Ê", som: "Ê (como em 'mesa')", tts: "בֵּית", mp3: "" },
+        tiberiana: { translit: "Ê", som: "Ê longo e fechado", tts: "בֵּית", mp3: "" },
+        explicacao: "Tipo (Tiberiano): longa, com mater lectionis (o Yod ajuda a marcar a vogal). Exemplo bíblico: בֵּית (Beit = Casa de)."
+      },
+      {
+        id: "tsere",
+        original: "\u05D1\u05B5", /* ב + tsere */
+        traducao: "Tsere",
+        classe: "Classe E • Longa",
+        sefardita: { translit: "Ê", som: "Ê (como em 'mesa')", tts: "אֵם", mp3: "" },
+        tiberiana: { translit: "Ē", som: "Ē longo e fechado", tts: "אֵם", mp3: "" },
+        explicacao: "Tipo (Tiberiano): longa. Exemplo bíblico: אֵם (Em = Mãe)."
+      },
+      {
+        id: "segol",
+        original: "\u05D1\u05B6", /* ב + segol */
+        traducao: "Segol",
+        classe: "Classe E • Breve",
+        sefardita: { translit: "É", som: "É (como em 'pedra')", tts: "מֶלֶךְ", mp3: "" },
+        tiberiana: { translit: "E", som: "E breve e aberto", tts: "מֶלֶךְ", mp3: "" },
+        explicacao: "Tipo (Tiberiano): breve. Exemplo bíblico: מֶלֶךְ (Melekh = Rei)."
+      },
+      {
+        id: "chatef-segol",
+        original: "\u05D1\u05B1", /* ב + chatef segol */
+        traducao: "Chatef Segol",
+        classe: "Classe E • Ultrabreve",
+        sefardita: { translit: "É", som: "É rápido (só em guturais)", tts: "אֱלֹהִים", mp3: "" },
+        tiberiana: { translit: "Ĕ", som: "Ĕ ultrabreve", tts: "אֱלֹהִים", mp3: "" },
+        explicacao: "Tipo (Tiberiano): ultrabreve. Exemplo bíblico: אֱלֹהִים (Elohim = Deus)."
+      },
+      {
+        id: "chireq-yod",
+        original: "\u05D1\u05B4\u05D9", /* ב + chireq + yod */
+        traducao: "Chireq Yod",
+        classe: "Classe I • Longa (c/ mater)",
+        sefardita: { translit: "I", som: "I (como em 'vida')", tts: "דָּוִיד", mp3: "" },
+        tiberiana: { translit: "Î", som: "Î longo", tts: "דָּוִיד", mp3: "" },
+        explicacao: "Tipo (Tiberiano): longa, com mater lectionis. Exemplo bíblico: דָּוִיד (David = Davi)."
+      },
+      {
+        id: "chireq",
+        original: "\u05D1\u05B4", /* ב + chireq */
+        traducao: "Chireq",
+        classe: "Classe I • Breve",
+        sefardita: { translit: "I", som: "I (igual ao Chireq Yod)", tts: "עִם", mp3: "" },
+        tiberiana: { translit: "I", som: "I breve", tts: "עִם", mp3: "" },
+        explicacao: "Tipo (Tiberiano): breve. Exemplo bíblico: עִם (Im = Com)."
+      },
+      {
+        id: "cholem-vav",
+        original: "\u05D1\u05D5\u05B9", /* ב + vav + cholem */
+        traducao: "Cholem Vav",
+        classe: "Classe O • Longa (c/ mater)",
+        sefardita: { translit: "Ô", som: "Ô (como em 'bolo')", tts: "טוֹב", mp3: "" },
+        tiberiana: { translit: "Ô", som: "Ô longo", tts: "טוֹב", mp3: "" },
+        explicacao: "Tipo (Tiberiano): longa, com mater lectionis (o Vav ajuda a marcar a vogal). Exemplo bíblico: טוֹב (Tov = Bom)."
+      },
+      {
+        id: "cholem",
+        original: "\u05D1\u05B9", /* ב + cholem */
+        traducao: "Cholem",
+        classe: "Classe O • Longa",
+        sefardita: { translit: "Ô", som: "Ô (igual ao Cholem Vav)", tts: "לֹא", mp3: "" },
+        tiberiana: { translit: "Ō", som: "Ō longo", tts: "לֹא", mp3: "" },
+        explicacao: "Tipo (Tiberiano): longa. Exemplo bíblico: לֹא (Lo = Não)."
+      },
+      {
+        id: "qamats-chatuf",
+        original: "\u05D1\u05B8", /* ב + qamats (mesmo sinal do Qamats) */
+        traducao: "Qamats Chatuf",
+        classe: "Classe O • Breve",
+        sefardita: { translit: "Ó", som: "Ó (como em 'porta')", tts: "כָּל", mp3: "" },
+        tiberiana: { translit: "O", som: "O breve (em sílaba fechada sem acento)", tts: "כָּל", mp3: "" },
+        explicacao: "Tipo (Tiberiano): breve. Tem o mesmo desenho do Qamats; o que decide é a sílaba: fechada e sem acento. Exemplo bíblico: כָּל־ (Kol- = Todo)."
+      },
+      {
+        id: "chatef-qamats",
+        original: "\u05D1\u05B3", /* ב + chatef qamats */
+        traducao: "Chatef Qamats",
+        classe: "Classe O • Ultrabreve",
+        sefardita: { translit: "Ó", som: "Ó rápido (só em guturais)", tts: "חֳלִי", mp3: "" },
+        tiberiana: { translit: "Ŏ", som: "Ŏ ultrabreve", tts: "חֳלִי", mp3: "" },
+        explicacao: "Tipo (Tiberiano): ultrabreve. Exemplo bíblico: חֳלִי (Choli = Doença)."
+      },
+      {
+        id: "shureq",
+        original: "\u05D1\u05D5\u05BC", /* ב + vav + dagesh (shureq) */
+        traducao: "Shureq",
+        classe: "Classe U • Longa (c/ mater)",
+        sefardita: { translit: "U", som: "U (como em 'lua')", tts: "רוּחַ", mp3: "" },
+        tiberiana: { translit: "Û", som: "Û longo", tts: "רוּחַ", mp3: "" },
+        explicacao: "Tipo (Tiberiano): longa, com mater lectionis (o Vav com ponto). Exemplo bíblico: רוּחַ (Ruach = Espírito)."
+      },
+      {
+        id: "qibbuts",
+        original: "\u05D1\u05BB", /* ב + qibbuts */
+        traducao: "Qibbuts",
+        classe: "Classe U • Breve",
+        sefardita: { translit: "U", som: "U (igual ao Shureq)", tts: "שֻׁלְחָן", mp3: "" },
+        tiberiana: { translit: "U", som: "U breve", tts: "שֻׁלְחָן", mp3: "" },
+        explicacao: "Tipo (Tiberiano): breve. Exemplo bíblico: שֻׁלְחָן (Shulchan = Mesa)."
+      }
+    ]
+  },
+  {
+    id: "mod-sheva",
+    menuNome: "4. Sheva e Sinais Especiais",
+    tag: "Aula 04 • Sinais",
+    titulo: "O Sheva e Sinais Especiais",
+    descricao: "Aprenda quando o Sheva soa ou fica mudo e o que o Daguesh faz dentro da letra. A letra ב aparece apenas como suporte visual.",
+    itens: [
+      {
+        id: "sheva-sonoro",
+        original: "\u05D1\u05B0", /* ב + sheva */
+        traducao: "Sheva Sonoro",
+        classe: "Sinal Especial • Sheva",
+        sefardita: { translit: "ə", som: "Vogal E bem curta e neutra (tipo 'e' mudo francês)", tts: "בְּרֵאשִׁית", mp3: "" },
+        tiberiana: { translit: "ə", som: "Vogal E bem curta e neutra (tipo 'e' mudo francês)", tts: "בְּרֵאשִׁית", mp3: "" },
+        explicacao: "Regra rápida: aparece no início de uma sílaba. Exemplo: בְּרֵאשִׁית = Bereshit."
+      },
+      {
+        id: "sheva-mudo",
+        original: "\u05D1\u05B0", /* ב + sheva */
+        traducao: "Sheva Mudo",
+        classe: "Sinal Especial • Sheva",
+        sefardita: { translit: "—", som: "Sem som (apenas fecha a sílaba)", tts: "מַלְכָּה", mp3: "" },
+        tiberiana: { translit: "—", som: "Sem som (apenas fecha a sílaba)", tts: "מַלְכָּה", mp3: "" },
+        explicacao: "Regra rápida: aparece no fim de uma sílaba fechada. Exemplo: מַלְכָּה = Mal-kah."
+      },
+      {
+        id: "daguesh",
+        original: "\u05D1\u05BC", /* ב + dagesh */
+        traducao: "Daguesh",
+        classe: "Sinal Especial • Ponto na letra",
+        sefardita: { translit: "·", som: "Ponto dentro da letra", tts: "בּ", mp3: "" },
+        tiberiana: { translit: "·", som: "Ponto dentro da letra", tts: "בּ", mp3: "" },
+        explicacao: "Regra rápida: nas 6 letras Begadkefat muda o som (ex.: ב = V; בּ = B); nas outras dobra a consoante."
+      }
+    ]
   }
 ];
 
@@ -290,7 +470,7 @@ if (typeof strongsHebrewDictionary !== "undefined") {
 
   MODULOS_ESTUDO.push({
     id: "mod-strong",
-    menuNome: "3. Dicionário Strong",
+    menuNome: "5. Dicionário Strong",
     tag: "Léxico Completo • 8.674 verbetes",
     titulo: "Dicionário Bíblico Strong (Hebraico)",
     descricao: "Pesquise pelo número Strong (ex: H430, H7965), transliteração ou significado em inglês. Clique na linha para ver a definição completa.",
