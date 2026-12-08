@@ -11,8 +11,8 @@ const MODULOS_ESTUDO = [
         original: "קֹדֶשׁ",
         traducao: "Santidade",
         classe: "Substantivo Masculino",
-        sefardita: { translit: "Kódesh", som: "KÓ-desh", tts: "קודש", mp3: "" },
-        tiberiana: { translit: "Qōḏeš", som: "QÓ-dhesh", tts: "קודש", mp3: "" },
+        sefardita: { translit: "Kódesh", som: "KÓ-desh", fala: "KÓ-desh", tts: "קודש", mp3: "" },
+        tiberiana: { translit: "Qōḏeš", som: "QÓ-dhesh", fala: "QÓ-dhesh", tts: "קודש", mp3: "" },
         explicacao: "No Tiberiano, o Qof (ק) sai do fundo da garganta e o Dalet sem dagesh (ד) vibra suavemente como o 'th' de 'this' em inglês."
       },
       {
@@ -20,8 +20,8 @@ const MODULOS_ESTUDO = [
         original: "קָדוֹשׁ",
         traducao: "Santo",
         classe: "Adjetivo",
-        sefardita: { translit: "Kadósh", som: "ka-DÓSH", tts: "קדוש", mp3: "" },
-        tiberiana: { translit: "Qāḏôš", som: "qā-DHÔSH", tts: "קדוש", mp3: "" },
+        sefardita: { translit: "Kadósh", som: "ka-DÓSH", fala: "ka-DÓSH", tts: "קדוש", mp3: "" },
+        tiberiana: { translit: "Qāḏôš", som: "qā-DHÔSH", fala: "qā-DHÔSH", tts: "קדוש", mp3: "" },
         explicacao: "No Tiberiano, o Q sai do fundo da garganta, o 'a' (Qamats) é longo e arredondado (puxando para um 'ó' aberto) e o D é suavizado."
       },
       {
@@ -29,8 +29,8 @@ const MODULOS_ESTUDO = [
         original: "אַהֲבָה",
         traducao: "Amor",
         classe: "Substantivo Feminino",
-        sefardita: { translit: "Ahavá", som: "a-ha-VÁ", tts: "אהבה", mp3: "" },
-        tiberiana: { translit: "ʾAhăḇāh", som: "ʾa-ha-VĀ", tts: "אהבה", mp3: "" },
+        sefardita: { translit: "Ahavá", som: "a-ha-VÁ", fala: "a-ha-VÁ", tts: "אהבה", mp3: "" },
+        tiberiana: { translit: "ʾAhăḇāh", som: "ʾa-ha-VĀ", fala: "ʾa-ha-VĀ", tts: "אהבה", mp3: "" },
         explicacao: "No Tiberiano, começa com leve trava na garganta (Alef), o H do meio é bem soprado e o 'a' final é longo, sem som de H."
       },
       {
@@ -38,8 +38,8 @@ const MODULOS_ESTUDO = [
         original: "צְלָב",
         traducao: "Cruz",
         classe: "Substantivo (Pós-bíblico)",
-        sefardita: { translit: "Tzeláv", som: "tze-LÁV", tts: "צלב", mp3: "" },
-        tiberiana: { translit: "Ṣəlaḇ", som: "ṣə-LĀV", tts: "צלב", mp3: "" },
+        sefardita: { translit: "Tzeláv", som: "tze-LÁV", fala: "tze-LÁV", tts: "צלב", mp3: "" },
+        tiberiana: { translit: "Ṣəlaḇ", som: "ṣə-LĀV", fala: "ṣə-LĀV", tts: "צלב", mp3: "" },
         explicacao: "No Tiberiano, o Tsade (צ) é enfático no céu da boca e o 'e' inicial (Sheva) é uma vogal neutra ultrabreve."
       },
       {
@@ -47,8 +47,8 @@ const MODULOS_ESTUDO = [
         original: "שָׁלוֹם",
         traducao: "Paz / Inteireza",
         classe: "Substantivo Masculino",
-        sefardita: { translit: "Shalóm", som: "sha-LÓM", tts: "שלום", mp3: "" },
-        tiberiana: { translit: "Šālôm", som: "shā-LÔM", tts: "שלום", mp3: "" },
+        sefardita: { translit: "Shalóm", som: "sha-LÓM", fala: "sha-LÓM", tts: "שלום", mp3: "" },
+        tiberiana: { translit: "Šālôm", som: "shā-LÔM", fala: "shā-LÔM", tts: "שלום", mp3: "" },
         explicacao: "Consoantes iguais nos dois sistemas, mas no Tiberiano o primeiro 'a' é mais arredondado e o 'o' final é fechado e prolongado."
       }
     ]
@@ -1084,6 +1084,7 @@ const MODULOS_ESTUDO = [
 
 // INTEGRAÇÃO AUTOMÁTICA DO DICIONÁRIO STRONG HEBRAICO
 if (typeof strongsHebrewDictionary !== "undefined") {
+  const esc = (t) => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const itensStrong = Object.entries(strongsHebrewDictionary).map(([codigo, verbete]) => {
     const textoSemVogais = (verbete.lemma || "").replace(/[\u0591-\u05C7]/g, "");
 
@@ -1104,7 +1105,8 @@ if (typeof strongsHebrewDictionary !== "undefined") {
         tts: textoSemVogais,
         mp3: ""
       },
-      explicacao: `<strong>Definição Strong:</strong> ${verbete.strongs_def || "Sem definição"}<br><strong>Traduções KJV:</strong> ${verbete.kjv_def || "-"}<br><strong>Derivação:</strong> ${verbete.derivation || "Raiz primária"}`
+      html: true,
+      explicacao: `<strong>Definição Strong:</strong> ${esc(verbete.strongs_def || "Sem definição")}<br><strong>Traduções KJV:</strong> ${esc(verbete.kjv_def || "-")}<br><strong>Derivação:</strong> ${esc(verbete.derivation || "Raiz primária")}`
     };
   });
 
