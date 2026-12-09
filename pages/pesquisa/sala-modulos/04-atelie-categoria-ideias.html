@@ -1151,6 +1151,7 @@ if($("ecTemVideo").value === "sim"){
     ["Plataforma de Pesquisa", "https://palavraeserie7.github.io/pages/pesquisa/matriz-pro.html"],
     ["Ver no canal", "https://www.youtube.com/@Palavraeserie"],
     ["Estudo de Hebraico Bíblico", "https://palavraeserie7.github.io/pages/pesquisa/EstudoHebraico/estudo.html"],
+        ["Estudo Hebraico — Leitura e Áudio", "file:///C:/Users/Administrador/Downloads/recovery-antes-08h/home/ubuntu/recovery-antes-08h/estudo.html", "local"],
     ["Livro a Livro", E + "livro-a-livro/"],
     ["Momentos de oração", E + "momentos-de-oracao/"],
     ["A Bíblia Responde", E + "a-biblia-responde/"],
@@ -1181,13 +1182,32 @@ if($("ecTemVideo").value === "sim"){
     var lista = document.createElement("div");
     lista.style.cssText = "display:none;position:absolute;top:100%;left:0;margin-top:6px;z-index:50;width:300px;max-width:80vw;max-height:360px;overflow:auto;background:#fffdf8;border:1px solid #d9c99a;border-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,.2)";
 
-    LINKS.forEach(function (item) {
+       LINKS.forEach(function (item) {
       var a = document.createElement("a");
       a.textContent = item[0];
       a.href = item[1];
       a.target = "_blank";
       a.rel = "noopener";
       a.style.cssText = "display:block;padding:10px 14px;color:#0c172b;text-decoration:none;border-bottom:1px solid #eee3c4;font:600 14px 'Segoe UI',Arial,sans-serif";
+
+      if (item[2] === "local") {
+        a.style.background = "#f3e9cc";
+        a.title = "Arquivo no seu computador";
+        a.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          if (location.protocol === "file:") { window.open(item[1], "_blank"); return; }
+          var nome = item[0];
+          function aviso(t) { a.textContent = t; setTimeout(function () { a.textContent = nome; }, 6000); }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(item[1]).then(
+              function () { aviso("Endereço copiado. Abra uma nova aba, cole (Ctrl+V) e Enter"); },
+              function () { window.prompt("Copie o endereço (Ctrl+C) e cole numa nova aba:", item[1]); }
+            );
+          } else {
+            window.prompt("Copie o endereço (Ctrl+C) e cole numa nova aba:", item[1]);
+          }
+        });
+      }
       lista.appendChild(a);
     });
 
