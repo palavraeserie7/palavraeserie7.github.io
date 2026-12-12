@@ -561,7 +561,7 @@ st.versoes.unshift({
     if(!$("esTexto").value.trim()){ msg(4,"Escreva um texto no passo 1 antes de exportar.",true); return; }
     var det = {tipoArquivo:b.dataset.exp, destinos:Array.prototype.map.call($("esDest").querySelectorAll("input:checked"), function(c){ return c.value; }),
       formato: $("esFormato").value,
-voz: $("esVoz").value,
+voz: ($("f1Voz") && $("f1Voz").value) || $("esVoz").value,
 velocidade: Number($("esVel").value),
 musica: $("esMusica").value ? "propria" : "",
 volumeMusica: Number($("esVolMus").value),
@@ -983,7 +983,7 @@ texto: $("esTexto").value
   async function pedirParte(texto, det, token){
     var r = await fetch(URL_VOZ, {method: "POST",
       headers: {"Content-Type": "application/json", "Authorization": "Bearer " + token},
-      body: JSON.stringify({texto: texto, voz: $("f1Voz").value, velocidade: det.velocidade})});
+      body: JSON.stringify({texto: texto, voz: det.voz || $("f1Voz").value || $("esVoz").value, velocidade: det.velocidade})});
     if(!r.ok){
       var j = await r.json().catch(function(){ return {}; });
       throw new Error(j.error || "A rota /api/voz ainda não está disponível (erro " + r.status + ").");
@@ -2000,7 +2000,7 @@ var proj = montarProjeto(det), dims = TAM[det.formato] || TAM.f916, W = dims[0],
       '<div class="bs-cab"><strong>' + esc(it.titulo) + '</strong><span class="bs-st">Disponível</span></div>' +
       (meta ? '<small>' + esc(meta) + '</small>' : '') +
       '<small>' + esc(lic) + '</small>' +
-      (it.duracao > 300 ? '<small class="bs-aviso">Faixa longa: pode pesar na exportação do vídeo. Prefira trechos de 1 a 3 minutos.</small>' : '') +
+      (it.duracao > 300 ? '<small class="bs-aviso">Faixa longa: a exportação pode demorar mais; mantenha esta aba aberta até concluir.</small>' : '') +
       '<div class="bs-acoes">' +
         '<button type="button" class="at-btn" data-bs="play" data-id="' + esc(it.id) + '">' + (tocando === it.id && !player.paused ? 'PAUSAR' : 'OUVIR') + '</button>' +
         '<button type="button" class="at-btn gold" data-bs="usar" data-id="' + esc(it.id) + '">' + (escolhido === it.id ? 'EM USO' : 'USAR NO PROJETO') + '</button>' +
@@ -2564,7 +2564,7 @@ var proj = montarProjeto(det), dims = TAM[det.formato] || TAM.f916, W = dims[0],
       (meta ? '<small>' + esc(meta) + '</small>' : '') +
       '<small>Redes: ' + esc(nomesRedes) + '</small>' + combina +
       '<small>' + esc(lic) + '</small>' +
-      (it.tipo === "audio" && it.duracao > 300 ? '<small class="mb-aviso">Faixa longa: pode pesar na exportação. Prefira trechos de 1 a 3 minutos.</small>' : '') +
+      (it.tipo === "audio" && it.duracao > 300 ? '<small class="mb-aviso">Faixa longa: a exportação pode demorar mais; mantenha esta aba aberta até concluir.</small>' : '') +
       (it.tipo === "video" && it.tamanho > 80 * 1048576 ? '<small class="mb-aviso">Vídeo pesado: pode deixar a exportação lenta.</small>' : '') +
       '<div class="mb-bt">' +
         (it.tipo === "audio" ? '<button type="button" class="at-btn" data-mb="play" data-id="' + esc(it.id) + '">' + (tocando === it.id && !player.paused ? 'PAUSAR' : 'OUVIR') + '</button>' : '') +
@@ -4277,7 +4277,7 @@ texto: $("esTexto").value
   for(var tent = 0; tent < 4; tent++){
     var r = await fetch(URL_VOZ, {method:"POST",
       headers:{"Content-Type":"application/json", "Authorization":"Bearer " + s.access_token},
-      body: JSON.stringify({texto: texto, voz: $("f1Voz").value, velocidade: det.velocidade})});
+      body: JSON.stringify({texto: texto, voz: det.voz || $("f1Voz").value || $("esVoz").value, velocidade: det.velocidade})});
     if(r.ok) return r;
     var j = await r.json().catch(function(){ return {}; });
     var erroMsg = j.error || ("A rota /api/voz respondeu com erro " + r.status + ".");
@@ -6581,7 +6581,7 @@ pararAmostra();
   if(!painel || !box4 || $("plSec")) return;
 
   var URL_VOZ = "https://sala-escritor.palavraeserie.workers.dev/api/voz";
-  var LIMITE = 240;   /* segundos: acima disso o aviso aparece (mude aqui se quiser) */
+  var LIMITE = 240;   /* aviso comercial; não é limite técnico de duração */
 
   /* ---------- interface ---------- */
   var sec = document.createElement("section");
@@ -6665,5 +6665,4 @@ pararAmostra();
      ⛔ NÃO COLE NADA DEPOIS DESTA LINHA. Este é o último bloco do arquivo.
      Blocos novos entram ANTES de "INÍCIO: PLANO DA VOZ".
      ################################################################################ -->
-
 
