@@ -4363,10 +4363,17 @@ await trab();
       var lin = quebrar(g, cena.texto, W * 0.82), y = H - H * 0.1 - (lin.length - 1) * fs * 1.4;
       lin.forEach(function(l, i){ g.fillText(l, W / 2, y + i * fs * 1.4); });
     }
-    if(tit && t < 4){
-      g.globalAlpha = Math.max(0, Math.min(1, t / 0.4, (4 - t) / 0.4));
-      g.font = "600 " + Math.round(fs * 0.6) + "px Georgia, serif"; g.fillStyle = "#f1d58a";
-      g.fillText(tit, W / 2, H * 0.09);
+       var tFim = cfg.tituloFim || 5;
+    if(tit && t < tFim){
+      var fa = Math.min(0.8, tFim / 3);
+      g.globalAlpha = Math.max(0, Math.min(1, t / fa, (tFim - t) / fa));
+      var ft = Math.round(fs * 1.8);
+      g.font = "600 " + ft + "px Georgia, serif"; g.fillStyle = "#f1d58a";
+      g.textBaseline = "middle";
+      g.shadowColor = "rgba(0,0,0,.9)"; g.shadowBlur = 20;
+      var tl = quebrar(g, tit, W * 0.85);
+      tl.forEach(function(l, k){ g.fillText(l, W / 2, H / 2 + (k - (tl.length - 1) / 2) * ft * 1.2); });
+      g.textBaseline = "alphabetic";
     }
     g.globalAlpha = 1; g.shadowBlur = 0;
   }
@@ -4413,7 +4420,7 @@ await trab();
     if(det.identidade && window.PS_IDENT){
       try{ ident = await window.PS_IDENT.preparar(ac, det); }
       catch(e){ console.error(e); aviso += " Vinheta não aplicada: " + (e.message || "falhou") + "."; }
-      if(ident){ lead = ident.lead; lin.cenas.forEach(function(c){ c.ini += lead; }); lin.fim += lead; }
+            if(ident){ lead = ident.lead; lin.cenas.forEach(function(c){ c.ini += lead; }); lin.fim += lead; cfg.tituloFim = Math.max(5, lead); }
     }
 
     /* encerramento: marca-d'água + instrumental depois da última palavra */
