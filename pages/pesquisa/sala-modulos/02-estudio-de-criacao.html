@@ -4363,17 +4363,25 @@ await trab();
       var lin = quebrar(g, cena.texto, W * 0.82), y = H - H * 0.1 - (lin.length - 1) * fs * 1.4;
       lin.forEach(function(l, i){ g.fillText(l, W / 2, y + i * fs * 1.4); });
     }
-       var tFim = cfg.tituloFim || 5;
+          var tFim = cfg.tituloFim || 5;
     if(tit && t < tFim){
       var fa = Math.min(0.8, tFim / 3);
       g.globalAlpha = Math.max(0, Math.min(1, t / fa, (tFim - t) / fa));
-      var ft = Math.round(fs * 1.8);
-      g.font = "600 " + ft + "px Georgia, serif"; g.fillStyle = "#f1d58a";
+      var ft = Math.round(fs * 1.7);
+      g.font = "600 " + ft + "px 'Times New Roman', Times, serif";
+      try{ g.letterSpacing = Math.round(ft * 0.08) + "px"; }catch(e){}
       g.textBaseline = "middle";
-      g.shadowColor = "rgba(0,0,0,.9)"; g.shadowBlur = 20;
-      var tl = quebrar(g, tit, W * 0.85);
-      tl.forEach(function(l, k){ g.fillText(l, W / 2, H / 2 + (k - (tl.length - 1) / 2) * ft * 1.2); });
+      var tl = quebrar(g, tit.toUpperCase(), W * 0.85), alt = ft * 1.2;
+      var topo = H / 2 - tl.length * alt / 2;
+      var gr = g.createLinearGradient(0, topo, 0, topo + tl.length * alt);
+      gr.addColorStop(0, "#f3dc9a"); gr.addColorStop(1, "#b98d2f");
+      g.fillStyle = gr; g.shadowColor = "rgba(0,0,0,.9)"; g.shadowBlur = 22;
+      var larg = 0;
+      tl.forEach(function(l, k){ larg = Math.max(larg, g.measureText(l).width); g.fillText(l, W / 2, topo + alt * (k + 0.5)); });
+      g.shadowBlur = 0;
+      g.fillRect(W / 2 - larg / 2, topo + tl.length * alt + ft * 0.05, larg, Math.max(3, Math.round(ft * 0.03)));
       g.textBaseline = "alphabetic";
+      try{ g.letterSpacing = "0px"; }catch(e){}
     }
     g.globalAlpha = 1; g.shadowBlur = 0;
   }
