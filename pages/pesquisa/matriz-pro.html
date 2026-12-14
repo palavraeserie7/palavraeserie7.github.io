@@ -4301,6 +4301,75 @@ function toggleBibliotecaRev() {
   }
   box.style.display = "block";
 }
+   /* ===== REVISOR: ESCOLHA DOS CONTROLES ===== */
+const REV_CONTROLES=['Identificação dos pressupostos','Controle do contexto','Controle do sentido lexical','Controle gramatical e sintático','Controle do contexto histórico-cultural','Detecção de eisegese','Detecção de anacronismo','Detecção de falácia lexical','Detecção de descontextualização','Controle de alegorização indevida','Controle de generalização indevida','Controle da relação AT–NT','Descrição versus prescrição','Coerência da interpretação com as evidências'];
+const REV_CONTROLES_FIXOS=[1,2,6,14];
+
+function marcarControles(modo){
+  document.querySelectorAll('#rev-controles-lista input').forEach(function(i){
+    var n=parseInt(i.value,10);
+    i.checked = (modo==='todos') ? true : (REV_CONTROLES_FIXOS.indexOf(n)!==-1);
+  });
+}
+
+function controlesMarcados(){
+  return Array.from(document.querySelectorAll('#rev-controles-lista input:checked'))
+    .map(function(i){ return parseInt(i.value,10); });
+}
+
+function montarControlesRevisor(){
+  var campo=document.getElementById('revisor-subetapa-field');
+  if(!campo||document.getElementById('rev-controles'))return;
+
+  var caixa=document.createElement('div');
+  caixa.id='rev-controles';
+  caixa.style.cssText='margin:0 0 12px;padding:12px 14px;border:1px solid #263754;border-radius:8px;background:#0d172b;';
+
+  var topo=document.createElement('div');
+  topo.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;';
+
+  var titulo=document.createElement('div');
+  titulo.style.cssText='color:#18bfff;font-size:10px;font-weight:900;letter-spacing:.7px;';
+  titulo.textContent='O QUE REVISAR — ESCOLHA OS CONTROLES';
+  topo.appendChild(titulo);
+
+  var botoes=document.createElement('div');
+  botoes.style.cssText='display:flex;gap:6px;';
+  [['MARCAR TODOS','todos'],['SÓ OS 4 FIXOS','padrao']].forEach(function(b){
+    var bt=document.createElement('button');
+    bt.type='button';
+    bt.textContent=b[0];
+    bt.style.cssText='border:1px solid #35506d;border-radius:5px;padding:5px 9px;background:transparent;color:#dbe7f5;font-size:9px;font-weight:900;cursor:pointer;';
+    bt.onclick=function(){ marcarControles(b[1]); };
+    botoes.appendChild(bt);
+  });
+  topo.appendChild(botoes);
+  caixa.appendChild(topo);
+
+  var lista=document.createElement('div');
+  lista.id='rev-controles-lista';
+  lista.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:4px 16px;';
+  REV_CONTROLES.forEach(function(nome,idx){
+    var rotulo=document.createElement('label');
+    rotulo.style.cssText='display:flex;align-items:center;gap:7px;color:#dbe7f5;font-size:12px;cursor:pointer;';
+    var caixinha=document.createElement('input');
+    caixinha.type='checkbox';
+    caixinha.value=String(idx+1);
+    rotulo.appendChild(caixinha);
+    rotulo.appendChild(document.createTextNode((idx+1)+'. '+nome));
+    lista.appendChild(rotulo);
+  });
+  caixa.appendChild(lista);
+
+  var nota=document.createElement('div');
+  nota.style.cssText='margin-top:8px;color:#91a4bd;font-size:10px;line-height:1.5;';
+  nota.textContent='Os controles marcados recebem atenção especial. Se desmarcar todos, a revisão usa todos.';
+  caixa.appendChild(nota);
+
+  campo.parentNode.insertBefore(caixa,campo);
+  marcarControles('padrao');
+}
+montarControlesRevisor();
 function closeRevisor() {
   const overlay = document.getElementById("revisor-overlay");
   if (overlay) overlay.style.display = "none";
