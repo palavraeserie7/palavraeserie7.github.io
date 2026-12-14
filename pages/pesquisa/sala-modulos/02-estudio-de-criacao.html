@@ -5206,28 +5206,25 @@ sm.connect(gn); gn.connect(dest); sm.start(ac0 + tIni);
   }
 
   /* ---------- texto da descrição (segue o modelo da playlist) ---------- */
-  function montar(){
-  var m = modelo(); if(!m) return "";
-var titulo = traco(limpar($("fxTitulo").value).replace(/["“”]+|["“”]+/g, "")) || m.tit;
-  var assunto = limpar($("fxAssunto").value).replace(/[.\s]+$/, "") || m.apr;
-  return "\"" + titulo + "\"\n\n" +
-    m.a1 + assunto + m.a2 + "\n\n" +
-    m.p2 + "\n\n" +
-    m.p3 + "\n\n" +
-    FRASE_LINK + "\n\n" +
-    m.link + "\n\n" +
-    m.ass;
-}
- function atualizarPrevia(){
+   function montar(){
+    var m = modelo(); if(!m) return "";
+    var assunto = limpar($("fxAssunto").value).replace(/[.\s]+$/, "") || m.apr;
+    return m.a1 + assunto + m.a2 + "\n\n" +
+      m.p2 + "\n\n" +
+      m.p3 + "\n\n" +
+      FRASE_LINK + "\n\n" +
+      m.link + "\n\n" +
+      m.ass;
+  }
+   function atualizarPrevia(){
     var m = modelo(); if(!m) return;
     var e = function(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); };
-  var tOk = limpar($("fxTitulo").value),aOk=limpar($("fxAssunto").value).replace(/[.\s]+$/, "");
-  var tSem = tOk.replace(/^["“”]+|["“”]+$/g, "");
-var tSem = traco(tOk.replace(/^["“”]+|["“”]+$/g, ""));
-var vt = '<span class="v' + (tSem ? '' : ' vazio') + '">&quot;' + e(tSem || m.tit) + '&quot;</span>';
+    var aOk = limpar($("fxAssunto").value).replace(/[.\s]+$/, "");
+    var tSem = traco(limpar($("fxTitulo").value).replace(/^["“”]+|["“”]+$/g, ""));
+    var vt = '<span class="v' + (tSem ? '' : ' vazio') + '">' + e(tSem || m.tit) + '</span>';
     var va = '<span class="v' + (aOk ? '' : ' vazio') + '">' + e(aOk || m.apr) + '</span>';
     $("fxPrevTitulo").innerHTML = vt;
-    $("fxPrevDesc").innerHTML = vt + "\n\n" + e(m.a1) + va + e(m.a2) + "\n\n" + e(m.p2) + "\n\n" + e(m.p3) + "\n\n" +
+    $("fxPrevDesc").innerHTML = e(m.a1) + va + e(m.a2) + "\n\n" + e(m.p2) + "\n\n" + e(m.p3) + "\n\n" +
       e(FRASE_LINK) + "\n\n" + '<span class="lk">' + e(m.link) + '</span>' + "\n\n" + e(m.ass);
     $("fxContador").textContent = montar().length + "/5000";
   }
@@ -5272,7 +5269,7 @@ var vt = '<span class="v' + (tSem ? '' : ' vazio') + '">&quot;' + e(tSem || m.ti
     });
     if(faltou){ travar(); msg("Preencha o título e a apresentação para liberar a publicação.", true); faltou.focus(); return; }
 
-$("ytTitulo").value = ("\"" + traco(limpar($("fxTitulo").value).replace(/^["“”]+|["“”]+$/g, "")) + "\"").slice(0, 100);
+    $("ytTitulo").value = traco(limpar($("fxTitulo").value).replace(/^["“”]+|["“”]+$/g, "")).slice(0, 100);
     $("ytDesc").value = montar().slice(0, 5000);
     liberado = true; aplicarTrava();
 
