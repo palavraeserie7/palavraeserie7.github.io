@@ -1098,12 +1098,7 @@ main{
         <div class="stats-block" style="margin-top:18px;">
           <h3>Desistência / cancelamentos</h3>
           <div id="planDesistencia">
-            <span class="stats-msg">
-              Ainda não é possível calcular desistência: não existe registro de
-              cancelamento (nem coluna de data, nem o evento "Assinatura cancelada"
-              está configurado no webhook da Kiwify). Assim que isso for ligado,
-              essa área passa a mostrar quantas pessoas cancelaram e quando.
-            </span>
+            <span class="stats-msg">Carregando cancelamentos…</span>
           </div>
         </div>
  
@@ -1568,6 +1563,7 @@ const planTotalAssinantes = document.getElementById("planTotalAssinantes");
 const planPagantes = document.getElementById("planPagantes");
 const planTaxaConversao = document.getElementById("planTaxaConversao");
 const planRank = document.getElementById("planRank");
+const planDesistencia = document.getElementById("planDesistencia");
 const planTempo = document.getElementById("planTempo");
 const planUpdatedAt = document.getElementById("planUpdatedAt");
 const planRefreshBtn = document.getElementById("planRefreshBtn");
@@ -1906,6 +1902,42 @@ window.addEventListener("beforeunload",function(evento){
   }
 });
  
+
+async function carregarCancelamentos(){
+  if(!planDesistencia) return;
+  try{
+    const {data,error} = await supabaseClient.rpc("admin_cancelamentos_lista");
+    if(error) throw error;
+    const lista = data || [];
+    if(!lista.length){
+      planDesistencia.innerHTML =
+        '<span class="stats-msg">Nenhum cancelamento registrado até agora. ' +
+        'Quando alguém cancelar na Kiwify, aparece aqui com a data e até quando o acesso pago vale.</span>';
+      return;
+    }
+    const fmt = function(v){
+      if(!v) return "—";
+      const d = new Date(v);
+      return isNaN(d) ? "—" : d.toLocaleDateString("pt-BR");
+    };
+    planDesistencia.innerHTML =
+      '<div class="stats-loc-row"><div class="stats-loc-name">Total de cancelamentos</div>' +
+      '<div class="stats-loc-count">' + lista.length + '</div></div>' +
+      lista.slice(0,5).map(function(c){
+        return '<div class="stats-loc-row"><div class="stats-loc-name">' +
+          escapeHTML(c.email || "(sem e-mail)") +
+          '<span class="stats-loc-city">' + escapeHTML(c.plano_nome || "") +
+          ' · cancelou em ' + fmt(c.cancelado_em) +
+          ' · acesso pago até ' + fmt(c.acesso_ate) + '</span></div></div>';
+      }).join("");
+  }catch(error){
+    console.error("Erro ao carregar cancelamentos:",error);
+    planDesistencia.innerHTML =
+      '<span class="stats-msg">Cancelamentos ainda não ligados: falta rodar o SQL ' +
+      'da tabela de cancelamentos no Supabase ou configurar o webhook na Kiwify.</span>';
+  }
+}
+
 async function carregarEstatisticasPlanos(){
   if(!planRefreshBtn) return;
  
@@ -1948,6 +1980,7 @@ async function carregarEstatisticasPlanos(){
       : "—";
  
     renderFinanceiro(contagem);
+    carregarCancelamentos();
  
     const maior = Math.max(1, ...PLANOS_ORDEM.map(function(p){ return contagem[p] || 0; }));
  
