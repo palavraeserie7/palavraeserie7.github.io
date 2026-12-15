@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questionário do vídeo — Palavra e Série</title>
+<style>
+body{background:#0b0e16;color:#eee;font-family:Georgia,serif;margin:0;padding:24px}
+.caixa{max-width:760px;margin:0 auto}
+h1{color:#e8c766} h2{color:#e8c766;font-size:1.15rem;margin-top:28px}
+label{display:block;margin:8px 0;line-height:1.5;cursor:pointer}
+button{background:#c9a227;color:#111;border:0;border-radius:10px;padding:12px 20px;font-weight:700;cursor:pointer;margin-top:16px}
+input[type=email],textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #555;background:#10131c;color:#eee;box-sizing:border-box}
+#resposta{white-space:pre-wrap;line-height:1.65;background:#10131c;border:1px solid #c9a227;border-radius:12px;padding:18px;margin-top:18px;display:none}
+.aviso{color:#f5e6b8;line-height:1.6}
+a{color:#e8c766}
+</style>
+</head>
+<body>
+<div class="caixa">
+<h1 id="titulo">Questionário do vídeo</h1>
+<p class="aviso" id="intro">Carregando o questionário...</p>
+
+<div id="login" style="display:none">
+<h2>1. Entre com seu e-mail</h2>
+<input type="email" id="email" placeholder="seu@email.com">
+<button id="btnLink">Receber link de entrada</button>
+<p id="msgLogin" class="aviso"></p>
+</div>
+
+<form id="quiz" style="display:none">
+<h2>2. Responda ao questionário</h2>
+<div id="perguntas"></div>
+<button type="submit">Enviar respostas</button>
+<p id="msgQuiz" class="aviso"></p>
+</form>
+
+<div id="pesquisa" style="display:none">
+<h2 id="tituloPesquisa">3. Sua pesquisa gratuita</h2>
+<p class="aviso" id="introPesquisa">Escreva sua pergunta sobre a passagem do vídeo. A resposta vem do estudo profundo da passagem, na Plataforma de Pesquisa.</p>
+<textarea id="pergunta" rows="4" placeholder="Escreva sua pergunta sobre a passagem..."></textarea>
+<button id="btnPesquisar">Pesquisar</button>
+<div id="resposta"></div>
+<p class="aviso">As respostas da IA são um auxílio de estudo: confira sempre na Bíblia. Para pesquisar qualquer passagem, em todos os blocos, <a href="https://palavraeserie7.github.io/pages/pesquisa/planos.html">veja os planos</a>.</p>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://qmhdbuxomozdczgvpvcc.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_5jVrL8dyVBg0YOfo_q4ppA_yLMOjTz8';
+const WORKER='https://sala-escritor.palavraeserie.workers.dev';
+const LETRAS=['a','b','c','d','e','f'];
+const video=new URLSearchParams(location.search).get('video')||'';
+let ficha=null;
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+async function token(){const {data}=await sb.auth.getSession();return data.session?data.session.access_token:null;}
+
+async function carregarFicha(){
+  const intro=document.getElementById('intro');
+  if(!video){intro.textContent='Este endereço está incompleto: falta indicar o vídeo do questionário. Volte ao estudo e abra o questionário pelo link dele.';return;}
+  let d=null;
+  try{
+    const r=await fetch(WORKER+'/api/ficha?video='+encodeURIComponent(video));
+    d=await r.json().catch(()=>null);
+  }catch(e){d=null;}
+  if(!d||!d.ok||!Array.isArray(d.perguntas)||!d.perguntas.length){
+    intro.textContent='Questionário não encontrado para este vídeo. Confira o link no estudo ou tente de novo mais tarde.';
+    return;
+  }
+  ficha=d;
+  document.title='Questionário — '+ficha.titulo+' — Palavra e Série';
+  document.getElementById('titulo').textContent='Questionário: '+ficha.titulo;
+  intro.innerHTML='Assistiu ao vídeo e leu o estudo? Responda às <b>'+ficha.perguntas.length+' pergunta(s)</b>. '+
+    'Acertando, você ganha <b>1 pesquisa gratuita</b> sobre '+escapeHtml(ficha.passagem)+' na Plataforma de Pesquisa, no bloco '+
+    escapeHtml(String(ficha.modulo||'').replace(/^\d+\s*/,''))+'. Usou, acabou neste vídeo; outra pesquisa gratuita, só em outro vídeo. '+
+    'Quem quer pesquisar livre, assina um plano.';
+  document.getElementById('tituloPesquisa').textContent='3. Sua pesquisa gratuita sobre '+ficha.passagem;
+  document.getElementById('introPesquisa').textContent='Escreva sua pergunta sobre '+ficha.passagem+'. A resposta vem do estudo profundo da passagem, na Plataforma de Pesquisa.';
+  document.getElementById('pergunta').placeholder='Ex.: O que '+ficha.passagem+' ensina para a minha vida hoje?';
+  montarPerguntas();
+  document.getElementById('login').style.display='block';
+  document.getElementById('quiz').style.display='block';
+  const t=await token();
+  if(t)document.getElementById('msgLogin').textContent='Você já está dentro da sua conta. Pode responder ao questionário abaixo.';
+}
+function escapeHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function montarPerguntas(){
+  const caixa=document.getElementById('perguntas');
+  caixa.innerHTML='';
+  ficha.perguntas.forEach((p,i)=>{
+    const enunciado=document.createElement('p');
+    const b=document.createElement('b');
+    b.textContent=(i+1)+'. '+p.pergunta;
+    enunciado.appendChild(b);
+    caixa.appendChild(enunciado);
+    (p.alternativas||[]).forEach((alt,j)=>{
+      const label=document.createElement('label');
+      const radio=document.createElement('input');
+      radio.type='radio';radio.name='q'+(i+1);radio.value=LETRAS[j]||String(j);
+      label.appendChild(radio);
+      label.appendChild(document.createTextNode(' '+alt));
+      caixa.appendChild(label);
+    });
+  });
+}
+document.getElementById('btnLink').onclick=async()=>{
+  const email=document.getElementById('email').value.trim();
+  if(!email){document.getElementById('msgLogin').textContent='Escreva seu e-mail primeiro.';return;}
+  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});
+  document.getElementById('msgLogin').textContent=error?('Não foi possível enviar: '+error.message):'Link enviado. Abra seu e-mail e clique no link para voltar a esta página.';
+};
+document.getElementById('quiz').onsubmit=async(e)=>{
+  e.preventDefault();
+  if(!ficha)return;
+  const t=await token();
+  if(!t){document.getElementById('msgQuiz').textContent='Primeiro entre com seu e-mail, no passo 1.';return;}
+  const respostas=ficha.perguntas.map((p,i)=>{const el=document.querySelector('input[name=q'+(i+1)+']:checked');return el?el.value:'';});
+  if(respostas.includes('')){document.getElementById('msgQuiz').textContent='Responda a todas as '+ficha.perguntas.length+' pergunta(s).';return;}
+  document.getElementById('msgQuiz').textContent='Conferindo...';
+  const r=await fetch(WORKER+'/api/questionario',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify({video,respostas})});
+  const d=await r.json().catch(()=>({}));
+  if(d.liberado){
+    if(d.passagem)ficha.passagem=d.passagem;
+    if(d.modulo)ficha.modulo=d.modulo;
+    if(d.etapa)ficha.etapa=d.etapa;
+    document.getElementById('msgQuiz').textContent='Parabéns, você acertou. Sua pesquisa está liberada abaixo.';
+    document.getElementById('pesquisa').style.display='block';
+    document.getElementById('pesquisa').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  else document.getElementById('msgQuiz').textContent=d.error||'Não foi possível conferir agora.';
+};
+document.getElementById('btnPesquisar').onclick=async()=>{
+  if(!ficha)return;
+  const t=await token(); const pergunta=document.getElementById('pergunta').value.trim();
+  if(!pergunta){return;}
+  if(!t){document.getElementById('msgQuiz').textContent='Entre com seu e-mail, no passo 1, para pesquisar.';return;}
+  const caixa=document.getElementById('resposta'); caixa.style.display='block'; caixa.textContent='Pesquisando...';
+  const r=await fetch(WORKER+'/api/pesquisa',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},
+    body:JSON.stringify({mode:'writing_private',accessLevel:'private',amostra:video,
+      question:ficha.passagem+' — '+pergunta,topic:ficha.etapa,module:ficha.modulo,stepCode:ficha.etapa,discipline:'MÉTODO TÉCNICO DE PESQUISA'})});
+  const d=await r.json().catch(()=>({}));
+  caixa.textContent=d.text||d.answer||d.error||'Não foi possível pesquisar agora.';
+};
+carregarFicha();
+</script>
+</body>
+</html>
