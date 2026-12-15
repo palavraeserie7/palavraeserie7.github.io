@@ -5363,5 +5363,49 @@ renderModules();
     .catch(function(){ concluir(null, null); });
 })();
 </script>
+   <!-- Créditos avulsos: aviso quando os toques do mês acabam.
+     Cole antes de </body> em pages/pesquisa/matriz-pro.html -->
+<script>
+(function(){
+  var PACOTES=[
+    {creditos:3, preco:"R$ 9,90",  url:"https://pay.kiwify.com.br/CsMgZ5B"},
+    {creditos:5, preco:"R$ 14,90", url:"https://pay.kiwify.com.br/VIxsoPc"},
+    {creditos:10,preco:"R$ 24,90", url:"https://pay.kiwify.com.br/MaSLTCL"}
+  ];
+  function mostrarAviso(){
+    if(document.getElementById("aviso-creditos"))return;
+    var fundo=document.createElement("div");
+    fundo.id="aviso-creditos";
+    fundo.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px";
+    var botoes=PACOTES.map(function(p){
+      return '<a href="'+p.url+'" target="_blank" rel="noopener" style="display:block;margin:8px 0;padding:12px;border:1px solid #c9a227;border-radius:10px;color:#f5e6b8;text-decoration:none;font-weight:600">'
+        +p.creditos+' créditos avulsos · '+p.preco+'</a>';
+    }).join("");
+    fundo.innerHTML='<div style="background:#10131c;color:#eee;max-width:420px;width:100%;border:1px solid #c9a227;border-radius:14px;padding:22px;font-family:inherit">'
+      +'<h3 style="margin:0 0 8px;color:#e8c766">Teus créditos do mês acabaram</h3>'
+      +'<p style="margin:0 0 6px;line-height:1.5">Os 100 toques do teu plano renovam no próximo mês. Se quiseres continuar pesquisando agora, podes comprar créditos avulsos, como uma recarga: valem para qualquer pesquisa e para o Revisor, e o saldo que sobrar não vence.</p>'
+      +'<p style="margin:0 0 12px;line-height:1.5"><b>Importante:</b> compra com o mesmo e-mail da tua conta aqui na Plataforma, para os créditos caírem automaticamente.</p>'
+      +botoes
+      +'<button id="aviso-creditos-fechar" style="margin-top:12px;width:100%;padding:10px;background:transparent;border:1px solid #555;border-radius:10px;color:#ccc;cursor:pointer">Agora não</button>'
+      +'</div>';
+    document.body.appendChild(fundo);
+    document.getElementById("aviso-creditos-fechar").onclick=function(){fundo.remove();};
+    fundo.addEventListener("click",function(e){if(e.target===fundo)fundo.remove();});
+  }
+  var fetchOriginal=window.fetch;
+  window.fetch=async function(){
+    var resposta=await fetchOriginal.apply(this,arguments);
+    try{
+      if(resposta.status===429){
+        var copia=resposta.clone();
+        var dados=await copia.json().catch(function(){return null;});
+        if(dados && dados.code==="MONTHLY_LIMIT_REACHED") mostrarAviso();
+      }
+    }catch(e){}
+    return resposta;
+  };
+})();
+</script>
+
 </body>
 </html>
