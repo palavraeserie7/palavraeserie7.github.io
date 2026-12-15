@@ -81,4 +81,66 @@ div.prepend(cb);div.onclick=()=>abrir(d,true);lista.appendChild(div)});resumo()}
 document.getElementById("proximo").onclick=()=>{if(diaAtual!==null&&diaAtual<364)abrir(diaAtual+1,true)};
 render();
 const proximo=dias.findIndex((_,d)=>!feitos[d]);abrir(proximo<0?0:proximo);
-</script></body></html>
+</script>
+   var SUPABASE_URL = "https://qmhdbuxomozdczgvpvcc.supabase.co";
+  var SUPABASE_ANON_KEY = "sb_publishable_5jVrL8dyVBg0YOfo_q4ppA_yLMOjTz8";
+  var PAGINA = "Ler a Bíblia em 1 ano";
+ 
+  function registrarVisita(pais, cidade){
+    try{
+      var vid = localStorage.getItem("ps_visitante_id");
+      if(!vid){
+        vid = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : String(Date.now()) + "-" + Math.random().toString(16).slice(2);
+        localStorage.setItem("ps_visitante_id", vid);
+      }
+ 
+      var payload = { pagina: PAGINA, visitante_id: vid };
+      if(pais) payload.pais = pais;
+      if(cidade) payload.cidade = cidade;
+ 
+      fetch(SUPABASE_URL + "/rest/v1/visitas", {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify(payload)
+      }).catch(function(){ /* falha silenciosa: nunca atrapalha a navegação */ });
+    }catch(e){ /* localStorage bloqueado ou indisponível: ignora */ }
+  }
+ 
+  /*
+    Localização aproximada por IP, via serviço gratuito (sem chave).
+    Se falhar ou demorar mais de 2.5s, a visita é registrada mesmo
+    assim, só que sem país/cidade — nunca trava a navegação.
+  */
+  var jaRegistrou = false;
+  function concluir(pais, cidade){
+    if(jaRegistrou) return;
+    jaRegistrou = true;
+    registrarVisita(pais, cidade);
+  }
+ 
+  setTimeout(function(){ concluir(null, null); }, 2500);
+ 
+  fetch("https://ipapi.co/json/")
+    .then(function(r){ return r.json(); })
+    .then(function(info){
+      concluir(info && info.country_name, info && info.city);
+    })
+    .catch(function(){ concluir(null, null); });
+})();
+</script>
+                                                                
+
+
+<!-- ===== CARREGADOR DOS MÓDULOS ===== -->
+<script>
+(async function(){
+
+</body>
+</html>
