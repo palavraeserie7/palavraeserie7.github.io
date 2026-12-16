@@ -1071,6 +1071,66 @@
 </script>
 
 <!-- ===== FIM: ESTÚDIO — PEÇAS INSTRUMENTAIS (V3) ===== -->
+<!-- ===== INÍCIO: PEÇAS INSTRUMENTAIS — FAIXA PRÓPRIA =====
+     Cola no FIM de 03-pecas-instrumentais.html, depois da linha
+     "FIM: ESTÚDIO — PEÇAS INSTRUMENTAIS (V3)". Não apaga nada:
+     cria a faixa "Peças instrumentais" (ABRIR/FECHAR) logo abaixo do
+     Estúdio, move a ferramenta atual (#pcEstrutura) para dentro dela
+     e esconde o cartão das Peças na tela de escolha do Estúdio.
+     Apagar este bloco devolve tudo ao estado anterior. -->
+<style>
+#pcPainelFaixa{margin:0 0 14px}
+#pcPainelFaixa #pcEstrutura{display:flex!important;flex-direction:column;gap:14px;margin:14px 0}
+</style>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  function montar(){
+    var sec = $("pcEstrutura"), esPainel = $("esPainel");
+    if(!sec || !esPainel || $("pcToggle")) return !!sec;
+    /* esconde o cartão das Peças na escolha do Estúdio (cartão sem data-m) */
+    var cartoes = esPainel.querySelectorAll("#f2Escolha .f2-card:not([data-m])");
+    Array.prototype.forEach.call(cartoes, function(c){ c.style.display = "none"; });
+    /* faixa própria, no mesmo padrão visual das outras */
+    var btn = document.createElement("button");
+    btn.id = "pcToggle"; btn.type = "button"; btn.className = "panel-toggle";
+    btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-controls", "pcPainelFaixa");
+    btn.innerHTML = '<span><span class="panel-toggle-title">Peças instrumentais</span>' +
+      '<span class="panel-toggle-sub">Defina tonalidade, ritmo, harmonia, melodia e andamento. Monte a peça e exporte o plano para o MuseScore.</span></span>' +
+      '<span id="pcToggleAcao" class="panel-toggle-action">ABRIR</span>';
+    var painel = document.createElement("div");
+    painel.id = "pcPainelFaixa"; painel.hidden = true;
+    esPainel.insertAdjacentElement("afterend", painel);
+    esPainel.insertAdjacentElement("afterend", btn);
+    painel.appendChild(sec);           /* move a ferramenta, sem recriar nada */
+    if(esPainel.getAttribute("data-fase") === "pecas") esPainel.setAttribute("data-fase", "escolha");
+    function alternar(abrir){
+      painel.hidden = !abrir;
+      btn.setAttribute("aria-expanded", abrir ? "true" : "false");
+      $("pcToggleAcao").textContent = abrir ? "FECHAR" : "ABRIR";
+    }
+    btn.addEventListener("click", function(){ alternar(painel.hidden); });
+    /* o antigo TROCAR TIPO vira FECHAR da faixa */
+    var voltar = sec.querySelector("[data-pc-voltar]");
+    if(voltar){
+      voltar.textContent = "FECHAR";
+      voltar.addEventListener("click", function(ev){
+        ev.preventDefault(); ev.stopImmediatePropagation();
+        alternar(false); btn.scrollIntoView({behavior:"smooth", block:"start"});
+      }, true);
+    }
+    return true;
+  }
+  if(!montar()){
+    var tentativas = 0;
+    var relogio = setInterval(function(){
+      if(montar() || ++tentativas > 40) clearInterval(relogio);
+    }, 500);
+  }
+})();
+</script>
+<!-- ===== FIM: PEÇAS INSTRUMENTAIS — FAIXA PRÓPRIA ===== -->
+
  <!-- ===================================================================================================================== --> 
 
 
