@@ -366,7 +366,158 @@ window.addEventListener("hashchange", rota);
 rota();
 </script>
 <script src="janela-textos-relevante/janela-atos.js"></script>
-  
+  <!-- ===== INÍCIO: CATEGORIAS AUTOMÁTICAS NA PÁGINA DE ESTUDOS =====
+     v1 (2026-12-16). Cole em
+     pages/estudos-pastas/estudos/redes-sociais-estudos.htm
+     ANTES da linha </body> que vem logo antes de </html>
+     (procure as duas linhas juntas: é a única ocorrência),
+     sem apagar nada.
+
+     PARA QUE SERVE: hoje, categoria sem estudo escrito fica
+     escondida nesta página (lista OCULTAR_SEM_CONTEUDO) e só
+     aparece quando um estudo é colado nela. Com este bloco,
+     categoria escondida que ganhar o primeiro vídeo com ficha
+     registada no Estúdio aparece SOZINHA aqui: cartão na grade
+     e nome no menu de categorias, sem colar nada. Ele consulta
+     a contagem de fichas por categoria
+     (GET /api/fichas no Worker da Sala) e só ACRESCENTA o que
+     falta: nunca esconde, nunca apaga, nunca mostra contagem.
+     Nome e descrição vêm da própria lista CATEGORIAS da página,
+     por isso acompanham qualquer edição futura dela.
+     Se a busca falhar (sem rede ou Worker fora), a página fica
+     exatamente como estava, sem erro visível.
+
+     ORDEM: cole primeiro o bloco automático dentro de cada
+     categoria vazia (molde), para o cartão novo não levar a
+     uma página ainda sem os cartões de vídeo; este bloco pode
+     entrar logo depois, na mesma leva. -->
+<script>
+(function(){
+  "use strict";
+
+  var WORKER = "https://sala-escritor.palavraeserie.workers.dev";
+
+  /* Reserva, só se a página deixar de expor CATEGORIAS/PASTAS:
+     id curto, pasta, nome e descrição das 11 categorias. */
+  var RESERVA = [
+    { id: "serie", pasta: "livro-a-livro", nome: "Livro a Livro", desc: "Estudo de um livro da Bíblia em sequência, do começo ao fim, passo a passo." },
+    { id: "oracao", pasta: "momentos-de-oracao", nome: "Momentos de oração", desc: "Orações e momentos de meditação baseados nas Escrituras." },
+    { id: "engano", pasta: "a-biblia-responde", nome: "A Bíblia Responde", desc: "Estudos que examinam ideias muito repetidas, dentro e fora da igreja, e as comparam com o que está escrito." },
+    { id: "direcao", pasta: "biblia-e-direcao-de-vida", nome: "Bíblia e direção de vida", desc: "Esclarecimento de passagens bíblicas pouco compreendidas, para orientar a vida cristã." },
+    { id: "salmos", pasta: "salmos-e-reflexoes-biblicas", nome: "Salmos e reflexões bíblicas", desc: "Estudo e reflexão sobre os Salmos: texto, contexto e aplicação à vida cristã." },
+    { id: "milagres", pasta: "milagres-e-curas-jesus", nome: "Milagres e Curas Realizados por Jesus", desc: "Estudos sobre os milagres e as curas realizados por Jesus." },
+    { id: "apostolos", pasta: "milagres-dos-apostolos", nome: "Os Milagres dos Apóstolos", desc: "Estudos sobre os milagres realizados pelos apóstolos." },
+    { id: "parabolas", pasta: "parabolas-de-jesus", nome: "Parábolas de Jesus", desc: "Estudos sobre as parábolas de Jesus e seus ensinamentos." },
+    { id: "profetas", pasta: "milagres-dos-profetas", nome: "Os Milagres dos Profetas", desc: "Estudos sobre os milagres realizados por Deus por meio dos profetas." },
+    { id: "intervencoes", pasta: "intervencoes-extraordinarias-de-deus", nome: "As Intervenções Extraordinárias de Deus", desc: "Estudos sobre as intervenções extraordinárias de Deus ao longo das Escrituras." },
+    { id: "profecias", pasta: "profecias-biblicas-e-seu-cumprimento", nome: "Profecias Bíblicas e Seu Cumprimento", desc: "Estudos sobre as profecias bíblicas e o seu cumprimento." }
+  ];
+
+  function categoriasDaPagina(){
+    try {
+      if (typeof CATEGORIAS !== "undefined" && typeof PASTAS !== "undefined" &&
+          Array.isArray(CATEGORIAS)) {
+        return CATEGORIAS.map(function(c){
+          return { id: c.id, pasta: PASTAS[c.id] || c.pasta || "", nome: c.nome, desc: c.desc };
+        }).filter(function(c){ return c.pasta && c.nome; });
+      }
+    } catch (e) { /* cai para a reserva */ }
+    return RESERVA;
+  }
+
+  /* Contagem por categoria, tolerante ao formato da resposta:
+     { categorias: { "pasta": 2 } }, { contagens: {...} },
+     { categorias: [{ categoria: "pasta", total: 2 }] } ou
+     { fichas: [{ categoria: "pasta" }, ...] }. A chave pode
+     ser a pasta (salmos-e-reflexoes-biblicas) ou o id curto
+     (salmos). Devolve { pasta: quantidade }. */
+  function contagens(d, cats){
+    var porChave = {};
+    cats.forEach(function(c){ porChave[c.pasta] = c; porChave[c.id] = c; });
+    var out = {};
+    function soma(chave, n){
+      var c = porChave[chave];
+      if (c && n > 0) out[c.pasta] = (out[c.pasta] || 0) + n;
+    }
+    if (!d || !d.ok) return out;
+    var mapa = d.categorias && !Array.isArray(d.categorias) ? d.categorias
+             : (d.contagens && !Array.isArray(d.contagens) ? d.contagens : null);
+    if (mapa) Object.keys(mapa).forEach(function(k){ soma(k, Number(mapa[k]) || 0); });
+    if (Array.isArray(d.categorias)) d.categorias.forEach(function(item){
+      if (item) soma(item.categoria || item.slug || item.pasta || item.id,
+                     Number(item.total != null ? item.total
+                          : (item.quantidade != null ? item.quantidade : item.n)) || 0);
+    });
+    if (Array.isArray(d.fichas)) d.fichas.forEach(function(f){
+      if (f) soma(f.categoria || f.slug || f.pasta, 1);
+    });
+    return out;
+  }
+
+  var comFicha = null; /* lista de categorias com ficha, depois da busca */
+
+  function jaTem(container, pasta){
+    if (!container) return true;
+    var links = container.querySelectorAll("a[href]");
+    for (var i = 0; i < links.length; i++) {
+      var href = links[i].getAttribute("href") || "";
+      if (href === pasta + "/" || href === pasta + "/index.html" ||
+          href.slice(-(pasta.length + 1)) === pasta + "/") return true;
+    }
+    return false;
+  }
+
+  function montar(){
+    if (!comFicha || !comFicha.length) return;
+    var menu = document.getElementById("cats");
+    var app = document.getElementById("app");
+    var grade = app ? app.querySelector(".grid") : null;
+    comFicha.forEach(function(c){
+      if (menu && !jaTem(menu, c.pasta)) {
+        var a = document.createElement("a");
+        a.href = c.pasta + "/";
+        a.setAttribute("data-cat", c.id);
+        a.textContent = c.nome;
+        menu.appendChild(a);
+      }
+      /* O cartão só entra na grade do índice; noutra vista
+         (categoria/estudo abertos por #) não há grade e nada
+         é acrescentado. Ao voltar ao índice, ele reaparece. */
+      if (grade && !jaTem(grade, c.pasta)) {
+        var cartao = document.createElement("a");
+        cartao.className = "card";
+        cartao.href = c.pasta + "/";
+        var h3 = document.createElement("h3");
+        h3.textContent = c.nome;
+        var p = document.createElement("p");
+        p.textContent = c.desc || "";
+        cartao.appendChild(h3);
+        cartao.appendChild(p);
+        grade.appendChild(cartao);
+      }
+    });
+  }
+
+  var app = document.getElementById("app");
+  if (app && window.MutationObserver) {
+    new MutationObserver(montar).observe(app, { childList: true });
+  }
+
+  if (window.fetch) {
+    fetch(WORKER + "/api/fichas")
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        var cats = categoriasDaPagina();
+        var qtd = contagens(d, cats);
+        comFicha = cats.filter(function(c){ return qtd[c.pasta] > 0; });
+        montar();
+      })
+      .catch(function(){ /* página fica como estava, sem erro visível */ });
+  }
+})();
+</script>
+<!-- ===== FIM: CATEGORIAS AUTOMÁTICAS NA PÁGINA DE ESTUDOS ===== -->
+
 
 </body>
 </html>
