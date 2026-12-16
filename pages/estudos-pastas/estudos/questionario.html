@@ -147,30 +147,28 @@ document.getElementById('btnPesquisar').onclick=async()=>{
 };
 carregarFicha();
 </script>
-  <!-- ===== INÍCIO: VÍDEO INCORPORADO NO QUESTIONÁRIO =====
-     Cola em pages/estudos-pastas/estudos/questionario.html
-     ANTES da linha </body> (a última linha antes de </html>).
-     Não apaga nada.
+  <!-- ===== INÍCIO: VÍDEO AUTOMÁTICO NO QUESTIONÁRIO =====
+     v2 automática (2026-12-16). SUBSTITUI o bloco atual
+     "VÍDEO INCORPORADO NO QUESTIONÁRIO" que está no ar:
+     em pages/estudos-pastas/estudos/questionario.html,
+     apague o bloco antigo inteiro, entre os marcadores
+     "INÍCIO: VÍDEO INCORPORADO NO QUESTIONÁRIO" e
+     "FIM: VÍDEO INCORPORADO NO QUESTIONÁRIO",
+     e cole este bloco inteiro no lugar. Não apaga mais nada.
 
-     Decisão de Adilson (2026-12-16): o vídeo fica DENTRO da
-     própria página do questionário. A pessoa assiste aqui mesmo,
-     pausa quando quiser e responde sem sair da página.
-     Em tela larga o vídeo fica ao lado das perguntas, fixo ao
-     rolar; no celular fica em cima. Login, tentativas e a
-     pesquisa gratuita continuam exatamente como estavam:
-     este bloco só acrescenta o vídeo, não mexe em mais nada.
-     Se o vídeo não estiver na lista abaixo, a página funciona
-     como antes, sem vídeo e sem erro.
-
-     COMO ACRESCENTAR UM VÍDEO NOVO:
-     na lista VIDEOS abaixo, copie uma linha inteira
-       "slug-da-ficha": "codigoDoVideo",
-     cole logo abaixo dela e troque os textos:
-     - slug-da-ficha: o que vem depois de ?video= no link que o
-       Estúdio mostra ao registrar a ficha.
-     - codigoDoVideo: o código do vídeo no YouTube, o que vem
-       depois de watch?v= no link do vídeo.
-     Não esqueça a vírgula no fim da linha copiada. -->
+     O QUE MUDA: o vídeo incorporado passa a vir sozinho do
+     campo youtube da ficha (GET /api/ficha?video=<slug> no
+     Worker da Sala, a mesma ficha que a página já carrega).
+     Registou a ficha no Estúdio com o código do vídeo, ele
+     toca aqui sem acrescentar linha nenhuma neste bloco.
+     O mapa slug -> código abaixo fica SÓ como reserva, para
+     ficha antiga sem youtube registado (Salmo 16/17).
+     Mesmo layout de antes: em tela larga o vídeo fica ao lado
+     das perguntas, fixo ao rolar; no celular fica em cima.
+     Login, tentativas e a pesquisa gratuita não são tocados:
+     este bloco só acrescenta o vídeo. Se não houver vídeo
+     (ficha sem youtube e fora do mapa, ou busca falhada),
+     a página funciona como antes, sem vídeo e sem erro. -->
 <style>
 .caixa.qv-tem-video{max-width:1180px}
 .qv-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:18px}
@@ -189,62 +187,99 @@ carregarFicha();
 (function(){
   "use strict";
 
-  /* ===== VÍDEOS DOS QUESTIONÁRIOS (acrescente copiando uma linha) ===== */
-  var VIDEOS = {
+  /* ===== RESERVA: vídeos antigos, só se a ficha não tiver
+     youtube registado. Vídeo novo NÃO entra aqui: ele vem
+     sozinho da ficha registada no Estúdio. ===== */
+  var VIDEOS_RESERVA = {
     "salmo-16-deus-e-a-minha-heranca": "zqlMkE0FhGE",
     "a-protecao-de-deus-e-a-esperanca-de-quem-confia-nele": "XsXVq8O1J8U"
   };
-  /* ===== fim da lista ===== */
+  /* ===== fim da reserva ===== */
+
+  var WORKER = "https://sala-escritor.palavraeserie.workers.dev";
 
   var slug = "";
   try { slug = new URLSearchParams(location.search).get("video") || ""; } catch (e) { slug = ""; }
-  var idVideo = VIDEOS[slug];
-  if (!idVideo || !/^[A-Za-z0-9_-]{6,20}$/.test(idVideo)) return;
+  if (!slug) return;
 
-  var caixa = document.querySelector(".caixa");
-  var intro = document.getElementById("intro");
-  var login = document.getElementById("login");
-  var quiz = document.getElementById("quiz");
-  var pesquisa = document.getElementById("pesquisa");
-  if (!caixa || !intro || !login || !quiz || !pesquisa) return;
-  if (caixa.querySelector(".qv-layout")) return;
+  /* Aceita o código puro (o esperado) ou, por tolerância, um
+     link completo do YouTube guardado na ficha. */
+  function codigoYoutube(valor){
+    var s = String(valor == null ? "" : valor).trim();
+    var m = s.match(/(?:watch\?[^#]*v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,20})/);
+    if (m) return m[1];
+    return /^[A-Za-z0-9_-]{6,20}$/.test(s) ? s : "";
+  }
 
-  var layout = document.createElement("div");
-  layout.className = "qv-layout";
+  var iframe = null;
+  function mostrarVideo(idVideo){
+    if (!idVideo) return;
+    if (iframe) {
+      var src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(idVideo) + "?rel=0";
+      if (iframe.src !== src) iframe.src = src;
+      return;
+    }
+    var caixa = document.querySelector(".caixa");
+    var intro = document.getElementById("intro");
+    var login = document.getElementById("login");
+    var quiz = document.getElementById("quiz");
+    var pesquisa = document.getElementById("pesquisa");
+    if (!caixa || !intro || !login || !quiz || !pesquisa) return;
+    if (caixa.querySelector(".qv-layout")) return;
 
-  var colunaVideo = document.createElement("div");
-  colunaVideo.className = "qv-video";
-  var orientacao = document.createElement("p");
-  orientacao.className = "aviso";
-  orientacao.textContent = "Assista ao vídeo aqui mesmo, pause quando quiser e responda ao questionário sem sair desta página.";
-  var moldura = document.createElement("div");
-  moldura.className = "qv-moldura";
-  var iframe = document.createElement("iframe");
-  iframe.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(idVideo) + "?rel=0";
-  iframe.title = "Vídeo do questionário — Palavra e Série";
-  iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
-  iframe.setAttribute("allowfullscreen", "");
-  iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-  moldura.appendChild(iframe);
-  colunaVideo.appendChild(orientacao);
-  colunaVideo.appendChild(moldura);
+    var layout = document.createElement("div");
+    layout.className = "qv-layout";
 
-  var colunaConteudo = document.createElement("div");
-  colunaConteudo.className = "qv-conteudo";
+    var colunaVideo = document.createElement("div");
+    colunaVideo.className = "qv-video";
+    var orientacao = document.createElement("p");
+    orientacao.className = "aviso";
+    orientacao.textContent = "Assista ao vídeo aqui mesmo, pause quando quiser e responda ao questionário sem sair desta página.";
+    var moldura = document.createElement("div");
+    moldura.className = "qv-moldura";
+    iframe = document.createElement("iframe");
+    iframe.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(idVideo) + "?rel=0";
+    iframe.title = "Vídeo do questionário — Palavra e Série";
+    iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+    iframe.setAttribute("allowfullscreen", "");
+    iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    moldura.appendChild(iframe);
+    colunaVideo.appendChild(orientacao);
+    colunaVideo.appendChild(moldura);
 
-  /* Move login, questionário e pesquisa para a coluna das
-     perguntas. Mover os elementos não apaga nada: os botões e
-     o envio continuam ligados como estavam. */
-  intro.parentNode.insertBefore(layout, intro.nextSibling);
-  layout.appendChild(colunaVideo);
-  layout.appendChild(colunaConteudo);
-  colunaConteudo.appendChild(login);
-  colunaConteudo.appendChild(quiz);
-  colunaConteudo.appendChild(pesquisa);
-  caixa.classList.add("qv-tem-video");
+    var colunaConteudo = document.createElement("div");
+    colunaConteudo.className = "qv-conteudo";
+
+    /* Move login, questionário e pesquisa para a coluna das
+       perguntas. Mover os elementos não apaga nada: os botões e
+       o envio continuam ligados como estavam. */
+    intro.parentNode.insertBefore(layout, intro.nextSibling);
+    layout.appendChild(colunaVideo);
+    layout.appendChild(colunaConteudo);
+    colunaConteudo.appendChild(login);
+    colunaConteudo.appendChild(quiz);
+    colunaConteudo.appendChild(pesquisa);
+    caixa.classList.add("qv-tem-video");
+  }
+
+  /* Reserva conhecida entra já, sem esperar a rede; se a ficha
+     trouxer outro youtube, o vídeo é trocado pelo da ficha. */
+  var reserva = codigoYoutube(VIDEOS_RESERVA[slug]);
+  if (reserva) mostrarVideo(reserva);
+
+  if (window.fetch) {
+    fetch(WORKER + "/api/ficha?video=" + encodeURIComponent(slug))
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        var daFicha = d && d.ok ? codigoYoutube(d.youtube) : "";
+        if (daFicha) mostrarVideo(daFicha);
+      })
+      .catch(function(){ /* fica a reserva, ou nenhum vídeo: sem erro visível */ });
+  }
 })();
 </script>
-<!-- ===== FIM: VÍDEO INCORPORADO NO QUESTIONÁRIO ===== -->
+<!-- ===== FIM: VÍDEO AUTOMÁTICO NO QUESTIONÁRIO ===== -->
+
 
 </body>
 </html>
