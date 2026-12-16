@@ -6916,51 +6916,329 @@ pararAmostra();
 
   /* Lê o texto de uma ficha pronta e devolve
      {titulo, passagem, perguntas:[{pergunta, alternativas:[a,b,c,d], certa}]}.
-     Tolerante: maiúsculas/minúsculas, **negrito**, "a." / "A -",
-     "Correta:" / "Resposta:" / "Gabarito:". Não toca em nada da página. */
+     Ficha UNIVERSAL: aceita qualquer formato comum que uma IA devolva:
+     PERGUNTA 1 / Questão 1 / Q1 / 1. / 1) / 1 - / (1) / só a linha com ?;
+     alternativas A) a) A. a. A - (A) [A] A:, com marcador antes da letra
+     (- a) • b) * c) – d) > a) → b)) ou só marcadores - • * na ordem;
+     certa por Correta: A, marcada na alternativa (✔ [x] (correta) * negrito)
+     ou gabarito no fim (1-b, 2-c / só letras b, c, a / tabela).
+     Título: Vídeo: Passagem: Passagem bíblica: Texto base: também valem.
+     Introdução e conclusão da IA são ignoradas. Se a pergunta trouxer a
+     certa própria E estiver no gabarito final, a certa própria prevalece.
+     Não toca em nada da página. */
   function parseFicha(texto){
     var ficha = {titulo:"", passagem:"", perguntas:[]};
-    var atual = null;      /* pergunta sendo montada */
-    var ultimaAlt = -1;    /* índice da última alternativa vista */
-    var linhas = String(texto || "").split(/\r?\n/);
-    for(var i = 0; i < linhas.length; i++){
-      var linha = linhas[i].replace(/\*\*/g, "").replace(/^\s*#+\s*/, "").trim();
-      if(!linha) continue;
+    var atual = null;       /* pergunta sendo montada */
+    var ultimaAlt = -1;     /* índice da última alternativa vista */
+    var gabaritoFinal = {}; /* número da pergunta -> letra certa */
+    var gabaritoMode = false;
+    var bufferPre = [];     /* linhas antes da 1ª pergunta sem número */
+
+    var brutas = String(texto || "").split(/\r?\n/);
+    var linhas = brutas.map(function(l){
+      return l.replace(/^\s*>\s?/, "").replace(/^\s*#+\s*/, "")
+              .replace(/\*\*/g, "").replace(/__/g, "").trim();
+    });
+
+    function proxima(i){
+      for(var j = i + 1; j < linhas.length; j++) if(linhas[j]) return j;
+      return -1;
+    }
+    function temAlt(pg){ return pg && pg.alternativas.some(function(a){ return a; }); }
+
+    /* Alternativa: letra em vários estilos ou marcador sem letra.
+       Devolve {idx, bullet, texto} ou {fora:true} (letra além da d). */
+    function detectarAlt(txt){
       var m;
-      if((m = /^t[ií]tulo(?:\s+do\s+(?:v[ií]deo|estudo))?\s*:\s*(.+)$/i.exec(linha))){
-        ficha.titulo = m[1].trim();
+      /* marcador opcional antes da letra: - a)  • b)  * c)  – d)  > a)  → b) */
+      var marcador = "(?:[-•*–—→>»›·▪◦]+\\s*)?";
+      if((m = new RegExp("^" + marcador + "\\[([ xX])\\]\\s*(.+)$").exec(txt)))
+        return {bullet:true, texto:m[2], marcada:/x/i.test(m[1])};
+      if((m = new RegExp("^" + marcador +
+          "(?:alternativa\\s+)?[\\(\\[]?([a-d])\\s*[\\)\\].:\\-–]\\s*(.+)$", "i").exec(txt)))
+        return {idx:LETRAS.indexOf(m[1].toLowerCase()), texto:m[2]};
+      if(new RegExp("^" + marcador + "[e-z]\\s*[\\)\\].:\\-–]\\s*", "i").test(txt))
+        return {fora:true};
+      if((m = /^[-•*–—→>»›·▪◦]+\s+(.+)$/.exec(txt)) && !/^[-–—]{2,}$/.test(txt))
+        return {bullet:true, texto:m[1]};
+      return null;
+    }
+    function contarBullets(i){
+      var n = 0, j = i;
+      while(j >= 0 && j < linhas.length){
+        if(!linhas[j]){ j++; continue; }
+        var a = detectarAlt(linhas[j]);
+        if(a && a.bullet){ n++; j++; } else break;
+      }
+      return n;
+    }
+
+    /* Certa marcada na própria alternativa: ✔ ✓ [x] (correta) * no fim
+       ou a alternativa inteira em negrito. Remove a marca do texto. */
+    function limparMarcada(textoAlt, raw){
+      var marcada = false, t = textoAlt;
+      if(/[✔✓✅]/.test(t)){ marcada = true; t = t.replace(/[✔✓✅]/g, " "); }
+      if(/\[x\]/i.test(t)){ marcada = true; t = t.replace(/\[x\]/gi, " "); }
+      if(/\((?:resposta\s+)?correta\)|\((?:alternativa\s+)?certa\)/i.test(t)){
+        marcada = true;
+        t = t.replace(/\((?:resposta\s+)?correta\)|\((?:alternativa\s+)?certa\)/gi, " ");
+      }
+      if(/\s\*\s*$/.test(t)){ marcada = true; t = t.replace(/\s\*\s*$/, ""); }
+      var r = String(raw || "").replace(/^\s*>\s?/, "").replace(/^\s*#+\s*/, "").trim();
+      var posBold = r.indexOf("**");
+      if(posBold >= 0 && posBold <= 6) marcada = true; /* **b) ... ou b) **... */
+      return {texto:t.replace(/\s+/g, " ").trim(), marcada:marcada};
+    }
+
+    function atribuirAlt(idx, textoAlt, raw, marcadaExtra){
+      if(!atual || idx < 0 || idx > 3) return;
+      var limpo = limparMarcada(textoAlt, raw);
+      atual.alternativas[idx] = limpo.texto;
+      ultimaAlt = idx;
+      if(idx + 1 > atual.qtdAlt) atual.qtdAlt = idx + 1;
+      if(limpo.marcada || marcadaExtra) atual.certa = LETRAS[idx];
+    }
+
+    /* Alternativas na mesma linha: "...? a) x b) y c) z d) w".
+       Só separa se as letras vierem em sequência (a,b,c... ou b,c...). */
+    function separarInline(txt){
+      var re = /(?:^|\s)(?:[-•*–—→>»›·▪◦]+\s*)?([a-d])\s*[).:\-–]\s+/gi, achados = [], m;
+      while((m = re.exec(txt))){
+        achados.push({letra:m[1].toLowerCase(),
+                      ini:m.index + m[0].toLowerCase().lastIndexOf(m[1].toLowerCase()),
+                      fimTexto:re.lastIndex});
+      }
+      if(achados.length < 2) return null;
+      for(var k = 1; k < achados.length; k++){
+        if(LETRAS.indexOf(achados[k].letra) !== LETRAS.indexOf(achados[k-1].letra) + 1)
+          return null;
+      }
+      var alts = achados.map(function(a, k){
+        var fim = k + 1 < achados.length ? achados[k+1].ini : txt.length;
+        return {idx:LETRAS.indexOf(a.letra),
+                texto:txt.slice(a.fimTexto, fim).replace(/\s*[-•*–—→>»›·▪◦]+\s*$/, "").trim()};
+      });
+      return {antes:txt.slice(0, achados[0].ini).replace(/[-•*–—→>»›·▪◦]+\s*$/, "").trim(),
+              alts:alts};
+    }
+
+    function criarPergunta(numero, textoInicial, raw){
+      atual = {pergunta:"", alternativas:["","","",""], certa:"", qtdAlt:0,
+               numero: numero || ficha.perguntas.length + 1};
+      ficha.perguntas.push(atual);
+      ultimaAlt = -1;
+      bufferPre = [];
+      if(textoInicial){
+        var inl = separarInline(textoInicial);
+        if(inl && inl.alts.length >= 2){
+          atual.pergunta = inl.antes;
+          inl.alts.forEach(function(a){ atribuirAlt(a.idx, a.texto, raw, false); });
+        }else{
+          atual.pergunta = textoInicial.trim();
+        }
+      }
+      return atual;
+    }
+
+    function aplicarPares(str){
+      var limpo = str.replace(/\|/g, " ");
+      var pares = limpo.match(/(\d{1,2})\s*(?:[).:\-–=]\s*)?[-–=:]?\s*\(?([a-d])(?![a-zà-ú])/gi) || [];
+      var n = 0;
+      pares.forEach(function(par){
+        var p = /(\d{1,2})\D*([a-d])$/i.exec(par.trim());
+        if(p){ gabaritoFinal[Number(p[1])] = p[2].toLowerCase(); n++; }
+      });
+      return n;
+    }
+    function aplicarLetras(str){
+      var tokens = str.replace(/\|/g, " ").split(/[\s,;]+/).filter(Boolean);
+      if(tokens.length < 2) return 0;
+      if(!tokens.every(function(t){ return /^[a-d]$/i.test(t); })) return 0;
+      tokens.forEach(function(t, k){ gabaritoFinal[k + 1] = t.toLowerCase(); });
+      return tokens.length;
+    }
+    function ehConclusao(txt){
+      return /^(espero\s+ter\s+ajudado|se\s+quiser|se\s+precisar|qualquer\s+d[uú]vida|boa\s+sorte|bons\s+estudos|que\s+deus\s+aben[cç]oe|fique\s+com\s+deus)/i.test(txt);
+    }
+    function ehIntro(txt){
+      return /^(aqui\s+est[aá]|segue\b|claro[!.,:]|certamente[!.,:]|com\s+certeza[!.,:]|question[aá]rio\b|quiz\b|perguntas\s+sobre\b|vamos\s+l[aá]\b|preparado[!.:]|feito[!.:])/i.test(txt);
+    }
+
+    for(var i = 0; i < linhas.length; i++){
+      var linha = linhas[i], raw = brutas[i];
+      if(!linha) continue;
+      if(/^[-–—=_*]{3,}$/.test(linha)) continue; /* separador */
+      var m;
+
+      /* ----- dentro do gabarito final: tabela, pares ou só letras ----- */
+      if(gabaritoMode){
+        if(ehConclusao(linha)) continue;
+        if(/^\|.*\|$/.test(linha)){
+          if(/^[\|\s:\-]+$/.test(linha)) continue; /* separador da tabela */
+          if(aplicarPares(linha)) continue;
+          continue; /* cabeçalho da tabela */
+        }
+        if(aplicarPares(linha) && /^[\d\s).:\-–=,;a-d]+$/i.test(linha)) continue;
+        if(aplicarLetras(linha)) continue;
+        gabaritoMode = false; /* outra coisa: volta ao fluxo normal */
+      }
+
+      /* ----- título e passagem, em várias formas ----- */
+      if((m = /^(?:t[ií]tulo(?:\s+do\s+(?:v[ií]deo|estudo|question[aá]rio))?|v[ií]deo|tema)\s*:\s*(.+)$/i.exec(linha))){
+        ficha.titulo = m[1].replace(/^["“]|["”]$/g, "").trim();
+        bufferPre = [];
         continue;
       }
-      if((m = /^passagem\s*:\s*(.+)$/i.exec(linha))){
-        ficha.passagem = m[1].trim();
+      if((m = /^(?:passagem(?:\s+b[ií]blica)?|texto[-\s]base|refer[eê]ncia(?:\s+b[ií]blica)?)\s*:\s*(.+)$/i.exec(linha))){
+        ficha.passagem = m[1].replace(/^["“]|["”]$/g, "").trim();
+        bufferPre = [];
         continue;
       }
-      if((m = /^pergunta(?![a-zà-ú])(?:\s*\d+)?\s*[:.\-–)]?\s*(.*)$/i.exec(linha))){
-        atual = {pergunta:"", alternativas:["","","",""], certa:""};
-        ficha.perguntas.push(atual);
-        ultimaAlt = -1;
-        if(m[1]) atual.pergunta = m[1].trim();
+
+      /* ----- gabarito/respostas no fim, em qualquer forma ----- */
+      if((m = /^(gabarito|respostas(?:\s+corretas?)?|chave\s+de\s+respostas?|alternativas\s+corretas?)\b\s*[:.\-–]?\s*(.*)$/i.exec(linha))){
+        var resto = m[2].trim();
+        if(!resto){ gabaritoMode = true; continue; }
+        if(aplicarPares(resto)){ gabaritoMode = true; continue; }
+        if(aplicarLetras(resto)){ gabaritoMode = true; continue; }
+        if(/^gabarito$/i.test(m[1]) && atual &&
+           (m = /^\(?([a-d])(?![a-zà-ú])/i.exec(resto))){
+          atual.certa = m[1].toLowerCase(); continue; /* Gabarito: B da pergunta atual */
+        }
+        gabaritoMode = true;
         continue;
       }
-      if(!atual) continue; /* texto solto antes da primeira pergunta: ignora */
-      if((m = /^(?:correta|resposta(?:\s+correta)?|gabarito)\s*[:.\-–]?\s*\(?([a-d])(?![a-zà-ú])/i.exec(linha))){
+      /* linha só de pares, sem rótulo: "1. B 2. C 3. A" ou tabela |1|b| */
+      if(ficha.perguntas.length >= 2 &&
+         /^(?:\|?\s*\d{1,2}\s*(?:[).:\-–=|]\s*)?[-–=:]?\s*\(?[a-d]\)?\s*[,;|]?\s*){2,}$/i.test(linha)){
+        if(aplicarPares(linha)){ gabaritoMode = true; continue; }
+      }
+      if(gabaritoMode) continue;
+
+      if(ehConclusao(linha)) continue;
+      if(ehIntro(linha) && (!atual || temAlt(atual))) { bufferPre = []; continue; }
+
+      /* ----- cabeçalho explícito: PERGUNTA 1 / Questão 1 / Q1 / ## Pergunta 1 ----- */
+      /* exige número ou separador após a palavra: "Pergunta número 2..."
+         ou "Pergunta feita por Davi?" é texto de pergunta, não cabeçalho */
+      if((m = /^(?:[-•*–—→>»›·▪◦]+\s*)?(?:quest[aã]o|pergunta)(?:\s+n[ºo]\.?)?(?:\s*(\d{1,2})\s*[:.\-–)]?\s*(.*)|\s*[:.\-–)]\s*(.*)|\s*)$/i.exec(linha)) ||
+         (m = /^(?:[-•*–—→>»›·▪◦]+\s*)?q\s*\.?\s*(\d{1,2})\s*[:.\-–)]?\s*(.*)$/i.exec(linha))){
+        /* "Pergunta 1 do vídeo?" logo após o cabeçalho PERGUNTA 1 é o
+           texto da pergunta atual, não uma pergunta nova */
+        var duplicada = atual && !atual.pergunta && !temAlt(atual) &&
+          m[1] && Number(m[1]) === atual.numero && (m[2] || m[3]);
+        if(!duplicada){
+          criarPergunta(m[1] ? Number(m[1]) : 0, m[2] || m[3] || "", raw);
+          continue;
+        }
+      }
+
+      /* ----- pergunta numerada: 1. / 1) / 1 - / (1) ----- */
+      if((m = /^\((\d{1,2})\)\s*(.*)$/.exec(linha)) ||
+         (m = /^(\d{1,2})\s*[.)\-–:]\s*(.*)$/.exec(linha))){
+        var num = Number(m[1]), esperado = ficha.perguntas.length + 1;
+        var pj = proxima(i);
+        var altSeguinte = pj >= 0 ? detectarAlt(linhas[pj]) : null;
+        var seguidaDeAlt = !!altSeguinte;
+        var dentroDeAlt = atual && atual.qtdAlt < 4 && altSeguinte &&
+          !altSeguinte.bullet && altSeguinte.idx > 0;
+        /* Só abre pergunta se for o número seguinte, ou se o texto
+           termina em ? seguido de alternativas. Linha numerada dentro
+           de texto/alternativa não vira pergunta. */
+        /* "Pergunta 1 do vídeo?" logo após o cabeçalho PERGUNTA 1 é o
+           texto da pergunta atual, não uma pergunta nova */
+        var mesmaVazia = atual && !atual.pergunta && !temAlt(atual) &&
+          num === atual.numero;
+        if(!mesmaVazia && !dentroDeAlt && (num === esperado ||
+           (/\?\s*["”']?$/.test(m[2] || "") && seguidaDeAlt))){
+          criarPergunta(num, m[2] || "", raw);
+          continue;
+        }
+        if(!atual) continue;
+        /* senão cai para continuação, abaixo */
+      }else{
+        /* ----- pergunta sem número: linha terminando em ? + alternativas ----- */
+        var nj = proxima(i);
+        var proxEhAlt = nj >= 0 && !!detectarAlt(linhas[nj]) &&
+          (!detectarAlt(linhas[nj]).bullet || contarBullets(nj) >= 2);
+        if(/\?\s*["”']?$/.test(linha) && proxEhAlt && (!atual || temAlt(atual))){
+          var textoQ = (bufferPre.length && !atual)
+            ? bufferPre.join(" ") + " " + linha : linha;
+          criarPergunta(0, textoQ, raw);
+          continue;
+        }
+        /* pergunta sem número em duas linhas: esta + próxima com ? + alternativas */
+        if(atual && atual.qtdAlt >= 2 && !/[.,;:]$/.test(linha) && nj >= 0 &&
+           !/^(?:alternativa\s+correta|resposta|correta|certa|gabarito)\b/i.test(linha) &&
+           !detectarAlt(linha) &&
+           /\?\s*["”']?$/.test(linhas[nj])){
+          var kj = proxima(nj);
+          if(kj >= 0 && detectarAlt(linhas[kj])){
+            criarPergunta(0, linha, raw);
+            continue;
+          }
+        }
+      }
+
+      if(!atual){
+        /* texto solto antes da primeira pergunta: guarda só se puder ser
+           o começo de uma pergunta sem número (não é título nem intro) */
+        if(!/:$/.test(linha) && bufferPre.length < 2) bufferPre.push(linha);
+        else bufferPre = [];
+        continue;
+      }
+
+      /* ----- certa em linha própria ----- */
+      if((m = /^(?:alternativa\s+correta|resposta(?:\s+correta)?|correta|certa)\b[^a-d]*?\(?([a-d])(?![a-zà-ú])/i.exec(linha)) ||
+         (m = /^a\s+alternativa\s+correta\s+(?:é\s+)?(?:a\s+)?\(?([a-d])(?![a-zà-ú])/i.exec(linha))){
         atual.certa = m[1].toLowerCase();
         continue;
       }
-      if((m = /^([a-d])\s*[).\:\-–]\s*(.+)$/i.exec(linha))){
-        ultimaAlt = LETRAS.indexOf(m[1].toLowerCase());
-        atual.alternativas[ultimaAlt] = m[2].trim();
+      if(/^(?:explica[cç][aã]o|coment[aá]rio)\s*:/i.test(linha)) continue;
+
+      /* ----- alternativa ----- */
+      var alt = detectarAlt(linha);
+      if(alt && alt.fora) continue; /* alternativa além da d): ignora */
+      if(alt && !alt.bullet){
+        var inlAlt = separarInline(alt.texto);
+        if(inlAlt && inlAlt.alts.length >= 1 &&
+           inlAlt.alts[0].idx === alt.idx + 1){
+          atribuirAlt(alt.idx, inlAlt.antes, raw, false);
+          inlAlt.alts.forEach(function(a){ atribuirAlt(a.idx, a.texto, raw, false); });
+        }else{
+          atribuirAlt(alt.idx, alt.texto, raw, alt.marcada);
+        }
         continue;
       }
-      if(/^[e-z]\s*[).\:\-–]\s*/i.test(linha)) continue; /* alternativa além da d): ignora */
+      if(alt && alt.bullet){
+        /* marcador sem letra só conta se houver 2+ seguidos após a
+           pergunta, ou se já estamos numa sequência de marcadores */
+        if(atual.bullets || contarBullets(i) >= 2){
+          atual.bullets = true;
+          if(atual.qtdAlt < 4) atribuirAlt(atual.qtdAlt, alt.texto, raw, alt.marcada);
+          continue;
+        }
+        if(atual.qtdAlt >= 4) continue; /* nota solta após as alternativas */
+        /* marcador isolado: não é alternativa, cai para continuação */
+      }
+
+      /* ----- continuação do texto da pergunta ou da última alternativa ----- */
       if(ultimaAlt < 0){
-        /* ainda é o texto da pergunta (pode vir em mais de uma linha) */
         atual.pergunta = atual.pergunta ? atual.pergunta + " " + linha : linha;
       }else{
-        /* continuação da última alternativa */
         atual.alternativas[ultimaAlt] += " " + linha;
       }
     }
+
+    /* Gabarito final onde a pergunta não trouxe a certa própria
+       (Correta: de cada pergunta ou marca na alternativa prevalece). */
+    ficha.perguntas.forEach(function(pg, i){
+      if(!pg.certa && gabaritoFinal[pg.numero || i + 1]){
+        pg.certa = gabaritoFinal[pg.numero || i + 1];
+      }
+      delete pg.qtdAlt;
+      delete pg.bullets;
+    });
     return ficha;
   }
   if(typeof window !== "undefined") window.psQiParse = parseFicha;
@@ -7016,6 +7294,43 @@ pararAmostra();
     return avisos;
   }
 
+  /* Norma para colar em qualquer IA junto com o texto/áudio do vídeo.
+     Pede a ficha exatamente no formato que o parser entende melhor. */
+  var NORMA_IA = [
+    "Crie o questionário deste vídeo seguindo estas normas:",
+    "",
+    "- 5 perguntas nascidas do conteúdo do vídeo (só quem assistiu até o fim consegue responder). Se eu pedir outra quantidade, use a quantidade que eu pedir.",
+    "- Cada pergunta com 4 alternativas: A) B) C) D).",
+    "- Só uma alternativa certa em cada pergunta.",
+    "- Alternativas erradas plausíveis, mas sem pegadinha.",
+    "- Linguagem simples e direta, como a do vídeo.",
+    "- Não invente conteúdo que não esteja no vídeo.",
+    "",
+    "Responda SOMENTE neste formato exato, sem nenhum texto antes ou depois, sem markdown (sem **, sem #), sem traço antes das letras:",
+    "",
+    "Título do vídeo: [título do vídeo]",
+    "Passagem: [passagem bíblica do vídeo]",
+    "",
+    "PERGUNTA 1",
+    "[texto da pergunta]?",
+    "A) [alternativa]",
+    "B) [alternativa]",
+    "C) [alternativa]",
+    "D) [alternativa]",
+    "Correta: [letra da alternativa certa]",
+    "",
+    "PERGUNTA 2",
+    "[texto da pergunta]?",
+    "A) [alternativa]",
+    "B) [alternativa]",
+    "C) [alternativa]",
+    "D) [alternativa]",
+    "Correta: [letra da alternativa certa]",
+    "",
+    "(e assim por diante, até a PERGUNTA 5)"
+  ].join("\n");
+  if(typeof window !== "undefined") window.psQiNorma = NORMA_IA;
+
   function montar(){
     var painel = $("esPainel");
     if(!painel) return false;
@@ -7028,10 +7343,14 @@ pararAmostra();
     s.innerHTML =
       '<div class="qi-topo"><b>Colar ficha pronta</b>' +
         '<span class="es-nota">Cole aqui a ficha do questionário já pronta e clique em PREENCHER QUESTIONÁRIO. ' +
-        'Ela preenche o Questionário do vídeo abaixo para você conferir. Nada é registrado até você clicar em REGISTRAR FICHA DO QUESTIONÁRIO.</span></div>' +
+        'Aceita qualquer formato comum: PERGUNTA 1, numeradas 1. 2. 3., Questão 1, ou só a pergunta com ?; ' +
+        'alternativas com letra, com marcador antes da letra (- a) • b)) ou só marcadores, certa marcada ou gabarito no fim. ' +
+        'Ela preenche o Questionário do vídeo abaixo para você conferir. Nada é registrado até você clicar em REGISTRAR FICHA DO QUESTIONÁRIO. ' +
+        'Para pedir a ficha a uma IA, clique em COPIAR NORMA PARA A IA e cole a norma junto com o texto do vídeo.</span></div>' +
       '<textarea id="qiTexto" rows="8" spellcheck="false" placeholder="Título do vídeo: Salmo 16 — Deus é a Minha Herança&#10;Passagem: Salmo 16&#10;&#10;PERGUNTA 1&#10;O que significa pedir a Deus que nos guarde?&#10;A) Pedir proteção e cuidado.&#10;B) Pedir riquezas.&#10;C) Pedir reconhecimento.&#10;D) Pedir autoridade.&#10;Correta: A"></textarea>' +
       '<div class="qi-linha">' +
         '<button type="button" class="at-btn gold" id="qiPreencher">PREENCHER QUESTIONÁRIO</button>' +
+        '<button type="button" class="at-btn" id="qiNorma">COPIAR NORMA PARA A IA</button>' +
         '<button type="button" class="at-btn" id="qiLimpar">LIMPAR JANELA</button>' +
       '</div>' +
       '<p class="qi-msg" id="qiMsg" role="status"></p>';
@@ -7041,8 +7360,9 @@ pararAmostra();
       var ficha = parseFicha($("qiTexto").value);
       if(!ficha.perguntas.length){
         msg("Não encontrei nenhuma pergunta na ficha colada, e nada foi mexido no questionário. " +
-          "Confira o formato: cada pergunta começa com uma linha PERGUNTA 1, PERGUNTA 2..., " +
-          "depois o texto da pergunta, as alternativas A) B) C) D) e a linha Correta: A (a letra certa).", true);
+          "Confira se cada pergunta vem seguida das alternativas (A) B) C) D), a) b) c) d) " +
+          "ou marcadores - • *), com a certa marcada (Correta: A, ✔ na alternativa) " +
+          "ou um gabarito no fim (Gabarito: 1-b, 2-c, 3-a).", true);
         return;
       }
       if(ficha.perguntas.length > 30){
@@ -7054,6 +7374,37 @@ pararAmostra();
         "Confira e clique em REGISTRAR FICHA DO QUESTIONÁRIO.";
       if(avisos.length) texto += " Atenção: " + avisos.join("; ") + ".";
       msg(texto, avisos.length > 0);
+    });
+
+    $("qiNorma").addEventListener("click", function(){
+      var btn = $("qiNorma"), rotulo = btn.textContent;
+      function confirmou(){
+        btn.textContent = "NORMA COPIADA ✓";
+        msg("Norma copiada. Cole na IA junto com o texto do vídeo; a ficha que ela devolver, cole aqui nesta janela.");
+        setTimeout(function(){ btn.textContent = rotulo; }, 2500);
+      }
+      function falhou(){
+        /* sem permissão de área de transferência: mostra a norma na
+           janela para copiar manualmente com Ctrl+A, Ctrl+C */
+        $("qiTexto").value = NORMA_IA;
+        $("qiTexto").focus();
+        $("qiTexto").select();
+        msg("Não consegui copiar sozinho. A norma está na janela, já selecionada: aperte Ctrl+C para copiar.", true);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(NORMA_IA).then(confirmou, falhou);
+      }else{
+        var ta = document.createElement("textarea");
+        ta.value = NORMA_IA;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try{ ok = document.execCommand("copy"); }catch(e){}
+        document.body.removeChild(ta);
+        if(ok) confirmou(); else falhou();
+      }
     });
 
     $("qiLimpar").addEventListener("click", function(){
@@ -7077,6 +7428,7 @@ pararAmostra();
 })();
 </script>
 <!-- ===== FIM: COLAR FICHA PRONTA (preenche o Questionário do vídeo) ===== -->
+
 <!-- ===== INÍCIO: ESCONDER CARTÕES SEM USO (Estúdio de criação) ===== -->
 <!-- Pedido de Adilson (2026-12-16): esconder da tela "O que você quer criar?"
      os cartões Filmes de histórias bíblicas, Louvores e letras com IA e
