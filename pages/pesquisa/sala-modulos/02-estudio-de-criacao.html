@@ -7966,6 +7966,316 @@ body #f2Escolha{display:none!important}
 })();
 </script>
 <!-- ===== FIM: FICHA DE PUBLICAÇÃO — QUESTIONÁRIO SIM OU NÃO ===== -->
+<!-- ===== INÍCIO: FICHA DO QUESTIONÁRIO — CATEGORIA E YOUTUBE =====
+     Cola em pages/pesquisa/sala-modulos/02-estudio-de-criacao.html,
+     ANTES da linha de comentário do bloco PLANO DA VOZ que termina
+     com: + AVISO "LIGAR O PLANO" =====
+     (cole este bloco inteiro logo acima dessa linha). Não apaga nada.
+     Só lado gratuito:
+     não toca na Matriz Pro nem em nenhum Worker da parte paga.
+
+     O que este bloco faz:
+     - Acrescenta na seção "Questionário do vídeo" dois campos:
+       "Categoria do vídeo" (as 11 categorias de Estudos) e
+       "Código ou link do vídeo no YouTube".
+     - A categoria já vem pré-selecionada a partir da playlist escolhida
+       na Ficha de publicação (#fxPlaylist); dá para trocar na mão.
+     - O código do YouTube é pré-preenchido quando o vídeo acabou de ser
+       publicado pelo Estúdio (link que aparece na mensagem de publicação);
+       aceita link completo (watch, youtu.be, shorts) ou só o código.
+     - Ao clicar em REGISTRAR FICHA, categoria e youtube vão junto no
+       mesmo pedido de registro de sempre (POST /api/ficha-registrar),
+       sem mudar mais nada do pedido. Assim o cartão do vídeo aparece
+       sozinho na categoria certa e o vídeo toca dentro do questionário.
+     - Sem categoria, avisa na tela que o cartão não aparece sozinho,
+       mas NÃO trava o registro: dá para registrar e corrigir depois,
+       escolhendo a categoria e clicando em REGISTRAR FICHA de novo.
+     Para desligar, apague este bloco inteiro. -->
+<style>
+#qcAviso{grid-column:1/-1;margin:0;padding:10px 12px;border-left:3px solid var(--brass,#a8832f);background:#fffdf6;color:var(--ink,#222);font:600 13.5px/1.5 "Segoe UI",Arial,sans-serif}
+#qcAviso.qc-alerta{border-left-color:#a14747;color:#a14747}
+</style>
+<script>
+(function(){
+  if(window.__qcBloco) return;
+  window.__qcBloco = true;
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* as 11 categorias de Estudos: nome que aparece na tela + slug da pasta */
+  var CATEGORIAS = [
+    ["Livro a Livro", "livro-a-livro"],
+    ["Momentos de oração", "momentos-de-oracao"],
+    ["A Bíblia Responde", "a-biblia-responde"],
+    ["Bíblia e direção de vida", "biblia-e-direcao-de-vida"],
+    ["Salmos e reflexões bíblicas", "salmos-e-reflexoes-biblicas"],
+    ["Milagres e Curas Realizados por Jesus", "milagres-e-curas-jesus"],
+    ["Os Milagres dos Apóstolos", "milagres-dos-apostolos"],
+    ["Parábolas de Jesus", "parabolas-de-jesus"],
+    ["Os Milagres dos Profetas", "milagres-dos-profetas"],
+    ["As Intervenções Extraordinárias de Deus", "intervencoes-extraordinarias-de-deus"],
+    ["Profecias Bíblicas e Seu Cumprimento", "profecias-biblicas-e-seu-cumprimento"]
+  ];
+
+  /* comparação tolerante a acento, caixa e espaços repetidos */
+  function norm(s){
+    return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().replace(/\s+/g, " ").trim();
+  }
+  var MAPA = {};
+  CATEGORIAS.forEach(function(c){ MAPA[norm(c[0])] = c[1]; });
+
+  /* nome da playlist (Ficha de publicação) -> slug da categoria */
+  function slugDaPlaylist(nome){ return MAPA[norm(nome)] || ""; }
+  function nomeDaCategoria(slug){
+    for(var i = 0; i < CATEGORIAS.length; i++)
+      if(CATEGORIAS[i][1] === slug) return CATEGORIAS[i][0];
+    return "";
+  }
+
+  /* aceita código puro ou link completo; devolve só o código (11 letras)
+     ou "" se não reconhecer */
+  function extrairYoutube(texto){
+    var t = String(texto || "").trim();
+    if(!t) return "";
+    if(/^[A-Za-z0-9_-]{11}$/.test(t)) return t;
+    var padroes = [
+      /[?&]v=([A-Za-z0-9_-]{11})(?:[&#]|$)/,
+      /youtu\.be\/([A-Za-z0-9_-]{11})(?:[?&#\/]|$)/,
+      /youtube\.com\/(?:shorts|embed|live)\/([A-Za-z0-9_-]{11})(?:[?&#\/]|$)/,
+      /studio\.youtube\.com\/video\/([A-Za-z0-9_-]{11})(?:[\/?&#]|$)/
+    ];
+    for(var i = 0; i < padroes.length; i++){
+      var m = padroes[i].exec(t);
+      if(m) return m[1];
+    }
+    return "";
+  }
+
+  var youtubeManual = false; /* ele mexeu no campo: não sobrescrever */
+  var pendente = null;       /* dados do último registro, p/ completar a mensagem */
+
+  function campoCategoria(){ return $("qcCategoria"); }
+  function campoYoutube(){ return $("qcYoutube"); }
+
+  /* ---------- aviso visível embaixo dos dois campos ---------- */
+  function atualizarAviso(){
+    var aviso = $("qcAviso"), cat = campoCategoria(), yt = campoYoutube();
+    if(!aviso || !cat || !yt) return;
+    var slug = cat.value, texto = yt.value.trim(), codigo = extrairYoutube(texto);
+    var msg, alerta = false;
+    if(!slug){
+      msg = "⚠ Sem categoria, o cartão deste vídeo NÃO aparece sozinho na página de Estudos. " +
+            "Escolha a categoria acima (ela costuma vir da playlist da Ficha de publicação). " +
+            "Se registrar assim mesmo, dá para corrigir depois: escolha a categoria e clique em REGISTRAR FICHA de novo.";
+      alerta = true;
+    }else if(texto && !codigo){
+      msg = "⚠ Não reconheci esse código/link do YouTube, então o registro vai sem o vídeo ligado. " +
+            "Confira se colou o link completo do vídeo (ou só o código de 11 letras) e registre de novo para corrigir.";
+      alerta = true;
+    }else if(!texto){
+      msg = "Categoria escolhida: " + nomeDaCategoria(slug) + ". Falta o código/link do YouTube: " +
+            "sem ele o cartão aparece na categoria, mas o vídeo não toca dentro do questionário. " +
+            "Dá para colar depois e clicar em REGISTRAR FICHA de novo.";
+    }else{
+      msg = "Categoria escolhida: " + nomeDaCategoria(slug) + " · vídeo do YouTube ligado (código " + codigo + "). " +
+            "Ao registrar, o cartão aparece sozinho nessa categoria e o vídeo toca no questionário.";
+    }
+    aviso.textContent = msg;
+    aviso.className = alerta ? "qc-alerta" : "";
+  }
+
+  /* ---------- pré-seleção a partir da playlist ---------- */
+  function sincronizarDaPlaylist(forcar){
+    var cat = campoCategoria(), pl = $("fxPlaylist");
+    if(!cat || !pl) return;
+    var slug = slugDaPlaylist(pl.value);
+    if(slug && (forcar || !cat.value)) cat.value = slug;
+    atualizarAviso();
+  }
+
+  /* ---------- pré-preenchimento do YouTube pelo vídeo recém-publicado ----------
+     A mensagem de publicação (#ytMsg) traz o link do YouTube Studio com o
+     código do vídeo. Se ele não publicou por aqui, o campo fica vazio. */
+  function preencherYoutubePublicado(){
+    var yt = campoYoutube(), msgPub = $("ytMsg");
+    if(!yt || !msgPub || youtubeManual || yt.value.trim()) return;
+    var codigo = extrairYoutube(msgPub.innerHTML || msgPub.textContent || "");
+    if(codigo){ yt.value = codigo; atualizarAviso(); }
+  }
+
+  /* ---------- monta os dois campos na seção do questionário ---------- */
+  function montar(){
+    if(campoCategoria()) return true;
+    var passagem = $("qePassagem");
+    var grade = document.querySelector(".qe-secao .qe-grade");
+    if(!passagem || !grade) return false;
+
+    var rotCat = document.createElement("label");
+    rotCat.textContent = "Categoria do vídeo";
+    var sel = document.createElement("select");
+    sel.id = "qcCategoria";
+    var vazia = document.createElement("option");
+    vazia.value = ""; vazia.textContent = "— escolher —";
+    sel.appendChild(vazia);
+    CATEGORIAS.forEach(function(c){
+      var op = document.createElement("option");
+      op.value = c[1]; op.textContent = c[0];
+      sel.appendChild(op);
+    });
+    rotCat.appendChild(sel);
+
+    var rotYt = document.createElement("label");
+    rotYt.textContent = "Código ou link do vídeo no YouTube";
+    var inp = document.createElement("input");
+    inp.id = "qcYoutube"; inp.type = "text";
+    inp.placeholder = "Cole o link do vídeo ou só o código (ex.: zqlMkE0FhGE)";
+    rotYt.appendChild(inp);
+
+    var aviso = document.createElement("p");
+    aviso.id = "qcAviso"; aviso.setAttribute("role", "status");
+
+    /* logo depois de "Passagem do vídeo", dentro da mesma grade:
+       herda o visual dos outros campos do questionário */
+    var rotPassagem = passagem.parentElement;
+    var depois = rotPassagem && rotPassagem.parentElement === grade
+      ? rotPassagem.nextSibling : null;
+    grade.insertBefore(rotCat, depois);
+    grade.insertBefore(rotYt, depois);
+    grade.insertBefore(aviso, depois);
+
+    sel.addEventListener("change", atualizarAviso);
+    inp.addEventListener("input", function(){
+      youtubeManual = true;
+      atualizarAviso();
+    });
+
+    sincronizarDaPlaylist(false);
+    preencherYoutubePublicado();
+    atualizarAviso();
+
+    /* vídeo publicado depois que a seção já montou: aproveita o código */
+    var msgPub = $("ytMsg");
+    if(msgPub && typeof MutationObserver !== "undefined"){
+      new MutationObserver(preencherYoutubePublicado)
+        .observe(msgPub, {childList: true, subtree: true, characterData: true});
+    }
+    return true;
+  }
+  if(!montar()){
+    var tentativas = 0;
+    var relogio = setInterval(function(){
+      if(montar() || ++tentativas > 60) clearInterval(relogio);
+    }, 500);
+  }
+
+  /* ---------- reações que não dependem da ordem de montagem ---------- */
+  document.addEventListener("change", function(ev){
+    if(ev.target && ev.target.id === "fxPlaylist") sincronizarDaPlaylist(true);
+  });
+  document.addEventListener("click", function(ev){
+    var id = ev.target && ev.target.id;
+    if(id === "qeBtn"){           /* abriu o questionário: completa o que faltar */
+      sincronizarDaPlaylist(false);
+      preencherYoutubePublicado();
+      atualizarAviso();
+    }else if(id === "qeRegistrar"){ /* antes do registro: última chance de completar */
+      sincronizarDaPlaylist(false);
+      preencherYoutubePublicado();
+      atualizarAviso();
+    }else if(id === "esLimpar"){  /* projeto novo: limpa também estes campos */
+      setTimeout(function(){
+        var cat = campoCategoria(), yt = campoYoutube();
+        if(cat) cat.value = "";
+        if(yt) yt.value = "";
+        youtubeManual = false;
+        sincronizarDaPlaylist(false);
+        atualizarAviso();
+      }, 0);
+    }
+  }, true);
+
+  /* ---------- completa a mensagem de sucesso, sem apagar a existente ---------- */
+  function completarMensagem(){
+    if(!pendente) return;
+    var m = $("qeMsg");
+    if(!m) return;
+    var texto = m.textContent || "";
+    if(texto.indexOf("Categoria do cartão") > -1 ||
+       texto.indexOf("Sem categoria:") > -1){ pendente = null; return; }
+    if(texto.indexOf("Ficha registrada") === -1) return; /* ainda não é o sucesso */
+    var p = pendente; pendente = null;
+    var extra;
+    if(p.categoria){
+      extra = " Categoria do cartão: " + nomeDaCategoria(p.categoria) +
+        (p.youtube
+          ? " · vídeo do YouTube ligado (código " + p.youtube + "). O cartão aparece sozinho nessa categoria e o vídeo toca no questionário."
+          : " · sem código do YouTube: o cartão aparece na categoria, mas o vídeo não toca no questionário até você colar o código/link e registrar de novo.");
+    }else{
+      extra = " ⚠ Sem categoria: a ficha foi registrada, mas o cartão NÃO aparece sozinho em nenhuma categoria. " +
+              "Escolha a categoria acima e clique em REGISTRAR FICHA de novo para corrigir.";
+    }
+    if(p.youtubeInvalido)
+      extra += " ⚠ O código/link do YouTube não foi reconhecido e ficou de fora; confira e registre de novo.";
+    m.textContent = texto + extra;
+  }
+  function agendarComplemento(){
+    var vezes = 0;
+    var t = setInterval(function(){
+      completarMensagem();
+      if(!pendente || ++vezes > 25) clearInterval(t);
+    }, 200);
+  }
+
+  /* ---------- acrescenta categoria e youtube ao registro ----------
+     Mesmo padrão do bloco VOZ ÚNICA: intercepta só o pedido de registrar
+     a ficha e acrescenta os dois campos; todo o resto vai igual. */
+  var fetchOrig = window.fetch.bind(window);
+  window.fetch = function(input, init){
+    var u = typeof input === "string" ? input : ((input && input.url) || "");
+    if(/\/api\/ficha-registrar(\?|$)/.test(u) && init && typeof init.body === "string"){
+      try{
+        var corpo = JSON.parse(init.body);
+        if(corpo && typeof corpo === "object"){
+          var cat = campoCategoria(), yt = campoYoutube();
+          var slug = cat ? cat.value : "";
+          var textoYt = yt ? yt.value.trim() : "";
+          var codigo = extrairYoutube(textoYt);
+          corpo.categoria = slug;
+          corpo.youtube = codigo;
+          pendente = {
+            categoria: slug,
+            youtube: codigo,
+            youtubeInvalido: !!textoYt && !codigo
+          };
+          init = Object.assign({}, init, {body: JSON.stringify(corpo)});
+        }
+      }catch(e){ /* corpo ilegível: manda como estava */ }
+    }
+    var promessa = fetchOrig(input, init);
+    if(pendente && /\/api\/ficha-registrar(\?|$)/.test(u)){
+      promessa.then(function(resp){
+        if(resp && resp.ok && resp.clone){
+          resp.clone().json().then(function(d){
+            if(d && d.ok) agendarComplemento();
+            else pendente = null;
+          }, function(){ pendente = null; });
+        }else{
+          pendente = null;
+        }
+      }, function(){ pendente = null; });
+    }
+    return promessa;
+  };
+
+  /* exposto só para conferência/teste; não muda nada na tela */
+  window.__qcTeste = {
+    CATEGORIAS: CATEGORIAS,
+    slugDaPlaylist: slugDaPlaylist,
+    extrairYoutube: extrairYoutube
+  };
+})();
+</script>
+<!-- ===== FIM: FICHA DO QUESTIONÁRIO — CATEGORIA E YOUTUBE ===== -->
 
 <!-- ===== INÍCIO: PLANO DA VOZ (GRATUITA / PAGA / AUTOMÁTICA) + AVISO "LIGAR O PLANO" =====
      COLE no FIM da página (depois de todos os outros blocos), antes de </body>. Não apague nada.
