@@ -7108,6 +7108,74 @@ pararAmostra();
 #esVersoesBox{display:none!important}
 </style>
 <!-- ===== FIM: ESCONDER GUARDAR VERSÃO (Estúdio de criação) ===== -->
+<!-- ===== INÍCIO: ESTÚDIO SÓ VÍDEOS (sem tela de escolha) =====
+     Cola em 02-estudio-de-criacao.html ANTES de "INÍCIO: PLANO DA VOZ",
+     como os outros blocos. Não apaga nada: esconde a tela
+     "O que você quer criar?" e abre o Estúdio direto no fluxo de
+     Vídeos e mensagens bíblicas (passo 1). Projetos antigos de outros
+     tipos continuam abrindo por "Meus projetos"; nesse caso o botão
+     TROCAR TIPO aparece e volta para Vídeos. Apagar este bloco
+     devolve a tela de escolha. -->
+<style>
+#f2Escolha{display:none!important}
+</style>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  function ligar(){
+    var painel = $("esPainel");
+    if(!painel || !$("f2Escolha")) return false;
+    if(painel.dataset.soVideos) return true;
+    painel.dataset.soVideos = "1";
+    var trocar = $("f2Trocar"), nome = $("f2Nome");
+    function irParaVideos(){
+      /* clica no cartão de Vídeos (liga modo, rótulos dos passos e fase),
+         sem deixar a página rolar sozinha ao carregar */
+      var card = painel.querySelector('#f2Escolha [data-m="redes"]');
+      var toggle = $("esToggle"), rolar = toggle && toggle.scrollIntoView;
+      if(card && toggle){
+        toggle.scrollIntoView = function(){};
+        try{ card.click(); }finally{ toggle.scrollIntoView = rolar; }
+      }else{
+        var orig = document.querySelector('#esModos [data-modo="redes"]');
+        if(orig) orig.click();
+        var p1 = painel.querySelector('.es-passos [data-p="1"]');
+        if(p1) p1.click();
+        if(nome) nome.textContent = "Vídeos e mensagens bíblicas";
+        painel.setAttribute("data-fase", "caminho");
+      }
+      ajustarTrocar();
+    }
+    function ajustarTrocar(){
+      if(!trocar) return;
+      var outroTipo = nome && nome.textContent.trim() !== "Vídeos e mensagens bíblicas";
+      trocar.style.display = outroTipo ? "" : "none";
+    }
+    /* TROCAR TIPO (só visível num projeto antigo de outro tipo) volta para Vídeos,
+       em vez de abrir a tela de escolha escondida */
+    if(trocar){
+      trocar.addEventListener("click", function(ev){
+        ev.preventDefault(); ev.stopImmediatePropagation(); irParaVideos();
+      }, true);
+    }
+    /* se algo mandar para a fase "escolha" (ex.: NOVO PROJETO), cai em Vídeos */
+    new MutationObserver(function(){
+      if(painel.getAttribute("data-fase") === "escolha") irParaVideos();
+      ajustarTrocar();
+    }).observe(painel, {attributes:true, attributeFilter:["data-fase"]});
+    if(nome) new MutationObserver(ajustarTrocar).observe(nome, {childList:true, characterData:true, subtree:true});
+    if(painel.getAttribute("data-fase") !== "caminho") irParaVideos(); else ajustarTrocar();
+    return true;
+  }
+  if(!ligar()){
+    var tentativas = 0;
+    var relogio = setInterval(function(){
+      if(ligar() || ++tentativas > 40) clearInterval(relogio);
+    }, 500);
+  }
+})();
+</script>
+<!-- ===== FIM: ESTÚDIO SÓ VÍDEOS ===== -->
 
 
 <!-- ===== INÍCIO: PLANO DA VOZ (GRATUITA / PAGA / AUTOMÁTICA) + AVISO "LIGAR O PLANO" =====
