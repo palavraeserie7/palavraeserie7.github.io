@@ -1468,6 +1468,129 @@ if($("ecTemVideo").value === "sim"){
 })();
 </script>
 <!-- FICHA DE ATENÇÃO (Ateliê e Estúdio): fim -->
+<!-- ===== INÍCIO: ATELIÊ — REGISTRAR ESTUDO NA CATEGORIA (AUTOMÁTICO) =====
+     Colar no FIM de pages/pesquisa/sala-modulos/04-atelie-categoria-ideias.html
+     (depois do último bloco, sem apagar nada). Acrescenta, dentro do
+     painel "Enviar este conteúdo para uma categoria", o botão
+     REGISTRAR ESTUDO NA CATEGORIA: usa os mesmos campos (categoria,
+     título, passagem, resumo, vídeo e o texto do editor, com a mesma
+     divisão em seções do código gerado) e grava no servidor. O estudo
+     aparece sozinho na categoria, sem colar código. O botão antigo
+     COPIAR CÓDIGO continua funcionando igual. -->
+<style>
+#eaPainel{margin-top:14px;border-top:1px dashed var(--brass,#a9822e);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+#eaPainel label{display:flex;flex-direction:column;gap:5px;font:700 12px "Segoe UI",Arial,sans-serif}
+#eaPainel input{padding:10px;border:1px solid var(--paper-line,#ccc);border-radius:6px}
+#eaMsg{margin:0;font:600 13.5px/1.5 "Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
+#eaMsg.erro{color:#a14747}
+</style>
+<script>
+(function(){
+  "use strict";
+  var WORKER="https://sala-escritor.palavraeserie.workers.dev";
+  var PASTAS=["livro-a-livro","momentos-de-oracao","a-biblia-responde","biblia-e-direcao-de-vida",
+    "salmos-e-reflexoes-biblicas","milagres-e-curas-jesus","milagres-dos-apostolos","parabolas-de-jesus",
+    "milagres-dos-profetas","intervencoes-extraordinarias-de-deus","profecias-biblicas-e-seu-cumprimento"];
+  function $(id){return document.getElementById(id);}
+  function slug(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
+    .replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60).replace(/-+$/,"");}
+  function token(){
+    try{ for(var i=0;i<localStorage.length;i++){
+      var chave=localStorage.key(i);
+      if(!/^sb-.*-auth-token$/.test(chave||"")) continue;
+      var dados=JSON.parse(localStorage.getItem(chave)||"null");
+      var t=dados&&(dados.access_token||(dados.currentSession&&dados.currentSession.access_token));
+      if(t) return t;
+    }}catch(e){}
+    return "";
+  }
+  function msg(t,erro){var m=$("eaMsg");if(m){m.textContent=t||"";m.className=erro?"erro":"";}}
+  function dividirSimples(texto){
+    var linhas=String(texto||"").split("\n"), abertura=[], secoes=[], atual=null;
+    linhas.forEach(function(l){
+      var t=l.trim();
+      var titulo=t.length>=6&&t.length<=120&&/[A-ZÀ-Ý]{3}/.test(t)&&t===t.toUpperCase()&&!/[a-zà-ý]/.test(t);
+      if(titulo){atual={titulo:t,texto:""};secoes.push(atual);}
+      else if(atual) atual.texto+=(atual.texto?"\n":"")+l;
+      else abertura.push(l);
+    });
+    secoes.forEach(function(s){s.texto=s.texto.trim();});
+    return {abertura:abertura.join("\n").trim(),secoes:secoes.filter(function(s){return s.texto;})};
+  }
+  function dadosDoEstudo(){
+    /* Reaproveita a divisão existente: gera o código antigo e lê o objeto.
+       Se não der, divide o texto do editor por títulos em maiúsculas. */
+    var gerarBtn=$("ecGerar"), saida=$("ecSaida");
+    if(gerarBtn&&saida){ gerarBtn.click();
+      var cod=(saida.value||"").trim();
+      if(cod){ try{
+        var obj=new Function("return ["+cod.replace(/,\s*$/,"")+"];")()[0];
+        if(obj&&obj.titulo) return obj;
+      }catch(e){} }
+    }
+    var d=dividirSimples(($("atTexto")||{}).value||"");
+    return {titulo:($("ecTitulo")||{}).value||"",texto:($("ecPassagem")||{}).value||"",
+      resumo:($("ecResumo")||{}).value||"",video:"",abertura:d.abertura,secoes:d.secoes,imagens:[]};
+  }
+  function montar(){
+    var painel=$("ecPainel");
+    if(!painel||$("eaPainel")) return !!painel;
+    var box=document.createElement("div"); box.id="eaPainel";
+    box.innerHTML=
+      '<p class="ec-nota"><b>Automático:</b> registra o estudo direto no servidor e ele aparece sozinho na categoria, sem colar código. Com ou sem questionário: o questionário continua sendo a ficha do vídeo.</p>'+
+      '<label>Imagem do cabeçalho (endereço completo, opcional)<input id="eaImagem" type="text" placeholder="https://palavraeserie7.github.io/pages/estudos-pastas/estudos/imagens/..."></label>'+
+      '<div class="ec-linha"><button type="button" class="at-btn gold" id="eaRegistrar">REGISTRAR ESTUDO NA CATEGORIA</button></div>'+
+      '<label>Desativar estudo já registado (identificador/slug)<input id="eaSlugDesativar" type="text" placeholder="ex.: salmo-1"></label>'+
+      '<div class="ec-linha"><button type="button" class="at-btn" id="eaDesativar">DESATIVAR ESTUDO</button></div>'+
+      '<p id="eaMsg" role="status"></p>';
+    painel.appendChild(box);
+    $("eaRegistrar").addEventListener("click",function(){
+      var catSel=$("ecCat"), idx=catSel?Number(catSel.value):-1;
+      if(idx<0||idx>=PASTAS.length){msg("Escolha uma das 11 categorias (a janela de destaque continua só pelo código).",true);return;}
+      var e=dadosDoEstudo();
+      var titulo=(($("ecTitulo")||{}).value||e.titulo||"").trim();
+      if(!titulo){msg("Escreva o título do estudo.",true);return;}
+      var imagem=(($("eaImagem")||{}).value||"").trim()||
+        ((e.imagens&&e.imagens[0]&&e.imagens[0].imagem)||"");
+      var corpo={slug:slug(titulo),categoria:PASTAS[idx],titulo:titulo,
+        passagem:(($("ecPassagem")||{}).value||e.texto||"").trim(),
+        resumo:(($("ecResumo")||{}).value||e.resumo||"").trim(),
+        abertura:e.abertura||"",secoes:e.secoes||[],imagem:imagem,
+        imagens:e.imagens||[],video:e.video||(($("ecVideo")||{}).value||"")};
+      var t=token();
+      if(!t){msg("Entre na sua conta de autor nesta página antes de registrar.",true);return;}
+      msg("Registrando…");
+      fetch(WORKER+"/api/estudo-registrar",{method:"POST",
+        headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},
+        body:JSON.stringify(corpo)})
+        .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d};});})
+        .then(function(x){
+          if(x.ok&&x.d.ok) msg("Estudo registrado na categoria. Endereço: https://palavraeserie7.github.io/pages/estudos-pastas/estudos/"+corpo.categoria+"/#"+corpo.slug);
+          else msg((x.d&&x.d.error)||"Não consegui registrar o estudo.",true);
+        }).catch(function(){msg("Falha de rede ao registrar o estudo.",true);});
+    });
+    $("eaDesativar").addEventListener("click",function(){
+      var s=slug(($("eaSlugDesativar")||{}).value||"");
+      if(!s){msg("Escreva o identificador (slug) do estudo a desativar.",true);return;}
+      if(!window.confirm("Desativar o estudo \""+s+"\"? Ele sai da categoria, mas não é apagado.")) return;
+      var t=token();
+      if(!t){msg("Entre na sua conta de autor nesta página antes de desativar.",true);return;}
+      fetch(WORKER+"/api/estudo-desativar",{method:"POST",
+        headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},
+        body:JSON.stringify({slug:s})})
+        .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d};});})
+        .then(function(x){ msg(x.ok&&x.d.ok?"Estudo desativado. Ele saiu da categoria.":((x.d&&x.d.error)||"Não consegui desativar."),!(x.ok&&x.d.ok)); })
+        .catch(function(){msg("Falha de rede ao desativar.",true);});
+    });
+    return true;
+  }
+  if(!montar()){
+    var n=0, relogio=setInterval(function(){ n++; if(montar()||n>40) clearInterval(relogio); },500);
+  }
+})();
+</script>
+<!-- ===== FIM: ATELIÊ — REGISTRAR ESTUDO NA CATEGORIA (AUTOMÁTICO) ===== -->
+
 
 
 
