@@ -7109,26 +7109,85 @@ pararAmostra();
 </style>
 <!-- ===== FIM: ESCONDER GUARDAR VERSÃO (Estúdio de criação) ===== -->
 <!-- ===== INÍCIO: ESTÚDIO SÓ VÍDEOS (sem tela de escolha) =====
-     Cola em 02-estudio-de-criacao.html ANTES de "INÍCIO: PLANO DA VOZ",
-     como os outros blocos. Não apaga nada: esconde a tela
-     "O que você quer criar?" e abre o Estúdio direto no fluxo de
-     Vídeos e mensagens bíblicas (passo 1). Projetos antigos de outros
-     tipos continuam abrindo por "Meus projetos"; nesse caso o botão
-     TROCAR TIPO aparece e volta para Vídeos. Apagar este bloco
-     devolve a tela de escolha. -->
+     v2 (2026-12-16). SUBSTITUI a v1: apague o bloco v1 inteiro, entre
+     estes mesmos marcadores INÍCIO/FIM, e cole este no lugar, antes de
+     "INÍCIO: PLANO DA VOZ", como os outros blocos. Não apaga nada do
+     Estúdio: esconde a tela "O que você quer criar?" de forma robusta
+     (CSS + display inline !important vigiado), abre direto no fluxo de
+     Vídeos e mensagens bíblicas (passo 1), mostra no topo a faixa de
+     instrução do fluxo e deixa "Meus projetos" fechado ao carregar
+     (abre ao clicar no cabeçalho). Projetos antigos de outros tipos
+     continuam abrindo por "Meus projetos"; nesse caso o botão TROCAR
+     TIPO aparece e volta para Vídeos. Apagar este bloco devolve a tela
+     de escolha. -->
 <style>
-#f2Escolha{display:none!important}
+body #esPainel #f2Escolha,
+body #f2Escolha{display:none!important}
+#svFluxo{margin:12px 0 4px;padding:12px 16px;border:1px solid var(--paper-line,#d8cdb4);border-left:4px solid var(--brass,#b08a2e);border-radius:8px;background:var(--paper-card,#fffdf6);color:var(--ink,#2b2416);font:14px/1.55 "Segoe UI",Arial,sans-serif}
+#svFluxo strong{display:block;margin:0 0 2px;font:600 15px Georgia,"Times New Roman",serif;letter-spacing:.02em}
+#svFluxo .sv-passos{font-weight:700}
 </style>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
+
+  /* esconde TODA tela de escolha que existir, com display inline
+     !important: vale mesmo se o <style> deste bloco não for aplicado
+     (ex.: nó de estilo perdido na carga dos módulos via template) */
+  function esconderEscolha(){
+    var achou = false;
+    document.querySelectorAll("#f2Escolha").forEach(function(esc){
+      achou = true;
+      if(esc.style.getPropertyValue("display") !== "none" ||
+         esc.style.getPropertyPriority("display") !== "important"){
+        esc.style.setProperty("display", "none", "important");
+      }
+      esc.setAttribute("aria-hidden", "true");
+    });
+    return achou;
+  }
+
+  /* "Meus projetos" nasce aberto no código (sec.open = true) e um
+     observador dele reabre na fase "escolha". Aqui fechamos uma única
+     vez ao carregar; depois, quem manda é o clique no cabeçalho. */
+  function fecharProjetosUmaVez(){
+    var bib = $("e1Biblioteca");
+    if(!bib) return false;
+    if(!bib.dataset.svFechadoInicial){
+      bib.dataset.svFechadoInicial = "1";
+      bib.removeAttribute("open");
+      bib.open = false;
+    }
+    return true;
+  }
+
   function ligar(){
     var painel = $("esPainel");
     if(!painel || !$("f2Escolha")) return false;
+    esconderEscolha();
+    fecharProjetosUmaVez();
     if(painel.dataset.soVideos) return true;
     painel.dataset.soVideos = "1";
     var trocar = $("f2Trocar"), nome = $("f2Nome");
+
+    /* faixa de instrução rigorosa do fluxo, no lugar do cartão:
+       logo abaixo da barra "Você está criando", acima de Meus projetos */
+    if(!$("svFluxo")){
+      var faixa = document.createElement("div");
+      faixa.id = "svFluxo";
+      faixa.innerHTML =
+        "<strong>Fluxo do vídeo — siga nesta ordem, sem pular passos</strong>" +
+        '<span class="sv-passos">1 Escrever o texto &rarr; 2 Voz, música e imagens &rarr; ' +
+        "3 Prévia &rarr; 4 Exportar e registrar o questionário</span><br>" +
+        "Não exporte antes de rever a prévia. Ao exportar, registre a ficha do " +
+        "questionário e copie o convite + link para a descrição do vídeo.";
+      var barra = $("f2Barra");
+      if(barra) barra.insertAdjacentElement("afterend", faixa);
+      else painel.insertBefore(faixa, painel.firstChild);
+    }
+
     function irParaVideos(){
+      esconderEscolha();
       /* clica no cartão de Vídeos (liga modo, rótulos dos passos e fase),
          sem deixar a página rolar sozinha ao carregar */
       var card = painel.querySelector('#f2Escolha [data-m="redes"]');
@@ -7144,12 +7203,16 @@ pararAmostra();
         if(nome) nome.textContent = "Vídeos e mensagens bíblicas";
         painel.setAttribute("data-fase", "caminho");
       }
+      esconderEscolha();
+      fecharProjetosUmaVez();
       ajustarTrocar();
     }
     function ajustarTrocar(){
-      if(!trocar) return;
       var outroTipo = nome && nome.textContent.trim() !== "Vídeos e mensagens bíblicas";
-      trocar.style.display = outroTipo ? "" : "none";
+      if(trocar) trocar.style.display = outroTipo ? "" : "none";
+      /* a faixa é do fluxo de vídeo: some num projeto antigo de outro tipo */
+      var faixa = $("svFluxo");
+      if(faixa) faixa.style.display = outroTipo ? "none" : "";
     }
     /* TROCAR TIPO (só visível num projeto antigo de outro tipo) volta para Vídeos,
        em vez de abrir a tela de escolha escondida */
@@ -7158,24 +7221,34 @@ pararAmostra();
         ev.preventDefault(); ev.stopImmediatePropagation(); irParaVideos();
       }, true);
     }
-    /* se algo mandar para a fase "escolha" (ex.: NOVO PROJETO), cai em Vídeos */
+    /* se algo mandar para a fase "escolha" (ex.: NOVO PROJETO), cai em Vídeos;
+       e a tela de escolha nunca reaparece, mesmo se mexerem no estilo dela */
     new MutationObserver(function(){
+      esconderEscolha();
       if(painel.getAttribute("data-fase") === "escolha") irParaVideos();
       ajustarTrocar();
     }).observe(painel, {attributes:true, attributeFilter:["data-fase"]});
+    document.querySelectorAll("#f2Escolha").forEach(function(esc){
+      new MutationObserver(esconderEscolha)
+        .observe(esc, {attributes:true, attributeFilter:["style", "class"]});
+    });
     if(nome) new MutationObserver(ajustarTrocar).observe(nome, {childList:true, characterData:true, subtree:true});
     if(painel.getAttribute("data-fase") !== "caminho") irParaVideos(); else ajustarTrocar();
+    esconderEscolha();
     return true;
   }
   if(!ligar()){
     var tentativas = 0;
     var relogio = setInterval(function(){
+      esconderEscolha();
+      fecharProjetosUmaVez();
       if(ligar() || ++tentativas > 40) clearInterval(relogio);
     }, 500);
   }
 })();
 </script>
 <!-- ===== FIM: ESTÚDIO SÓ VÍDEOS ===== -->
+
 
 
 <!-- ===== INÍCIO: PLANO DA VOZ (GRATUITA / PAGA / AUTOMÁTICA) + AVISO "LIGAR O PLANO" =====
