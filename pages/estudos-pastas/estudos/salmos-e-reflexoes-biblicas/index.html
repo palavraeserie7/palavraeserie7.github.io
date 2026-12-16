@@ -495,6 +495,158 @@ function rota(){
 window.addEventListener("hashchange", rota);
 rota();
 </script>
+  <!-- ===== INÍCIO: VÍDEOS E QUESTIONÁRIO NA CATEGORIA (Salmos) =====
+     Cola em pages/estudos-pastas/estudos/salmos-e-reflexoes-biblicas/index.html
+     ANTES da linha </body> (a última linha antes de </html>).
+     Não apaga nada.
+
+     Decisão de Adilson (2026-12-16): o link do vídeo fica na
+     categoria, junto ao cartão de cada estudo. A pessoa vem do
+     canal para a categoria, abre o vídeo/estudo e, quando há
+     questionário, o botão aparece no próprio cartão.
+     Quando não há, o cartão diz discretamente que ainda não tem.
+
+     COMO ACRESCENTAR UM VÍDEO NOVO A ESTA CATEGORIA:
+     na lista VIDEOS abaixo, copie uma linha inteira
+     { id: "...", titulo: "...", passagem: "...", video: "...", questionario: "..." },
+     cole logo abaixo dela e troque os textos:
+     - id: se o vídeo já tem estudo nesta página, use o id do estudo
+       (o final do link, depois de #). Se ainda não tem estudo,
+       invente um id curto, ex.: "salmo-18".
+     - video: o código do vídeo no YouTube (o que vem depois de
+       watch?v=) ou o link inteiro do vídeo. Sem vídeo, deixe "".
+     - questionario: o slug da ficha (o que vem depois de ?video=
+       no link que o Estúdio mostra ao registrar). Sem questionário,
+       deixe "" e o cartão mostra "ainda não tem questionário".
+     Não esqueça a vírgula no fim da linha copiada. -->
+<style>
+.qc-intro{margin:18px 0 0;color:var(--muted,#b7aa91);font-size:.98rem}
+.qc-wrap{background:var(--panel,#151009);border:1px solid var(--line,#3b2d18);border-radius:2px;transition:border-color .18s ease}
+.qc-wrap:hover{border-color:var(--gold,#d8aa45)}
+.qc-wrap>.card{border:0;background:transparent}
+.qc-wrap>.card:hover{background:transparent;transform:none}
+.qc-acoes{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 21px 20px}
+.qc-btn{display:inline-block;font-family:var(--ui,system-ui,sans-serif);font-weight:700;font-size:.88rem;text-decoration:none;padding:10px 18px;border:1px solid var(--gold,#d8aa45);color:var(--gold,#d8aa45);border-radius:2px;transition:filter .18s ease}
+.qc-btn:hover{filter:brightness(1.15)}
+.qc-btn.qc-ouro{background:var(--gold,#d8aa45);color:#1a1208}
+.qc-sem{font-family:var(--ui,system-ui,sans-serif);font-size:.85rem;color:var(--muted,#b7aa91)}
+.qc-cta{margin-top:48px;padding:24px;background:var(--panel,#151009);border:1px solid var(--gold-d,#a9822e);text-align:center}
+.qc-cta p{margin:0 0 16px}
+@media (prefers-reduced-motion:reduce){.qc-wrap,.qc-btn{transition:none}}
+</style>
+<script>
+(function(){
+  "use strict";
+
+  /* ===== LISTA DOS VÍDEOS DESTA CATEGORIA (acrescente copiando uma linha) ===== */
+  var VIDEOS = [
+    { id: "salmo-1", titulo: "Estudo do Salmo 1 — Os dois caminhos", passagem: "Salmos 1:1-6", video: "43x1An7TpTw", questionario: "" },
+    { id: "a-soberania-divina-diante-do-silencio-da-injustica", titulo: "A Soberania Divina Diante do Silêncio da Injustiça", passagem: "Salmo 10", video: "", questionario: "" },
+    { id: "salmo-16", titulo: "Salmo 16 — Deus é a Minha Herança", passagem: "Salmo 16", video: "zqlMkE0FhGE", questionario: "salmo-16-deus-e-a-minha-heranca" },
+    { id: "salmo-17", titulo: "Salmo 17 — A proteção de Deus e a esperança de quem confia nele", passagem: "Salmo 17", video: "XsXVq8O1J8U", questionario: "a-protecao-de-deus-e-a-esperanca-de-quem-confia-nele" }
+  ];
+  /* ===== fim da lista ===== */
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
+    });
+  }
+
+  function linkVideo(v){
+    v = String(v || "").trim();
+    if (!v) return "";
+    if (/^https?:\/\//i.test(v)) return v;
+    return "https://www.youtube.com/watch?v=" + encodeURIComponent(v);
+  }
+
+  function acoesHTML(item){
+    var html = "";
+    var lv = linkVideo(item.video);
+    if (lv) {
+      html += '<a class="qc-btn" href="' + esc(lv) + '" target="_blank" rel="noopener">Assistir ao vídeo no canal</a>';
+    }
+    if (item.questionario) {
+      html += '<a class="qc-btn qc-ouro" href="../questionario.html?video=' +
+        encodeURIComponent(item.questionario) + '">Responder o questionário →</a>';
+    } else {
+      html += '<span class="qc-sem">Este vídeo ainda não tem questionário.</span>';
+    }
+    return '<div class="qc-acoes">' + html + "</div>";
+  }
+
+  function cartaoNovoHTML(item){
+    var resumo = item.questionario
+      ? "Assista ao vídeo até o fim e responda ao questionário: acertando, você ganha 1 pesquisa gratuita sobre " + item.passagem + " na Plataforma de Pesquisa."
+      : "Assista ao vídeo no canal.";
+    return '<div class="card"><small>' + esc(item.passagem) + "</small>" +
+      "<h3>" + esc(item.titulo) + "</h3><p>" + esc(resumo) + "</p></div>" +
+      acoesHTML(item);
+  }
+
+  /* Página da categoria: um cartão só por vídeo/estudo, com o
+     botão do questionário dentro do cartão quando houver ficha. */
+  function montarCategoria(app){
+    var lista = app.querySelector(".lista");
+    if (!lista || lista.getAttribute("data-qc")) return;
+    lista.setAttribute("data-qc", "1");
+
+    var intro = document.createElement("p");
+    intro.className = "qc-intro";
+    intro.textContent = "Cada cartão leva ao estudo e ao vídeo no canal. Quando o vídeo tem questionário, o botão aparece no próprio cartão: acertando, você ganha 1 pesquisa gratuita sobre a passagem.";
+    lista.parentNode.insertBefore(intro, lista);
+
+    VIDEOS.forEach(function(item){
+      var existente = lista.querySelector('a.card[href="#' + item.id + '"]');
+      var wrap = document.createElement("div");
+      wrap.className = "qc-wrap";
+      if (existente) {
+        lista.insertBefore(wrap, existente);
+        wrap.appendChild(existente);
+        wrap.insertAdjacentHTML("beforeend", acoesHTML(item));
+      } else {
+        wrap.innerHTML = cartaoNovoHTML(item);
+        lista.appendChild(wrap);
+      }
+    });
+  }
+
+  /* Página de um estudo: se aquele vídeo tem questionário, o convite
+     aparece também no fim do estudo, antes do bloco da Matriz. */
+  function montarEstudo(app){
+    if (app.querySelector(".qc-cta")) return;
+    var id = "";
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { id = location.hash.slice(1); }
+    if (!id) return;
+    var item = null;
+    VIDEOS.forEach(function(v){ if (v.id === id) item = v; });
+    if (!item || !item.questionario) return;
+    var cta = app.querySelector(".cta");
+    if (!cta) return;
+    cta.insertAdjacentHTML("beforebegin",
+      '<div class="qc-cta"><p>Assistiu ao vídeo até o fim? Responda o questionário dele e ganhe ' +
+      "1 pesquisa gratuita sobre " + esc(item.passagem) + " na Plataforma de Pesquisa.</p>" +
+      '<a class="qc-btn qc-ouro" href="../questionario.html?video=' +
+      encodeURIComponent(item.questionario) + '">Responder o questionário →</a></div>');
+  }
+
+  function montar(){
+    var app = document.getElementById("app");
+    if (!app) return;
+    montarCategoria(app);
+    montarEstudo(app);
+  }
+
+  var app = document.getElementById("app");
+  if (app && window.MutationObserver) {
+    new MutationObserver(montar).observe(app, { childList: true });
+  }
+  window.addEventListener("hashchange", function(){ setTimeout(montar, 0); });
+  montar();
+})();
+</script>
+<!-- ===== FIM: VÍDEOS E QUESTIONÁRIO NA CATEGORIA (Salmos) ===== -->
+
 </body>
 </html>
 
