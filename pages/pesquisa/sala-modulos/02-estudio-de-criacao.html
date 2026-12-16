@@ -7336,6 +7336,111 @@ body #f2Escolha{display:none!important}
 <!-- ===== FIM: ESTÚDIO SÓ VÍDEOS ===== -->
 
 
+<!-- ===== INÍCIO: VOZ ÚNICA (obedecer à escolha) =====
+     Cola em 02-estudio-de-criacao.html ANTES de "INÍCIO: PLANO DA VOZ",
+     como os outros blocos. Não apaga nada.
+
+     Por que os vídeos saíam com 3-4 vozes e ignoravam a escolha:
+     1) A exportação mandava para o servidor o nome da voz do NAVEGADOR
+        (ex.: "Microsoft Maria"), que o servidor não conhece — então ele
+        caía na voz padrão feminina, ignorando a "Voz profissional"
+        escolhida (Feminina suave / Masculina grave / Narrador solene).
+     2) O texto é gerado em partes, uma chamada de voz por parte; mesmo
+        com a mesma voz pedida, o timbre varia um pouco entre chamadas.
+        No modo de sincronia "Precisa" é uma chamada por legenda, e a
+        variação fica muito mais evidente.
+     3) A saudação da vinheta podia usar outra voz.
+
+     O que este bloco faz:
+     - Força TODOS os pedidos de narração e de saudação a usarem a
+       "Voz profissional" escolhida (#f1Voz), exceto amostras de teste
+       (amostra: true), que respeitam a voz da amostra.
+     - Esconde o seletor "Voz do navegador" para acabar a confusão de
+       duas escolhas. Ele continua no código (a prévia do passo 3 usa
+       a voz do navegador por dentro), só não aparece.
+     - Avisa, perto da Voz profissional, quando a sincronia estiver em
+       "Precisa": esse modo pode variar o timbre; para voz única e
+       estável, usar "Rápida: poucos pedidos de voz (recomendada)".
+     - Não mexe no plano da voz (grátis/pago/automática): o bloco
+       PLANO DA VOZ continua acrescentando o plano normalmente.
+     - Trechos marcados com papéis (Vozes por trecho) e as amostras da
+       biblioteca de vozes usam outro caminho e continuam como estão:
+       só têm voz diferente se você marcar de propósito.
+     Para desligar, apague este bloco inteiro. -->
+<style>
+#vuAviso{margin:8px 0 0;padding:10px 12px;border-left:3px solid var(--brass,#b08a3c);background:var(--brass-wash,#f7ecd2);color:var(--ink,#222);font:13.5px/1.5 "Segoe UI",Arial,sans-serif}
+#vuAviso[hidden]{display:none!important}
+</style>
+<script>
+(function(){
+  if(window.__vuBloco) return;
+  window.__vuBloco = true;
+  var $ = function(id){ return document.getElementById(id); };
+  var URL_VOZ = "https://sala-escritor.palavraeserie.workers.dev/api/voz";
+
+  /* ---------- 1. toda narração/saudação usa a Voz profissional escolhida ---------- */
+  var fetchOrig = window.fetch.bind(window);
+  window.fetch = function(input, init){
+    var u = typeof input === "string" ? input : ((input && input.url) || "");
+    if(u === URL_VOZ && init && typeof init.body === "string"){
+      try{
+        var c = JSON.parse(init.body);
+        var sel = $("f1Voz");
+        if(c && !c.amostra && sel && sel.value){
+          c.voz = sel.value;
+          init = Object.assign({}, init, {body: JSON.stringify(c)});
+        }
+      }catch(e){ /* corpo ilegível: manda como estava */ }
+    }
+    return fetchOrig(input, init);
+  };
+
+  /* ---------- 2. esconde a voz do navegador + aviso da sincronia precisa ---------- */
+  function montar(){
+    var selVp = $("f1Voz"), selNav = $("esVoz");
+    if(!selVp || !selNav) return false;
+
+    /* esconde o seletor do navegador (e o quadro "Só para testar",
+       se ele só contiver esse seletor), mantendo tudo no código */
+    var labelNav = selNav.closest ? selNav.closest("label") : null;
+    var quadroTeste = labelNav && labelNav.closest ? labelNav.closest(".f4-box.teste") : null;
+    if(quadroTeste) quadroTeste.style.setProperty("display", "none", "important");
+    else if(labelNav) labelNav.style.setProperty("display", "none", "important");
+
+    /* aviso perto da Voz profissional */
+    if(!$("vuAviso")){
+      var aviso = document.createElement("p");
+      aviso.id = "vuAviso";
+      aviso.hidden = true;
+      aviso.innerHTML = "<b>Atenção à sincronia:</b> o modo <b>Precisa</b> gera a voz legenda por legenda, e o timbre pode mudar no meio do vídeo. Para uma voz única e estável, escolha <b>Rápida: poucos pedidos de voz (recomendada)</b> em “Sincronizar fala e legenda”.";
+      var labelVp = selVp.closest ? selVp.closest("label") : null;
+      var quadroFinal = labelVp && labelVp.closest ? labelVp.closest(".f4-box.final") : null;
+      if(quadroFinal) quadroFinal.appendChild(aviso);
+      else if(labelVp && labelVp.parentElement) labelVp.parentElement.insertAdjacentElement("afterend", aviso);
+      else selVp.insertAdjacentElement("afterend", aviso);
+    }
+
+    function atualizarAviso(){
+      var sinc = $("sxSinc"), aviso = $("vuAviso");
+      if(aviso) aviso.hidden = !(sinc && sinc.value === "precisa");
+    }
+    var sinc = $("sxSinc");
+    if(sinc && !sinc.dataset.vuLigado){
+      sinc.dataset.vuLigado = "1";
+      sinc.addEventListener("change", atualizarAviso);
+    }
+    atualizarAviso();
+    return true;
+  }
+  if(!montar()){
+    var tentativas = 0;
+    var relogio = setInterval(function(){
+      if(montar() || ++tentativas > 40) clearInterval(relogio);
+    }, 500);
+  }
+})();
+</script>
+<!-- ===== FIM: VOZ ÚNICA (obedecer à escolha) ===== -->
 
 <!-- ===== INÍCIO: PLANO DA VOZ (GRATUITA / PAGA / AUTOMÁTICA) + AVISO "LIGAR O PLANO" =====
      COLE no FIM da página (depois de todos os outros blocos), antes de </body>. Não apague nada.
