@@ -6644,11 +6644,12 @@ pararAmostra();
           '<button type="button" class="at-btn gold" id="qeRegistrar">REGISTRAR FICHA DO QUESTIONÁRIO</button>' +
         '</div>' +
         '<p class="qe-msg" id="qeMsg" role="status"></p>' +
-        '<div class="qe-linha" id="qeLinkBox" style="display:none"><input id="qeLink" type="text" readonly style="flex:1 1 320px;min-width:0;padding:10px;border:1px solid var(--paper-line,#ccc);border-radius:6px;background:#fff;color:var(--ink,#222);font:13px Consolas,monospace"><button type="button" class="at-btn" id="qeCopiarLink">COPIAR LINK</button></div>' +
+        '<div class="qe-linha" id="qeLinkBox" style="display:none"><input id="qeLink" type="text" readonly style="flex:1 1 320px;min-width:0;padding:10px;border:1px solid var(--paper-line,#ccc);border-radius:6px;background:#fff;color:var(--ink,#222);font:13px Consolas,monospace"><button type="button" class="at-btn" id="qeCopiarLink">COPIAR CONVITE + LINK</button></div>' +
       '</div>';
     box4.appendChild(s);
 
     var perguntas = [{pergunta:"", alternativas:["","","",""], certa:""}];
+    var ultimoTitulo = "", ultimoLink = "";
 
     function msg(t, erro){
       var m = $("qeMsg");
@@ -6837,9 +6838,10 @@ pararAmostra();
       }).then(function(res){
         if(res.dados && res.dados.ok){
           var link = "https://palavraeserie7.github.io/pages/estudos-pastas/estudos/questionario.html?video=" + corpo.video;
+          ultimoTitulo = corpo.titulo; ultimoLink = link;
           $("qeLink").value = link;
           $("qeLinkBox").style.display = "flex";
-          msg("✔ Ficha registrada: " + ficha.perguntas.length + " pergunta(s). Cole o link abaixo na descrição do vídeo e no comentário fixado.");
+          msg("✔ Ficha registrada: " + ficha.perguntas.length + " pergunta(s). Clique em COPIAR CONVITE + LINK e cole na descrição do vídeo e no comentário fixado.");
         }else if(res.status === 401 || res.status === 403){
           msg((res.dados && res.dados.error) || "Sessão não reconhecida como autor. Entre na Plataforma com sua conta e tente de novo.", true);
         }else{
@@ -6851,12 +6853,23 @@ pararAmostra();
     });
 
     $("qeCopiarLink").addEventListener("click", function(){
-      var campo = $("qeLink");
-      campo.select();
+      var titulo = ultimoTitulo || $("qeTitulo").value.trim();
+      var link = ultimoLink || $("qeLink").value.trim();
+      if(!link){ msg("Registre a ficha primeiro para gerar o convite.", true); return; }
+      var convite = "🎁 Assistiu até o fim? Responda o questionário deste vídeo e ganhe 1 pesquisa gratuita sobre " + titulo + " na Plataforma de Pesquisa:\n" + link;
+      function fallback(){
+        var ta = document.createElement("textarea");
+        ta.value = convite; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        var ok = false;
+        try{ ok = document.execCommand("copy"); }catch(e){}
+        ta.remove();
+        if(ok) msg("Convite copiado. Cole na descrição do vídeo e no comentário fixado.");
+        else { $("qeLink").select(); msg("Não consegui copiar. Selecione o link e use Ctrl+C.", true); }
+      }
       if(navigator.clipboard && navigator.clipboard.writeText)
-        navigator.clipboard.writeText(campo.value).then(function(){ msg("Link copiado. Cole na descrição do vídeo e no comentário fixado."); },
-          function(){ msg("Selecione o link e use Ctrl+C.", true); });
-      else msg("Selecione o link e use Ctrl+C.", true);
+        navigator.clipboard.writeText(convite).then(function(){ msg("Convite copiado. Cole na descrição do vídeo e no comentário fixado."); }, fallback);
+      else fallback();
     });
 
     var limpar = $("esLimpar");
@@ -6867,7 +6880,7 @@ pararAmostra();
       $("qeEtapa").value = "06.14";
       perguntas = [{pergunta:"", alternativas:["","","",""], certa:""}];
       $("qeTitulo").value = ""; $("qePassagem").value = "";
-      $("qeLink").value = ""; $("qeLinkBox").style.display = "none";
+      $("qeLink").value = ""; $("qeLinkBox").style.display = "none"; ultimoTitulo = ""; ultimoLink = "";
       desenhar();
       msg("");
     });
@@ -6883,6 +6896,7 @@ pararAmostra();
 })();
 </script>
 <!-- ===== FIM: QUESTIONÁRIO DO VÍDEO (ficha no Estúdio de criação) ===== -->
+
 
 <!-- ===== INÍCIO: PLANO DA VOZ (GRATUITA / PAGA / AUTOMÁTICA) + AVISO "LIGAR O PLANO" =====
      COLE no FIM da página (depois de todos os outros blocos), antes de </body>. Não apague nada.
