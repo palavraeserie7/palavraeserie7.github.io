@@ -367,7 +367,7 @@ rota();
 </script>
 <script src="janela-textos-relevante/janela-atos.js"></script>
   <!-- ===== INÍCIO: CATEGORIAS AUTOMÁTICAS NA PÁGINA DE ESTUDOS =====
-     v1 (2026-12-16). Cole em
+     v2 (2026-12-16). SUBSTITUI o bloco v1: apague o bloco entre os marcadores INÍCIO/FIM abaixo e cole este no lugar, em
      pages/estudos-pastas/estudos/redes-sociais-estudos.htm
      ANTES da linha </body> que vem logo antes de </html>
      (procure as duas linhas juntas: é a única ocorrência),
@@ -379,8 +379,9 @@ rota();
      categoria escondida que ganhar o primeiro vídeo com ficha
      registada no Estúdio aparece SOZINHA aqui: cartão na grade
      e nome no menu de categorias, sem colar nada. Ele consulta
-     a contagem de fichas por categoria
-     (GET /api/fichas no Worker da Sala) e só ACRESCENTA o que
+     a contagem de fichas E de estudos escritos por categoria
+     (GET /api/fichas e GET /api/estudos no Worker da Sala: categoria
+     com primeiro estudo OU primeiro vídeo aparece) e só ACRESCENTA o que
      falta: nunca esconde, nunca apaga, nunca mostra contagem.
      Nome e descrição vêm da própria lista CATEGORIAS da página,
      por isso acompanham qualquer edição futura dela.
@@ -504,19 +505,27 @@ rota();
   }
 
   if (window.fetch) {
-    fetch(WORKER + "/api/fichas")
-      .then(function(r){ return r.ok ? r.json() : null; })
-      .then(function(d){
-        var cats = categoriasDaPagina();
-        var qtd = contagens(d, cats);
-        comFicha = cats.filter(function(c){ return qtd[c.pasta] > 0; });
+    var cats = categoriasDaPagina();
+    var qtd = {}, pendentes = 2;
+    function chegou(d){
+      var c = contagens(d, cats);
+      Object.keys(c).forEach(function(k){ qtd[k] = (qtd[k] || 0) + c[k]; });
+      if (--pendentes <= 0) {
+        comFicha = cats.filter(function(cat){ return qtd[cat.pasta] > 0; });
         montar();
-      })
-      .catch(function(){ /* página fica como estava, sem erro visível */ });
+      }
+    }
+    ["/api/fichas", "/api/estudos"].forEach(function(rota){
+      fetch(WORKER + rota)
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(chegou)
+        .catch(function(){ chegou(null); });
+    });
   }
 })();
 </script>
 <!-- ===== FIM: CATEGORIAS AUTOMÁTICAS NA PÁGINA DE ESTUDOS ===== -->
+
 
 
 </body>
