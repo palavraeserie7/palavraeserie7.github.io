@@ -37,7 +37,7 @@ a{color:#e8c766}
 
 <div id="pesquisa" style="display:none">
 <h2 id="tituloPesquisa">3. Sua pesquisa gratuita</h2>
-<p class="aviso" id="introPesquisa">Escreva sua pergunta sobre a passagem do vídeo. A resposta vem do estudo profundo da passagem, na Plataforma de Pesquisa.</p>
+<p class="aviso" id="introPesquisa">Escreva sua pergunta sobre a passagem do vídeo. A resposta vem do estudo profundo da passagem.</p>
 <textarea id="pergunta" rows="4" placeholder="Escreva sua pergunta sobre a passagem..."></textarea>
 <button id="btnPesquisar">Pesquisar</button>
 <div id="resposta"></div>
@@ -72,11 +72,11 @@ async function carregarFicha(){
   document.title='Questionário — '+ficha.titulo+' — Palavra e Série';
   document.getElementById('titulo').textContent='Questionário: '+ficha.titulo;
   intro.innerHTML='Assistiu ao vídeo e leu o estudo? Responda às <b>'+ficha.perguntas.length+' pergunta(s)</b>. '+
-    'Acertando, você ganha <b>1 pesquisa gratuita</b> sobre '+escapeHtml(ficha.passagem)+' na Plataforma de Pesquisa, no bloco '+
+    'Acertando, você ganha <b>1 pesquisa gratuita</b> sobre '+escapeHtml(ficha.passagem)+', no bloco '+
     escapeHtml(String(ficha.modulo||'').replace(/^\d+\s*/,''))+'. Usou, acabou neste vídeo; outra pesquisa gratuita, só em outro vídeo. '+
     'Quem quer pesquisar livre, assina um plano.';
   document.getElementById('tituloPesquisa').textContent='3. Sua pesquisa gratuita sobre '+ficha.passagem;
-  document.getElementById('introPesquisa').textContent='Escreva sua pergunta sobre '+ficha.passagem+'. A resposta vem do estudo profundo da passagem, na Plataforma de Pesquisa.';
+  document.getElementById('introPesquisa').textContent='Escreva sua pergunta sobre '+ficha.passagem+'. A resposta vem do estudo profundo da passagem.';
   document.getElementById('pergunta').placeholder='Ex.: O que '+ficha.passagem+' ensina para a minha vida hoje?';
   montarPerguntas();
   document.getElementById('login').style.display='block';
@@ -136,9 +136,12 @@ document.getElementById('btnPesquisar').onclick=async()=>{
   if(!pergunta){return;}
   if(!t){document.getElementById('msgQuiz').textContent='Entre com seu e-mail, no passo 1, para pesquisar.';return;}
   const caixa=document.getElementById('resposta'); caixa.style.display='block'; caixa.textContent='Pesquisando...';
-  const r=await fetch(WORKER+'/api/pesquisa',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},
-    body:JSON.stringify({mode:'writing_private',accessLevel:'private',amostra:video,
-      question:ficha.passagem+' — '+pergunta,topic:ficha.etapa,module:ficha.modulo,stepCode:ficha.etapa,discipline:'MÉTODO TÉCNICO DE PESQUISA'})});
+  // Consulta gratuita: vai ao Worker da Sala do Escritor, sem tocar na Matriz Pro.
+  // A pergunta leva a passagem na frente, como o servidor exige.
+  const perguntaCompleta=pergunta.toLowerCase().includes(ficha.passagem.toLowerCase())
+    ?pergunta:(ficha.passagem+' — '+pergunta);
+  const r=await fetch(WORKER+'/api/consulta-gratuita',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},
+    body:JSON.stringify({video,pergunta:perguntaCompleta})});
   const d=await r.json().catch(()=>({}));
   caixa.textContent=d.text||d.answer||d.error||'Não foi possível pesquisar agora.';
 };
