@@ -7793,6 +7793,179 @@ body #f2Escolha{display:none!important}
 })();
 </script>
 <!-- ===== FIM: VOZ ÚNICA (obedecer à escolha) ===== -->
+<!-- ===== INÍCIO: FICHA DE PUBLICAÇÃO — QUESTIONÁRIO SIM OU NÃO =====
+     Cola em 02-estudio-de-criacao.html ANTES da linha
+     "INÍCIO: PLANO DA VOZ (GRATUITA" (termo único no arquivo),
+     como os outros blocos. Não apaga nada.
+
+     Pedido de Adilson (2026-12-16): na Ficha de publicação, opção
+     "Este vídeo tem questionário?" Sim / Não.
+     - Sim: a descrição gerada ganha no fim o convite + link do
+       questionário (mesmo texto do botão COPIAR CONVITE + LINK),
+       e a prévia mostra na hora.
+     - Não: descrição como hoje, sem convite.
+     - Padrão: Sim quando já há ficha registada nesta sessão
+       (#qeLink preenchido) ou título na seção do questionário
+       (#qeTitulo); senão Não. Depois que ele escolhe manualmente,
+       o padrão não mexe mais na escolha.
+     - Sim sem ficha registada: aviso visível e o CONFIRMAR não
+       libera até registar a ficha ou trocar para Não.
+     Não toca em publicar, copiar, questionário, colar ficha,
+     entrada/fechamento nem voz única. Apagar este bloco remove
+     a opção e volta ao comportamento anterior. -->
+<style>
+#fxQuestBox{margin:10px 0;padding:10px 12px;border:1px solid var(--paper-line,#d8cdb4);border-radius:8px;background:var(--paper-card,#fffdf6)}
+#fxQuestBox .fxq-pergunta{font-weight:700;margin:0 0 6px}
+#fxQuestBox label{display:inline-flex;align-items:center;gap:6px;margin-right:18px;cursor:pointer}
+#fxQuestAviso{margin:8px 0 0;font-size:13px}
+#fxQuestAviso.erro{color:#9b2226;font-weight:700}
+</style>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var escolhaManual = false;
+
+  function linkRegistado(){
+    var l = $("qeLink");
+    return l && l.value.trim() ? l.value.trim() : "";
+  }
+  function tituloQuestionario(){
+    var t = $("qeTitulo");
+    return t && t.value.trim() ? t.value.trim() : "";
+  }
+  function convite(){
+    var link = linkRegistado(), titulo = tituloQuestionario();
+    if(!link || !titulo) return "";
+    return "🎁 Assistiu até o fim? Responda o questionário deste vídeo e ganhe 1 pesquisa gratuita sobre " +
+      titulo + " na Plataforma de Pesquisa:\n" + link;
+  }
+  function querSim(){
+    var s = $("fxQuestSim");
+    return !!(s && s.checked);
+  }
+
+  function atualizarAviso(){
+    var aviso = $("fxQuestAviso");
+    if(!aviso) return;
+    if(querSim() && !linkRegistado()){
+      aviso.textContent = "⚠️ Registre a ficha do questionário antes de confirmar (seção Questionário do vídeo, botão REGISTRAR FICHA DO QUESTIONÁRIO), ou troque para Não.";
+      aviso.className = "erro";
+    }else if(querSim()){
+      aviso.textContent = "O convite com o link do questionário entra no fim da descrição.";
+      aviso.className = "";
+    }else{
+      aviso.textContent = "A descrição sai sem o convite do questionário.";
+      aviso.className = "";
+    }
+  }
+
+  /* Prévia: acrescenta/remove o convite no fim de #fxPrevDesc.
+     A prévia é redesenhada pela ficha a cada tecla; o observador
+     reaplica o convite depois de cada redesenho, sem duplicar. */
+  var aplicando = false;
+  function aplicarPrevia(){
+    var prev = $("fxPrevDesc");
+    if(!prev || aplicando) return;
+    var c = querSim() ? convite() : "";
+    var velho = prev.querySelector(".fxq-convite");
+    /* já está certo: não mexe (evita laço com o observador) */
+    if((!c && !velho) || (c && velho && velho.textContent === "\n\n" + c)){
+      atualizarAviso();
+      return;
+    }
+    aplicando = true;
+    try{
+      if(velho) velho.remove();
+      if(c){
+        var span = document.createElement("span");
+        span.className = "fxq-convite";
+        span.textContent = "\n\n" + c;
+        prev.appendChild(span);
+      }
+      var contador = $("fxContador");
+      if(contador){
+        var atual = parseInt(contador.textContent, 10);
+        /* sem span, a ficha redesenhou a prévia e o contador voltou à base */
+        var jaContado = velho ? Number(contador.dataset.fxq || 0) : 0;
+        if(!isNaN(atual)){
+          var novo = c ? c.length + 2 : 0;
+          contador.textContent = (atual - jaContado + novo) + "/5000";
+          contador.dataset.fxq = String(novo);
+        }
+      }
+    }finally{ aplicando = false; }
+    atualizarAviso();
+  }
+
+  function padraoAutomatico(){
+    if(escolhaManual) return;
+    var sim = !!(linkRegistado() || tituloQuestionario());
+    var s = $("fxQuestSim"), n = $("fxQuestNao");
+    if(s && n && s.checked !== sim){ s.checked = sim; n.checked = !sim; }
+  }
+
+  function montar(){
+    var campos = $("fxCampos"), previa = $("fxPrevia");
+    if(!campos || !previa) return false;
+    if($("fxQuestBox")) return true;
+    var box = document.createElement("div");
+    box.id = "fxQuestBox";
+    box.innerHTML =
+      '<p class="fxq-pergunta">Este vídeo tem questionário?</p>' +
+      '<label><input type="radio" name="fxQuest" id="fxQuestSim" value="sim"> Sim, incluir o convite e o link na descrição</label>' +
+      '<label><input type="radio" name="fxQuest" id="fxQuestNao" value="nao" checked> Não</label>' +
+      '<p id="fxQuestAviso" role="status"></p>';
+    previa.insertAdjacentElement("beforebegin", box);
+
+    ["fxQuestSim", "fxQuestNao"].forEach(function(id){
+      $(id).addEventListener("change", function(){
+        escolhaManual = true;
+        aplicarPrevia();
+      });
+    });
+
+    /* redesenho da prévia pela ficha (digitar título/apresentação) */
+    new MutationObserver(function(){ if(!aplicando) aplicarPrevia(); })
+      .observe(previa, {childList: true, subtree: true, characterData: true});
+
+    /* ficha registada depois: padrão vira Sim e prévia atualiza */
+    var relogio = setInterval(function(){
+      padraoAutomatico();
+      aplicarPrevia();
+    }, 1000);
+    setTimeout(function(){ clearInterval(relogio); }, 10 * 60 * 1000);
+
+    /* CONFIRMAR: Sim sem ficha registada não libera; com ficha,
+       o convite entra no fim da descrição final (#ytDesc), que é
+       o que publicar e COPIAR DESCRIÇÃO usam. */
+    document.addEventListener("click", function(ev){
+      var b = ev.target.closest && ev.target.closest("#fxConfirmar");
+      if(!b || !querSim()) return;
+      if(!linkRegistado()){
+        ev.stopImmediatePropagation(); ev.preventDefault();
+        atualizarAviso();
+        var qe = $("qeBtn");
+        if(qe) qe.scrollIntoView({behavior: "smooth", block: "center"});
+        return;
+      }
+      setTimeout(function(){
+        var desc = $("ytDesc"), c = convite();
+        if(desc && c && desc.value.indexOf(c) === -1)
+          desc.value = (desc.value.replace(/\s+$/, "") + "\n\n" + c).slice(0, 5000);
+      }, 0);
+    }, true);
+
+    padraoAutomatico();
+    aplicarPrevia();
+    return true;
+  }
+
+  if(!montar()){
+    var t = setInterval(function(){ if(montar()) clearInterval(t); }, 500);
+  }
+})();
+</script>
+<!-- ===== FIM: FICHA DE PUBLICAÇÃO — QUESTIONÁRIO SIM OU NÃO ===== -->
 
 <!-- ===== INÍCIO: PLANO DA VOZ (GRATUITA / PAGA / AUTOMÁTICA) + AVISO "LIGAR O PLANO" =====
      COLE no FIM da página (depois de todos os outros blocos), antes de </body>. Não apague nada.
