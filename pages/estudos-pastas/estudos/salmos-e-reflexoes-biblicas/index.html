@@ -495,269 +495,206 @@ function rota(){
 window.addEventListener("hashchange", rota);
 rota();
 </script>
-<!-- ===== INÍCIO: VÍDEOS E QUESTIONÁRIO AUTOMÁTICOS NA CATEGORIA (Salmos) =====
-     v4 (2026-12-16). SUBSTITUI o bloco v3 que está no ar:
-     em pages/estudos-pastas/estudos/salmos-e-reflexoes-biblicas/index.html,
-     apague o bloco v3 inteiro, entre os marcadores
-     "INÍCIO: VÍDEOS E QUESTIONÁRIO NA CATEGORIA (Salmos)" e
-     "FIM: VÍDEOS E QUESTIONÁRIO NA CATEGORIA (Salmos)",
-     e cole este bloco inteiro no lugar. Não apaga mais nada.
+<!-- ===== INÍCIO: ESTUDOS E VÍDEOS AUTOMÁTICOS NA CATEGORIA (Salmos e reflexões bíblicas) =====
+     v3 (2026-12-16). SUBSTITUI o bloco automático anterior desta
+     categoria: apague o bloco entre os marcadores
+     "INÍCIO: VÍDEOS E QUESTIONÁRIO AUTOMÁTICOS NA CATEGORIA (Salmos e reflexões bíblicas)"
+     e o "FIM" dele, e cole este bloco inteiro no lugar.
 
-     O QUE MUDA: os cartões de vídeo com questionário (Salmo 16,
-     Salmo 17 e os próximos) deixam de ser escritos à mão aqui.
-     Eles vêm sozinhos do registo de fichas do Estúdio
-     (GET /api/fichas?categoria=salmos-e-reflexoes-biblicas no
-     Worker da Sala). Registou a ficha escolhendo esta categoria,
-     o cartão aparece aqui com o botão dourado único
-     "Assistir e responder o questionário →", sem colar nada.
-     A lista manual de vídeos com ficha foi REMOVIDA (decisão:
-     remover, não deduplicar à mão) porque a migração no banco
-     já põe Salmo 16/17 nesta categoria; mesmo assim o código
-     deduplica por slug, para nunca aparecer cartão repetido.
-
-     O QUE FICA IGUAL: frase de introdução, visual, estudos
-     escritos (Salmo 1 e Salmo 10) com o aviso discreto
-     "Este vídeo ainda não tem questionário.", e nenhum botão
-     mandando para o canal. Se a busca falhar (sem rede ou
-     Worker fora), a página mostra os estudos escritos como
-     antes, sem erro visível. -->
+     DESENHO (decisão de Adilson, 2026-12-16): duas faixas separadas.
+     "Estudos escritos" = estudos do servidor (registados no Ateliê)
+     + estudos locais da lista ESTUDOS, sem duplicar. "Vídeos" =
+     fichas do Estúdio. Botão dourado SÓ para quem tem questionário
+     (estudo ou vídeo); sem questionário, nenhum aviso. Estudo abre
+     com imagem no cabeçalho e vídeo incorporado, se houver.
+     Se a busca falhar, a página mostra os estudos locais como antes. -->
 <style>
-.qc-intro{margin:18px 0 0;color:var(--muted,#b7aa91);font-size:.98rem}
-.qc-wrap{background:var(--panel,#151009);border:1px solid var(--line,#3b2d18);border-radius:2px;transition:border-color .18s ease}
-.qc-wrap:hover{border-color:var(--gold,#d8aa45)}
-.qc-wrap>.card{border:0;background:transparent}
-.qc-wrap>.card:hover{background:transparent;transform:none}
-.qc-acoes{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 21px 20px}
-.qc-btn{display:inline-block;font-family:var(--ui,system-ui,sans-serif);font-weight:700;font-size:.88rem;text-decoration:none;padding:10px 18px;border:1px solid var(--gold,#d8aa45);color:var(--gold,#d8aa45);border-radius:2px;transition:filter .18s ease}
-.qc-btn:hover{filter:brightness(1.15)}
-.qc-btn.qc-ouro{background:var(--gold,#d8aa45);color:#1a1208}
-.qc-sem{font-family:var(--ui,system-ui,sans-serif);font-size:.85rem;color:var(--muted,#b7aa91)}
-.qc-cta{margin-top:48px;padding:24px;background:var(--panel,#151009);border:1px solid var(--gold-d,#a9822e);text-align:center}
-.qc-cta p{margin:0 0 16px}
-@media (prefers-reduced-motion:reduce){.qc-wrap,.qc-btn{transition:none}}
+.ea-faixa{margin:34px 0 6px}
+.ea-faixa>h2{color:var(--gold,#d8aa45);font-size:1.35rem;margin:0 0 14px}
+.ea-wrap{background:var(--panel,#151009);border:1px solid var(--line,#3b2d18);border-radius:2px}
+.ea-wrap:hover{border-color:var(--gold,#d8aa45)}
+.ea-wrap>.card{border:0;background:transparent}
+.ea-acoes{display:flex;flex-wrap:wrap;gap:10px;padding:0 21px 20px}
+.ea-btn{display:inline-block;font-family:var(--ui,system-ui,sans-serif);font-weight:700;font-size:.88rem;text-decoration:none;padding:10px 18px;border:1px solid var(--gold,#d8aa45);color:var(--gold,#d8aa45);border-radius:2px}
+.ea-btn.ea-ouro{background:var(--gold,#d8aa45);color:#1a1208}
+.ea-capa{margin:18px 0 24px;border:1px solid var(--line,#3b2d18);overflow:hidden}
+.ea-capa img{width:100%;height:auto;max-height:440px;object-fit:cover;display:block}
+.ea-player{position:relative;aspect-ratio:16/9;margin:0 0 24px;border:1px solid var(--line,#3b2d18)}
+.ea-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ea-cta{margin-top:40px;padding:24px;background:var(--panel,#151009);border:1px solid var(--gold-d,#a9822e);text-align:center}
 </style>
 <script>
 (function(){
   "use strict";
-
-  /* ===== ÚNICA LINHA PARA TROCAR NUMA CATEGORIA NOVA =====
-     O slug é o nome da pasta da categoria (o que vem depois de
-     estudos/ no endereço da página). É o mesmo slug que se
-     escolhe ao registar a ficha no Estúdio. */
   var CATEGORIA = "salmos-e-reflexoes-biblicas";
-
-  /* Estudos escritos desta categoria que ainda NÃO têm ficha.
-     Normalmente não precisa mexer: todo cartão de estudo escrito
-     já ganha sozinho o aviso "ainda não tem questionário", e
-     quando a ficha dele for registada no Estúdio o botão dourado
-     entra no lugar do aviso (o casamento é pelo título ou pela
-     passagem iguais aos do cartão). Esta lista é só um reforço
-     opcional para forçar o casamento: { id: "id-do-estudo",
-     questionario: "slug-da-ficha" }. Pode ficar vazia. */
-  var ESTUDOS_SEM_QUESTIONARIO = [
-    { id: "salmo-1", titulo: "Estudo do Salmo 1 — Os dois caminhos", passagem: "Salmos 1:1-6" },
-    { id: "a-soberania-divina-diante-do-silencio-da-injustica", titulo: "A Soberania Divina Diante do Silêncio da Injustiça", passagem: "Salmo 10" }
-  ];
-
   var WORKER = "https://sala-escritor.palavraeserie.workers.dev";
-  var fichas = null;      /* null = ainda não buscou ou a busca falhou */
-  var tentativas = 0;
+  var estudos = null, fichas = null, tentativas = 0, renderizado = "";
 
-  function esc(s){
-    return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
-      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
-    });
-  }
-  function norm(s){
-    return String(s == null ? "" : s).toLowerCase()
-      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9]+/g, " ").trim();
-  }
-  function botaoHTML(slug){
-    return '<a class="qc-btn qc-ouro" href="../questionario.html?video=' +
-      encodeURIComponent(slug) + '">Assistir e responder o questionário →</a>';
-  }
-  function acoesHTML(slug){
-    return '<div class="qc-acoes">' + (slug
-      ? botaoHTML(slug)
-      : '<span class="qc-sem">Este vídeo ainda não tem questionário.</span>') + "</div>";
-  }
-
-  /* Busca as fichas ativas desta categoria uma vez por visita
-     (no máximo 3 tentativas, só ao trocar de página interna).
-     Se a rede ou o Worker falharem, nada quebra: os estudos
-     escritos continuam aparecendo como antes, sem erro visível. */
-  function buscar(){
-    if (fichas || tentativas >= 3 || !window.fetch) return;
-    tentativas++;
-    fetch(WORKER + "/api/fichas?categoria=" + encodeURIComponent(CATEGORIA))
-      .then(function(r){ return r.ok ? r.json() : null; })
-      .then(function(d){
-        if (d && d.ok && Array.isArray(d.fichas)) {
-          fichas = d.fichas.filter(function(f){
-            return f && typeof f.video === "string" && f.video;
-          });
-          montar();
-        }
-      })
-      .catch(function(){ /* silêncio: a página segue sem os cartões automáticos */ });
-  }
-
-  /* A ficha pertence a um estudo escrito já nesta página?
-     Casa pelo slug = id do estudo, pela lista de reforço acima,
-     ou por título/passagem iguais aos do cartão. */
-  function fichaDoCartao(cartao){
-    if (!fichas) return null;
-    var id = (cartao.getAttribute("href") || "").replace(/^#/, "");
-    var h3 = cartao.querySelector("h3");
-    var small = cartao.querySelector("small");
-    var titulo = norm(h3 ? h3.textContent : "");
-    var passagem = norm(small ? small.textContent : "");
-    var forcado = null;
-    ESTUDOS_SEM_QUESTIONARIO.forEach(function(e){
-      if (e && e.id === id && e.questionario) forcado = e.questionario;
-    });
-    var achada = null;
-    fichas.forEach(function(f){
-      if (achada) return;
-      if (f.video === id || f.video === forcado ||
-          (titulo && norm(f.titulo) === titulo) ||
-          (passagem && norm(f.passagem) === passagem)) achada = f;
-    });
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function norm(s){return String(s==null?"":s).toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();}
+  function botao(slug){return '<div class="ea-acoes"><a class="ea-btn ea-ouro" href="../questionario.html?video='+
+    encodeURIComponent(slug)+'">Assistir e responder o questionário →</a></div>';}
+  function fichaDe(slug,titulo,passagem){
+    if(!fichas) return null;
+    var achada=null;
+    fichas.forEach(function(f){ if(achada) return;
+      if(f.video===slug || (titulo&&norm(f.titulo)===norm(titulo)) ||
+         (passagem&&norm(f.passagem)===norm(passagem))) achada=f; });
     return achada;
   }
-
-  function cartaoFichaHTML(f){
-    var passagem = f.passagem || "";
-    var resumo = "Assista ao vídeo e responda ao questionário na mesma página, pausando quando quiser: acertando, você ganha 1 pesquisa gratuita" +
-      (passagem ? " sobre " + passagem : "") + " na Plataforma de Pesquisa.";
-    return '<div class="card">' +
-      (passagem ? "<small>" + esc(passagem) + "</small>" : "") +
-      "<h3>" + esc(f.titulo || "Vídeo com questionário") + "</h3>" +
-      "<p>" + esc(resumo) + "</p></div>" + acoesHTML(f.video);
+  function buscar(){
+    if(tentativas>=3||!window.fetch) return;
+    if(estudos&&fichas) return;
+    tentativas++;
+    fetch(WORKER+"/api/estudos?categoria="+encodeURIComponent(CATEGORIA))
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(d){ estudos=(d&&d.ok&&Array.isArray(d.estudos))?d.estudos:[]; montar(); })
+      .catch(function(){ estudos=[]; montar(); });
+    fetch(WORKER+"/api/fichas?categoria="+encodeURIComponent(CATEGORIA))
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(d){ fichas=(d&&d.ok&&Array.isArray(d.fichas))?d.fichas:[]; montar(); })
+      .catch(function(){ fichas=[]; montar(); });
+    /* segurança: se a rede travar, monta com o que houver em 3s */
+    setTimeout(function(){ if(estudos===null)estudos=[]; if(fichas===null)fichas=[]; montar(); },3000);
   }
-
+  function cartaoEstudo(e){
+    var f=fichaDe(e.slug,e.titulo,e.passagem);
+    return '<div class="ea-wrap" data-ea-estudo="'+esc(e.slug)+'">'+
+      '<a class="card" href="#'+esc(e.slug)+'">'+
+      (e.passagem?'<small>'+esc(e.passagem)+'</small>':'')+
+      '<h3>'+esc(e.titulo)+'</h3><p>'+esc(e.resumo||"")+'</p></a>'+
+      (f?botao(f.video):"")+'</div>';
+  }
   function montarCategoria(app){
-    var lista = app.querySelector(".lista");
-    var vazio = app.querySelector(".vazio");
-
-    /* Categoria ainda sem estudo escrito: só cria a lista se
-       houver ficha. Sem ficha (ou busca falhada), não aparece
-       nada novo — a página fica exatamente como estava. */
-    if (!lista) {
-      if (!vazio || !fichas || !fichas.length) return;
-      lista = document.createElement("div");
-      lista.className = "lista";
-      vazio.parentNode.insertBefore(lista, vazio);
-      vazio.parentNode.removeChild(vazio);
+    if(location.hash&&location.hash!=="#") return;
+    if(estudos===null||fichas===null) return; /* espera as duas buscas */
+    var lista=app.querySelector(".lista"), vazio=app.querySelector(".vazio");
+    var temServidor=estudos&&estudos.length, temFicha=fichas&&fichas.length;
+    if(!lista&&!temServidor&&!temFicha) return;
+    if(app.querySelector(".ea-faixa")) { atualizarBotoes(app); return; }
+    var cta=app.querySelector(".cta");
+    var ancora=cta||null;
+    /* faixa Estudos escritos: locais primeiro, servidor sem duplicar */
+    var locais=[];
+    if(lista){ Array.prototype.forEach.call(lista.querySelectorAll("a.card"),function(c){
+      locais.push({slug:(c.getAttribute("href")||"").replace(/^#/,""),
+        titulo:(c.querySelector("h3")||{}).textContent||"",
+        passagem:(c.querySelector("small")||{}).textContent||"", el:c}); }); }
+    var slugs={}, titulos={};
+    locais.forEach(function(l){slugs[l.slug]=1;titulos[norm(l.titulo)]=1;});
+    var novos=(estudos||[]).filter(function(e){return !slugs[e.slug]&&!titulos[norm(e.titulo)];});
+    if(locais.length||novos.length){
+      var faixa=document.createElement("section"); faixa.className="ea-faixa"; faixa.id="eaEstudos";
+      faixa.innerHTML="<h2>Estudos escritos</h2>";
+      var grade=document.createElement("div"); grade.className="lista";
+      locais.forEach(function(l){
+        var wrap=document.createElement("div"); wrap.className="ea-wrap";
+        wrap.setAttribute("data-ea-estudo",l.slug);
+        wrap.setAttribute("data-ea-titulo",l.titulo);
+        wrap.setAttribute("data-ea-passagem",l.passagem);
+        grade.appendChild(wrap); wrap.appendChild(l.el);
+        var f=fichaDe(l.slug,l.titulo,l.passagem);
+        if(f) wrap.insertAdjacentHTML("beforeend",botao(f.video));
+      });
+      novos.forEach(function(e){ grade.insertAdjacentHTML("beforeend",cartaoEstudo(e)); });
+      faixa.appendChild(grade);
+      if(ancora) app.insertBefore(faixa,ancora); else app.appendChild(faixa);
     }
-
-    var temEscritos = !!lista.querySelector("a.card");
-    if (!temEscritos && !(fichas && fichas.length)) return;
-
-    /* Frase de introdução, uma vez só. */
-    if (!app.querySelector(".qc-intro")) {
-      var intro = document.createElement("p");
-      intro.className = "qc-intro";
-      intro.textContent = "Assista e estude aqui mesmo no site: cada cartão leva ao estudo, com o vídeo incorporado. Quando o vídeo tem questionário, você assiste e responde na mesma página, pausando quando quiser: acertando, ganha 1 pesquisa gratuita sobre a passagem.";
-      lista.parentNode.insertBefore(intro, lista);
-    }
-
-    /* Estudos escritos: envolve cada cartão uma vez, com o
-       botão dourado se já houver ficha dele, senão o aviso
-       discreto. Quando a busca chega depois, o aviso é trocado
-       pelo botão no mesmo cartão. */
-    Array.prototype.forEach.call(lista.querySelectorAll("a.card"), function(cartao){
-      var ficha = fichaDoCartao(cartao);
-      var wrap = cartao.parentNode;
-      if (!wrap || !wrap.classList || !wrap.classList.contains("qc-wrap")) {
-        wrap = document.createElement("div");
-        wrap.className = "qc-wrap";
-        lista.insertBefore(wrap, cartao);
-        wrap.appendChild(cartao);
-        wrap.insertAdjacentHTML("beforeend", acoesHTML(ficha ? ficha.video : ""));
-        if (ficha) wrap.setAttribute("data-qc-slug", ficha.video);
-      } else if (ficha && !wrap.getAttribute("data-qc-slug")) {
-        var acoes = wrap.querySelector(".qc-acoes");
-        if (acoes) acoes.innerHTML = botaoHTML(ficha.video);
-        wrap.setAttribute("data-qc-slug", ficha.video);
+    if(lista&&lista.parentNode) lista.parentNode.removeChild(lista);
+    if(vazio&&vazio.parentNode&&(locais.length||novos.length||temFicha)) vazio.parentNode.removeChild(vazio);
+    /* faixa Vídeos: fichas sem estudo correspondente */
+    if(temFicha){
+      var usados={};
+      (estudos||[]).concat(locais).forEach(function(e){
+        var f=fichaDe(e.slug,e.titulo,e.passagem); if(f) usados[f.video]=1; });
+      var videos=fichas.filter(function(f){return !usados[f.video];});
+      if(videos.length){
+        var fv=document.createElement("section"); fv.className="ea-faixa"; fv.id="eaVideos";
+        fv.innerHTML="<h2>Vídeos</h2>";
+        var gv=document.createElement("div"); gv.className="lista";
+        videos.forEach(function(f){
+          gv.insertAdjacentHTML("beforeend",
+            '<div class="ea-wrap" data-ea-video="'+esc(f.video)+'"><div class="card">'+
+            (f.passagem?'<small>'+esc(f.passagem)+'</small>':'')+
+            '<h3>'+esc(f.titulo||"Vídeo com questionário")+'</h3>'+
+            '<p>Assista ao vídeo e responda ao questionário na mesma página, pausando quando quiser: acertando, você ganha 1 pesquisa gratuita'+
+            (f.passagem?' sobre '+esc(f.passagem):'')+' na Plataforma de Pesquisa.</p></div>'+
+            botao(f.video)+'</div>');
+        });
+        fv.appendChild(gv);
+        if(ancora) app.insertBefore(fv,ancora); else app.appendChild(fv);
       }
-    });
-
-    /* Vídeos com ficha e sem estudo escrito: cartão automático,
-       um por ficha, sem duplicar (nem entre si, nem com o
-       cartão de um estudo escrito que já ganhou o botão). */
-    if (fichas) {
-      var jaTem = {};
-      Array.prototype.forEach.call(lista.querySelectorAll("[data-qc-slug]"), function(el){
-        jaTem[el.getAttribute("data-qc-slug")] = true;
-      });
-      fichas.forEach(function(f){
-        if (jaTem[f.video]) return;
-        jaTem[f.video] = true;
-        var wrap = document.createElement("div");
-        wrap.className = "qc-wrap";
-        wrap.setAttribute("data-qc-slug", f.video);
-        wrap.innerHTML = cartaoFichaHTML(f);
-        lista.appendChild(wrap);
-      });
     }
   }
-
-  /* Página de um estudo escrito: se ele já tem ficha, o convite
-     aparece também no fim do estudo, antes do bloco da Matriz. */
+  function atualizarBotoes(app){
+    if(!fichas) return;
+    Array.prototype.forEach.call(app.querySelectorAll("[data-ea-estudo]"),function(w){
+      if(w.querySelector(".ea-acoes")) return;
+      var f=fichaDe(w.getAttribute("data-ea-estudo"),
+        w.getAttribute("data-ea-titulo")||(w.querySelector("h3")||{}).textContent||"",
+        w.getAttribute("data-ea-passagem")||(w.querySelector("small")||{}).textContent||"");
+      if(f) w.insertAdjacentHTML("beforeend",botao(f.video));
+    });
+  }
+  function paragrafos(t){
+    return String(t||"").split(/\n\s*\n/).map(function(p){return p.trim();}).filter(Boolean)
+      .map(function(p){return "<p>"+esc(p).replace(/\n/g,"<br>")+"</p>";}).join("");
+  }
   function montarEstudo(app){
-    if (!fichas || app.querySelector(".qc-cta")) return;
-    var id = "";
-    try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { id = location.hash.slice(1); }
-    if (!id) return;
-    var forcado = null;
-    ESTUDOS_SEM_QUESTIONARIO.forEach(function(e){
-      if (e && e.id === id && e.questionario) forcado = e.questionario;
-    });
-    var ficha = null;
-    fichas.forEach(function(f){
-      if (f.video === id || f.video === forcado) ficha = f;
-    });
-    /* Sem casamento direto pelo id, tenta título/passagem da
-       página do estudo (h1 e a linha da passagem no topo). */
-    if (!ficha) {
-      var h1 = app.querySelector("h1");
-      var titulo = norm(h1 ? h1.textContent : "");
-      fichas.forEach(function(f){
-        if (!ficha && titulo && norm(f.titulo) === titulo) ficha = f;
-      });
+    var id=""; try{id=decodeURIComponent(location.hash.slice(1));}catch(e){id=location.hash.slice(1);}
+    if(!id||renderizado===id) return;
+    var conhecido=(estudos||[]).some(function(e){return e.slug===id;});
+    var naoAchado=app.querySelector(".nf");
+    if(!conhecido&&!naoAchado){
+      /* estudo local já renderizado: só acrescenta convite se houver ficha */
+      if(fichas&&!app.querySelector(".ea-cta")){
+        var h1=app.querySelector("h1");
+        var f=fichaDe(id,h1?h1.textContent:"","");
+        var cta=app.querySelector(".cta");
+        if(f&&cta) cta.insertAdjacentHTML("beforebegin",
+          '<div class="ea-cta"><p>Assistiu ao vídeo até o fim? Responda o questionário e ganhe 1 pesquisa gratuita'+
+          (f.passagem?' sobre '+esc(f.passagem):'')+'.</p>'+
+          '<a class="ea-btn ea-ouro" href="../questionario.html?video='+encodeURIComponent(f.video)+'">Responder o questionário →</a></div>');
+      }
+      return;
     }
-    if (!ficha) return;
-    var cta = app.querySelector(".cta");
-    if (!cta) return;
-    cta.insertAdjacentHTML("beforebegin",
-      '<div class="qc-cta"><p>Assistiu ao vídeo até o fim? Responda o questionário dele e ganhe ' +
-      "1 pesquisa gratuita" + (ficha.passagem ? " sobre " + esc(ficha.passagem) : "") +
-      " na Plataforma de Pesquisa.</p>" +
-      '<a class="qc-btn qc-ouro" href="../questionario.html?video=' +
-      encodeURIComponent(ficha.video) + '">Responder o questionário →</a></div>');
+    renderizado=id;
+    fetch(WORKER+"/api/estudo?slug="+encodeURIComponent(id))
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(d){
+        if(!d||!d.ok||!d.estudo){renderizado="";return;}
+        var e=d.estudo, f=fichaDe(e.slug,e.titulo,e.passagem);
+        var img=e.imagem||((e.imagens&&e.imagens[0]&&e.imagens[0].imagem)||"");
+        document.title=e.titulo+" · Palavra e Série";
+        app.innerHTML=
+          '<p class="sub"><a href="./">Voltar à categoria</a>'+(e.passagem?' · '+esc(e.passagem):'')+'</p>'+
+          (img?'<figure class="ea-capa"><img src="'+esc(img)+'" alt="Ilustração do estudo '+esc(e.titulo)+'"></figure>':'')+
+          '<h1>'+esc(e.titulo)+'</h1>'+
+          (e.video?'<div class="ea-player"><iframe src="https://www.youtube-nocookie.com/embed/'+esc(e.video)+'" title="'+esc(e.titulo)+'" loading="lazy" allowfullscreen></iframe></div>':'')+
+          paragrafos(e.abertura)+
+          (e.secoes||[]).map(function(s){
+            return (s.titulo?'<h2>'+esc(s.titulo)+'</h2>':'')+paragrafos(s.texto);}).join("")+
+          (f?'<div class="ea-cta"><p>Assistiu ao vídeo até o fim? Responda o questionário e ganhe 1 pesquisa gratuita'+
+            (f.passagem?' sobre '+esc(f.passagem):'')+'.</p>'+
+            '<a class="ea-btn ea-ouro" href="../questionario.html?video='+encodeURIComponent(f.video)+'">Responder o questionário →</a></div>':'')+
+          '<p><a href="./">Ver todos os estudos desta categoria</a></p>';
+        window.scrollTo(0,0);
+      }).catch(function(){renderizado="";});
   }
-
   function montar(){
-    var app = document.getElementById("app");
-    if (!app) return;
-    montarCategoria(app);
-    montarEstudo(app);
+    var app=document.getElementById("app"); if(!app) return;
+    montarCategoria(app); montarEstudo(app);
   }
-
-  var app = document.getElementById("app");
-  if (app && window.MutationObserver) {
-    new MutationObserver(montar).observe(app, { childList: true });
-  }
-  window.addEventListener("hashchange", function(){
-    setTimeout(function(){ buscar(); montar(); }, 0);
-  });
-  buscar();
-  montar();
+  var app=document.getElementById("app");
+  if(app&&window.MutationObserver) new MutationObserver(montar).observe(app,{childList:true});
+  window.addEventListener("hashchange",function(){renderizado="";setTimeout(function(){buscar();montar();},0);});
+  buscar(); montar();
 })();
 </script>
-<!-- ===== FIM: VÍDEOS E QUESTIONÁRIO AUTOMÁTICOS NA CATEGORIA (Salmos) ===== -->
+<!-- ===== FIM: ESTUDOS E VÍDEOS AUTOMÁTICOS NA CATEGORIA (Salmos e reflexões bíblicas) ===== -->
+
 
 
 
