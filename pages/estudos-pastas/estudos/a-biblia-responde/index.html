@@ -407,36 +407,25 @@ function rota(){
 window.addEventListener("hashchange", rota);
 rota();
 </script>
-  <!-- ===== INÍCIO: VÍDEOS E QUESTIONÁRIO NA CATEGORIA (A Bíblia Responde) =====
-     v1 (2026-12-16). Cole em
-     pages/estudos-pastas/estudos/a-biblia-responde/index.html
-     ANTES da linha </body>, sem apagar nada.
+ <!-- ===== INÍCIO: VÍDEOS E QUESTIONÁRIO AUTOMÁTICOS NA CATEGORIA (A Bíblia Responde) =====
+     v2 automática (2026-12-16). SUBSTITUI o bloco v1 que está
+     no ar: em pages/estudos-pastas/estudos/a-biblia-responde/index.html,
+     apague o bloco antigo inteiro, entre os marcadores
+     "INÍCIO: VÍDEOS E QUESTIONÁRIO NA CATEGORIA (A Bíblia Responde)" e
+     "FIM: VÍDEOS E QUESTIONÁRIO NA CATEGORIA (A Bíblia Responde)",
+     e cole este bloco inteiro no lugar. Não apaga mais nada.
 
-     Lógica (decisão de Adilson, 2026-12-16, a mesma da categoria
-     Salmos): cartão por vídeo/estudo dentro da categoria; nenhum
-     botão manda para o canal; o vídeo se assiste aqui no site,
-     incorporado no estudo ou na página do questionário, com pausa.
-     Cartão com ficha: um botão dourado só,
-     "Assistir e responder o questionário →".
-     Cartão sem ficha: "Este vídeo ainda não tem questionário."
-
-     COMO ACRESCENTAR UM VÍDEO NOVO A ESTA CATEGORIA:
-     na lista VIDEOS abaixo, copie uma linha inteira
-     { id: "...", titulo: "...", passagem: "...", video: "...", questionario: "..." },
-     cole logo abaixo dela e troque os textos:
-     - id: se o vídeo já tem estudo nesta página, use o id do estudo
-       (o final do link, depois de #). Se ainda não tem estudo,
-       invente um id curto.
-     - video: só registro do código do vídeo no YouTube (o que
-       vem depois de watch?v=). Não vira botão: o vídeo se vê
-       aqui no site, incorporado no estudo ou no questionário.
-       Para o vídeo tocar na página do questionário, acrescente
-       também uma linha no mapa slug -> código que fica no topo
-       do bloco em questionario.html.
-     - questionario: o slug da ficha (o que vem depois de ?video=
-       no link que o Estúdio mostra ao registrar). Sem questionário,
-       deixe "" e o cartão mostra "ainda não tem questionário".
-     Não esqueça a vírgula no fim da linha copiada. -->
+     O estudo escrito desta categoria continua igual, com o
+     aviso "Este vídeo ainda não tem questionário." enquanto não
+     houver ficha. Os cartões de vídeo com questionário passam
+     a vir sozinhos do registo de fichas do Estúdio
+     (GET /api/fichas?categoria=a-biblia-responde no Worker da Sala):
+     registou a ficha escolhendo esta categoria, o cartão
+     aparece aqui com o botão dourado único "Assistir e
+     responder o questionário →", sem colar nada e sem botão
+     para o canal. Se a busca falhar (sem rede ou Worker fora),
+     a página mostra o estudo escrito como antes, sem erro
+     visível. -->
 <style>
 .qc-intro{margin:18px 0 0;color:var(--muted,#b7aa91);font-size:.98rem}
 .qc-wrap{background:var(--panel,#151009);border:1px solid var(--line,#3b2d18);border-radius:2px;transition:border-color .18s ease}
@@ -456,88 +445,202 @@ rota();
 (function(){
   "use strict";
 
-  /* ===== LISTA DOS VÍDEOS DESTA CATEGORIA (acrescente copiando uma linha) ===== */
-  var VIDEOS = [
-    { id: "antes-de-se-fazer-carne-quem-era-o-verbo", titulo: "Antes de se fazer carne, quem era o Verbo?", passagem: "João 1:1-3", video: "", questionario: "" }
+  /* ===== ÚNICA LINHA PARA TROCAR NUMA CATEGORIA NOVA =====
+     O slug é o nome da pasta da categoria (o que vem depois de
+     estudos/ no endereço da página). É o mesmo slug que se
+     escolhe ao registar a ficha no Estúdio. */
+  var CATEGORIA = "a-biblia-responde";
+
+  /* Estudos escritos desta categoria que ainda NÃO têm ficha.
+     Normalmente não precisa mexer: todo cartão de estudo escrito
+     já ganha sozinho o aviso "ainda não tem questionário", e
+     quando a ficha dele for registada no Estúdio o botão dourado
+     entra no lugar do aviso (o casamento é pelo título ou pela
+     passagem iguais aos do cartão). Esta lista é só um reforço
+     opcional para forçar o casamento: { id: "id-do-estudo",
+     questionario: "slug-da-ficha" }. Pode ficar vazia. */
+  var ESTUDOS_SEM_QUESTIONARIO = [
+    { id: "antes-de-se-fazer-carne-quem-era-o-verbo", titulo: "Antes de se fazer carne, quem era o Verbo?", passagem: "João 1:1-3" }
   ];
-  /* ===== fim da lista ===== */
+
+  var WORKER = "https://sala-escritor.palavraeserie.workers.dev";
+  var fichas = null;      /* null = ainda não buscou ou a busca falhou */
+  var tentativas = 0;
 
   function esc(s){
     return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
       return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
     });
   }
-
-
-  function acoesHTML(item){
-    var html = "";
-    if (item.questionario) {
-      /* O vídeo já está dentro da página do questionário:
-         um botão só, assistir e responder na mesma página,
-         sem mandar ninguém para o canal. */
-      html += '<a class="qc-btn qc-ouro" href="../questionario.html?video=' +
-        encodeURIComponent(item.questionario) + '">Assistir e responder o questionário →</a>';
-    } else {
-      /* Sem questionário: o cartão abre o estudo aqui no site
-         (onde o vídeo fica incorporado). Nenhum botão de canal. */
-      html += '<span class="qc-sem">Este vídeo ainda não tem questionário.</span>';
-    }
-    return '<div class="qc-acoes">' + html + "</div>";
+  function norm(s){
+    return String(s == null ? "" : s).toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  function botaoHTML(slug){
+    return '<a class="qc-btn qc-ouro" href="../questionario.html?video=' +
+      encodeURIComponent(slug) + '">Assistir e responder o questionário →</a>';
+  }
+  function acoesHTML(slug){
+    return '<div class="qc-acoes">' + (slug
+      ? botaoHTML(slug)
+      : '<span class="qc-sem">Este vídeo ainda não tem questionário.</span>') + "</div>";
   }
 
-  function cartaoNovoHTML(item){
-    var resumo = item.questionario
-      ? "Assista ao vídeo e responda ao questionário na mesma página, pausando quando quiser: acertando, você ganha 1 pesquisa gratuita sobre " + item.passagem + " na Plataforma de Pesquisa."
-      : "Abra o estudo aqui no site.";
-    return '<div class="card"><small>' + esc(item.passagem) + "</small>" +
-      "<h3>" + esc(item.titulo) + "</h3><p>" + esc(resumo) + "</p></div>" +
-      acoesHTML(item);
+  /* Busca as fichas ativas desta categoria uma vez por visita
+     (no máximo 3 tentativas, só ao trocar de página interna).
+     Se a rede ou o Worker falharem, nada quebra: os estudos
+     escritos continuam aparecendo como antes, sem erro visível. */
+  function buscar(){
+    if (fichas || tentativas >= 3 || !window.fetch) return;
+    tentativas++;
+    fetch(WORKER + "/api/fichas?categoria=" + encodeURIComponent(CATEGORIA))
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        if (d && d.ok && Array.isArray(d.fichas)) {
+          fichas = d.fichas.filter(function(f){
+            return f && typeof f.video === "string" && f.video;
+          });
+          montar();
+        }
+      })
+      .catch(function(){ /* silêncio: a página segue sem os cartões automáticos */ });
   }
 
-  /* Página da categoria: um cartão só por vídeo/estudo, com o
-     botão do questionário dentro do cartão quando houver ficha. */
+  /* A ficha pertence a um estudo escrito já nesta página?
+     Casa pelo slug = id do estudo, pela lista de reforço acima,
+     ou por título/passagem iguais aos do cartão. */
+  function fichaDoCartao(cartao){
+    if (!fichas) return null;
+    var id = (cartao.getAttribute("href") || "").replace(/^#/, "");
+    var h3 = cartao.querySelector("h3");
+    var small = cartao.querySelector("small");
+    var titulo = norm(h3 ? h3.textContent : "");
+    var passagem = norm(small ? small.textContent : "");
+    var forcado = null;
+    ESTUDOS_SEM_QUESTIONARIO.forEach(function(e){
+      if (e && e.id === id && e.questionario) forcado = e.questionario;
+    });
+    var achada = null;
+    fichas.forEach(function(f){
+      if (achada) return;
+      if (f.video === id || f.video === forcado ||
+          (titulo && norm(f.titulo) === titulo) ||
+          (passagem && norm(f.passagem) === passagem)) achada = f;
+    });
+    return achada;
+  }
+
+  function cartaoFichaHTML(f){
+    var passagem = f.passagem || "";
+    var resumo = "Assista ao vídeo e responda ao questionário na mesma página, pausando quando quiser: acertando, você ganha 1 pesquisa gratuita" +
+      (passagem ? " sobre " + passagem : "") + " na Plataforma de Pesquisa.";
+    return '<div class="card">' +
+      (passagem ? "<small>" + esc(passagem) + "</small>" : "") +
+      "<h3>" + esc(f.titulo || "Vídeo com questionário") + "</h3>" +
+      "<p>" + esc(resumo) + "</p></div>" + acoesHTML(f.video);
+  }
+
   function montarCategoria(app){
     var lista = app.querySelector(".lista");
-    if (!lista || lista.getAttribute("data-qc")) return;
-    lista.setAttribute("data-qc", "1");
+    var vazio = app.querySelector(".vazio");
 
-    var intro = document.createElement("p");
-    intro.className = "qc-intro";
-    intro.textContent = "Assista e estude aqui mesmo no site: cada cartão leva ao estudo, com o vídeo incorporado. Quando o vídeo tem questionário, você assiste e responde na mesma página, pausando quando quiser: acertando, ganha 1 pesquisa gratuita sobre a passagem.";
-    lista.parentNode.insertBefore(intro, lista);
+    /* Categoria ainda sem estudo escrito: só cria a lista se
+       houver ficha. Sem ficha (ou busca falhada), não aparece
+       nada novo — a página fica exatamente como estava. */
+    if (!lista) {
+      if (!vazio || !fichas || !fichas.length) return;
+      lista = document.createElement("div");
+      lista.className = "lista";
+      vazio.parentNode.insertBefore(lista, vazio);
+      vazio.parentNode.removeChild(vazio);
+    }
 
-    VIDEOS.forEach(function(item){
-      var existente = lista.querySelector('a.card[href="#' + item.id + '"]');
-      var wrap = document.createElement("div");
-      wrap.className = "qc-wrap";
-      if (existente) {
-        lista.insertBefore(wrap, existente);
-        wrap.appendChild(existente);
-        wrap.insertAdjacentHTML("beforeend", acoesHTML(item));
-      } else {
-        wrap.innerHTML = cartaoNovoHTML(item);
-        lista.appendChild(wrap);
+    var temEscritos = !!lista.querySelector("a.card");
+    if (!temEscritos && !(fichas && fichas.length)) return;
+
+    /* Frase de introdução, uma vez só. */
+    if (!app.querySelector(".qc-intro")) {
+      var intro = document.createElement("p");
+      intro.className = "qc-intro";
+      intro.textContent = "Assista e estude aqui mesmo no site: cada cartão leva ao estudo, com o vídeo incorporado. Quando o vídeo tem questionário, você assiste e responde na mesma página, pausando quando quiser: acertando, ganha 1 pesquisa gratuita sobre a passagem.";
+      lista.parentNode.insertBefore(intro, lista);
+    }
+
+    /* Estudos escritos: envolve cada cartão uma vez, com o
+       botão dourado se já houver ficha dele, senão o aviso
+       discreto. Quando a busca chega depois, o aviso é trocado
+       pelo botão no mesmo cartão. */
+    Array.prototype.forEach.call(lista.querySelectorAll("a.card"), function(cartao){
+      var ficha = fichaDoCartao(cartao);
+      var wrap = cartao.parentNode;
+      if (!wrap || !wrap.classList || !wrap.classList.contains("qc-wrap")) {
+        wrap = document.createElement("div");
+        wrap.className = "qc-wrap";
+        lista.insertBefore(wrap, cartao);
+        wrap.appendChild(cartao);
+        wrap.insertAdjacentHTML("beforeend", acoesHTML(ficha ? ficha.video : ""));
+        if (ficha) wrap.setAttribute("data-qc-slug", ficha.video);
+      } else if (ficha && !wrap.getAttribute("data-qc-slug")) {
+        var acoes = wrap.querySelector(".qc-acoes");
+        if (acoes) acoes.innerHTML = botaoHTML(ficha.video);
+        wrap.setAttribute("data-qc-slug", ficha.video);
       }
     });
+
+    /* Vídeos com ficha e sem estudo escrito: cartão automático,
+       um por ficha, sem duplicar (nem entre si, nem com o
+       cartão de um estudo escrito que já ganhou o botão). */
+    if (fichas) {
+      var jaTem = {};
+      Array.prototype.forEach.call(lista.querySelectorAll("[data-qc-slug]"), function(el){
+        jaTem[el.getAttribute("data-qc-slug")] = true;
+      });
+      fichas.forEach(function(f){
+        if (jaTem[f.video]) return;
+        jaTem[f.video] = true;
+        var wrap = document.createElement("div");
+        wrap.className = "qc-wrap";
+        wrap.setAttribute("data-qc-slug", f.video);
+        wrap.innerHTML = cartaoFichaHTML(f);
+        lista.appendChild(wrap);
+      });
+    }
   }
 
-  /* Página de um estudo: se aquele vídeo tem questionário, o convite
+  /* Página de um estudo escrito: se ele já tem ficha, o convite
      aparece também no fim do estudo, antes do bloco da Matriz. */
   function montarEstudo(app){
-    if (app.querySelector(".qc-cta")) return;
+    if (!fichas || app.querySelector(".qc-cta")) return;
     var id = "";
     try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { id = location.hash.slice(1); }
     if (!id) return;
-    var item = null;
-    VIDEOS.forEach(function(v){ if (v.id === id) item = v; });
-    if (!item || !item.questionario) return;
+    var forcado = null;
+    ESTUDOS_SEM_QUESTIONARIO.forEach(function(e){
+      if (e && e.id === id && e.questionario) forcado = e.questionario;
+    });
+    var ficha = null;
+    fichas.forEach(function(f){
+      if (f.video === id || f.video === forcado) ficha = f;
+    });
+    /* Sem casamento direto pelo id, tenta título/passagem da
+       página do estudo (h1 e a linha da passagem no topo). */
+    if (!ficha) {
+      var h1 = app.querySelector("h1");
+      var titulo = norm(h1 ? h1.textContent : "");
+      fichas.forEach(function(f){
+        if (!ficha && titulo && norm(f.titulo) === titulo) ficha = f;
+      });
+    }
+    if (!ficha) return;
     var cta = app.querySelector(".cta");
     if (!cta) return;
     cta.insertAdjacentHTML("beforebegin",
       '<div class="qc-cta"><p>Assistiu ao vídeo até o fim? Responda o questionário dele e ganhe ' +
-      "1 pesquisa gratuita sobre " + esc(item.passagem) + " na Plataforma de Pesquisa.</p>" +
+      "1 pesquisa gratuita" + (ficha.passagem ? " sobre " + esc(ficha.passagem) : "") +
+      " na Plataforma de Pesquisa.</p>" +
       '<a class="qc-btn qc-ouro" href="../questionario.html?video=' +
-      encodeURIComponent(item.questionario) + '">Responder o questionário →</a></div>');
+      encodeURIComponent(ficha.video) + '">Responder o questionário →</a></div>');
   }
 
   function montar(){
@@ -551,11 +654,15 @@ rota();
   if (app && window.MutationObserver) {
     new MutationObserver(montar).observe(app, { childList: true });
   }
-  window.addEventListener("hashchange", function(){ setTimeout(montar, 0); });
+  window.addEventListener("hashchange", function(){
+    setTimeout(function(){ buscar(); montar(); }, 0);
+  });
+  buscar();
   montar();
 })();
 </script>
-<!-- ===== FIM: VÍDEOS E QUESTIONÁRIO NA CATEGORIA (A Bíblia Responde) ===== -->
+<!-- ===== FIM: VÍDEOS E QUESTIONÁRIO AUTOMÁTICOS NA CATEGORIA (A Bíblia Responde) ===== -->
+
 
 </body>
 </html>
