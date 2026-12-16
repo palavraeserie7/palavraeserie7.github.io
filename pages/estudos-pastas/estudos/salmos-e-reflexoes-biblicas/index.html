@@ -495,16 +495,23 @@ function rota(){
 window.addEventListener("hashchange", rota);
 rota();
 </script>
-  <!-- ===== INÍCIO: VÍDEOS E QUESTIONÁRIO NA CATEGORIA (Salmos) =====
-     Cola em pages/estudos-pastas/estudos/salmos-e-reflexoes-biblicas/index.html
-     ANTES da linha </body> (a última linha antes de </html>).
-     Não apaga nada.
+<!-- ===== INÍCIO: VÍDEOS E QUESTIONÁRIO NA CATEGORIA (Salmos) =====
+     v3 (2026-12-16). SUBSTITUI a v1 que está no ar (e a v2,
+     que não chegou a ser colada): em
+     pages/estudos-pastas/estudos/salmos-e-reflexoes-biblicas/index.html,
+     apague o bloco v1 inteiro, entre estes mesmos marcadores
+     INÍCIO/FIM, e cole este no lugar. Não apaga mais nada.
 
      Decisão de Adilson (2026-12-16): o link do vídeo fica na
      categoria, junto ao cartão de cada estudo. A pessoa vem do
      canal para a categoria, abre o vídeo/estudo e, quando há
      questionário, o botão aparece no próprio cartão.
      Quando não há, o cartão diz discretamente que ainda não tem.
+     E mais (v3, regra de Adilson): nenhum botão manda para o
+     canal. Quem tem questionário assiste ao vídeo dentro da
+     página do questionário; quem tem estudo com vídeo assiste
+     dentro do próprio estudo, aqui no site. O cartão só leva
+     para páginas do site.
 
      COMO ACRESCENTAR UM VÍDEO NOVO A ESTA CATEGORIA:
      na lista VIDEOS abaixo, copie uma linha inteira
@@ -513,8 +520,9 @@ rota();
      - id: se o vídeo já tem estudo nesta página, use o id do estudo
        (o final do link, depois de #). Se ainda não tem estudo,
        invente um id curto, ex.: "salmo-18".
-     - video: o código do vídeo no YouTube (o que vem depois de
-       watch?v=) ou o link inteiro do vídeo. Sem vídeo, deixe "".
+     - video: só registro do código do vídeo no YouTube (o que
+       vem depois de watch?v=). Não vira botão: o vídeo se vê
+       aqui no site, incorporado no estudo ou no questionário.
      - questionario: o slug da ficha (o que vem depois de ?video=
        no link que o Estúdio mostra ao registrar). Sem questionário,
        deixe "" e o cartão mostra "ainda não tem questionário".
@@ -553,23 +561,18 @@ rota();
     });
   }
 
-  function linkVideo(v){
-    v = String(v || "").trim();
-    if (!v) return "";
-    if (/^https?:\/\//i.test(v)) return v;
-    return "https://www.youtube.com/watch?v=" + encodeURIComponent(v);
-  }
 
   function acoesHTML(item){
     var html = "";
-    var lv = linkVideo(item.video);
-    if (lv) {
-      html += '<a class="qc-btn" href="' + esc(lv) + '" target="_blank" rel="noopener">Assistir ao vídeo no canal</a>';
-    }
     if (item.questionario) {
+      /* O vídeo já está dentro da página do questionário:
+         um botão só, assistir e responder na mesma página,
+         sem mandar ninguém para o canal. */
       html += '<a class="qc-btn qc-ouro" href="../questionario.html?video=' +
-        encodeURIComponent(item.questionario) + '">Responder o questionário →</a>';
+        encodeURIComponent(item.questionario) + '">Assistir e responder o questionário →</a>';
     } else {
+      /* Sem questionário: o cartão abre o estudo aqui no site
+         (onde o vídeo fica incorporado). Nenhum botão de canal. */
       html += '<span class="qc-sem">Este vídeo ainda não tem questionário.</span>';
     }
     return '<div class="qc-acoes">' + html + "</div>";
@@ -577,8 +580,8 @@ rota();
 
   function cartaoNovoHTML(item){
     var resumo = item.questionario
-      ? "Assista ao vídeo até o fim e responda ao questionário: acertando, você ganha 1 pesquisa gratuita sobre " + item.passagem + " na Plataforma de Pesquisa."
-      : "Assista ao vídeo no canal.";
+      ? "Assista ao vídeo e responda ao questionário na mesma página, pausando quando quiser: acertando, você ganha 1 pesquisa gratuita sobre " + item.passagem + " na Plataforma de Pesquisa."
+      : "Abra o estudo aqui no site.";
     return '<div class="card"><small>' + esc(item.passagem) + "</small>" +
       "<h3>" + esc(item.titulo) + "</h3><p>" + esc(resumo) + "</p></div>" +
       acoesHTML(item);
@@ -593,7 +596,7 @@ rota();
 
     var intro = document.createElement("p");
     intro.className = "qc-intro";
-    intro.textContent = "Cada cartão leva ao estudo e ao vídeo no canal. Quando o vídeo tem questionário, o botão aparece no próprio cartão: acertando, você ganha 1 pesquisa gratuita sobre a passagem.";
+    intro.textContent = "Assista e estude aqui mesmo no site: cada cartão leva ao estudo, com o vídeo incorporado. Quando o vídeo tem questionário, você assiste e responde na mesma página, pausando quando quiser: acertando, ganha 1 pesquisa gratuita sobre a passagem.";
     lista.parentNode.insertBefore(intro, lista);
 
     VIDEOS.forEach(function(item){
@@ -646,6 +649,7 @@ rota();
 })();
 </script>
 <!-- ===== FIM: VÍDEOS E QUESTIONÁRIO NA CATEGORIA (Salmos) ===== -->
+
 
 </body>
 </html>
