@@ -6906,6 +6906,184 @@ pararAmostra();
 #esPublicacao{display:none!important}
 </style>
 <!-- ===== FIM: ESCONDER DESTINO DO PROJETO ===== -->
+<!-- ===== INÍCIO: COLAR FICHA PRONTA (preenche o Questionário do vídeo) ===== -->
+<style>
+#esPainel .qi-secao{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px dashed var(--brass,#a8832f);border-radius:8px;background:var(--paper-card,#fffdf6)}
+#esPainel .qi-topo{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#esPainel .qi-topo > b{font:700 15px "Segoe UI",Arial,sans-serif;color:var(--brass-deep,#7a5d1c)}
+#esPainel .qi-secao textarea{box-sizing:border-box;width:100%;padding:10px;border:1px solid var(--paper-line,#ccc);border-radius:6px;background:#fff;color:var(--ink,#222);font:13.5px/1.55 Consolas,"Segoe UI",monospace;resize:vertical}
+#esPainel .qi-linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#esPainel .qi-msg{margin:0;font:600 13.5px/1.5 "Segoe UI",Arial,sans-serif;color:var(--brass-deep,#7a5d1c);overflow-wrap:anywhere}
+#esPainel .qi-msg.erro{color:#a14747}
+</style>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var LETRAS = ["a","b","c","d"];
+
+  /* Lê o texto de uma ficha pronta e devolve
+     {titulo, passagem, perguntas:[{pergunta, alternativas:[a,b,c,d], certa}]}.
+     Tolerante: maiúsculas/minúsculas, **negrito**, "a." / "A -",
+     "Correta:" / "Resposta:" / "Gabarito:". Não toca em nada da página. */
+  function parseFicha(texto){
+    var ficha = {titulo:"", passagem:"", perguntas:[]};
+    var atual = null;      /* pergunta sendo montada */
+    var ultimaAlt = -1;    /* índice da última alternativa vista */
+    var linhas = String(texto || "").split(/\r?\n/);
+    for(var i = 0; i < linhas.length; i++){
+      var linha = linhas[i].replace(/\*\*/g, "").replace(/^\s*#+\s*/, "").trim();
+      if(!linha) continue;
+      var m;
+      if((m = /^t[ií]tulo(?:\s+do\s+(?:v[ií]deo|estudo))?\s*:\s*(.+)$/i.exec(linha))){
+        ficha.titulo = m[1].trim();
+        continue;
+      }
+      if((m = /^passagem\s*:\s*(.+)$/i.exec(linha))){
+        ficha.passagem = m[1].trim();
+        continue;
+      }
+      if((m = /^pergunta(?![a-zà-ú])(?:\s*\d+)?\s*[:.\-–)]?\s*(.*)$/i.exec(linha))){
+        atual = {pergunta:"", alternativas:["","","",""], certa:""};
+        ficha.perguntas.push(atual);
+        ultimaAlt = -1;
+        if(m[1]) atual.pergunta = m[1].trim();
+        continue;
+      }
+      if(!atual) continue; /* texto solto antes da primeira pergunta: ignora */
+      if((m = /^(?:correta|resposta(?:\s+correta)?|gabarito)\s*[:.\-–]?\s*\(?([a-d])(?![a-zà-ú])/i.exec(linha))){
+        atual.certa = m[1].toLowerCase();
+        continue;
+      }
+      if((m = /^([a-d])\s*[).\:\-–]\s*(.+)$/i.exec(linha))){
+        ultimaAlt = LETRAS.indexOf(m[1].toLowerCase());
+        atual.alternativas[ultimaAlt] = m[2].trim();
+        continue;
+      }
+      if(/^[e-z]\s*[).\:\-–]\s*/i.test(linha)) continue; /* alternativa além da d): ignora */
+      if(ultimaAlt < 0){
+        /* ainda é o texto da pergunta (pode vir em mais de uma linha) */
+        atual.pergunta = atual.pergunta ? atual.pergunta + " " + linha : linha;
+      }else{
+        /* continuação da última alternativa */
+        atual.alternativas[ultimaAlt] += " " + linha;
+      }
+    }
+    return ficha;
+  }
+  if(typeof window !== "undefined") window.psQiParse = parseFicha;
+
+  function msg(t, erro){
+    var m = $("qiMsg");
+    if(!m) return;
+    m.textContent = t || "";
+    m.className = "qi-msg" + (erro ? " erro" : "");
+  }
+
+  /* Preenche a seção do questionário (v3) com a ficha lida.
+     Reusa os botões dela: ADICIONAR/REMOVER ajustam a quantidade de
+     caixas e depois os campos são preenchidos no lugar.
+     NÃO registra nada: quem registra é o botão da seção, após conferir. */
+  function preencher(ficha){
+    var corpo = $("qeCorpo"), btn = $("qeBtn");
+    if(corpo && btn && !corpo.classList.contains("on")) btn.click();
+
+    if(ficha.titulo) $("qeTitulo").value = ficha.titulo;
+    if(ficha.passagem) $("qePassagem").value = ficha.passagem;
+    $("qeAtivar").value = "sim";
+
+    var caixa = $("qePerguntas");
+    var alvo = ficha.perguntas.length;
+    var guarda = 0;
+    while(caixa.querySelectorAll(".qe-pergunta").length < alvo && guarda++ < 40){
+      $("qeAdicionar").click();
+    }
+    guarda = 0;
+    while(caixa.querySelectorAll(".qe-pergunta").length > alvo && guarda++ < 40){
+      var remover = caixa.querySelectorAll("[data-qe-remover]");
+      if(!remover.length) break;
+      remover[remover.length - 1].click();
+    }
+
+    var caixas = caixa.querySelectorAll(".qe-pergunta");
+    var avisos = [];
+    ficha.perguntas.forEach(function(pg, i){
+      var div = caixas[i];
+      if(!div) return;
+      div.querySelector("[data-qe-pergunta]").value = pg.pergunta || "";
+      LETRAS.forEach(function(letra, j){
+        div.querySelector('[data-qe-alt="' + letra + '"]').value = pg.alternativas[j] || "";
+      });
+      var radios = div.querySelectorAll('input[name="qeCerta' + i + '"]');
+      Array.prototype.forEach.call(radios, function(r){ r.checked = (r.value === pg.certa); });
+      if(!pg.pergunta) avisos.push("pergunta " + (i + 1) + " sem texto");
+      if(!pg.alternativas[0] || !pg.alternativas[1]) avisos.push("pergunta " + (i + 1) + " sem as alternativas a) e b)");
+      if(!pg.certa) avisos.push("pergunta " + (i + 1) + " sem a certa marcada");
+      else if(!pg.alternativas[LETRAS.indexOf(pg.certa)]) avisos.push("pergunta " + (i + 1) + " com a certa numa alternativa vazia");
+    });
+    return avisos;
+  }
+
+  function montar(){
+    var painel = $("esPainel");
+    if(!painel) return false;
+    if(painel.querySelector(".qi-secao")) return true;
+    var secaoQe = painel.querySelector(".qe-secao");
+    if(!secaoQe || !$("qePerguntas") || !$("qeAdicionar")) return false;
+
+    var s = document.createElement("div");
+    s.className = "qi-secao";
+    s.innerHTML =
+      '<div class="qi-topo"><b>Colar ficha pronta</b>' +
+        '<span class="es-nota">Cole aqui a ficha do questionário já pronta e clique em PREENCHER QUESTIONÁRIO. ' +
+        'Ela preenche o Questionário do vídeo abaixo para você conferir. Nada é registrado até você clicar em REGISTRAR FICHA DO QUESTIONÁRIO.</span></div>' +
+      '<textarea id="qiTexto" rows="8" spellcheck="false" placeholder="Título do vídeo: Salmo 16 — Deus é a Minha Herança&#10;Passagem: Salmo 16&#10;&#10;PERGUNTA 1&#10;O que significa pedir a Deus que nos guarde?&#10;A) Pedir proteção e cuidado.&#10;B) Pedir riquezas.&#10;C) Pedir reconhecimento.&#10;D) Pedir autoridade.&#10;Correta: A"></textarea>' +
+      '<div class="qi-linha">' +
+        '<button type="button" class="at-btn gold" id="qiPreencher">PREENCHER QUESTIONÁRIO</button>' +
+        '<button type="button" class="at-btn" id="qiLimpar">LIMPAR JANELA</button>' +
+      '</div>' +
+      '<p class="qi-msg" id="qiMsg" role="status"></p>';
+    secaoQe.parentNode.insertBefore(s, secaoQe);
+
+    $("qiPreencher").addEventListener("click", function(){
+      var ficha = parseFicha($("qiTexto").value);
+      if(!ficha.perguntas.length){
+        msg("Não encontrei nenhuma pergunta na ficha colada, e nada foi mexido no questionário. " +
+          "Confira o formato: cada pergunta começa com uma linha PERGUNTA 1, PERGUNTA 2..., " +
+          "depois o texto da pergunta, as alternativas A) B) C) D) e a linha Correta: A (a letra certa).", true);
+        return;
+      }
+      if(ficha.perguntas.length > 30){
+        msg("A ficha colada tem " + ficha.perguntas.length + " perguntas, e o máximo é 30. Nada foi mexido no questionário.", true);
+        return;
+      }
+      var avisos = preencher(ficha);
+      var texto = "Ficha colada: " + ficha.perguntas.length + " pergunta(s) preenchida(s). " +
+        "Confira e clique em REGISTRAR FICHA DO QUESTIONÁRIO.";
+      if(avisos.length) texto += " Atenção: " + avisos.join("; ") + ".";
+      msg(texto, avisos.length > 0);
+    });
+
+    $("qiLimpar").addEventListener("click", function(){
+      $("qiTexto").value = "";
+      msg("");
+      $("qiTexto").focus();
+    });
+
+    var limpar = $("esLimpar");
+    if(limpar) limpar.addEventListener("click", function(){
+      $("qiTexto").value = "";
+      msg("");
+    });
+
+    return true;
+  }
+
+  if(typeof document !== "undefined" && !montar()){
+    var t = setInterval(function(){ if(montar()) clearInterval(t); }, 500);
+  }
+})();
+</script>
+<!-- ===== FIM: COLAR FICHA PRONTA (preenche o Questionário do vídeo) ===== -->
 
 
 <!-- ===== INÍCIO: PLANO DA VOZ (GRATUITA / PAGA / AUTOMÁTICA) + AVISO "LIGAR O PLANO" =====
