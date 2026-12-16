@@ -7111,6 +7111,92 @@ pararAmostra();
 <!-- ===== INÍCIO: ESTÚDIO SÓ VÍDEOS (sem tela de escolha) =====
      v2 (2026-12-16). SUBSTITUI a v1: apague o bloco v1 inteiro, entre
      estes mesmos marcadores INÍCIO/FIM, e cole este no lugar, antes de
+<!-- ===== INÍCIO: ENTRADA E FECHAMENTO AUTOMÁTICOS =====
+     Cola em 02-estudio-de-criacao.html ANTES de "INÍCIO: PLANO DA VOZ",
+     como os outros blocos. Pedido de Adilson (2026-12-16): a ENTRADA e
+     o FECHAMENTO abaixo entram AUTOMATICAMENTE no conteúdo de todos os
+     vídeos, para todas as playlists.
+
+     Como funciona: ao sair do passo 1 para os passos 2, 3 ou 4 (e também
+     ao clicar em EXPORTAR MP3/MP4, como garantia), se houver texto na
+     caixa do passo 1, a entrada é posta no começo e o fechamento no fim,
+     separados por linha em branco, de forma VISÍVEL na própria caixa —
+     ele vê, confere e pode editar. Não duplica: se a entrada/fechamento
+     já estiverem lá (mesmo com acento/caixa diferentes), não insere de
+     novo. Texto vazio não recebe nada.
+
+     Automático significa: o vídeo final sempre sai com entrada e
+     fechamento. Se apagar manualmente e avançar/exportar, eles voltam.
+     Para desligar de vez, apague este bloco inteiro. -->
+<script>
+(function(){
+  /*EF-LOGICA-INICIO*/
+  var ENTRADA = "Que a graça carregada de paz e renovação invada a sua alma através da Palavra! Seja muito bem-vindo ao canal. Este trabalho é feito com profundo zelo pela formação da sua fé em Cristo, para que as Escrituras consolem o seu coração, santifiquem a sua maneira de viver e edifiquem você na verdade. Abra a sua Bíblia e vamos meditar juntos no que Deus tem para nós hoje.";
+  var FECHAMENTO = "Que esta mensagem permaneça viva em você, trazendo consolo e santificação para os seus dias. Lembre-se sempre de que este canal é um apoio na sua caminhada, mas o nosso maior objetivo é ver você crescendo em comunhão. Por isso, congregue: esteja firme em uma igreja local onde a verdade seja pregada e onde Jesus Cristo seja adorado e reconhecido como o único Senhor e Salvador. Se esta Palavra edificou a sua vida, compartilhe com quem precisa ser alcançado hoje. Que a graça carregada de paz e renovação continue invadindo a sua alma. Até o próximo vídeo.";
+
+  function efNorm(t){
+    return String(t || "")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  /* trechos de reconhecimento: começo da entrada, fim do fechamento */
+  var EF_INI = efNorm(ENTRADA).slice(0, 70);
+  var EF_FIM = efNorm(FECHAMENTO).slice(-70);
+
+  function efAplicar(texto){
+    var corpo = String(texto || "").trim();
+    if(!corpo) return texto; /* vazio: não insere nada */
+    var n = efNorm(corpo);
+    var temEntrada = n.indexOf(EF_INI) === 0;
+    var temFechamento = n.slice(-EF_FIM.length) === EF_FIM;
+    if(temEntrada && temFechamento) return texto; /* já está completo */
+    var partes = [];
+    if(!temEntrada) partes.push(ENTRADA);
+    partes.push(corpo);
+    if(!temFechamento) partes.push(FECHAMENTO);
+    return partes.join("\n\n");
+  }
+  /*EF-LOGICA-FIM*/
+
+  var $ = function(id){ return document.getElementById(id); };
+  function ligar(){
+    var painel = $("esPainel"), txt = $("esTexto");
+    if(!painel || !txt) return false;
+    if(painel.dataset.efLigado) return true;
+    painel.dataset.efLigado = "1";
+
+    function garantir(){
+      var novo = efAplicar(txt.value);
+      if(novo !== txt.value){
+        txt.value = novo;
+        txt.dispatchEvent(new Event("input", {bubbles:true}));
+      }
+    }
+
+    /* capture: insere ANTES de a navegação/prévia/exportação lerem o texto.
+       A exportação que vale é a segunda implementação (capture +
+       stopPropagation, ~linha 3007), que lê #esTexto no clique; este
+       listener está no document em capture, portanto roda antes dela. */
+    document.addEventListener("click", function(ev){
+      var t = ev.target;
+      if(!t || !t.closest) return;
+      var passo = t.closest(".es-passos [data-p]");
+      var exportar = t.closest("[data-exp]");
+      if(exportar || (passo && passo.dataset.p !== "1")) garantir();
+    }, true);
+    return true;
+  }
+  if(!ligar()){
+    var tentativas = 0;
+    var relogio = setInterval(function(){
+      if(ligar() || ++tentativas > 40) clearInterval(relogio);
+    }, 500);
+  }
+})();
+</script>
+<!-- ===== FIM: ENTRADA E FECHAMENTO AUTOMÁTICOS ===== -->
+
+
      "INÍCIO: PLANO DA VOZ", como os outros blocos. Não apaga nada do
      Estúdio: esconde a tela "O que você quer criar?" de forma robusta
      (CSS + display inline !important vigiado), abre direto no fluxo de
