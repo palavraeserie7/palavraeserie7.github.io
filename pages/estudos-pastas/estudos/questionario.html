@@ -147,5 +147,104 @@ document.getElementById('btnPesquisar').onclick=async()=>{
 };
 carregarFicha();
 </script>
+  <!-- ===== INÍCIO: VÍDEO INCORPORADO NO QUESTIONÁRIO =====
+     Cola em pages/estudos-pastas/estudos/questionario.html
+     ANTES da linha </body> (a última linha antes de </html>).
+     Não apaga nada.
+
+     Decisão de Adilson (2026-12-16): o vídeo fica DENTRO da
+     própria página do questionário. A pessoa assiste aqui mesmo,
+     pausa quando quiser e responde sem sair da página.
+     Em tela larga o vídeo fica ao lado das perguntas, fixo ao
+     rolar; no celular fica em cima. Login, tentativas e a
+     pesquisa gratuita continuam exatamente como estavam:
+     este bloco só acrescenta o vídeo, não mexe em mais nada.
+     Se o vídeo não estiver na lista abaixo, a página funciona
+     como antes, sem vídeo e sem erro.
+
+     COMO ACRESCENTAR UM VÍDEO NOVO:
+     na lista VIDEOS abaixo, copie uma linha inteira
+       "slug-da-ficha": "codigoDoVideo",
+     cole logo abaixo dela e troque os textos:
+     - slug-da-ficha: o que vem depois de ?video= no link que o
+       Estúdio mostra ao registrar a ficha.
+     - codigoDoVideo: o código do vídeo no YouTube, o que vem
+       depois de watch?v= no link do vídeo.
+     Não esqueça a vírgula no fim da linha copiada. -->
+<style>
+.caixa.qv-tem-video{max-width:1180px}
+.qv-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:18px}
+.qv-video{position:sticky;top:18px}
+.qv-video p{margin:0 0 12px}
+.qv-moldura{position:relative;aspect-ratio:16/9;background:#000;border:1px solid #c9a227;border-radius:12px;overflow:hidden}
+.qv-moldura iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.qv-conteudo{min-width:0}
+.qv-conteudo h2:first-child{margin-top:0}
+@media (max-width:900px){
+  .qv-layout{grid-template-columns:minmax(0,1fr);gap:8px}
+  .qv-video{position:static}
+}
+</style>
+<script>
+(function(){
+  "use strict";
+
+  /* ===== VÍDEOS DOS QUESTIONÁRIOS (acrescente copiando uma linha) ===== */
+  var VIDEOS = {
+    "salmo-16-deus-e-a-minha-heranca": "zqlMkE0FhGE",
+    "a-protecao-de-deus-e-a-esperanca-de-quem-confia-nele": "XsXVq8O1J8U"
+  };
+  /* ===== fim da lista ===== */
+
+  var slug = "";
+  try { slug = new URLSearchParams(location.search).get("video") || ""; } catch (e) { slug = ""; }
+  var idVideo = VIDEOS[slug];
+  if (!idVideo || !/^[A-Za-z0-9_-]{6,20}$/.test(idVideo)) return;
+
+  var caixa = document.querySelector(".caixa");
+  var intro = document.getElementById("intro");
+  var login = document.getElementById("login");
+  var quiz = document.getElementById("quiz");
+  var pesquisa = document.getElementById("pesquisa");
+  if (!caixa || !intro || !login || !quiz || !pesquisa) return;
+  if (caixa.querySelector(".qv-layout")) return;
+
+  var layout = document.createElement("div");
+  layout.className = "qv-layout";
+
+  var colunaVideo = document.createElement("div");
+  colunaVideo.className = "qv-video";
+  var orientacao = document.createElement("p");
+  orientacao.className = "aviso";
+  orientacao.textContent = "Assista ao vídeo aqui mesmo, pause quando quiser e responda ao questionário sem sair desta página.";
+  var moldura = document.createElement("div");
+  moldura.className = "qv-moldura";
+  var iframe = document.createElement("iframe");
+  iframe.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(idVideo) + "?rel=0";
+  iframe.title = "Vídeo do questionário — Palavra e Série";
+  iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+  iframe.setAttribute("allowfullscreen", "");
+  iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+  moldura.appendChild(iframe);
+  colunaVideo.appendChild(orientacao);
+  colunaVideo.appendChild(moldura);
+
+  var colunaConteudo = document.createElement("div");
+  colunaConteudo.className = "qv-conteudo";
+
+  /* Move login, questionário e pesquisa para a coluna das
+     perguntas. Mover os elementos não apaga nada: os botões e
+     o envio continuam ligados como estavam. */
+  intro.parentNode.insertBefore(layout, intro.nextSibling);
+  layout.appendChild(colunaVideo);
+  layout.appendChild(colunaConteudo);
+  colunaConteudo.appendChild(login);
+  colunaConteudo.appendChild(quiz);
+  colunaConteudo.appendChild(pesquisa);
+  caixa.classList.add("qv-tem-video");
+})();
+</script>
+<!-- ===== FIM: VÍDEO INCORPORADO NO QUESTIONÁRIO ===== -->
+
 </body>
 </html>
