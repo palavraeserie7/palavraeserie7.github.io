@@ -8300,6 +8300,202 @@ body #f2Escolha{display:none!important}
 })();
 </script>
 <!-- ===== FIM: ORDEM DO FINAL DO ESTÚDIO ===== -->
+<!-- ===== INÍCIO: FLUXO GUIADO SEMÁFORO (Estúdio de criação) =====
+     Colar em 02-estudio-de-criacao.html ANTES da linha inteira:
+     <!-- ===== INÍCIO: PLANO DA VOZ (GRATUITA / PAGA / AUTOMÁTICA) + AVISO "LIGAR O PLANO" =====
+     Mesmo visual do Ateliê: só um pontinho antes do rótulo, sem
+     poluir a tela. Vermelho = agora, verde = feito, amarelo =
+     opcional, cinza = aguarda a vez. Só orienta: NÃO bloqueia
+     exportar nem publicar. Questionário só entra no fluxo se
+     marcar "Sim" na ficha do canal; com "Não", fica amarelo. -->
+<style>
+.ev-ponto{display:inline-block;width:10px;height:10px;border-radius:50%;
+  margin-right:6px;vertical-align:baseline;flex:none}
+.ev-ponto.ev-agora{background:#c0392b}
+.ev-ponto.ev-ok{background:#1e8449}
+.ev-ponto.ev-opcional{background:#d4ac0d}
+.ev-ponto.ev-espera{background:#b8b0a0}
+#evAviso{font:400 12px "Segoe UI",Arial,sans-serif;margin:6px 0 0;color:#922b21}
+#evAviso.ev-tudo{color:#1e8449}
+</style>
+<script>
+(function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function valor(id){ var el=$(id); return el?String(el.value||"").trim():""; }
+  function textoDe(id){ var el=$(id); return el?String(el.textContent||""):""; }
+  var tocado={}, ouviu=false, exportou=false;
+
+  function questSim(){ var s=$("fxQuestSim"); return !!(s&&s.checked); }
+  function questEscolhido(){ return !!tocado.fxQuest; }
+  function perguntasOk(){
+    var cx=$("qePerguntas"); if(!cx) return false;
+    var caixas=cx.querySelectorAll(".qe-pergunta"); if(!caixas.length) return false;
+    for(var i=0;i<caixas.length;i++){
+      var p=caixas[i].querySelector("[data-qe-pergunta]");
+      if(!p||!String(p.value||"").trim()) return false;
+      var alts=caixas[i].querySelectorAll("[data-qe-alt]"), cheias=0;
+      for(var j=0;j<alts.length;j++) if(String(alts[j].value||"").trim()) cheias++;
+      if(cheias<2) return false;
+      if(!caixas[i].querySelector('input[type="radio"]:checked')) return false;
+    }
+    return true;
+  }
+  function fichaRegistrada(){
+    var box=$("qeLinkBox");
+    return /Ficha registrada/.test(textoDe("qeMsg")) ||
+      !!(box&&box.style.display&&box.style.display!=="none"&&valor("qeLink"));
+  }
+  function publicado(){
+    return /publicad|youtu\.be|youtube\.com\/watch/i.test(textoDe("ytMsg"));
+  }
+
+  /* Ordem do fluxo. alvo: id do campo (ponto no rótulo) ou seletor. */
+  function etapas(){
+    var lista=[
+      {nome:"Texto do vídeo", alvo:"esTexto", rotulo:'.es-box[data-passo="1"] h3',
+       feito:function(){ return valor("esTexto").length>=20; }},
+      {nome:"Voz profissional", alvo:"f1Voz",
+       feito:function(){ return !!tocado.f1Voz&&valor("f1Voz")!==""; }},
+      {nome:"Prévia (ouvir)", alvo:"esOuvir", rotulo:'.es-box[data-passo="3"] h3',
+       feito:function(){ return ouviu||exportou; }},
+      {nome:"Exportar MP3/MP4", alvo:null, rotulo:'.es-box[data-passo="4"] h3',
+       feito:function(){ return exportou||/^(Vídeo|Áudio) pronto/.test(textoDe("f1Info")); }},
+      {nome:"Playlist da ficha do canal", alvo:"fxPlaylist",
+       feito:function(){ return valor("fxPlaylist")!==""; }},
+      {nome:"Título da ficha do canal", alvo:"fxTitulo",
+       feito:function(){ return valor("fxTitulo")!==""; }},
+      {nome:"Apresentação da ficha do canal", alvo:"fxAssunto",
+       feito:function(){ return valor("fxAssunto")!==""; }},
+      {nome:"Este vídeo tem questionário? Sim ou Não", alvo:"fxQuestSim",
+       feito:questEscolhido},
+      {nome:"Confirmar a ficha do canal", alvo:"fxConfirmar", botao:true,
+       feito:function(){ return /FICHA CONFIRMADA/.test(textoDe("fxConfirmar")); }}
+    ];
+    if(questSim()){
+      lista.push(
+        {nome:"Título do questionário", alvo:"qeTitulo",
+         feito:function(){ return valor("qeTitulo")!==""; }},
+        {nome:"Passagem do questionário", alvo:"qePassagem",
+         feito:function(){ return valor("qePassagem")!==""; }},
+        {nome:"Perguntas do questionário", alvo:"qePerguntas",
+         rotulo:"#qeBtn",
+         feito:perguntasOk},
+        {nome:"Categoria do vídeo", alvo:"qcCategoria",
+         feito:function(){ return valor("qcCategoria")!==""; }},
+        {nome:"Registrar a ficha do questionário", alvo:"qeRegistrar", botao:true,
+         feito:fichaRegistrada}
+      );
+    }
+    lista.push(
+      {nome:"Publicar no YouTube", alvo:null, rotulo:"#ytCard h4",
+       feito:publicado}
+    );
+    return lista;
+  }
+  var OPCIONAIS=[
+    {id:"esMusica", nome:"Música de fundo"},
+    {id:"esAddFoto", nome:"Imagens de fundo", botao:true},
+    {id:"qiTexto", nome:"Colar ficha pronta", rotulo:".qi-topo b"},
+    {id:"qcYoutube", nome:"Código do vídeo no YouTube"}
+  ];
+
+  function alvoDe(e){
+    if(e.rotulo){ var r=document.querySelector(e.rotulo); if(r) return r; }
+    var el=(e.alvo||e.id)?$(e.alvo||e.id):null; if(!el) return null;
+    if(e.botao) return el;
+    return el.closest?(el.closest("label")||el.parentNode||el):el;
+  }
+  var SIG={"ev-agora":"Agora","ev-ok":"Feito",
+           "ev-opcional":"Opcional — pode deixar vazio","ev-espera":"Aguarda a vez"};
+  function pintar(alvo,estado,texto){
+    if(!alvo) return;
+    var s=alvo.querySelector?alvo.querySelector(":scope > .ev-ponto"):null;
+    if(!s){ s=document.createElement("span"); s.className="ev-ponto";
+      s.setAttribute("aria-hidden","true"); alvo.insertBefore(s,alvo.firstChild); }
+    s.className="ev-ponto "+estado; s.title=texto||SIG[estado]||"";
+  }
+  function pintarPassos(lista,daVez){
+    /* Pontinho também nos botões 1-4 do topo, pelo estado do passo. */
+    var grupos={1:[0],2:[1],3:[2],4:[]};
+    for(var i=3;i<lista.length;i++) grupos[4].push(i);
+    [1,2,3,4].forEach(function(n){
+      var btn=document.querySelector('.es-passos [data-p="'+n+'"]'); if(!btn) return;
+      var idx=grupos[n], todos=true, temVez=false;
+      idx.forEach(function(i){ if(!lista[i].feito()) todos=false;
+        if(lista[i]===daVez) temVez=true; });
+      pintar(btn, todos?"ev-ok":(temVez?"ev-agora":"ev-espera"),
+             todos?"Passo feito":(temVez?"Passo de agora":"Aguarda a vez"));
+    });
+  }
+  function atualizar(){
+    var painel=$("esPainel"); if(!painel) return [];
+    vigiar("f1Voz"); vigiarQuest();
+    var lista=etapas(), faltam=[], daVez=null;
+    lista.forEach(function(e){ if(!e.feito()){ faltam.push(e); if(!daVez) daVez=e; } });
+    lista.forEach(function(e){
+      pintar(alvoDe(e), e.feito()?"ev-ok":(e===daVez?"ev-agora":"ev-espera"));
+    });
+    OPCIONAIS.forEach(function(o){
+      var alvo=alvoDe(o); if(!alvo) return;
+      var cheio=o.id==="qiTexto"?valor(o.id)!=="":
+                o.id==="qcYoutube"?valor(o.id)!=="":
+                o.id==="esMusica"?valor(o.id)!=="":false;
+      pintar(alvo, cheio?"ev-ok":"ev-opcional", cheio?"Feito (opcional)":null);
+    });
+    if(!questSim()){
+      /* Sem questionário: caixas dele ficam amarelas, fora do caminho. */
+      ["qeTitulo","qePassagem"].forEach(function(id){
+        var el=$(id); if(el) pintar(alvoDe({alvo:id}),"ev-opcional",
+          "Opcional — só se o vídeo tiver questionário");
+      });
+      var qb=$("qeBtn"); if(qb) pintar(qb,"ev-opcional",
+        "Opcional — só se o vídeo tiver questionário");
+    }
+    pintarPassos(lista,daVez);
+    var passos=painel.querySelector(".es-passos");
+    if(passos){
+      var aviso=$("evAviso");
+      if(!aviso){ aviso=document.createElement("p"); aviso.id="evAviso";
+        aviso.setAttribute("role","status");
+        passos.parentNode.insertBefore(aviso,passos.nextSibling); }
+      if(!faltam.length){ aviso.className="ev-tudo";
+        aviso.textContent="✓ Fluxo completo."; }
+      else { aviso.className="";
+        aviso.textContent="Agora: "+daVez.nome+". Falta: "+
+          faltam.map(function(e){return e.nome;}).join(" → ")+"."; }
+    }
+    return faltam;
+  }
+  function vigiar(id){
+    var el=$(id); if(!el||el.dataset.evVigia) return;
+    el.dataset.evVigia="1"; var abriu=false;
+    el.addEventListener("pointerdown",function(){ abriu=true; });
+    el.addEventListener("change",function(){ tocado[id]=true; abriu=false; atualizar(); });
+    el.addEventListener("blur",function(){
+      if(abriu){ tocado[id]=true; abriu=false; atualizar(); } });
+  }
+  function vigiarQuest(){
+    ["fxQuestSim","fxQuestNao"].forEach(function(id){
+      var el=$(id); if(!el||el.dataset.evVigia) return;
+      el.dataset.evVigia="1";
+      el.addEventListener("change",function(){ tocado.fxQuest=true; atualizar(); });
+    });
+  }
+  document.addEventListener("input",atualizar,true);
+  document.addEventListener("change",atualizar,true);
+  document.addEventListener("click",function(ev){
+    var t=ev.target;
+    if(t&&(t.id==="esOuvir")) ouviu=true;
+    if(t&&t.closest&&t.closest("[data-exp]")) exportou=true;
+    setTimeout(atualizar,80);
+  },true);
+  var relogio=setInterval(atualizar,800);
+  setTimeout(function(){ clearInterval(relogio); setInterval(atualizar,2500); },90000);
+  atualizar();
+})();
+</script>
+<!-- ===== FIM: FLUXO GUIADO SEMÁFORO (Estúdio de criação) ===== -->
 
 
 <!-- ===== INÍCIO: PLANO DA VOZ (GRATUITA / PAGA / AUTOMÁTICA) + AVISO "LIGAR O PLANO" =====
