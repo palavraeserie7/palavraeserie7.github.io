@@ -8324,6 +8324,8 @@ body #f2Escolha{display:none!important}
 </style>
 <!-- ===== FIM: ESCONDER CARTÕES DE TIPO DO PASSO 1 (Estúdio de criação) ===== -->
 
+   <!-- ===== INÍCIO: FLUXO GUIADO SEMÁFORO (Estúdio de criação) =====
+     Colar em 02-estudio-de-criacao.html ANTES da linha inteira:
      <!-- ===== INÍCIO: PLANO DA VOZ (GRATUITA / PAGA / AUTOMÁTICA) + AVISO "LIGAR O PLANO" =====
      Mesmo visual do Ateliê: só um pontinho antes do rótulo, sem
      poluir a tela. Vermelho = agora, verde = feito, amarelo =
@@ -8337,7 +8339,8 @@ body #f2Escolha{display:none!important}
 .ev-ponto.ev-ok{background:#1e8449}
 .ev-ponto.ev-opcional{background:#d4ac0d}
 .ev-ponto.ev-espera{background:#b8b0a0}
-#evAviso{font:400 12px "Segoe UI",Arial,sans-serif;margin:6px 0 0;color:#922b21}
+#evAviso{font:400 12px "Segoe UI",Arial,sans-serif;margin:6px 2px 0;
+  color:#8a6d2f;background:none}
 #evAviso.ev-tudo{color:#1e8449}
 </style>
 <script>
@@ -8484,8 +8487,7 @@ body #f2Escolha{display:none!important}
       if(!faltam.length){ aviso.className="ev-tudo";
         aviso.textContent="✓ Fluxo completo."; }
       else { aviso.className="";
-        aviso.textContent="Agora: "+daVez.nome+". Falta: "+
-          faltam.map(function(e){return e.nome;}).join(" → ")+"."; }
+        aviso.textContent="Agora: "+daVez.nome; }
     }
     return faltam;
   }
@@ -8518,6 +8520,81 @@ body #f2Escolha{display:none!important}
 })();
 </script>
 <!-- ===== FIM: FLUXO GUIADO SEMÁFORO (Estúdio de criação) ===== -->
+
+<!-- ===== INÍCIO: LIMPEZA DO ESTÚDIO — RECOLHÍVEIS E VOZ COMPACTA =====
+     Decisões de Adilson (2026-12-16): Vozes por trecho, Para qual
+     rede e Sincronia e ritmo ficam RECOLHIDAS (fechadas, abrem
+     clicando no título). A caixa grande da Voz profissional sai;
+     ficam só o seletor e o botão OUVIR, compactos, com o pontinho
+     do semáforo. Nada é apagado do DOM: papéis, biblioteca de
+     vozes (dentro de Vozes por trecho), redes e sincronia
+     continuam funcionando por dentro, mesmo recolhidos.
+     Para desfazer, apague este bloco inteiro. -->
+<style>
+/* caixa grande da Voz profissional sai; seletor + ouvir compactos */
+#esPainel .f4-box.final{border:none!important;background:transparent!important;
+  padding:0!important;margin:0 0 6px!important}
+#esPainel .f4-box.final .f4-tag{display:none!important}
+#esPainel .f4-box.final .f4-linha{align-items:center!important}
+#esPainel .f4-box.final .f4-msg{min-height:0!important}
+#esPainel .f4-box.final label.es-campo{display:flex;flex-direction:row;
+  align-items:center;gap:8px;flex-wrap:wrap}
+/* títulos recolhíveis */
+.lz-titulo{cursor:pointer;user-select:none}
+.lz-seta{font-size:13px;color:var(--brass-deep,#8a6d2f);margin-right:6px}
+.lz-corpo[hidden]{display:none!important}
+#vtSec.lz-fechada,#rdTrabalho.lz-fechada,#sxRitmo.lz-fechada{
+  padding-top:10px;padding-bottom:10px}
+</style>
+<script>
+(function(){
+  "use strict";
+  var ALVOS=["vtSec","rdTrabalho","sxRitmo"];
+  function recolher(sec){
+    if(!sec||sec.dataset.lzPronto) return true;
+    var h=sec.querySelector("h4"); if(!h) return false;
+    var corpo=document.createElement("div");
+    corpo.className="lz-corpo"; corpo.hidden=true;
+    var filhos=Array.prototype.slice.call(sec.childNodes);
+    filhos.forEach(function(n){ if(n!==h) corpo.appendChild(n); });
+    sec.appendChild(corpo);
+    var seta=document.createElement("span");
+    seta.className="lz-seta"; seta.textContent="▸";
+    h.insertBefore(seta,h.firstChild);
+    h.classList.add("lz-titulo");
+    h.setAttribute("role","button");
+    h.setAttribute("tabindex","0");
+    h.setAttribute("aria-expanded","false");
+    h.title="Clique para abrir ou recolher";
+    sec.classList.add("lz-fechada");
+    function alternar(){
+      corpo.hidden=!corpo.hidden;
+      seta.textContent=corpo.hidden?"▸":"▾";
+      h.setAttribute("aria-expanded",corpo.hidden?"false":"true");
+      sec.classList.toggle("lz-fechada",corpo.hidden);
+    }
+    h.addEventListener("click",alternar);
+    h.addEventListener("keydown",function(ev){
+      if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); alternar(); }
+    });
+    sec.dataset.lzPronto="1";
+    return true;
+  }
+  function tentar(){
+    var faltam=0;
+    ALVOS.forEach(function(id){
+      if(!recolher(document.getElementById(id))) faltam++;
+    });
+    return faltam===0;
+  }
+  if(!tentar()){
+    var n=0, relogio=setInterval(function(){
+      if(tentar()||++n>40) clearInterval(relogio);
+    },500);
+  }
+})();
+</script>
+<!-- ===== FIM: LIMPEZA DO ESTÚDIO — RECOLHÍVEIS E VOZ COMPACTA ===== -->
 
 
 <!-- ===== INÍCIO: PLANO DA VOZ (GRATUITA / PAGA / AUTOMÁTICA) + AVISO "LIGAR O PLANO" =====
