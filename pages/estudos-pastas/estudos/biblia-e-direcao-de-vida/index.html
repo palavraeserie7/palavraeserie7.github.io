@@ -1174,17 +1174,28 @@ window.addEventListener("hashchange", rota);
 rota();
 </script>
 <!-- ===== INÍCIO: ESTUDOS E VÍDEOS AUTOMÁTICOS NA CATEGORIA (Bíblia e direção de vida) =====
-     v3 (2026-12-16). SUBSTITUI o bloco automático anterior desta
-     categoria: apague o bloco entre os marcadores
-     "INÍCIO: VÍDEOS E QUESTIONÁRIO AUTOMÁTICOS NA CATEGORIA (Bíblia e direção de vida)"
+     v5 (2026-12-16). Normas do estudo do servidor. SUBSTITUI o bloco v4
+     desta categoria: apague o bloco entre os marcadores
+     "INÍCIO: ESTUDOS E VÍDEOS AUTOMÁTICOS NA CATEGORIA (Bíblia e direção de vida)"
      e o "FIM" dele, e cole este bloco inteiro no lugar.
+     (Não use o v4 depois de colar este.)
 
-     DESENHO (decisão de Adilson, 2026-12-16): duas faixas separadas.
-     "Estudos escritos" = estudos do servidor (registados no Ateliê)
-     + estudos locais da lista ESTUDOS, sem duplicar. "Vídeos" =
-     fichas do Estúdio. Botão dourado SÓ para quem tem questionário
-     (estudo ou vídeo); sem questionário, nenhum aviso. Estudo abre
-     com imagem no cabeçalho e vídeo incorporado, se houver.
+     DESENHO (decisão de Adilson, 2026-12-16): faixas "Estudos escritos"
+     e "Vídeos", cartões, botão dourado, questionário e CTA iguais ao v4.
+     O que muda é só a leitura do estudo do servidor:
+     - COM ficha de normas (e.ficha, com e.ficha.papel) ou com gravuras
+       (e.imagens / s.imagens / s.imagem): render fiel ao antigo local —
+       h1, vídeo, papel envolvendo abertura e seções, gravuras
+       posicionadas (imagemRef antes/depois do parágrafo; âncora
+       final/abaixo = fim, centro = meio, senão topo; grid e folha),
+       subtítulos numerados, listas, tabelas e aprofundamento recolhido
+       em details.aprof. Sem capa duplicada: imagem de cabeçalho só
+       quando não há gravuras.
+     - SEM ficha e sem gravuras: visual do v4 (capa inteira sem corte,
+       em qualquer dimensão, e parágrafos).
+     Marcas [GRAVURA:...] e [arquivo.jpg | legenda | paragrafo] nunca
+     aparecem no texto. CSS do papel/ficha é sanitizado (sem < >) e
+     toda imagem fica inteira (max-width:100%;height:auto).
      Se a busca falhar, a página mostra os estudos locais como antes. -->
 <style>
 .ea-faixa{margin:34px 0 6px}
@@ -1196,10 +1207,34 @@ rota();
 .ea-btn{display:inline-block;font-family:var(--ui,system-ui,sans-serif);font-weight:700;font-size:.88rem;text-decoration:none;padding:10px 18px;border:1px solid var(--gold,#d8aa45);color:var(--gold,#d8aa45);border-radius:2px}
 .ea-btn.ea-ouro{background:var(--gold,#d8aa45);color:#1a1208}
 .ea-capa{margin:18px 0 24px;border:1px solid var(--line,#3b2d18);overflow:hidden}
-.ea-capa img{width:100%;height:auto;max-height:440px;object-fit:cover;display:block}
+.ea-capa img{width:100%;max-width:100%;height:auto;display:block}
 .ea-player{position:relative;aspect-ratio:16/9;margin:0 0 24px;border:1px solid var(--line,#3b2d18)}
 .ea-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .ea-cta{margin-top:40px;padding:24px;background:var(--panel,#151009);border:1px solid var(--gold-d,#a9822e);text-align:center}
+details.aprof{margin:26px 0;border:1px solid var(--line,#3b2d18);padding:14px 18px}
+details.aprof>summary{cursor:pointer;color:var(--gold,#d8aa45);font-weight:700}
+.ea-papel{overflow-wrap:break-word}
+.ea-papel details.aprof>summary{color:inherit}
+.gv img,.pagina img,.papel img{max-width:100%;height:auto}
+@media(max-width:640px){.gv-grid{grid-template-columns:1fr!important}}
+.gv{margin:0 0 12px}
+.gv img{width:100%;height:auto;display:block}
+.gv figcaption{font-family:var(--ui,system-ui,sans-serif);font-size:.8rem;color:var(--muted,#9a8a6a);margin-top:6px;text-align:center;font-style:italic}
+.gv-grid{display:grid;gap:20px;align-items:start;margin:16px 0}
+.gv-grid .gv{width:auto!important;float:none!important;margin:0!important}
+.gv-folha{width:100%;aspect-ratio:3/4;margin:24px 0;page-break-before:always;page-break-after:always;break-before:page;break-after:page}
+.gv-folha img{height:100%;object-fit:contain}
+.pagina{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;margin:34px 0;padding:22px;border:1px solid var(--line,#3b2d18);background:var(--panel,#151009)}
+.pagina figure{margin:0}
+.pagina img{width:100%;height:auto;display:block;border:1px solid var(--line,#3b2d18)}
+.pagina figcaption{font-family:var(--ui,system-ui,sans-serif);font-size:.8rem;color:var(--muted,#9a8a6a);margin-top:8px;text-align:center;font-style:italic}
+.pagina-texto h2{margin-top:0}
+.pagina:nth-of-type(even) figure{order:2}
+@media(max-width:680px){.pagina{grid-template-columns:1fr}.pagina:nth-of-type(even) figure{order:0}.gv-grid{grid-template-columns:1fr!important}}
+.papel{overflow:hidden}
+.papel .s3,.papel .tab tr:first-child td{color:inherit}
+.papel .tab td{border-color:#999}
+.papel .pagina{background:transparent}
 </style>
 <script>
 (function(){
@@ -1317,8 +1352,201 @@ rota();
     });
   }
   function paragrafos(t){
-    return String(t||"").split(/\n\s*\n/).map(function(p){return p.trim();}).filter(Boolean)
+    return limparMarcas(t)
+      .split(/\n\s*\n/).map(function(p){return p.trim();}).filter(Boolean)
       .map(function(p){return "<p>"+esc(p).replace(/\n/g,"<br>")+"</p>";}).join("");
+  }
+  /* ===== v5: normas do estudo do servidor (ficha/papel/gravuras) =====
+     e.ficha aqui é a ficha de NORMAS de formatação do estudo (papel,
+     gravuras), não a ficha do questionário do vídeo. */
+  function limparMarcas(t){
+    return String(t||"")
+      .replace(/\[\s*GRAVURA\s*:[^\]]*\]/gi,"")
+      .replace(/\[[^\]|]+\.(?:jpg|jpeg|png|webp)(?:\.(?:jpg|jpeg|png|webp))?\s*\|[^\]]*\]/gi,"")
+      .replace(/\[[^\]\s]+\.(?:jpg|jpeg|png|webp)\]/gi,"");
+  }
+  function cssSeguro(s){return String(s==null?"":s).replace(/[<>]/g,"");}
+  function fichaNormas(e){
+    return (e.ficha&&typeof e.ficha==="object"&&Object.keys(e.ficha).length)?e.ficha:null;
+  }
+  /* blocos() do render local antigo: subtítulos numerados h3.s3,
+     listas •/- em ul.pts, tabelas em table.tab, resto em parágrafos. */
+  function blocosLista(texto){
+    var linhas=limparMarcas(texto).replace(/\r\n?/g,"\n").split("\n");
+    var blocos=[], par=[], lista=[], tabela=[];
+    function fechaPar(){ if(par.length){
+      blocos.push({html:"<p>"+par.map(esc).join("<br>")+"</p>",texto:par.join(" ")}); par=[]; } }
+    function fechaLista(){ if(lista.length){
+      blocos.push({html:'<ul class="pts">'+lista.map(function(i){
+        return "<li>"+esc(i)+"</li>";}).join("")+"</ul>",texto:lista.join(" ")}); lista=[]; } }
+    function fechaTabela(){
+      if(!tabela.length) return;
+      var cab=null, corpo=tabela, i;
+      for(i=0;i<tabela.length;i++){ if(tabela[i].sep){cab=tabela.slice(0,i);corpo=tabela.slice(i+1);break;} }
+      function linha(cels,tag){return "<tr>"+cels.map(function(c){
+        return "<"+tag+">"+esc(c)+"</"+tag+">";}).join("")+"</tr>";}
+      var html='<table class="tab">'+
+        (cab&&cab.length?"<thead>"+cab.map(function(r){return linha(r.cels,"th");}).join("")+"</thead>":"")+
+        "<tbody>"+corpo.filter(function(r){return !r.sep;}).map(function(r){
+          return linha(r.cels,"td");}).join("")+"</tbody></table>";
+      blocos.push({html:html,texto:tabela.map(function(r){return r.cels.join(" ");}).join(" ")});
+      tabela=[];
+    }
+    function fechaTudo(){fechaPar();fechaLista();fechaTabela();}
+    linhas.forEach(function(bruta){
+      var l=bruta.trim();
+      if(!l){fechaTudo();return;}
+      var sep=/^\|?[\s|:\-]+$/.test(l)&&l.indexOf("-")>=0&&l.indexOf("|")>=0;
+      var ehTabela=sep||/^\|.*\|$/.test(l)||l.split("|").length>=3||l.indexOf("\t")>=0;
+      if(ehTabela){
+        fechaPar(); fechaLista();
+        var cels=(l.indexOf("\t")>=0&&l.indexOf("|")<0)?l.split("\t")
+          :l.replace(/^\||\|$/g,"").split("|");
+        tabela.push({sep:sep,cels:cels.map(function(c){return c.trim();})});
+        return;
+      }
+      fechaTabela();
+      var item=/^[•\-]\s+(.*)$/.exec(l);
+      if(item){fechaPar();lista.push(item[1].trim());return;}
+      fechaLista();
+      var titulo=/^#{1,4}\s+(.*)$/.exec(l);
+      if(!titulo&&/^\d{1,2}(?:\.\d{1,2})*[.)]\s+\S/.test(l)&&l.length<=110&&!/\.$/.test(l))
+        titulo=[l,l];
+      if(titulo){fechaPar();
+        blocos.push({html:'<h3 class="s3">'+esc(titulo[1].trim())+"</h3>",texto:titulo[1].trim()});
+        return;}
+      par.push(l);
+    });
+    fechaTudo();
+    return blocos;
+  }
+  function blocos(texto){
+    return blocosLista(texto).map(function(b){return b.html;}).join("");
+  }
+  function imgHtml(src,legenda,css){
+    var estilo=cssSeguro(css||"width:100%;height:auto;display:block");
+    return '<img src="'+esc(src)+'" alt="'+esc(legenda||"Gravura do estudo")+
+      '" loading="lazy" style="'+esc(estilo)+';max-width:100%;height:auto">';
+  }
+  function figuraHtml(it){
+    if(!it||!it.imagem) return "";
+    var ficha=it.ficha||{}, legenda=it.legenda||ficha.legenda||"";
+    var folha=norm(it.modoImagem||ficha.modo||"")==="folha";
+    return '<figure class="gv'+(folha?" pagina gv-folha":"")+'">'+
+      imgHtml(it.imagem,legenda,ficha.css)+
+      (legenda?"<figcaption>"+esc(legenda)+"</figcaption>":"")+"</figure>";
+  }
+  function paginaHtml(imagem,legenda){
+    if(!imagem) return "";
+    return '<figure class="pagina">'+
+      imgHtml(imagem,legenda,"width:100%;height:auto;display:block")+
+      (legenda?"<figcaption>"+esc(legenda)+"</figcaption>":"")+"</figure>";
+  }
+  /* comImagens(texto,itens) do render local: imagemRef ancora a gravura
+     antes/depois do parágrafo citado; sem referência que case, vale a
+     âncora da ficha (final/abaixo = fim, centro = meio, senão topo).
+     Itens grid consecutivos viram um .gv-grid; folha sem texto vira
+     figure.pagina.gv-folha. */
+  function comImagens(texto,itens){
+    var lista=(Array.isArray(itens)?itens:[]).filter(function(it){return it&&it.imagem;});
+    var partes=blocosLista(texto);
+    if(!lista.length) return partes.map(function(p){return p.html;}).join("");
+    var grupos=[];
+    lista.forEach(function(it){
+      var ficha=it.ficha||{};
+      var ehGrid=norm(it.modoImagem||"")==="grid"||!!ficha.grid;
+      var ultimo=grupos[grupos.length-1];
+      if(ehGrid&&ultimo&&ultimo.grid) ultimo.itens.push(it);
+      else grupos.push({grid:ehGrid,itens:[it]});
+    });
+    function grupoHtml(g){
+      if(!g.grid) return figuraHtml(g.itens[0]);
+      var grade=(g.itens[0].ficha||{}).grid||"";
+      var colunas=/^\d+$/.test(String(grade).trim())
+        ?"repeat("+parseInt(grade,10)+",1fr)"
+        :cssSeguro(grade||"repeat(auto-fit,minmax(220px,1fr))");
+      return '<div class="gv-grid" style="display:grid;grid-template-columns:'+
+        esc(colunas)+';gap:14px">'+g.itens.map(figuraHtml).join("")+"</div>";
+    }
+    var topo=[], fim=[], antes={}, depois={};
+    function poe(mapa,i,html){(mapa[i]=mapa[i]||[]).push(html);}
+    grupos.forEach(function(g){
+      var it=g.itens[0], ficha=it.ficha||{}, html=grupoHtml(g);
+      var ref=it.imagemRef||ficha.imagemRef||null;
+      if(ref&&ref.texto){
+        var alvo=norm(ref.texto).slice(0,60), achou=-1;
+        partes.forEach(function(p,i){
+          if(achou<0&&alvo&&norm(p.texto).indexOf(alvo)>=0) achou=i; });
+        if(achou>=0){
+          if(norm(ref.onde)==="depois") poe(depois,achou,html);
+          else poe(antes,achou,html);
+          return;
+        }
+      }
+      var ancora=norm(ficha.ancora||ficha.posicao||it.ancora||"");
+      if(/final|abaixo|fim|depois/.test(ancora)) fim.push(html);
+      else if(/centro|meio/.test(ancora)&&partes.length)
+        poe(antes,Math.floor(partes.length/2),html);
+      else topo.push(html);
+    });
+    var saida=topo.join("");
+    partes.forEach(function(p,i){
+      saida+=(antes[i]||[]).join("")+p.html+(depois[i]||[]).join("");
+    });
+    return saida+fim.join("");
+  }
+  /* papelAbre(papel) do render local: .papel com cssTexto+padding,
+     h2/h3 com cssTitulos, img com cssGravura, colunas>1 a partir de
+     900px e cssImpressao no print. Seletores levam .ea-papel junto
+     para não vazar para outro .papel da página. */
+  function papelAbre(papel){
+    if(!papel||typeof papel!=="object") return "";
+    var colunas=parseInt(papel.colunas,10)||1;
+    if(colunas>4) colunas=4;
+    var padding=papel.padding==null?""
+      :(typeof papel.padding==="number"?papel.padding+"px":cssSeguro(papel.padding));
+    var regras="";
+    if(papel.cssTitulos)
+      regras+=".ea-papel h2,.ea-papel h3{"+cssSeguro(papel.cssTitulos)+"}";
+    if(papel.cssGravura)
+      regras+=".ea-papel img{"+cssSeguro(papel.cssGravura)+";max-width:100%;height:auto}";
+    if(colunas>1)
+      regras+="@media(min-width:900px){.ea-papel{column-count:"+colunas+";column-gap:36px}}";
+    if(papel.cssImpressao){
+      var imp=cssSeguro(papel.cssImpressao);
+      regras+="@media print{"+(imp.indexOf("{")>=0?imp:".ea-papel{"+imp+"}")+"}";
+    }
+    return '<div class="papel ea-papel"'+
+      (papel.nome?' data-papel="'+esc(papel.nome)+'"':"")+
+      ' style="'+esc(cssSeguro(papel.cssTexto||""))+
+      (padding?";padding:"+esc(padding):"")+'">'+
+      (regras?"<style>"+regras+"</style>":"");
+  }
+  function secaoBase(s){
+    return paginaHtml(s.imagem,s.legenda)+comImagens(s.texto,s.imagens);
+  }
+  function temGravuras(e){
+    function alguma(itens){
+      return Array.isArray(itens)&&itens.some(function(it){return it&&it.imagem;});}
+    return alguma(e.imagens)||(e.secoes||[]).some(function(s){
+      return !!(s&&s.imagem)||alguma(s&&s.imagens);});
+  }
+  function corpoEstudo(e){
+    var ficha=fichaNormas(e);
+    if(!ficha&&!temGravuras(e)){
+      /* sem ficha e sem gravuras: visual do v4, sem quebrar */
+      return paragrafos(e.abertura)+(e.secoes||[]).map(function(s){
+        return (s.titulo?'<h2>'+esc(s.titulo)+'</h2>':'')+paragrafos(s.texto);}).join("");
+    }
+    var papel=ficha?(ficha.papel||(ficha.cssTexto?ficha:null)):null;
+    var abre=papelAbre(papel);
+    var dentro=comImagens(e.abertura,e.imagens)+(e.secoes||[]).map(function(s){
+      if(s.aprofundamento)
+        return '<details class="aprof"><summary>'+esc(s.titulo||"Aprofundamento")+
+          "</summary>"+secaoBase(s)+"</details>";
+      return (s.titulo?"<h2>"+esc(s.titulo)+"</h2>":"")+secaoBase(s);
+    }).join("");
+    return abre+dentro+(abre?"</div>":"");
   }
   function montarEstudo(app){
     var id=""; try{id=decodeURIComponent(location.hash.slice(1));}catch(e){id=location.hash.slice(1);}
@@ -1344,16 +1572,18 @@ rota();
       .then(function(d){
         if(!d||!d.ok||!d.estudo){renderizado="";return;}
         var e=d.estudo, f=fichaDe(e.slug,e.titulo,e.passagem);
-        var img=e.imagem||((e.imagens&&e.imagens[0]&&e.imagens[0].imagem)||"");
+        /* v5: com ficha de normas ou gravuras, capa só se sem gravuras
+           (sem duplicar a gravura de abertura); sem ficha/gravuras, v4. */
+        var fiel=!!(fichaNormas(e)||temGravuras(e));
+        var img=fiel?(temGravuras(e)?"":(e.imagem||""))
+          :(e.imagem||((e.imagens&&e.imagens[0]&&e.imagens[0].imagem)||""));
         document.title=e.titulo+" · Palavra e Série";
         app.innerHTML=
           '<p class="sub"><a href="./">Voltar à categoria</a>'+(e.passagem?' · '+esc(e.passagem):'')+'</p>'+
           (img?'<figure class="ea-capa"><img src="'+esc(img)+'" alt="Ilustração do estudo '+esc(e.titulo)+'"></figure>':'')+
           '<h1>'+esc(e.titulo)+'</h1>'+
           (e.video?'<div class="ea-player"><iframe src="https://www.youtube-nocookie.com/embed/'+esc(e.video)+'" title="'+esc(e.titulo)+'" loading="lazy" allowfullscreen></iframe></div>':'')+
-          paragrafos(e.abertura)+
-          (e.secoes||[]).map(function(s){
-            return (s.titulo?'<h2>'+esc(s.titulo)+'</h2>':'')+paragrafos(s.texto);}).join("")+
+          corpoEstudo(e)+
           (f?'<div class="ea-cta"><p>Assistiu ao vídeo até o fim? Responda o questionário e ganhe 1 pesquisa gratuita'+
             (f.passagem?' sobre '+esc(f.passagem):'')+'.</p>'+
             '<a class="ea-btn ea-ouro" href="../questionario.html?video='+encodeURIComponent(f.video)+'">Responder o questionário →</a></div>':'')+
@@ -1372,6 +1602,7 @@ rota();
 })();
 </script>
 <!-- ===== FIM: ESTUDOS E VÍDEOS AUTOMÁTICOS NA CATEGORIA (Bíblia e direção de vida) ===== -->
+
 
 
 </body>
