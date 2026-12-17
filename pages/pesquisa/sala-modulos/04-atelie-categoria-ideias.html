@@ -1467,16 +1467,22 @@ if($("ecTemVideo").value === "sim"){
   setInterval(garantir, 700);
 })();
 </script>
-<!-- FICHA DE ATENÇÃO (Ateliê e Estúdio): fim -->
+
 <!-- ===== INÍCIO: ATELIÊ — REGISTRAR ESTUDO NA CATEGORIA (AUTOMÁTICO) =====
-     Colar no FIM de pages/pesquisa/sala-modulos/04-atelie-categoria-ideias.html
-     (depois do último bloco, sem apagar nada). Acrescenta, dentro do
-     painel "Enviar este conteúdo para uma categoria", o botão
-     REGISTRAR ESTUDO NA CATEGORIA: usa os mesmos campos (categoria,
-     título, passagem, resumo, vídeo e o texto do editor, com a mesma
-     divisão em seções do código gerado) e grava no servidor. O estudo
-     aparece sozinho na categoria, sem colar código. O botão antigo
-     COPIAR CÓDIGO continua funcionando igual. -->
+     V2 — SUBSTITUI o bloco atual de mesmo nome em
+     pages/pesquisa/sala-modulos/04-atelie-categoria-ideias.html:
+     apague o bloco antigo inteiro, do INÍCIO ao FIM dele, e cole este
+     no lugar (não cole os dois). Apague também o bloco separado
+     "ENDEREÇO DA IMAGEM AUTOMÁTICO (Ateliê)" se ele estiver no arquivo:
+     a v2 já preenche o endereço sozinha e os dois brigariam.
+     O que muda: captura o papel escolhido, envia a ficha técnica
+     {versao, layout, tipo, modoImagem, papel}, entende a marca oficial
+     [GRAVURA: arquivo | legenda | paragrafo|pagina] e também a marca
+     nua [arquivo.png | legenda | paragrafo], tira as marcas do texto
+     enviado (sem mexer no editor) e monta as imagens que o gerar()
+     não extraiu. Botão antigo COPIAR CÓDIGO intacto.
+     Sinal de sucesso: um só botão REGISTRAR ESTUDO NA CATEGORIA e,
+     com marca no texto, o campo Imagem do cabeçalho já preenchido. -->
 <style>
 #eaPainel{margin-top:14px;border-top:1px dashed var(--brass,#a9822e);padding-top:12px;display:flex;flex-direction:column;gap:10px}
 #eaPainel label{display:flex;flex-direction:column;gap:5px;font:700 12px "Segoe UI",Arial,sans-serif}
@@ -1488,12 +1494,15 @@ if($("ecTemVideo").value === "sim"){
 (function(){
   "use strict";
   var WORKER="https://sala-escritor.palavraeserie.workers.dev";
+  var BASE_IMAGENS="https://palavraeserie7.github.io/pages/estudos-pastas/estudos/imagens/";
   var PASTAS=["livro-a-livro","momentos-de-oracao","a-biblia-responde","biblia-e-direcao-de-vida",
     "salmos-e-reflexoes-biblicas","milagres-e-curas-jesus","milagres-dos-apostolos","parabolas-de-jesus",
     "milagres-dos-profetas","intervencoes-extraordinarias-de-deus","profecias-biblicas-e-seu-cumprimento"];
+  var EXT=/\.(?:jpg|jpeg|png|webp|svg)$/i;
   function $(id){return document.getElementById(id);}
   function slug(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
     .replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60).replace(/-+$/,"");}
+  function semAcento(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
   function token(){
     try{ for(var i=0;i<localStorage.length;i++){
       var chave=localStorage.key(i);
@@ -1505,6 +1514,171 @@ if($("ecTemVideo").value === "sim"){
     return "";
   }
   function msg(t,erro){var m=$("eaMsg");if(m){m.textContent=t||"";m.className=erro?"erro":"";}}
+
+  /* ---------- marcas de gravura no editor ---------- */
+  /* Nome de arquivo limpo: sem acento, espaço vira traço, extensão
+     dupla colapsa (.png.jpg -> .png, fica a primeira). */
+  function normalizarArquivo(nome){
+    var n=String(nome||"").trim();
+    n=n.replace(/^.*[\\/]/,""); /* só o nome, sem pasta */
+    n=semAcento(n).toLowerCase().replace(/\s+/g,"-")
+      .replace(/[^a-z0-9._-]/g,"-").replace(/-+/g,"-").replace(/^-+|-+$/g,"");
+    n=n.replace(/(\.(?:jpg|jpeg|png|webp|svg))(?:\.(?:jpg|jpeg|png|webp|svg))+$/i,"$1");
+    return n;
+  }
+  function enderecoImagem(arquivo){
+    var a=String(arquivo||"").trim();
+    if(/^https?:\/\//i.test(a))
+      return a.replace(/(\.(?:jpg|jpeg|png|webp|svg))(?:\.(?:jpg|jpeg|png|webp|svg))+$/i,"$1");
+    var nome=normalizarArquivo(a);
+    return nome?BASE_IMAGENS+nome:"";
+  }
+  function arquivoReal(arquivo){
+    var a=String(arquivo||"").trim();
+    if(!a) return false;
+    if(/nome[-_ ]?do[-_ ]?arquivo/i.test(semAcento(a))) return false;
+    if(/^(arquivo|imagem|gravura|foto)(\.(?:jpg|jpeg|png|webp|svg))?$/i.test(a)) return false;
+    return EXT.test(a.replace(/(\.(?:jpg|jpeg|png|webp|svg))(?:\.(?:jpg|jpeg|png|webp|svg))+$/i,"$1"));
+  }
+  /* Aceita a marca oficial [GRAVURA: arquivo | legenda | paragrafo|pagina]
+     e a marca nua [arquivo.ext | legenda | paragrafo|pagina]. Marca com
+     nome de exemplo (NOME-DO-ARQUIVO) também é reconhecida, para a
+     validação poder bloquear com mensagem amigável. */
+  function parseMarcas(texto){
+    var marcas=[], re=/\[\s*(GRAVURA\s*:\s*)?([^\]|]*?)\s*(?:\|([^\]|]*))?(?:\|([^\]]*))?\]/gi, m;
+    var fonte=String(texto||"");
+    while((m=re.exec(fonte))!==null){
+      var oficial=!!m[1], arquivo=(m[2]||"").trim();
+      var temBarra=m[0].indexOf("|")>=0;
+      var exemplo=/nome[-_ ]?do[-_ ]?arquivo/i.test(semAcento(arquivo));
+      if(!oficial&&!exemplo&&!(temBarra&&EXT.test(arquivo))) continue;
+      if(!oficial&&exemplo&&!temBarra) continue;
+      var ancora=semAcento((m[4]||"").trim().toLowerCase());
+      if(ancora!=="paragrafo"&&ancora!=="pagina") ancora="";
+      marcas.push({bruta:m[0],oficial:oficial,arquivo:arquivo,
+        legenda:(m[3]||"").trim(),ancora:ancora,indice:m.index});
+    }
+    return marcas;
+  }
+  function removerMarcas(texto){
+    var fonte=String(texto||""), marcas=parseMarcas(fonte), saida="", pos=0;
+    marcas.forEach(function(mk){ saida+=fonte.slice(pos,mk.indice); pos=mk.indice+mk.bruta.length; });
+    saida+=fonte.slice(pos);
+    return saida.replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+  }
+  /* Parágrafo vizinho da marca, para imagemRef {onde, texto}. */
+  function vizinho(texto,marca){
+    var fonte=String(texto||"");
+    var antes=fonte.slice(0,marca.indice), depois=fonte.slice(marca.indice+marca.bruta.length);
+    function paras(t){return t.split(/\n\s*\n/).map(function(p){return removerMarcas(p).replace(/\s+/g," ").trim();})
+      .filter(function(p){return p;});}
+    var pa=paras(antes), pd=paras(depois);
+    var prev=pa.length?pa[pa.length-1]:"", next=pd.length?pd[0]:"";
+    var fronteiraAntes=!antes.trim()||/\n\s*\n\s*$/.test(antes);
+    var fronteiraDepois=!depois.trim()||/^\s*\n\s*\n/.test(depois);
+    var onde,textoRef;
+    if(prev&&next&&!fronteiraAntes&&!fronteiraDepois){ onde="depois"; textoRef=prev; } /* marca no meio do parágrafo */
+    else if(next&&(fronteiraAntes||!prev)){ onde="antes"; textoRef=next; }
+    else if(prev){ onde="depois"; textoRef=prev; }
+    else { onde="antes"; textoRef=next; }
+    return {onde:onde,texto:textoRef.slice(0,80)};
+  }
+  function validarMarcas(marcas,tipo,modo){
+    for(var i=0;i<marcas.length;i++){
+      if(!arquivoReal(marcas[i].arquivo))
+        return "A marca "+marcas[i].bruta+" está sem o nome real do arquivo da imagem. "+
+          "Troque pelo nome do arquivo enviado (ex.: figueira-nao-floresce.png) antes de registrar.";
+    }
+    if(marcas.length&&!tipo)
+      return "Escolha o ID/Tipo da gravura antes de registrar, para a imagem não sair com um tipo qualquer.";
+    if(marcas.length&&!modo&&marcas.some(function(mk){return !mk.ancora;}))
+      return "Escolha o modo da imagem (parágrafo ou página) antes de registrar, para ela não sair no padrão.";
+    return "";
+  }
+
+  /* ---------- ficha técnica ---------- */
+  function entradaTipo(psTipos,tipo){
+    if(!psTipos||tipo==null||tipo==="") return null;
+    if(psTipos[tipo]) return psTipos[tipo];
+    var chaves=Object.keys(psTipos);
+    for(var i=0;i<chaves.length;i++){
+      var e=psTipos[chaves[i]];
+      if(e&&(e.nome===tipo||e.titulo===tipo||String(e.id)===String(tipo))) return e;
+    }
+    return null;
+  }
+  function tipoNome(psTipos,tipo,rotuloOpcao){
+    var e=entradaTipo(psTipos,tipo);
+    return (e&&(e.nome||e.titulo))||rotuloOpcao||(tipo==null?"":String(tipo));
+  }
+  function fichaTecnica(psTipos,tipo,modo){
+    var e=entradaTipo(psTipos,tipo);
+    if(!e||!e.modos||modo==null||modo==="") return null;
+    var alvo=e.modos[modo];
+    if(!alvo){
+      var chaves=Object.keys(e.modos);
+      for(var i=0;i<chaves.length;i++){
+        var v=e.modos[chaves[i]];
+        if(v&&(v.nome===modo||v.modo===modo||String(v.id)===String(modo))){ alvo=v; break; }
+      }
+    }
+    if(!alvo) return null;
+    var ficha=alvo.ficha||alvo;
+    try{ return JSON.parse(JSON.stringify(ficha)); }catch(err){ return null; }
+  }
+  function numeroOuTexto(v){
+    if(v==null||v==="") return null;
+    return /^-?\d+$/.test(String(v).trim())?Number(v):v;
+  }
+  function montarFicha(dados){
+    dados=dados||{};
+    return {versao:1,
+      layout:numeroOuTexto(dados.layout),
+      tipo:dados.tipo?String(dados.tipo):null,
+      modoImagem:dados.modoImagem?String(dados.modoImagem):null,
+      papel:(dados.papel==null||dados.papel==="")?null:dados.papel};
+  }
+
+  /* ---------- imagens sintetizadas das marcas ---------- */
+  /* Só para marcas que o objeto gerado não trouxe (a marca nua, por
+     exemplo, o gerar() não extrai). Destino: abertura ou a seção onde
+     está o parágrafo vizinho, igual ao gerar(). */
+  function sintetizarImagens(op){
+    op=op||{};
+    var marcas=op.marcas||[], existentes=op.existentes||[];
+    var jaTem={};
+    existentes.forEach(function(img){
+      var url=(img&&(img.imagem||img.url))||"";
+      if(url) jaTem[normalizarArquivo(url)]=1;
+    });
+    function destino(ref){
+      var agulha=(ref.texto||"").replace(/\s+/g," ").trim().slice(0,40);
+      if(!agulha) return -1;
+      function contem(t){return String(t||"").replace(/\s+/g," ").indexOf(agulha)>=0;}
+      if(contem(op.abertura)) return -1;
+      var secoes=op.secoes||[];
+      for(var i=0;i<secoes.length;i++) if(contem(secoes[i]&&secoes[i].texto)) return i;
+      return -1;
+    }
+    var saida=[];
+    marcas.forEach(function(mk){
+      var nome=normalizarArquivo(mk.arquivo);
+      if(!nome||jaTem[nome]) return;
+      jaTem[nome]=1;
+      var modo=mk.ancora||op.modo||"";
+      var ref=vizinho(op.textoEditor||"",mk);
+      var img={imagem:enderecoImagem(mk.arquivo),
+        layout:numeroOuTexto(op.layout),
+        modoImagem:modo||null,
+        imagemRef:ref};
+      if(mk.legenda) img.legenda=mk.legenda;
+      var ficha=fichaTecnica(op.psTipos,op.tipo,modo);
+      if(ficha) img.ficha=ficha;
+      saida.push({imagem:img,secao:destino(ref)});
+    });
+    return saida;
+  }
+
   function dividirSimples(texto){
     var linhas=String(texto||"").split("\n"), abertura=[], secoes=[], atual=null;
     linhas.forEach(function(l){
@@ -1532,6 +1706,34 @@ if($("ecTemVideo").value === "sim"){
     return {titulo:($("ecTitulo")||{}).value||"",texto:($("ecPassagem")||{}).value||"",
       resumo:($("ecResumo")||{}).value||"",video:"",abertura:d.abertura,secoes:d.secoes,imagens:[]};
   }
+  function valorSelect(ids){
+    for(var i=0;i<ids.length;i++){
+      var el=$(ids[i]);
+      if(el) return {el:el,valor:String(el.value==null?"":el.value).trim(),
+        rotulo:(el.options&&el.selectedIndex>=0&&el.options[el.selectedIndex])
+          ?el.options[el.selectedIndex].text.trim():""};
+    }
+    return {el:null,valor:"",rotulo:""};
+  }
+  function escolhido(sel){ return sel.valor!==""&&sel.valor!=="-1"; }
+
+  /* Endereço da imagem do cabeçalho automático, da primeira marca.
+     Respeita edição manual (dataset.manual). */
+  function preencherImagem(){
+    var campo=$("eaImagem"), editor=$("atTexto");
+    if(!campo||!editor) return;
+    if(campo.dataset.manual==="1") return;
+    var marcas=parseMarcas(editor.value||editor.textContent||"")
+      .filter(function(mk){return arquivoReal(mk.arquivo);});
+    if(!marcas.length){
+      if(campo.dataset.auto&&campo.value===campo.dataset.auto){ campo.value=""; campo.dataset.auto=""; }
+      return;
+    }
+    var endereco=enderecoImagem(marcas[0].arquivo);
+    if(campo.value!==endereco) campo.value=endereco;
+    campo.dataset.auto=endereco;
+  }
+
   function montar(){
     var painel=$("ecPainel");
     if(!painel||$("eaPainel")) return !!painel;
@@ -1547,16 +1749,55 @@ if($("ecTemVideo").value === "sim"){
     $("eaRegistrar").addEventListener("click",function(){
       var catSel=$("ecCat"), idx=catSel?Number(catSel.value):-1;
       if(idx<0||idx>=PASTAS.length){msg("Escolha uma das 11 categorias (a janela de destaque continua só pelo código).",true);return;}
+      var textoEditor=($("atTexto")||{}).value||"";
+      var marcas=parseMarcas(textoEditor);
+      var selLayout=valorSelect(["ecLayout"]);
+      var selModo=valorSelect(["ecModoImg","ecModoImagem"]);
+      var selTipo=valorSelect(["ecLayout","ecTipo","ecTipoImagem","ecGravuraTipo","psTipo"]);
+      var tipo=escolhido(selTipo)?selTipo.valor:"";
+      var modo=escolhido(selModo)?selModo.valor:"";
+      var erro=validarMarcas(marcas,tipo,modo);
+      if(erro){msg(erro,true);return;}
       var e=dadosDoEstudo();
       var titulo=(($("ecTitulo")||{}).value||e.titulo||"").trim();
       if(!titulo){msg("Escreva o título do estudo.",true);return;}
+      var psTipos=(typeof window!=="undefined"&&window.PS_TIPOS)||null;
+      var layout=escolhido(selLayout)?selLayout.valor
+        :((e.imagens&&e.imagens[0]&&e.imagens[0].layout)!=null?e.imagens[0].layout:"");
+      var modoImagem=modo||(marcas.length?marcas[0].ancora:"")||
+        ((e.imagens&&e.imagens[0]&&e.imagens[0].modoImagem)||"");
+      var nomeTipo=tipo?tipoNome(psTipos,tipo,selTipo.rotulo):"";
+      /* Texto enviado sem as marcas; o editor não é tocado. */
+      var abertura=removerMarcas(e.abertura||"");
+      var secoes=(e.secoes||[]).map(function(s){
+        var copia={}, k;
+        for(k in s) if(Object.prototype.hasOwnProperty.call(s,k)) copia[k]=s[k];
+        copia.texto=removerMarcas(s.texto||"");
+        if(Array.isArray(s.imagens)) copia.imagens=s.imagens.slice();
+        return copia;
+      });
+      var imagens=Array.isArray(e.imagens)?e.imagens.slice():[];
+      var existentes=imagens.slice();
+      secoes.forEach(function(s){ if(Array.isArray(s.imagens)) existentes=existentes.concat(s.imagens); });
+      sintetizarImagens({marcas:marcas,textoEditor:textoEditor,abertura:abertura,secoes:secoes,
+        existentes:existentes,layout:layout,modo:modo,tipo:tipo,psTipos:psTipos})
+        .forEach(function(item){
+          if(item.secao>=0&&secoes[item.secao]){
+            if(!Array.isArray(secoes[item.secao].imagens)) secoes[item.secao].imagens=[];
+            secoes[item.secao].imagens.push(item.imagem);
+          } else imagens.push(item.imagem);
+        });
+      preencherImagem();
       var imagem=(($("eaImagem")||{}).value||"").trim()||
-        ((e.imagens&&e.imagens[0]&&e.imagens[0].imagem)||"");
+        ((imagens[0]&&imagens[0].imagem)||"");
+      var papel=(e.papel==null||e.papel==="")?null:e.papel;
       var corpo={slug:slug(titulo),categoria:PASTAS[idx],titulo:titulo,
         passagem:(($("ecPassagem")||{}).value||e.texto||"").trim(),
         resumo:(($("ecResumo")||{}).value||e.resumo||"").trim(),
-        abertura:e.abertura||"",secoes:e.secoes||[],imagem:imagem,
-        imagens:e.imagens||[],video:e.video||(($("ecVideo")||{}).value||"")};
+        abertura:abertura,secoes:secoes,imagem:imagem,
+        imagens:imagens,video:e.video||(($("ecVideo")||{}).value||""),
+        papel:papel,
+        ficha:montarFicha({layout:layout,tipo:nomeTipo,modoImagem:modoImagem,papel:papel})};
       var t=token();
       if(!t){msg("Entre na sua conta de autor nesta página antes de registrar.",true);return;}
       msg("Registrando…");
@@ -1582,11 +1823,23 @@ if($("ecTemVideo").value === "sim"){
         .then(function(x){ msg(x.ok&&x.d.ok?"Estudo desativado. Ele saiu da categoria.":((x.d&&x.d.error)||"Não consegui desativar."),!(x.ok&&x.d.ok)); })
         .catch(function(){msg("Falha de rede ao desativar.",true);});
     });
+    preencherImagem();
     return true;
   }
+  document.addEventListener("input",function(ev){
+    if(ev.target&&ev.target.id==="eaImagem") ev.target.dataset.manual="1";
+    preencherImagem();
+  });
+  document.addEventListener("click",function(){ setTimeout(preencherImagem,80); });
   if(!montar()){
     var n=0, relogio=setInterval(function(){ n++; if(montar()||n>40) clearInterval(relogio); },500);
   }
+  /* Exposto só para o teste local (teste-atelie-normas.mjs). */
+  if(typeof window!=="undefined") window.__eaV2={normalizarArquivo:normalizarArquivo,
+    enderecoImagem:enderecoImagem,arquivoReal:arquivoReal,parseMarcas:parseMarcas,
+    removerMarcas:removerMarcas,vizinho:vizinho,validarMarcas:validarMarcas,
+    tipoNome:tipoNome,fichaTecnica:fichaTecnica,montarFicha:montarFicha,
+    sintetizarImagens:sintetizarImagens};
 })();
 </script>
 <!-- ===== FIM: ATELIÊ — REGISTRAR ESTUDO NA CATEGORIA (AUTOMÁTICO) ===== -->
