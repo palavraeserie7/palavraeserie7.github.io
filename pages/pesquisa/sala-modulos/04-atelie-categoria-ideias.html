@@ -1844,33 +1844,27 @@ if($("ecTemVideo").value === "sim"){
 </script>
 <!-- ===== FIM: ATELIÊ — REGISTRAR ESTUDO NA CATEGORIA (AUTOMÁTICO) ===== -->
 
-
 <!-- ===== INÍCIO: FLUXO GUIADO SEMÁFORO (Ateliê) =====
-     Colar no FIM de 04-atelie-categoria-ideias.html, DEPOIS do bloco
-     "ATELIÊ — REGISTRAR ESTUDO NA CATEGORIA (AUTOMÁTICO)".
-     Ideia do Adilson: o campo da vez fica vermelho ("preenche agora"),
-     preenchido fica verde com ✓, o próximo fica vermelho, até o fim.
-     Opcionais ficam amarelos com selo "opcional". Não é só cor: cada
-     campo ganha selo de texto. Não altera o registo nem as normas:
-     só pinta, orienta e segura o botão REGISTRAR enquanto faltar
-     campo obrigatório, dizendo o que falta. -->
+     V2 — SUBSTITUI a v1: apagar o bloco v1 inteiro (destes mesmos
+     marcadores INÍCIO/FIM) em 04-atelie-categoria-ideias.html e
+     colar este no lugar. Não usar a v1.
+     Mesma lógica da v1, visual limpo a pedido do Adilson: só um
+     pontinho colorido antes do rótulo de cada campo, sem faixas,
+     selos grandes nem contornos. Vermelho = preenche agora,
+     verde = feito, amarelo = opcional, cinza = aguarda a vez.
+     Passar o mouse no ponto mostra o significado. Não altera o
+     registo nem as normas: só orienta e segura o botão REGISTRAR
+     enquanto faltar campo obrigatório, dizendo o que falta. -->
 <style>
-.sf-selo{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;
-  font:700 11px "Segoe UI",Arial,sans-serif;letter-spacing:.03em;vertical-align:middle}
-.sf-agora{outline:2px solid #c0392b!important;outline-offset:2px;border-radius:8px;
-  background:rgba(192,57,43,.08)!important}
-.sf-agora .sf-selo{background:#c0392b;color:#fff}
-.sf-ok{outline:2px solid #1e8449!important;outline-offset:2px;border-radius:8px;
-  background:rgba(30,132,73,.08)!important}
-.sf-ok .sf-selo{background:#1e8449;color:#fff}
-.sf-opcional{outline:2px solid #b7950b!important;outline-offset:2px;border-radius:8px;
-  background:rgba(212,172,13,.10)!important}
-.sf-opcional .sf-selo{background:#f1c40f;color:#5d4037}
-.sf-espera{opacity:.75}
-.sf-espera .sf-selo{background:#e5e0d5;color:#6b5f48}
-#eaRegistrar.sf-pronto{box-shadow:0 0 0 3px #1e8449}
-#eaRegistrar.sf-falta{opacity:.55;filter:grayscale(.4)}
-#sfAviso{font:700 13px "Segoe UI",Arial,sans-serif;margin:8px 0 0;color:#922b21}
+.sf-ponto{display:inline-block;width:10px;height:10px;border-radius:50%;
+  margin-right:6px;vertical-align:baseline;flex:none}
+.sf-ponto.sf-agora{background:#c0392b}
+.sf-ponto.sf-ok{background:#1e8449}
+.sf-ponto.sf-opcional{background:#d4ac0d}
+.sf-ponto.sf-espera{background:#b8b0a0}
+#eaRegistrar.sf-pronto{background:#1e8449!important;color:#fff!important}
+#eaRegistrar.sf-falta{opacity:.55}
+#sfAviso{font:400 12px "Segoe UI",Arial,sans-serif;margin:6px 0 0;color:#922b21}
 #sfAviso.sf-tudo{color:#1e8449}
 </style>
 <script>
@@ -1916,22 +1910,27 @@ if($("ecTemVideo").value === "sim"){
     var el=$(p.id); if(!el) return null;
     return el.closest ? (el.closest("label")||el.parentNode||el) : el;
   }
-  function selo(alvo){
+  function ponto(alvo){
     if(!alvo) return null;
-    var s = alvo.querySelector ? alvo.querySelector(":scope > .sf-selo") : null;
+    var s = alvo.querySelector ? alvo.querySelector(":scope > .sf-ponto") : null;
     if(!s){
-      s = document.createElement("span"); s.className="sf-selo";
-      s.setAttribute("aria-live","polite");
-      if(alvo.firstChild) alvo.insertBefore(s, alvo.firstChild.nextSibling);
-      else alvo.appendChild(s);
+      s = document.createElement("span"); s.className="sf-ponto";
+      s.setAttribute("aria-hidden","true");
+      alvo.insertBefore(s, alvo.firstChild);
     }
     return s;
   }
+  var SIGNIFICADO = {
+    "sf-agora":"Preenche agora",
+    "sf-ok":"Feito",
+    "sf-opcional":"Opcional — pode deixar vazio",
+    "sf-espera":"Aguarda a vez"
+  };
   function pintar(alvo, estado, texto){
     if(!alvo) return;
-    alvo.classList.remove("sf-agora","sf-ok","sf-opcional","sf-espera");
-    alvo.classList.add(estado);
-    var s=selo(alvo); if(s) s.textContent=texto;
+    var s=ponto(alvo); if(!s) return;
+    s.className="sf-ponto "+estado;
+    s.title=texto || SIGNIFICADO[estado] || "";
   }
 
   function atualizar(){
@@ -1948,26 +1947,26 @@ if($("ecTemVideo").value === "sim"){
 
     PASSOS.forEach(function(p){
       var alvo=alvoDe(p); if(!alvo) return;
-      if(feito(p)) pintar(alvo,"sf-ok","✓ feito");
-      else if(p===daVez) pintar(alvo,"sf-agora","● preenche agora");
-      else pintar(alvo,"sf-espera","aguarda a vez");
+      if(feito(p)) pintar(alvo,"sf-ok");
+      else if(p===daVez) pintar(alvo,"sf-agora");
+      else pintar(alvo,"sf-espera");
     });
     OPCIONAIS.forEach(function(p){
       var el=$(p.id); if(!el) return;
       var alvo=alvoDe(p);
       if(alvo && alvo.style && alvo.style.display==="none") return;
       if(p.id==="ecTemVideo" && videoFalta){
-        pintar(alvo,"sf-agora","● falta o link do vídeo");
+        pintar(alvo,"sf-agora","Falta o link do vídeo");
       } else if(valor(p.id)!=="" && p.id==="eaImagem"){
-        pintar(alvo,"sf-ok","✓ feito (opcional)");
+        pintar(alvo,"sf-ok","Feito (opcional)");
       } else {
-        pintar(alvo,"sf-opcional","opcional");
+        pintar(alvo,"sf-opcional");
       }
     });
     var boxVideo=$("ecVideoBox");
     if(boxVideo && boxVideo.style.display!=="none"){
       pintar(boxVideo, videoFalta?"sf-agora":"sf-ok",
-             videoFalta?"● preenche agora":"✓ feito");
+             videoFalta?"Preenche agora":"Feito");
     }
 
     var btn=$("eaRegistrar");
@@ -2043,5 +2042,7 @@ if($("ecTemVideo").value === "sim"){
 })();
 </script>
 <!-- ===== FIM: FLUXO GUIADO SEMÁFORO (Ateliê) ===== -->
+
+
 
 
