@@ -1845,5 +1845,203 @@ if($("ecTemVideo").value === "sim"){
 <!-- ===== FIM: ATELIÊ — REGISTRAR ESTUDO NA CATEGORIA (AUTOMÁTICO) ===== -->
 
 
+<!-- ===== INÍCIO: FLUXO GUIADO SEMÁFORO (Ateliê) =====
+     Colar no FIM de 04-atelie-categoria-ideias.html, DEPOIS do bloco
+     "ATELIÊ — REGISTRAR ESTUDO NA CATEGORIA (AUTOMÁTICO)".
+     Ideia do Adilson: o campo da vez fica vermelho ("preenche agora"),
+     preenchido fica verde com ✓, o próximo fica vermelho, até o fim.
+     Opcionais ficam amarelos com selo "opcional". Não é só cor: cada
+     campo ganha selo de texto. Não altera o registo nem as normas:
+     só pinta, orienta e segura o botão REGISTRAR enquanto faltar
+     campo obrigatório, dizendo o que falta. -->
+<style>
+.sf-selo{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;
+  font:700 11px "Segoe UI",Arial,sans-serif;letter-spacing:.03em;vertical-align:middle}
+.sf-agora{outline:2px solid #c0392b!important;outline-offset:2px;border-radius:8px;
+  background:rgba(192,57,43,.08)!important}
+.sf-agora .sf-selo{background:#c0392b;color:#fff}
+.sf-ok{outline:2px solid #1e8449!important;outline-offset:2px;border-radius:8px;
+  background:rgba(30,132,73,.08)!important}
+.sf-ok .sf-selo{background:#1e8449;color:#fff}
+.sf-opcional{outline:2px solid #b7950b!important;outline-offset:2px;border-radius:8px;
+  background:rgba(212,172,13,.10)!important}
+.sf-opcional .sf-selo{background:#f1c40f;color:#5d4037}
+.sf-espera{opacity:.75}
+.sf-espera .sf-selo{background:#e5e0d5;color:#6b5f48}
+#eaRegistrar.sf-pronto{box-shadow:0 0 0 3px #1e8449}
+#eaRegistrar.sf-falta{opacity:.55;filter:grayscale(.4)}
+#sfAviso{font:700 13px "Segoe UI",Arial,sans-serif;margin:8px 0 0;color:#922b21}
+#sfAviso.sf-tudo{color:#1e8449}
+</style>
+<script>
+(function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  var tocado = {};   /* selects com padrão: só verde depois de confirmar */
+
+  /* Ordem do fluxo. tipo: texto | select-confirmar | valor (hidden) |
+     opcional. alvo: elemento que recebe a pintura (label/caixa). */
+  var PASSOS = [
+    {id:"ecCat",      nome:"Categoria (playlist)", tipo:"confirmar"},
+    {id:"ecTitulo",   nome:"Título",               tipo:"texto"},
+    {id:"ecPassagem", nome:"Passagem",             tipo:"texto"},
+    {id:"ecResumo",   nome:"Resumo",               tipo:"texto"},
+    {id:"ecLayout",   nome:"ID / Tipo",            tipo:"valor"},
+    {id:"ecModoImg",  nome:"Modo da gravura",      tipo:"modo", alvo:"ecModoImgBox"},
+    {id:"apValor",    nome:"Aparência / Estilo de Papel", tipo:"valor", alvo:"apBtn"}
+  ];
+  var OPCIONAIS = [
+    {id:"ecModo",    nome:"Como separar o texto"},
+    {id:"ecTemVideo",nome:"Este estudo tem vídeo?"},
+    {id:"eaImagem",  nome:"Imagem do cabeçalho"},
+    {id:"ecFonte",   nome:"Fonte"}
+  ];
+
+  function valor(id){ var el=$(id); return el ? String(el.value||"").trim() : ""; }
+
+  function modoDispensado(){
+    /* Tipo sem modos cadastrados não exige escolha de modo. */
+    var lay = valor("ecLayout"); if(!lay) return false;
+    var t = (window.PS_TIPOS||{})[lay];
+    return !(t && t.modos && Object.keys(t.modos).length);
+  }
+  function feito(p){
+    if(p.tipo==="texto") return valor(p.id)!=="";
+    if(p.tipo==="confirmar") return !!tocado[p.id] && valor(p.id)!=="";
+    if(p.tipo==="modo") return valor(p.id)!=="" || modoDispensado();
+    return valor(p.id)!==""; /* valor: ecLayout, apValor */
+  }
+  function alvoDe(p){
+    if(p.alvo && $(p.alvo)) return $(p.alvo);
+    var el=$(p.id); if(!el) return null;
+    return el.closest ? (el.closest("label")||el.parentNode||el) : el;
+  }
+  function selo(alvo){
+    if(!alvo) return null;
+    var s = alvo.querySelector ? alvo.querySelector(":scope > .sf-selo") : null;
+    if(!s){
+      s = document.createElement("span"); s.className="sf-selo";
+      s.setAttribute("aria-live","polite");
+      if(alvo.firstChild) alvo.insertBefore(s, alvo.firstChild.nextSibling);
+      else alvo.appendChild(s);
+    }
+    return s;
+  }
+  function pintar(alvo, estado, texto){
+    if(!alvo) return;
+    alvo.classList.remove("sf-agora","sf-ok","sf-opcional","sf-espera");
+    alvo.classList.add(estado);
+    var s=selo(alvo); if(s) s.textContent=texto;
+  }
+
+  function atualizar(){
+    var painel=$("ecPainel"); if(!painel) return;
+    vigiarConfirmacao("ecCat");
+    var faltam=[], daVez=null;
+    PASSOS.forEach(function(p){
+      var ok=feito(p);
+      if(!ok){ faltam.push(p); if(!daVez) daVez=p; }
+    });
+    /* Vídeo "sim" torna o link obrigatório, fora da ordem principal. */
+    var videoFalta = valor("ecTemVideo")==="sim" && valor("ecVideo")==="";
+    if(videoFalta) faltam.push({id:"ecVideo",nome:"Link do vídeo no YouTube"});
+
+    PASSOS.forEach(function(p){
+      var alvo=alvoDe(p); if(!alvo) return;
+      if(feito(p)) pintar(alvo,"sf-ok","✓ feito");
+      else if(p===daVez) pintar(alvo,"sf-agora","● preenche agora");
+      else pintar(alvo,"sf-espera","aguarda a vez");
+    });
+    OPCIONAIS.forEach(function(p){
+      var el=$(p.id); if(!el) return;
+      var alvo=alvoDe(p);
+      if(alvo && alvo.style && alvo.style.display==="none") return;
+      if(p.id==="ecTemVideo" && videoFalta){
+        pintar(alvo,"sf-agora","● falta o link do vídeo");
+      } else if(valor(p.id)!=="" && p.id==="eaImagem"){
+        pintar(alvo,"sf-ok","✓ feito (opcional)");
+      } else {
+        pintar(alvo,"sf-opcional","opcional");
+      }
+    });
+    var boxVideo=$("ecVideoBox");
+    if(boxVideo && boxVideo.style.display!=="none"){
+      pintar(boxVideo, videoFalta?"sf-agora":"sf-ok",
+             videoFalta?"● preenche agora":"✓ feito");
+    }
+
+    var btn=$("eaRegistrar");
+    if(btn){
+      btn.classList.toggle("sf-pronto", faltam.length===0);
+      btn.classList.toggle("sf-falta", faltam.length>0);
+      var aviso=$("sfAviso");
+      if(!aviso){
+        aviso=document.createElement("p"); aviso.id="sfAviso";
+        aviso.setAttribute("role","status");
+        btn.parentNode.appendChild(aviso);
+      }
+      if(faltam.length===0){
+        aviso.className="sf-tudo";
+        aviso.textContent="✓ Tudo preenchido. Pode registar.";
+      } else {
+        aviso.className="";
+        aviso.textContent="Falta preencher: " +
+          faltam.map(function(p){return p.nome;}).join(" → ") + ".";
+      }
+    }
+    return faltam;
+  }
+
+  /* Confirmar select com padrão: mudar o valor, ou abrir e fechar
+     escolhendo o mesmo (pointerdown + blur sem troca). */
+  function vigiarConfirmacao(id){
+    var el=$(id); if(!el || el.dataset.sfVigia) return;
+    el.dataset.sfVigia="1";
+    var abriu=false;
+    el.addEventListener("pointerdown",function(){ abriu=true; });
+    el.addEventListener("change",function(){ tocado[id]=true; abriu=false; atualizar(); });
+    el.addEventListener("blur",function(){
+      if(abriu){ tocado[id]=true; abriu=false; atualizar(); }
+    });
+  }
+
+  document.addEventListener("input",function(){ atualizar(); },true);
+  document.addEventListener("change",function(){ atualizar(); },true);
+  document.addEventListener("click",function(ev){
+    /* Cartões de modo e menu de papel mudam hidden sem evento próprio. */
+    setTimeout(atualizar,60);
+    if(ev.target && ev.target.id==="ecLimpar"){
+      tocado={}; setTimeout(atualizar,120);
+    }
+  },true);
+
+  /* Segura o registo enquanto faltar obrigatório, dizendo o que falta
+     e levando a tela ao campo da vez. Não toca no registo em si. */
+  document.addEventListener("click",function(ev){
+    if(!ev.target || ev.target.id!=="eaRegistrar") return;
+    var faltam=atualizar();
+    if(faltam && faltam.length){
+      ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
+      var primeiro=faltam[0], alvo=alvoDe(primeiro) || $(primeiro.id);
+      if(alvo && alvo.scrollIntoView)
+        alvo.scrollIntoView({behavior:"smooth",block:"center"});
+      var campo=$(primeiro.id);
+      if(campo && campo.focus && campo.type!=="hidden")
+        setTimeout(function(){ campo.focus(); },350);
+    }
+  },true);
+
+  /* Painel e campos nascem por script: vigia até existirem e
+     repinta de tempos em tempos (pré-preenchimento automático). */
+  var relogio=setInterval(function(){
+    vigiarConfirmacao("ecCat");
+    atualizar();
+  },700);
+  setTimeout(function(){ clearInterval(relogio);
+    setInterval(atualizar,2500); },60000);
+  atualizar();
+})();
+</script>
+<!-- ===== FIM: FLUXO GUIADO SEMÁFORO (Ateliê) ===== -->
 
 
