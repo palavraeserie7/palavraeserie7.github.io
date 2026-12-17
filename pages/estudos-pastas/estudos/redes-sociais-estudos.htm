@@ -531,6 +531,66 @@ rota();
 </script>
 <!-- ===== FIM: CATEGORIAS AUTOMÁTICAS NA PÁGINA DE ESTUDOS ===== -->
 
+<!-- ===== INÍCIO: JANELA NA METADE + CARTÕES NA LATERAL (Estudos) =====
+     Colar em pages/estudos-pastas/estudos/redes-sociais-estudos.htm
+     DEPOIS da linha:
+     FIM: CATEGORIAS AUTOMÁTICAS NA PÁGINA DE ESTUDOS
+     (essa linha aparece uma única vez no arquivo) e ANTES de </body>.
+     Não apagar nada. Para desfazer, apagar só este bloco.
+
+     O QUE FAZ: na página inicial de Estudos, em tela larga, a
+     Janela em destaque ocupa a metade esquerda da tela e os
+     cartões das categorias ficam na metade direita. Título e
+     frase de abertura ficam em cima, atravessando as duas
+     metades. No celular, empilha: Janela em cima, cartões
+     embaixo, como hoje. Não muda texto, link, cartão automático,
+     menu nem leitura/ciclos: só reorganiza o desenho. Nas outras
+     vistas (categoria/estudo abertos por #) nada muda. -->
+<style>
+/* alarga a área útil só na vista inicial dividida */
+main.jm-main .wrap{max-width:1680px}
+#app.jm-on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 36px;align-items:start}
+#app.jm-on > h1,#app.jm-on > .sub{grid-column:1 / -1}
+/* metade esquerda: Janela em destaque, sem o sangramento
+   de tela inteira que ela tinha, fixa ao rolar os cartões */
+#app.jm-on > .destaque{grid-column:1;margin:28px 0 0;border:1px solid var(--gold-d);position:sticky;top:18px;max-height:calc(100vh - 36px);overflow:auto}
+#app.jm-on .destaque-in{max-width:none;padding:28px 30px 22px}
+#app.jm-on .destaque-texto{columns:auto;column-rule:none;min-height:0;font-size:1.12rem}
+/* metade direita: cartões das categorias */
+#app.jm-on > .grid{grid-column:2;margin-top:28px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+/* tela média/celular: empilha, Janela em cima, cartões embaixo */
+@media (max-width:1020px){
+  #app.jm-on{display:block}
+  #app.jm-on > .destaque{position:static;max-height:none;overflow:visible}
+  #app.jm-on .destaque-in{padding:24px 20px 18px}
+  #app.jm-on > .grid{margin-top:28px}
+}
+</style>
+<script>
+(function(){
+  "use strict";
+  var app=document.getElementById("app");
+  if(!app) return;
+  var main=app.closest ? app.closest("main") : null;
+  function aplicar(){
+    /* só divide na vista inicial: destaque + grade de cartões.
+       Categoria/estudo abertos por # não têm os dois juntos. */
+    var dividido=!!(app.querySelector(":scope > .destaque") &&
+                    app.querySelector(":scope > .grid"));
+    if(app.classList.contains("jm-on")!==dividido)
+      app.classList.toggle("jm-on",dividido);
+    if(main && main.classList.contains("jm-main")!==dividido)
+      main.classList.toggle("jm-main",dividido);
+  }
+  aplicar();
+  /* destaque e cartões automáticos nascem depois, por script;
+     vigia e divide assim que os dois existirem */
+  if(window.MutationObserver)
+    new MutationObserver(aplicar).observe(app,{childList:true});
+  window.addEventListener("hashchange",function(){ setTimeout(aplicar,0); });
+})();
+</script>
+<!-- ===== FIM: JANELA NA METADE + CARTÕES NA LATERAL (Estudos) ===== -->
 
 
 </body>
