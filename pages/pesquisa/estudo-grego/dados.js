@@ -1,4 +1,4 @@
-/* EstudoGrego — dados do curso (lote final: Níveis 1 a 4 completos, nenhuma lição com selo depois).
+/* EstudoGrego — dados do curso (Níveis 1 a 4 completos + lição 1.5 Distinção Fonética e Visual, nenhuma lição com selo depois).
    Campos de cada cartão: id, original, traducao, classe,
    erasmiana{translit,som,fala,tts,mp3}, koine{translit,som,fala,tts,mp3}, explicacao.
    erasmiana espelha o campo sefardita do EstudoHebraico; koine espelha o tiberiana. */
@@ -972,6 +972,165 @@ const MODULOS_ESTUDO = [
           "mp3": ""
         },
         "explicacao": "Enclíticas são palavras que lançam o seu acento sobre a palavra anterior: formas de εἰμί no presente, como ἐστίν, é; pronomes indefinidos, como τις, alguém; e partículas, como τε e γε. Exemplo: οὗτός ἐστιν, este é (João 1.30: οὗτός ἐστιν ὑπὲρ οὗ ἐγὼ εἶπον), em que οὗτος recebe um segundo acento por causa do ἐστιν enclítico que segue."
+      }
+    ]
+  },
+  {
+    "id": "licao-1-5",
+    "menuNome": "1.5 Distinção Fonética e Visual (Pares de Sons e Letras)",
+    "grupo": "Nível 1 · Iniciante",
+    "nivel": "Nível 1 · Iniciante (Alfabetização, Fonologia e Acentuação)",
+    "modulo": "Módulo 1 · Alfabetização, Fonologia e Acentuação",
+    "tag": "Nível 1 · Módulo 1 · Lição 1.5",
+    "titulo": "Distinção Fonética e Visual (Pares de Sons e Letras)",
+    "descricao": "Contrastes que o ouvido e o olho precisam separar: vogais longas e breves, ditongos, consoantes aspiradas e simples e letras minúsculas parecidas, com pares reais do Novo Testamento e códigos Strong.",
+    "itens": [
+      {
+        "id": "epsilon-eta",
+        "original": "ἐν · ἦν",
+        "traducao": "Épsilon × Eta: ἐν (em) · ἦν (era)",
+        "classe": "1.5 · Par Vocálico E",
+        "erasmiana": {
+          "translit": "en · ên",
+          "som": "ε: é aberto breve [ɛ] · η: ê fechado longo [eː]",
+          "fala": "en · in",
+          "tts": "ἐν ἀρχῇ ἦν",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "en · in",
+          "som": "ε: é breve [ɛ] · η: em fechamento para [i], ritmo variável por região",
+          "fala": "en · in",
+          "tts": "ἐν ἀρχῇ ἦν",
+          "mp3": ""
+        },
+        "explicacao": "Uma letra muda a classe gramatical e o sentido: ἐν é a preposição em (Strong G1722) e ἦν é o Imperfeito de εἰμί, era (Strong G1510). Os dois aparecem juntos em João 1.1: Ἐν ἀρχῇ ἦν ὁ λόγος, no princípio era o Verbo. Na escola, ε soa é breve e η soa ê longo. Na Koiné do século I o η estava em curso de fechamento em direção a i, em ritmo diferente por região; é reconstrução, sem afirmar distinção plena em toda parte."
+      },
+      {
+        "id": "omicron-omega",
+        "original": "ἔχομεν · ἔχωμεν",
+        "traducao": "Ômicron × Ômega: ἔχομεν (temos) · ἔχωμεν (tenhamos)",
+        "classe": "1.5 · Par Vocálico O",
+        "erasmiana": {
+          "translit": "échomen · échōmen",
+          "som": "ο: ó aberto breve [ɔ] · ω: ô fechado longo [oː]",
+          "fala": "ékomen · ékomen",
+          "tts": "ἔχομεν",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "echomen · echomen",
+          "som": "ο: ó breve · ω: ô longo, com a duração já enfraquecendo",
+          "fala": "ékomen · ékomen",
+          "tts": "ἔχομεν",
+          "mp3": ""
+        },
+        "explicacao": "O alongamento de ο para ω é a marca visual do Subjuntivo: no paradigma declarado de λύω, λύομεν, desatamos, Indicativo, contra λύωμεν, desatemos, Subjuntivo. Exemplo real com variante textual declarada: Romanos 5.1 traz ἔχομεν, temos paz, Indicativo, no texto SBL; parte da tradição manuscrita lê ἔχωμεν, tenhamos paz, Subjuntivo hortatório. Uma letra, dois modos. A duração vocálica já enfraquecia na Koiné, e é por isso que a confusão entre ο e ω aparece nos manuscritos."
+      },
+      {
+        "id": "tau-theta",
+        "original": "τόπος · θεός",
+        "traducao": "Tau × Theta: τόπος (lugar) · θεός (Deus)",
+        "classe": "1.5 · Par Dental",
+        "erasmiana": {
+          "translit": "tópos · theós",
+          "som": "τ: t seco [t] · θ: t aspirado [tʰ], th surdo de think",
+          "fala": "tópos · teós",
+          "tts": "τόπος θεός",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "topos · theos",
+          "som": "τ: t seco [t] · θ: fricativa interdental surda [θ]",
+          "fala": "tópos · teós",
+          "tts": "τόπος θεός",
+          "mp3": ""
+        },
+        "explicacao": "O Tau é consoante muda e seca; o Theta exige passagem de ar. τόπος, lugar (Strong G5117), em Lucas 2.7: οὐκ ἦν αὐτοῖς τόπος, não havia lugar para eles. θεός, Deus (Strong G2316), em João 1.1: καὶ θεὸς ἦν ὁ λόγος. Na escola o θ lê-se aspirado; na Koiné do século I já era a fricativa do th inglês surdo."
+      },
+      {
+        "id": "pi-phi",
+        "original": "πῶς · φῶς",
+        "traducao": "Pi × Phi: πῶς (como?) · φῶς (luz)",
+        "classe": "1.5 · Par Labial",
+        "erasmiana": {
+          "translit": "pôs · phôs",
+          "som": "π: p seco [p] · φ: f [f], de p aspirado [pʰ]",
+          "fala": "pós · fós",
+          "tts": "πῶς φῶς",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "pos · phos",
+          "som": "π: p seco [p] · φ: fricativa labial surda, f soprado",
+          "fala": "pós · fós",
+          "tts": "πῶς φῶς",
+          "mp3": ""
+        },
+        "explicacao": "Par mínimo célebre: uma consoante muda a pergunta em substantivo teológico. πῶς, como? (Strong G4459), em João 3.4: Πῶς δύναται ἄνθρωπος γεννηθῆναι γέρων ὤν; como pode um homem nascer sendo velho? φῶς, luz (Strong G5457), em João 1.4: ἡ ζωὴ ἦν τὸ φῶς τῶν ἀνθρώπων, a vida era a luz dos homens. Na Koiné o φ já soava f fricativo."
+      },
+      {
+        "id": "kappa-chi",
+        "original": "καρπός · χάρις",
+        "traducao": "Kappa × Chi: καρπός (fruto) · χάρις (graça)",
+        "classe": "1.5 · Par Velar",
+        "erasmiana": {
+          "translit": "karpós · cháris",
+          "som": "κ: k seco [k] · χ: kh raspado [x], como rr forte",
+          "fala": "karpós · rráris",
+          "tts": "καρπός χάρις",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "karpos · charis",
+          "som": "κ: k seco [k] · χ: fricativa velar surda [x], raspado no véu palatino",
+          "fala": "karpós · rráris",
+          "tts": "καρπός χάρις",
+          "mp3": ""
+        },
+        "explicacao": "O Kappa é limpo, como o c de casa; o Chi é raspado na garganta. καρπός, fruto (Strong G2590), em Gálatas 5.22: ὁ δὲ καρπὸς τοῦ πνεύματός ἐστιν ἀγάπη, o fruto do Espírito é amor. χάρις, graça (Strong G5485), em Efésios 2.8 na forma do Dativo: τῇ γὰρ χάριτί ἐστε σεσῳσμένοι, pela graça sois salvos."
+      },
+      {
+        "id": "iota-upsilon-ditongos",
+        "original": "εἰς · υἱός",
+        "traducao": "Iota, Upsilon, ει e οι: εἰς (para) · υἱός (filho)",
+        "classe": "1.5 · Contraste Vocálico",
+        "erasmiana": {
+          "translit": "eis · hyiós",
+          "som": "ι: i · υ: u francês [y] · ει: ei · οι: oi",
+          "fala": "is · iiós",
+          "tts": "εἰς υἱός",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "eis · hyios",
+          "som": "ι e ει: i longo [iː] · υ e οι: u francês arredondado [y], em ritmos regionais",
+          "fala": "is · iiós",
+          "tts": "εἰς υἱός",
+          "mp3": ""
+        },
+        "explicacao": "Este cartão evita o itacismo tardio, quando ι, ει, οι, υ e η acabaram todos em i. No século I ainda se distinguiam, em ritmos diferentes por região, o som de i, de ι e ει, do som arredondado de u francês, de υ e οι. εἰς, para, em direção a (Strong G1519), em João 1.12: τοῖς πιστεύουσιν εἰς τὸ ὄνομα αὐτοῦ, aos que creem no seu nome. υἱός, filho (Strong G5207), em Mateus 1.1 na forma do Genitivo: υἱοῦ Δαυίδ, filho de Davi."
+      },
+      {
+        "id": "nu-upsilon-zeta-xi",
+        "original": "νῦν · ὑπέρ · ζωή · δόξα",
+        "traducao": "Nu × Upsilon e Zeta × Xi: νῦν (agora) · ζωή (vida) · δόξα (glória)",
+        "classe": "1.5 · Par Visual Minúsculo",
+        "erasmiana": {
+          "translit": "nŷn · hypér · zōḗ · dóxa",
+          "som": "ν: n · υ: y, u francês · ζ: zd/z · ξ: ks",
+          "fala": "nin · ipér · zoí · dókssa",
+          "tts": "νῦν ζωή δόξα",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "nyn · hyper · zoe · doxa",
+          "som": "ν: n · υ: y arredondado · ζ: z · ξ: ks",
+          "fala": "nin · ipér · zoí · dókssa",
+          "tts": "νῦν ζωή δόξα",
+          "mp3": ""
+        },
+        "explicacao": "No minúsculo impresso, o Nu, ν, tem base pontiaguda em V, e o Upsilon, υ, base arredondada em U; os dois se encontram em νῦν, agora (Strong G3568), em Romanos 3.26: ἐν τῷ νῦν καιρῷ, no tempo presente. Romanos 3.21 traz a forma reforçada Νυνὶ δέ. ὑπέρ, em favor de (Strong G5228), em Romanos 8.31: εἰ ὁ θεὸς ὑπὲρ ἡμῶν, se Deus é por nós. O Zeta, ζ, tem curva superior simples, como em ζωή, vida (Strong G2222), João 1.4; o Xi, ξ, tem três voltas horizontais, como em δόξα, glória (Strong G1391), João 1.14 na forma τὴν δόξαν αὐτοῦ."
       }
     ]
   },
