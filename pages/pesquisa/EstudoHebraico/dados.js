@@ -1919,6 +1919,79 @@ const MODULOS_ESTUDO = [
     ]
   },
   {
+    "id": "mod-distincao-fonetica",
+    "menuNome": "Lição 1.5 · Sons Parecidos",
+    "grupo": "Nível 1 · Alfabetização e leitura",
+    "tag": "Lição 1.5 • Distinção Fonética",
+    "titulo": "Distinção Fonética (Pares de Sons Parecidos)",
+    "descricao": "Sete cartões contrastando sons que parecem iguais em português, mas têm letras e significados diferentes no texto massorético, com palavras bíblicas reais e códigos Strong. Ouça a diferença entre a leitura Sefardita e a Tiberiana em cada cartão.",
+    "itens": [
+      {
+        "id": "fon-alef-ayin",
+        "original": "אֵל / עַל",
+        "traducao": "Alef vs. Ayin — Deus / sobre",
+        "classe": "1.5 · Par Gutural",
+        "sefardita": { "translit": "El / Al", "som": "ambas assumem a vogal", "fala": "El / Al", "tts": "אל על", "mp3": "" },
+        "tiberiana": { "translit": "ʾĒl / ʿAl", "som": "trava glotal leve / faríngea sonora profunda", "fala": "ʾĒl / ʿAl", "tts": "אל על", "mp3": "" },
+        "explicacao": "No hebraico moderno as duas soam iguais, só a vogal. Na fonologia tiberiana o Alef (א) é um corte leve de ar na glote, e o Ayin (ע) é vibrado no fundo da faringe. Exemplos reais: אֵל עֶלְיוֹן, Deus Altíssimo (Gn 14.18, H410), e עַל־פְּנֵי תְהוֹם, sobre a face do abismo (Gn 1.2, H5921)."
+      },
+      {
+        "id": "fon-he-chet-khaf",
+        "original": "הוֹד / חֹק / מֶלֶךְ",
+        "traducao": "He vs. Chet vs. Khaf — esplendor / estatuto / rei",
+        "classe": "1.5 · Trio Gutural/Velar",
+        "sefardita": { "translit": "Hod / Chok / Melekh", "som": "sopro leve / rr forte / rr forte", "fala": "Hod / Chok / Melekh", "tts": "הוד חק מלך", "mp3": "" },
+        "tiberiana": { "translit": "Hôd / Ḥōq / Melek̄", "som": "[h] glotal / [ħ] faríngeo / [x] velar", "fala": "Hôd / Ḥōq / Melek̄", "tts": "הוד חק מלך", "mp3": "" },
+        "explicacao": "Três sons aspirados diferentes: He (ה) é só um sopro suave, como o h inglês; Chet (ח) raspa bem fundo, na faringe; Khaf sem daguesh (כ) raspa mais acima, no céu da boca. Exemplos reais: הוֹד, esplendor, majestade (1Cr 29.11, H1935); חֹק, estatuto, decreto (Sl 2.7, H2706); e מֶלֶךְ, rei (Gn 14.18, H4428), com Khaf final sem ponto. Atenção: כֹּל, todo, tem Kaf com daguesh e soa K, por isso não serve de exemplo de Khaf."
+      },
+      {
+        "id": "fon-tav-tet",
+        "original": "תּוֹרָה / טוֹב",
+        "traducao": "Tav vs. Tet — lei, instrução / bom",
+        "classe": "1.5 · Par Dental/Enfático",
+        "sefardita": { "translit": "Torá / Tov", "som": "T comum nos dois", "fala": "Torá / Tov", "tts": "תורה טוב", "mp3": "" },
+        "tiberiana": { "translit": "Tôrâ / Ṭôb̄", "som": "[t] dental leve / [tˤ] enfático pesado", "fala": "Tôrâ / Ṭôb̄", "tts": "תורה טוב", "mp3": "" },
+        "explicacao": "Dois sons de T: o Tav com daguesh (תּ) é dental leve, ponta da língua nos dentes; o Tet (ט) é enfático, articulado com tensão na faringe. Exemplos reais: בְּתוֹרַת יְהוָה, na lei do Senhor (Sl 1.2, H8451), e כִּי־טוֹב, que era bom (Gn 1.4, H2896)."
+      },
+      {
+        "id": "fon-kaf-qof",
+        "original": "כֹּל / קוֹל",
+        "traducao": "Kaf vs. Qof — todo / voz",
+        "classe": "1.5 · Par Velar/Uvular",
+        "sefardita": { "translit": "Kol / Qol", "som": "K comum nos dois", "fala": "Kol / Qol", "tts": "כל קול", "mp3": "" },
+        "tiberiana": { "translit": "Kōl / Qôl", "som": "[k] velar / [q] uvular profundo", "fala": "Kōl / Qôl", "tts": "כל קול", "mp3": "" },
+        "explicacao": "Dois sons de K: o Kaf com daguesh (כּ) é velar, como o c de casa; o Qof (ק) é uvular, articulado bem atrás, na úvula. Par quase mínimo real: כָּל־נֶפֶשׁ הַחַיָּה, todo ser vivente (Gn 1.21, H3605), e קוֹל יְהוָה אֱלֹהִים, a voz do Senhor Deus (Gn 3.8, H6963). Ouvir Kol e Qol como iguais apaga a diferença entre todo e voz."
+      },
+      {
+        "id": "fon-samekh-sin-tsade",
+        "original": "סוּס / שַׂר / צַדִּיק",
+        "traducao": "Samekh vs. Sin vs. Tsade — cavalo / príncipe / justo",
+        "classe": "1.5 · Trio Sibilante",
+        "sefardita": { "translit": "Sus / Sar / Tsaddiq", "som": "S / S / TS", "fala": "Sus / Sar / Tsaddiq", "tts": "סוס שר צדיק", "mp3": "" },
+        "tiberiana": { "translit": "Sûs / Śar / Ṣaddîq", "som": "[s] / [s] (lateral histórico) / [sˤ] enfático", "fala": "Sûs / Śar / Ṣaddîq", "tts": "סוס שר צדיק", "mp3": "" },
+        "explicacao": "Samekh (ס) e Sin (שׂ, ponto à esquerda) soam hoje o mesmo S puro; a reconstrução histórica atribui ao Sin um sibilante lateral, som que se perdeu e é declarado como reconstrução, não certeza. O Tsade (צ) é sibilante enfático, ouvido como TS. Exemplos reais: סוּס, cavalo (Gn 49.17, H5483); שַׂר־הַצָּבָא, comandante do exército (Gn 21.22, H8269); e צַדִּיק, justo, dito de Noé (Gn 6.9, H6662)."
+      },
+      {
+        "id": "fon-vet-vav",
+        "original": "אָב / וָו",
+        "traducao": "Vet vs. Vav — pai / gancho",
+        "classe": "1.5 · Par Labial",
+        "sefardita": { "translit": "Av / Vav", "som": "V nos dois", "fala": "Av / Vav", "tts": "אב וו", "mp3": "" },
+        "tiberiana": { "translit": "ʾĀb̄ / Wāw", "som": "[v] fricativa / [w] semivogal", "fala": "ʾĀb̄ / Wāw", "tts": "אב וו", "mp3": "" },
+        "explicacao": "Na leitura moderna e sefardita, o Vet sem daguesh (ב) e o Vav (ו) fundiram-se no som de V. Na tradição tiberiana o Vav mantinha o som de W, u consonantal, como o w inglês. Exemplos reais: אָב, pai (Gn 17.4, H1), e וָו, gancho das colunas do tabernáculo (Êx 26.32, H2053)."
+      },
+      {
+        "id": "fon-begadkefat",
+        "original": "דָּבָר / עֶבֶד / בְּרֵאשִׁית",
+        "traducao": "Begadkefat — oclusiva vs. fricativa",
+        "classe": "1.5 · Contraste Begadkefat",
+        "sefardita": { "translit": "Davar / Éved / Bereshit", "som": "só ב, כ, פ mudam com o ponto", "fala": "Davar / Éved / Bereshit", "tts": "דבר עבד בראשית", "mp3": "" },
+        "tiberiana": { "translit": "Dāb̄ār / ʿEb̄ed̄ / Bərēʾšît", "som": "as seis mudam: ג ד ת também", "fala": "Dāb̄ār / ʿEb̄ed̄ / Bərēʾšît", "tts": "דבר עבד בראשית", "mp3": "" },
+        "explicacao": "O daguesh lene endurece a letra no início da sílaba; sem ele, após vogal, a consoante suaviza. Na leitura sefardita só Bet, Kaf e Pe mudam de som com o ponto (b/v, k/kh, p/f); na tiberiana as seis Begadkefat mudam, incluindo Guimel, Dalet e Tav. Exemplos reais: דָּבָר, palavra, com Dalet inicial endurecido (H1697); עֶבֶד, servo, com Bet fricativo após vogal (H5650); e בְּרֵאשִׁית, no princípio (Gn 1.1), com Bet inicial oclusivo e Tav final fricativo na tradição tiberiana."
+      }
+    ]
+  },
+  {
     "id": "mod-numerais",
     "menuNome": "Lição 3.7 · Numerais",
     "grupo": "Nível 2 · Morfologia Nominal e Verbo Regular",
