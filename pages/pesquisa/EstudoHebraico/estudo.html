@@ -735,6 +735,18 @@
 
     .foco-banner span { flex: 1 1 200px; }
 
+
+    /* ===== Léxico Hebraico BDB (Ferramentas) ===== */
+    .bdb-credito { padding:12px 14px; border:1px solid var(--line); border-left:4px solid #c9a227; border-radius:8px; background:var(--card); color:var(--ink); font-size:12.5px; line-height:1.6; }
+    .bdb-letras { display:flex; flex-wrap:wrap; gap:6px; }
+    .bdb-letra { min-width:38px; padding:7px 8px; border:1px solid #cdbfaa; border-radius:7px; background:#fffaf0; color:var(--ink); font-family:"SBL Hebrew","Ezra SIL","Times New Roman",serif; font-size:19px; font-weight:700; }
+    .bdb-letra.active { background:var(--green); color:#082218; border-color:var(--green); }
+    .bdb-lang { padding:8px 12px; border:1px solid #cdbfaa; border-radius:7px; background:#fffaf0; color:var(--ink); font-size:12px; font-weight:800; }
+    .bdb-lang.active { background:var(--panel); color:var(--green); }
+    .bdb-artigo { white-space:pre-wrap; font-size:14px; line-height:1.75; color:var(--ink); }
+    .bdb-meta { color:var(--muted); font-size:12.5px; line-height:1.6; }
+    .bdb-pt { margin-top:10px; padding:10px 12px; border-left:4px solid var(--green); background:#f4fbf6; font-size:13.5px; line-height:1.65; color:var(--ink); }
+
     @media (max-width: 520px) {
       .reading-controls label, .reading-controls select { width: 100%; }
     }
@@ -977,6 +989,8 @@
                 desc: "Abre a Leitura Bíblica por Capítulo já existente no curso, ainda em construção: nenhum capítulo foi publicado nela por enquanto. No manual, esta ferramenta é o leitor do texto massorético com análise da palavra ao clique e áudio por versículo." },
               { id: "f2", num: "2", titulo: "Léxico e Árvore de Raízes", modulo: "mod-strong",
                 desc: "Abre o Dicionário Strong hebraico já existente, com 8.674 verbetes: pesquise pelo número Strong (ex.: H430, H7965), pela transliteração ou pelo significado em inglês. A árvore de raízes, a frequência e a lista de ocorrências do manual ainda entram depois." },
+              { id: "f2b", num: "2B", titulo: "Léxico Hebraico BDB", bdb: true, badge: "10.221",
+                desc: "Consulta ao Brown-Driver-Briggs clássico (1906, domínio público), edição digital do Open Scriptures Hebrew Bible Project (CC BY 4.0): busque pela palavra hebraica com ou sem nikkud, pela transliteração ou pelo código Strong, ou navegue por letra. Cada verbete traz raiz, forma, glosa e esquema de sentidos em inglês, com a página da edição de 1906." },
               { id: "f3", num: "3", titulo: "Treinador de Vocabulário (SRS)", modulo: "mod-vocabulario",
                 desc: "Abre o Vocabulário já existente: 65 cartões em ordem alfabética pelo nome em português, as palavras da fé e a letra A, de Aba a Aleluia e além, com leitura Sefardita e Tiberiana comparadas. A repetição espaçada (SRS) e a revisão diária do manual ainda entram depois." },
               { id: "f4", num: "4", titulo: "Laboratório de Paradigmas", modulo: "mod-laboratorio",
@@ -1030,7 +1044,8 @@
       busca: "",
       abertoId: "alef",
       focoId: null,
-      leitura: { livro: null, cap: null, aberta: null, dados: null }
+      leitura: { livro: null, cap: null, aberta: null, dados: null },
+      bdb: { letra: "א", lang: "heb", aberto: null, carregando: false, erro: false }
     };
 
     function escaparHtml(valor) {
@@ -1155,7 +1170,7 @@
 
     function abrirLicao(licao) {
       appState.licaoId = licao.id;
-      appState.moduloId = licao.leitura ? LEITURA_ID : (licao.modulo || null);
+      appState.moduloId = licao.leitura ? LEITURA_ID : (licao.bdb ? "__bdb__" : (licao.modulo || null));
       appState.focoId = null;
       const itens = itensDaLicao(licao, moduloDaLicao(licao));
       appState.abertoId = itens.length ? itens[0].id : "";
@@ -1198,6 +1213,8 @@
               selo = '<span class="nav-badge depois">depois</span>';
             } else if (licao.leitura) {
               selo = '<span class="nav-badge depois">em construção</span>';
+            } else if (licao.badge) {
+              selo = '<span class="nav-badge">' + escaparHtml(licao.badge) + '</span>';
             } else {
               const total = itensDaLicao(licao, moduloDaLicao(licao)).length;
               selo = '<span class="nav-badge">' + total.toLocaleString("pt-BR") + "</span>";
@@ -1357,6 +1374,148 @@
       stack.appendChild(cartao);
     }
 
+
+    /* =====================================================================
+       Léxico Hebraico BDB (Ferramentas)
+       Brown-Driver-Briggs (1906, domínio público), edição digital do
+       Open Scriptures Hebrew Bible Project (arquivos CC BY 4.0).
+       Dados em bdb-lexico.js, carregados sob demanda ao abrir a ferramenta.
+       ===================================================================== */
+    const BDB_LETRAS = ["א","ב","ג","ד","ה","ו","ז","ח","ט","י","כ","ל","מ","נ","ס","ע","פ","צ","ק","ר","ש","ת"];
+    const BDB_POS = { N:"substantivo", V:"verbo", A:"adjetivo", Np:"nome próprio", P:"pronome/preposição", D:"advérbio", C:"conjunção", T:"partícula", Tj:"interjeição" };
+    let bdbNotasPt = null;
+
+    function bdbSemNikkud(t) { return String(t || "").replace(/[\u0591-\u05C7]/g, ""); }
+    function bdbNormTranslit(t) {
+      return normalizar(t).replace(/ʾ|ʿ|ʼ|'/g, "")
+        .replace(/sh/g, "s").replace(/kh|ch/g, "h").replace(/ts|tz/g, "s")
+        .replace(/ph/g, "f").replace(/q/g, "k").replace(/[^a-z0-9]/g, "");
+    }
+    function bdbNotasDoCurso() {
+      if (bdbNotasPt) return bdbNotasPt;
+      bdbNotasPt = {};
+      MODULOS_ESTUDO.filter((m) => m.id !== "mod-strong").forEach((m) => {
+        (m.itens || []).forEach((item) => {
+          const texto = [item.classe, item.traducao, item.explicacao].join(" ");
+          const achados = texto.match(/\bH(\d{1,4})\b/g) || [];
+          achados.forEach((cod) => {
+            const num = cod.slice(1);
+            if (!bdbNotasPt[num] || m.id === "mod-vocabulario") {
+              bdbNotasPt[num] = { titulo: item.traducao, texto: String(item.explicacao || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() };
+            }
+          });
+        });
+      });
+      return bdbNotasPt;
+    }
+    function carregarBdb() {
+      if (window.BDB_LEXICO) return Promise.resolve(window.BDB_LEXICO);
+      if (appState.bdb.carregando) return Promise.reject(new Error("carregando"));
+      appState.bdb.carregando = true;
+      return new Promise((resolve, reject) => {
+        const sc = document.createElement("script");
+        sc.src = "bdb-lexico.js";
+        sc.onload = () => { appState.bdb.carregando = false; window.BDB_LEXICO ? resolve(window.BDB_LEXICO) : reject(new Error("formato")); };
+        sc.onerror = () => { appState.bdb.carregando = false; reject(new Error("arquivo")); };
+        document.head.appendChild(sc);
+      });
+    }
+    function buscarBdb(dados) {
+      const q = appState.busca.trim();
+      const lang = appState.bdb.lang;
+      let lista = dados.entries.filter((e) => e[7] === lang);
+      if (!q) {
+        const letra = appState.bdb.letra;
+        return lista.filter((e) => bdbSemNikkud(e[0]).startsWith(letra));
+      }
+      const qHeb = bdbSemNikkud(q);
+      const qStrong = q.toUpperCase().replace(/^H/, "");
+      const qTr = bdbNormTranslit(q);
+      const qNorm = normalizar(q);
+      const pontos = (e) => {
+        const sem = bdbSemNikkud(e[0]);
+        if (/^h?\d+$/i.test(q) && e[4] === qStrong) return 0;
+        if (sem === qHeb && /[\u05D0-\u05EA]/.test(q)) return 1;
+        if (qTr && bdbNormTranslit(e[1]) === qTr) return 2;
+        if (/[\u05D0-\u05EA]/.test(q) && sem.startsWith(qHeb)) return 3;
+        if (qTr && bdbNormTranslit(e[1]).startsWith(qTr)) return 4;
+        if (normalizar(e[3]).includes(qNorm) || normalizar(e[5]).includes(qNorm)) return 5;
+        return 99;
+      };
+      return lista.map((e) => [pontos(e), e]).filter((x) => x[0] < 99)
+        .sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+    }
+    function renderBdb(licao) {
+      alternarVisoes(false);
+      document.getElementById("searchInput").hidden = false;
+      document.getElementById("compactPill").hidden = true;
+      document.getElementById("searchInput").placeholder = "Buscar no BDB: שָׁלוֹם, שלום, shalom, H7965...";
+      document.getElementById("lessonTag").textContent = licao.tag;
+      document.getElementById("lessonTitle").textContent = licao.titulo;
+      document.getElementById("lessonDesc").textContent = licao.desc;
+      const stack = document.getElementById("cardsStack");
+      stack.className = "cards-stack";
+      const credito = '<div class="bdb-credito"><strong>Crédito e licença:</strong> Brown, Driver e Briggs, '
+        + '<em>A Hebrew and English Lexicon of the Old Testament</em> (1906), texto em domínio público; '
+        + 'edição digital do <strong>Open Scriptures Hebrew Bible Project</strong>, arquivos CC BY 4.0. '
+        + 'A transcrição digital é obra em andamento: traz o cabeçalho e o esquema de sentidos de cada artigo, '
+        + 'com a página da edição de 1906; referências bíblicas podem estar incompletas.</div>';
+      if (!window.BDB_LEXICO) {
+        stack.innerHTML = credito + "<div class='empty-state'>Carregando o léxico BDB...</div>";
+        carregarBdb().then(() => { if (licaoAtual().bdb) renderBdb(licao); })
+          .catch(() => {
+            if (!licaoAtual().bdb) return;
+            stack.innerHTML = credito + "<div class='empty-state'><strong>Não consegui carregar o arquivo bdb-lexico.js.</strong> "
+              + "Ele precisa estar ao lado do estudo.html. O restante do curso funciona normalmente.</div>";
+          });
+        return;
+      }
+      const dados = window.BDB_LEXICO;
+      const resultados = buscarBdb(dados);
+      const notas = bdbNotasDoCurso();
+      let html = credito;
+      html += '<div class="bdb-letras" role="group" aria-label="Navegar por letra">'
+        + BDB_LETRAS.map((l) => '<button type="button" class="bdb-letra' + (appState.bdb.letra === l && !appState.busca.trim() ? " active" : "") + '" data-letra="' + l + '" lang="he">' + l + "</button>").join("")
+        + '</div><div class="bdb-letras">'
+        + '<button type="button" class="bdb-lang' + (appState.bdb.lang === "heb" ? " active" : "") + '" data-lang="heb">Hebraico</button>'
+        + '<button type="button" class="bdb-lang' + (appState.bdb.lang === "arc" ? " active" : "") + '" data-lang="arc">Aramaico bíblico</button>'
+        + '<span class="bdb-meta">' + resultados.length.toLocaleString("pt-BR") + " verbete(s)"
+        + (appState.busca.trim() ? " para a busca" : " na letra " + appState.bdb.letra) + "</span></div>";
+      if (!resultados.length) html += "<div class='empty-state'>Nenhum verbete encontrado. Tente sem nikkud, pela transliteração ou pelo código Strong (ex.: H7965).</div>";
+      resultados.slice(0, 100).forEach((e, i) => {
+        const art = dados.articles[e[6]] || {};
+        const chave = e[6] + "|" + e[0] + "|" + e[4];
+        const aberto = appState.bdb.aberto === chave || (i === 0 && appState.busca.trim());
+        const nota = e[4] ? notas[e[4]] : null;
+        html += '<article class="item-card' + (aberto ? " expanded" : "") + '">'
+          + '<div class="item-bar bdb-bar" tabindex="0" role="button" aria-expanded="' + aberto + '" data-chave="' + escaparHtml(chave) + '">'
+          + '<div class="script-text" lang="he" dir="rtl">' + escaparHtml(e[0]) + "</div>"
+          + '<div class="meaning-col"><span class="meaning-title">' + escaparHtml(e[3] || "—") + "</span>"
+          + '<span class="meaning-sub">' + escaparHtml([BDB_POS[e[2]] || e[2], e[5] ? "raiz " + e[5] : "", e[4] ? "Strong H" + e[4] : ""].filter(Boolean).join(" • ")) + "</span></div>"
+          + '<div class="phonetic-preview"><em>' + escaparHtml(e[1]) + "</em></div>"
+          + '<span class="btn-toggle">' + (aberto ? "▲ Fechar" : "▼ Estudar") + "</span></div>"
+          + '<div class="item-drawer"><div class="explanation-box">'
+          + '<p class="bdb-meta">Artigo BDB' + (art.p ? " • página " + escaparHtml(art.p) + " da edição de 1906" : "") + (e[7] === "arc" ? " • aramaico bíblico" : "") + "</p>"
+          + '<div class="bdb-artigo">' + escaparHtml(art.t || "Artigo sem texto na transcrição digital.") + "</div>"
+          + (nota ? '<div class="bdb-pt"><strong>Nota do curso em português</strong> (' + escaparHtml(nota.titulo) + "): " + escaparHtml(nota.texto.slice(0, 600)) + "</div>" : "")
+          + "</div></div></article>";
+      });
+      if (resultados.length > 100) html += "<div class='empty-state'>Mostrando 100 de " + resultados.length.toLocaleString("pt-BR") + " verbetes. Refine a busca ou escolha outra letra.</div>";
+      stack.innerHTML = html;
+      stack.querySelectorAll(".bdb-letra").forEach((b) => b.addEventListener("click", () => {
+        appState.bdb.letra = b.dataset.letra; appState.bdb.aberto = null;
+        appState.busca = ""; document.getElementById("searchInput").value = "";
+        renderBdb(licao);
+      }));
+      stack.querySelectorAll(".bdb-lang").forEach((b) => b.addEventListener("click", () => {
+        appState.bdb.lang = b.dataset.lang; appState.bdb.aberto = null; renderBdb(licao);
+      }));
+      stack.querySelectorAll(".bdb-bar").forEach((b) => b.addEventListener("click", () => {
+        appState.bdb.aberto = appState.bdb.aberto === b.dataset.chave ? null : b.dataset.chave;
+        renderBdb(licao);
+      }));
+    }
+
     function renderAula() {
       const licao = licaoAtual();
       if (licao.depois) {
@@ -1367,6 +1526,11 @@
         renderLeitura();
         return;
       }
+      if (licao.bdb) {
+        renderBdb(licao);
+        return;
+      }
+      document.getElementById("searchInput").placeholder = "Filtrar palavra, som, significado ou termo gramatical...";
       alternarVisoes(false);
 
       const modulo = moduloDaLicao(licao)
