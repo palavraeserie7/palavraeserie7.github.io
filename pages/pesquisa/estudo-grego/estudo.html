@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Estudo de Grego Bíblico (Koiné) — Áudio &amp; Fonética</title>
+<title>EstudoGrego — Grego Bíblico do Zero à Fluência</title>
 <style>
 :root{--bg:#0b1428;--panel:#111b30;--paper:#f1eadb;--card:#fffdf7;--ink:#3d372e;--muted:#78684e;--line:#d8cdb8;--green:#20d66b;--text:#dbe7f5;--side-w:290px}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,sans-serif}
@@ -62,41 +62,42 @@ button,input{font:inherit}button{cursor:pointer}
 @media(max-width:800px){.studio-shell{display:block}.sidebar{width:100%;min-height:auto;padding:14px}.nav-list{flex-direction:row;flex-wrap:wrap}.nav-btn{width:auto}.nav-nivel-label,.nav-modulo-label{flex:1 1 100%}.workspace{padding:22px 14px}.item-bar{grid-template-columns:90px 1fr auto;gap:10px}.phonetic-preview{grid-column:2/3}.item-bar .btn-toggle{grid-column:3;grid-row:1}.item-bar .btn-play{grid-column:3;grid-row:2}.cards-stack.compact-mode .item-bar{grid-template-columns:90px 1fr auto}}
 @media(max-width:520px){.lesson-header h1{font-size:23px}.toolbar{align-items:stretch}.search-box,.segmented,.check-pill{width:100%}.segmented{display:flex}.seg-btn{flex:1}.item-bar{grid-template-columns:1fr auto}.meaning-col,.phonetic-preview{grid-column:1/-1}.item-bar .btn-play,.item-bar .btn-toggle{grid-column:2;grid-row:auto}}
 [hidden]{display:none!important}
+.institutional-footer{margin-top:26px;padding:16px 4px 6px;border-top:1px solid var(--line);color:var(--muted);font-size:11.5px;line-height:1.6;text-align:center}
 </style>
 </head>
 <body>
 <div class="studio-shell">
 <aside class="sidebar">
-<div class="brand"><span class="brand-title">Grego Bíblico</span><span class="brand-sub">Koiné · Estudo Fonético &amp; Áudio</span></div>
-<a class="manual-btn" id="manualBtn" href="manual-pedagogico-grego.pdf" target="_blank" rel="noopener">Manual Pedagógico (PDF)</a>
-<nav class="nav-list" id="menuNav" aria-label="Estrutura do Manual Pedagógico de Grego Bíblico"></nav>
+<div class="brand"><span class="brand-title">EstudoGrego</span><span class="brand-sub">Grego Bíblico · Do Zero à Fluência</span></div>
+<nav class="nav-list" id="menuNav" aria-label="Estrutura do curso EstudoGrego"></nav>
 </aside>
 <main class="workspace"><div class="container">
 <header class="lesson-header"><span class="lesson-tag" id="lessonTag"></span><h1 id="lessonTitle"></h1><p class="lesson-desc" id="lessonDesc"></p></header>
 <div class="toolbar">
-<input type="search" id="searchInput" class="search-box" placeholder="Filtrar palavra, som, significado ou termo gramatical..." aria-label="Filtrar palavras">
+<input type="search" id="searchInput" class="search-box" placeholder="Filtrar palavra, som, significado, termo gramatical ou código Strong (ex.: G3056)..." aria-label="Filtrar palavras">
 <div class="segmented" role="group" aria-label="Modo de pronúncia">
-<button type="button" class="seg-btn active" data-mode="escolar">Escolar</button>
-<button type="button" class="seg-btn" data-mode="moderna">Moderna</button>
+<button type="button" class="seg-btn active" data-mode="erasmiana">Erasmiana</button>
+<button type="button" class="seg-btn" data-mode="koine">Koiné Histórica</button>
 <button type="button" class="seg-btn" data-mode="ambos">Paralelo</button>
 </div>
 <label class="check-pill"><input type="checkbox" id="slowAudio"> Devagar (0.6x)</label>
 <label class="check-pill"><input type="checkbox" id="compactView"> Linha Única</label>
 </div>
-<p class="voice-note" id="voiceNote" hidden>Este navegador não tem voz em grego instalada. O botão OUVIR lê a transliteração em português, que é só uma aproximação. Para o som correto, instale uma voz grega no sistema.</p>
+<p class="voice-note" id="voiceNote">A voz grega do navegador, quando existe, é a do grego moderno: uma aproximação, não a pronúncia Erasmiana nem a Koiné Histórica reconstruída. Sem voz grega instalada, o botão OUVIR lê a transliteração em português. Para o som exato de cada tradição, preencha o campo <strong>mp3</strong> dos itens com gravações.</p>
 <section class="cards-stack" id="cardsStack" aria-live="polite"></section>
+<footer class="institutional-footer">EstudoGrego · Metodologia Progressiva do Zero à Fluência | Texto-base: Nestle-Aland 28 (NA28) e Septuaginta (Rahlfs) | Referências: W. D. Mounce, D. B. Wallace e BDF | Transliteração acadêmica: padrão SBL.</footer>
 </div></main>
 </div>
 <script src="dados.js"></script>
 <script>
 "use strict";
-const appState={moduloId:MODULOS_ESTUDO[0].id,modo:"escolar",busca:"",abertoId:MODULOS_ESTUDO[0].itens[0].id};
+const appState={moduloId:MODULOS_ESTUDO[0].id,modo:"erasmiana",busca:"",abertoId:MODULOS_ESTUDO[0].itens[0].id};
 function escaparHtml(v){return String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;")}
 function normalizar(v){return String(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
-function textoBusca(item){if(!item._busca){item._busca=normalizar([item.original,item.traducao,item.classe,item.escolar.translit,item.escolar.som,item.moderna.translit,item.moderna.som,item.explicacao].join(" "))}return item._busca}
+function textoBusca(item){if(!item._busca){item._busca=normalizar([item.original,item.traducao,item.classe,item.erasmiana.translit,item.erasmiana.som,item.koine.translit,item.koine.som,item.explicacao].join(" "))}return item._busca}
 let vozesCache=[];
 function vozGrega(){return vozesCache.find(v=>/^el/i.test(v.lang))||null}
-function atualizarAvisoVoz(){const a=document.getElementById("voiceNote");if(a)a.hidden=!("speechSynthesis" in window)?true:!!vozGrega()}
+function atualizarAvisoVoz(){const a=document.getElementById("voiceNote");if(a)a.hidden=false}
 function carregarVozes(){if(!("speechSynthesis" in window))return;vozesCache=window.speechSynthesis.getVoices();atualizarAvisoVoz()}
 if("speechSynthesis" in window){window.speechSynthesis.onvoiceschanged=carregarVozes;carregarVozes()}
 function limparFala(t){return String(t==null?"":t).replace(/\([^)]*\)/g," ").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\/|•·—–_]/g,", ").replace(/-/g,"").replace(/[^\p{L}\p{N}\s,]/gu," ").replace(/\s+/g," ").trim().toLowerCase()}
@@ -118,16 +119,16 @@ function renderMenu(){const nav=document.getElementById("menuNav");nav.innerHTML
   nav.appendChild(b)})}
 function montarCartao(item,compacto){
  const aberto=!compacto&&(appState.abertoId===item.id||appState.modo==="ambos");
- const principal=appState.modo==="moderna"?"moderna":"escolar";
+ const principal=appState.modo==="koine"?"koine":"erasmiana";
  const previa=(appState.modo==="ambos"||compacto)
-  ?`Esc: <strong>${escaparHtml(item.escolar.som)}</strong> &nbsp;|&nbsp; Mod: <strong>${escaparHtml(item.moderna.som)}</strong>`
+  ?`Era: <strong>${escaparHtml(item.erasmiana.som)}</strong> &nbsp;|&nbsp; Koiné: <strong>${escaparHtml(item.koine.som)}</strong>`
   :`<em>${escaparHtml(item[principal].translit)}</em> &nbsp;(<strong>${escaparHtml(item[principal].som)}</strong>)`;
- const mesma=item.escolar.translit===item.moderna.translit&&item.escolar.som===item.moderna.som;
+ const mesma=item.erasmiana.translit===item.koine.translit&&item.erasmiana.som===item.koine.som;
  const paineis=mesma
-  ?`<div class="compare-grid"><div class="sys-panel"><div class="sys-top"><span class="sys-label">Pronúncia</span><button type="button" class="btn-play play-esc">OUVIR</button></div><p class="sys-line"><strong>Transliteração:</strong> ${escaparHtml(item.escolar.translit)}</p><p class="sys-line"><strong>Som:</strong> ${escaparHtml(item.escolar.som)}</p></div></div>`
+  ?`<div class="compare-grid"><div class="sys-panel"><div class="sys-top"><span class="sys-label">Pronúncia</span><button type="button" class="btn-play play-esc">OUVIR</button></div><p class="sys-line"><strong>Transliteração:</strong> ${escaparHtml(item.erasmiana.translit)}</p><p class="sys-line"><strong>Som:</strong> ${escaparHtml(item.erasmiana.som)}</p></div></div>`
   :`<div class="compare-grid">
-     <div class="sys-panel"><div class="sys-top"><span class="sys-label">Escolar (Erasmiana)</span><button type="button" class="btn-play play-esc">OUVIR</button></div><p class="sys-line"><strong>Transliteração:</strong> ${escaparHtml(item.escolar.translit)}</p><p class="sys-line"><strong>Som:</strong> ${escaparHtml(item.escolar.som)}</p></div>
-     <div class="sys-panel"><div class="sys-top"><span class="sys-label">Moderna (Reuchliniana)</span><button type="button" class="btn-play alt play-mod">OUVIR</button></div><p class="sys-line"><strong>Transliteração:</strong> ${escaparHtml(item.moderna.translit)}</p><p class="sys-line"><strong>Som:</strong> ${escaparHtml(item.moderna.som)}</p></div>
+     <div class="sys-panel"><div class="sys-top"><span class="sys-label">Erasmiana</span><button type="button" class="btn-play play-esc">OUVIR</button></div><p class="sys-line"><strong>Transliteração:</strong> ${escaparHtml(item.erasmiana.translit)}</p><p class="sys-line"><strong>Som:</strong> ${escaparHtml(item.erasmiana.som)}</p></div>
+     <div class="sys-panel"><div class="sys-top"><span class="sys-label">Koiné Histórica</span><button type="button" class="btn-play alt play-mod">OUVIR</button></div><p class="sys-line"><strong>Transliteração:</strong> ${escaparHtml(item.koine.translit)}</p><p class="sys-line"><strong>Som:</strong> ${escaparHtml(item.koine.som)}</p></div>
     </div>`;
  const cartao=document.createElement("article");cartao.className="item-card"+(aberto?" expanded":"");
  cartao.innerHTML=`<div class="item-bar" tabindex="0" role="button" aria-expanded="${aberto}">
@@ -138,8 +139,8 @@ function montarCartao(item,compacto){
   <span class="btn-toggle">${aberto?"▲ Fechar":"▼ Estudar"}</span></div>
   <div class="item-drawer">${paineis}<div class="explanation-box"><strong>Explicação:</strong> ${escaparHtml(item.explicacao)}</div></div>`;
  cartao.querySelector(".play-main").addEventListener("click",e=>falarTexto(e,item,principal));
- cartao.querySelector(".play-esc").addEventListener("click",e=>falarTexto(e,item,"escolar"));
- const bm=cartao.querySelector(".play-mod");if(bm)bm.addEventListener("click",e=>falarTexto(e,item,"moderna"));
+ cartao.querySelector(".play-esc").addEventListener("click",e=>falarTexto(e,item,"erasmiana"));
+ const bm=cartao.querySelector(".play-mod");if(bm)bm.addEventListener("click",e=>falarTexto(e,item,"koine"));
  const barra=cartao.querySelector(".item-bar");
  function alternar(){if(compacto)return;appState.abertoId=appState.abertoId===item.id?"":item.id;renderAula()}
  barra.addEventListener("click",e=>{if(e.target.closest("button"))return;alternar()});
