@@ -8699,4 +8699,4 @@ var strongsHebrewDictionary = {"H1":{"lemma":"אָב","xlit":"ʼâb","pron":"awb
 "H8674":{"lemma":"תַּתְּנַי","xlit":"Tattᵉnay","pron":"tat-ten-ah'-ee","derivation":"of foreign derivation;","strongs_def":"Tattenai, a Persian","kjv_def":"Tatnai."}
 };
 
-module.exports = strongsHebrewDictionary;
+if (typeof module !== "undefined" && module.exports) module.exports = strongsHebrewDictionary;

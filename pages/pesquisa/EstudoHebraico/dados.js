@@ -1,11 +1,570 @@
 const MODULOS_ESTUDO = [
   {
     id: "mod-vocabulario",
-    menuNome: "1. Vocabulário Chave",
-    tag: "Aula 01 • Vocabulário",
+    menuNome: "Aula 08 · Vocabulário",
+    grupo: "Nível 2 · Básico",
+    tag: "Aula 08 • Vocabulário",
     titulo: "Palavras Essenciais e Pronúncia Comparada",
-    descricao: "Compare a leitura Sefardita simplificada com a pronúncia Tiberiana acadêmica. Clique em Ouvir ou abra a linha para ler a explicação.",
+    descricao: "Vocabulário em ordem alfabética pelo nome em português: as palavras da fé e a letra A, de Aba a Aleluia e além. Compare a leitura Sefardita com a Tiberiana; palavras gregas e aramaicas do Novo Testamento vêm marcadas na classe do cartão. Clique em Ouvir ou abra a linha para ler a explicação.",
     itens: [
+      {
+        id: "aba",
+        original: "ἀββᾶ",
+        traducao: "Aba (Pai)",
+        classe: "Aramaico do Novo Testamento • G5",
+        sefardita: { translit: "Abbá (aramaico)", som: "a-BÁ", fala: "a-BÁ", tts: "ἀββᾶ", mp3: "" },
+        tiberiana: { translit: "Abbá (aramaico)", som: "a-BÁ", fala: "a-BÁ", tts: "ἀββᾶ", mp3: "" },
+        explicacao: "Palavra aramaica para pai, com intimidade e respeito juntos. Jesus chamou Deus assim na oração do Getsêmani (Mc 14.36), e Paulo usa a mesma palavra para a adoção: o Espírito faz o cristão clamar Aba, Pai (Rm 8.15; Gl 4.6)."
+      },
+      {
+        id: "berakah",
+        original: "בְּרָכָה",
+        traducao: "Abençoar / Bênção",
+        classe: "Substantivo Feminino • H1293",
+        sefardita: { translit: "Berachá", som: "be-ra-CHÁ (ch na garganta)", fala: "be-ra-CHÁ", tts: "ברכה", mp3: "" },
+        tiberiana: { translit: "Bərāḵāh", som: "bə-rā-ḴĀH", fala: "bə-rā-ḴĀH", tts: "ברכה", mp3: "" },
+        explicacao: "A bênção que Deus pronuncia e derrama sobre alguém: favor, vida e prosperidade. O verbo da mesma raiz é barach, abençoar, ligado também a ajoelhar-se em reverência. O Chaf sem ponto soa como ch de garganta."
+      },
+      {
+        id: "tehom",
+        original: "תְּהוֹם",
+        traducao: "Abismo 1 — águas profundas",
+        classe: "Substantivo Feminino • H8415",
+        sefardita: { translit: "Tehóm", som: "te-HÓM", fala: "te-HÓM", tts: "תהום", mp3: "" },
+        tiberiana: { translit: "Təhôm", som: "tə-HÔM", fala: "tə-HÔM", tts: "תהום", mp3: "" },
+        explicacao: "As águas profundas e primordiais, o oceano sem fundo. É o abismo sobre o qual pairava o Espírito de Deus no princípio (Gn 1.2) e as águas do mar profundo nos Salmos. O H do meio é soprado."
+      },
+      {
+        id: "abyssos",
+        original: "ἄβυσσος",
+        traducao: "Abismo 2 — lugar dos mortos",
+        classe: "Substantivo Grego • G12",
+        sefardita: { translit: "Ábyssos (grego)", som: "Á-bi-sos", fala: "Á-bi-sos", tts: "ἄβυσσος", mp3: "" },
+        tiberiana: { translit: "Ábyssos (grego)", som: "Á-bi-sos", fala: "Á-bi-sos", tts: "ἄβυσσος", mp3: "" },
+        explicacao: "No Novo Testamento, o abismo é o lugar profundo de prisão dos espíritos maus: os demônios pedem a Jesus que não os mande para lá (Lc 8.31), e de lá sobe a besta em Apocalipse. Literalmente, sem fundo."
+      },
+      {
+        id: "beliyyaal",
+        original: "בְּלִיַּעַל",
+        traducao: "Abjetos / Sem valor",
+        classe: "Substantivo Masculino • H1100",
+        sefardita: { translit: "Beliyáal", som: "be-li-YÁ-al", fala: "be-li-YÁ-al", tts: "בליעל", mp3: "" },
+        tiberiana: { translit: "Bəlîyaʿal", som: "bə-lî-YA-ʿal", fala: "bə-lî-YA-ʿal", tts: "בליעל", mp3: "" },
+        explicacao: "Sem proveito, sem valor: gente abjeta e perversa. A Bíblia fala de homens de Belial para pessoas desprezíveis e ímpias, como os filhos de Eli (1Sm 2.12). O som do meio sai do fundo da garganta (Áyin)."
+      },
+      {
+        id: "rachats",
+        original: "רָחַץ",
+        traducao: "Ablução / Lavagem",
+        classe: "Verbo • H7364",
+        sefardita: { translit: "Racháts", som: "ra-CHÁTS (ch na garganta)", fala: "ra-CHÁTS", tts: "רחץ", mp3: "" },
+        tiberiana: { translit: "Rāḥaṣ", som: "rā-ḤAṢ", fala: "rā-ḤAṢ", tts: "רחץ", mp3: "" },
+        explicacao: "Lavar o corpo ou parte dele. Na Lei, as lavagens com água marcavam purificação para aproximar-se de Deus: os sacerdotes lavavam mãos e pés antes do serviço no tabernáculo (Êx 30.19-21)."
+      },
+      {
+        id: "toevah",
+        original: "תּוֹעֵבַה",
+        traducao: "Abominação",
+        classe: "Substantivo Feminino • H8441",
+        sefardita: { translit: "Toevá", som: "to-e-VÁ", fala: "to-e-VÁ", tts: "תועבה", mp3: "" },
+        tiberiana: { translit: "Tôʿēḇāh", som: "tô-ʿē-ḆĀH", fala: "tô-ʿē-ḆĀH", tts: "תועבה", mp3: "" },
+        explicacao: "Aquilo que Deus detesta e rejeita, sobretudo a idolatria e as práticas que a acompanham. É palavra forte: não é só erro, é repulsa santa diante do que corrompe a aliança."
+      },
+      {
+        id: "shiqquts-shomem",
+        original: "שִׁקּוּץ שֹׁמֵם",
+        traducao: "Abominação da desolação",
+        classe: "Expressão Hebraica • H8251 + H8074",
+        sefardita: { translit: "Shikúts Shomém", som: "shi-KÚTS sho-MÉM", fala: "shi-KÚTS sho-MÉM", tts: "שקוץ שמם", mp3: "" },
+        tiberiana: { translit: "Šiqqûṣ Šōmēm", som: "šiq-QÛṢ shō-MĒM", fala: "šiq-QÛṢ shō-MĒM", tts: "שקוץ שמם", mp3: "" },
+        explicacao: "O ídolo repugnante que profana o lugar santo e o deixa desolado. Daniel anuncia essa abominação no santuário (Dn 11.31; 12.11), e Jesus retoma a expressão ao falar da destruição de Jerusalém (Mt 24.15)."
+      },
+      {
+        id: "laanah",
+        original: "לַעֲנָה",
+        traducao: "Absinto",
+        classe: "Substantivo Feminino • H3939",
+        sefardita: { translit: "Laaná", som: "la-a-NÁ", fala: "la-a-NÁ", tts: "לענה", mp3: "" },
+        tiberiana: { translit: "Laʿănāh", som: "la-ʿa-NĀH", fala: "la-ʿa-NĀH", tts: "לענה", mp3: "" },
+        explicacao: "Planta amarga e venenosa, símbolo de amargura e juízo. Deus ameaça dar absinto ao povo rebelde (Jr 9.15), e em Apocalipse a estrela Absinto amarga as águas (Ap 8.11)."
+      },
+      {
+        id: "apechomai",
+        original: "ἀπέχομαι",
+        traducao: "Abstinência / Abster-se",
+        classe: "Verbo Grego • G567",
+        sefardita: { translit: "Apéchomai (grego)", som: "a-PÉ-co-mai", fala: "a-PÉ-co-mai", tts: "ἀπέχομαι", mp3: "" },
+        tiberiana: { translit: "Apéchomai (grego)", som: "a-PÉ-co-mai", fala: "a-PÉ-co-mai", tts: "ἀπέχομαι", mp3: "" },
+        explicacao: "Abster-se, manter distância de algo. O concílio de Jerusalém pediu aos cristãos gentios que se abstivessem do sangue e da idolatria (At 15.20), e Pedro exorta a abster-se das paixões carnais (1Pe 2.11)."
+      },
+      {
+        id: "todah",
+        original: "תּוֹדָה",
+        traducao: "Ação de graças",
+        classe: "Substantivo Feminino • H8426",
+        sefardita: { translit: "Todá", som: "to-DÁ", fala: "to-DÁ", tts: "תודה", mp3: "" },
+        tiberiana: { translit: "Tôḏāh", som: "tô-ḎĀH", fala: "tô-ḎĀH", tts: "תודה", mp3: "" },
+        explicacao: "A gratidão confessada em voz alta, com as mãos estendidas para Deus. Era também o nome de um sacrifício de gratidão (Lv 7.12) e aparece nos Salmos como louvor de quem reconhece o que Deus fez (Sl 100.4)."
+      },
+      {
+        id: "ratson",
+        original: "רָצוֹן",
+        traducao: "Aceitar / Aceitável",
+        classe: "Substantivo Masculino • H7522",
+        sefardita: { translit: "Ratsón", som: "ra-TSÓN", fala: "ra-TSÓN", tts: "רצון", mp3: "" },
+        tiberiana: { translit: "Rāṣôn", som: "rā-ṢÔN", fala: "rā-ṢÔN", tts: "רצון", mp3: "" },
+        explicacao: "O favor e a aceitação de Deus: aquilo que Ele recebe com agrado. As ofertas deviam ser trazidas de modo a serem aceitas diante do Senhor (Lv 22.19-21). O Tsade tem som de ts forte."
+      },
+      {
+        id: "akeldama",
+        original: "ἀκελδαμάχ",
+        traducao: "Aceldama (Campo de Sangue)",
+        classe: "Aramaico no Novo Testamento • G184",
+        sefardita: { translit: "Akeldamách (aramaico)", som: "a-kel-da-MÁK", fala: "a-kel-da-MÁK", tts: "ἀκελδαμάχ", mp3: "" },
+        tiberiana: { translit: "Akeldamách (aramaico)", som: "a-kel-da-MÁK", fala: "a-kel-da-MÁK", tts: "ἀκελδαμάχ", mp3: "" },
+        explicacao: "Nome aramaico do campo comprado com as trinta moedas de Judas, o preço do sangue de Jesus. Significa campo de sangue (Mt 27.8; At 1.19)."
+      },
+      {
+        id: "prosopolempsia",
+        original: "προσωπολημψία",
+        traducao: "Acepção de pessoas",
+        classe: "Substantivo Grego • G4382",
+        sefardita: { translit: "Prosōpolēmpsía (grego)", som: "pro-so-po-lemp-SÍ-a", fala: "pro-so-po-lemp-SÍ-a", tts: "προσωπολημψία", mp3: "" },
+        tiberiana: { translit: "Prosōpolēmpsía (grego)", som: "pro-so-po-lemp-SÍ-a", fala: "pro-so-po-lemp-SÍ-a", tts: "προσωπολημψία", mp3: "" },
+        explicacao: "Favorecer alguém pela aparência, posição ou riqueza, em vez de julgar com justiça. Paulo afirma que para com Deus não há acepção de pessoas (Rm 2.11), e Tiago condena tratar o rico melhor que o pobre na igreja (Tg 2.1-9)."
+      },
+      {
+        id: "prosagoge",
+        original: "προσαγωγή",
+        traducao: "Acesso a Deus",
+        classe: "Substantivo Grego • G4318",
+        sefardita: { translit: "Prosagōgḗ (grego)", som: "pro-sa-go-GUÉ", fala: "pro-sa-go-GUÉ", tts: "προσαγωγή", mp3: "" },
+        tiberiana: { translit: "Prosagōgḗ (grego)", som: "pro-sa-go-GUÉ", fala: "pro-sa-go-GUÉ", tts: "προσαγωγή", mp3: "" },
+        explicacao: "A entrada franca e o direito de aproximar-se. Por Cristo, o crente tem acesso a Deus pela fé (Rm 5.2) e, no Espírito, judeus e gentios chegam juntos ao Pai (Ef 2.18)."
+      },
+      {
+        id: "chomets",
+        original: "חֹמֶץ",
+        traducao: "Ácido / Vinagre",
+        classe: "Substantivo Masculino • H2558",
+        sefardita: { translit: "Chómets", som: "CHÓ-mets (ch na garganta)", fala: "CHÓ-mets", tts: "חמץ", mp3: "" },
+        tiberiana: { translit: "Ḥōmeṣ", som: "ḤŌ-meṣ", fala: "ḤŌ-meṣ", tts: "חמץ", mp3: "" },
+        explicacao: "O vinho azedo, o vinagre de sabor ácido. O nazireu devia abster-se dele (Nm 6.3), e ao salmista deram vinagre para beber na sua sede (Sl 69.21), cena que se repete na cruz."
+      },
+      {
+        id: "eucharisteo",
+        original: "εὐχαριστέω",
+        traducao: "Ações de graças nas refeições",
+        classe: "Verbo Grego • G2168",
+        sefardita: { translit: "Eucharistéō (grego)", som: "eu-ca-ris-TÉ-o", fala: "eu-ca-ris-TÉ-o", tts: "εὐχαριστέω", mp3: "" },
+        tiberiana: { translit: "Eucharistéō (grego)", som: "eu-ca-ris-TÉ-o", fala: "eu-ca-ris-TÉ-o", tts: "εὐχαριστέω", mp3: "" },
+        explicacao: "Dar graças, agradecer a Deus. Antes de partir os pães, Jesus deu graças (Mt 15.36; 26.27): é o costume de agradecer a Deus pelo alimento antes de comer, reconhecendo que tudo vem dele."
+      },
+      {
+        id: "rhabdizo",
+        original: "ῥαβδίζω",
+        traducao: "Açoitar 1 — com varas",
+        classe: "Verbo Grego • G4463",
+        sefardita: { translit: "Rhabdízō (grego)", som: "rab-DÍ-zo", fala: "rab-DÍ-zo", tts: "ῥαβδίζω", mp3: "" },
+        tiberiana: { translit: "Rhabdízō (grego)", som: "rab-DÍ-zo", fala: "rab-DÍ-zo", tts: "ῥαβδίζω", mp3: "" },
+        explicacao: "Bater com varas, castigo romano aplicado a Paulo três vezes (2Co 11.25). Em Filipos, ele e Silas foram açoitados assim antes da prisão (At 16.22-23), mesmo sendo Paulo cidadão romano."
+      },
+      {
+        id: "mastigoo",
+        original: "μαστιγόω",
+        traducao: "Açoitar 2 — com chicote",
+        classe: "Verbo Grego • G3146",
+        sefardita: { translit: "Mastigóō (grego)", som: "mas-ti-GÓ-o", fala: "mas-ti-GÓ-o", tts: "μαστιγόω", mp3: "" },
+        tiberiana: { translit: "Mastigóō (grego)", som: "mas-ti-GÓ-o", fala: "mas-ti-GÓ-o", tts: "μαστιγόω", mp3: "" },
+        explicacao: "Açoitar com chicote. Jesus avisou que os discípulos seriam açoitados nas sinagogas (Mt 10.17), e Paulo escapou de ser açoitado em Jerusalém ao declarar sua cidadania romana (At 22.25)."
+      },
+      {
+        id: "shot",
+        original: "שׁוֹט",
+        traducao: "Açoite",
+        classe: "Substantivo Masculino • H7752",
+        sefardita: { translit: "Shót", som: "SHÓT", fala: "SHÓT", tts: "שוט", mp3: "" },
+        tiberiana: { translit: "Šôṭ", som: "SHÔṬ", fala: "SHÔṬ", tts: "שוט", mp3: "" },
+        explicacao: "O chicote ou látego usado para castigar. O provérbio diz que o açoite é para o cavalo e a vara para as costas do insensato (Pv 26.3), e Naum ouve o estalo do açoite na queda de Nínive (Na 3.2)."
+      },
+      {
+        id: "qerats",
+        original: "קְרַץ",
+        traducao: "Acusado / Acusação",
+        classe: "Aramaico (Daniel) • H7170",
+        sefardita: { translit: "Keráts (aramaico)", som: "ke-RÁTS", fala: "ke-RÁTS", tts: "קרץ", mp3: "" },
+        tiberiana: { translit: "Qəraṣ (aramaico)", som: "qə-RAṢ", fala: "qə-RAṢ", tts: "קרץ", mp3: "" },
+        explicacao: "Em Daniel, escrito em aramaico, acusar é dito com uma imagem forte: comer os pedaços de alguém, isto é, caluniar para destruir. Foi assim que acusaram Daniel diante do rei (Dn 6.4-24)."
+      },
+      {
+        id: "diabolos",
+        original: "διάβολος",
+        traducao: "Acusador",
+        classe: "Adjetivo Grego • G1228",
+        sefardita: { translit: "Diábolos (grego)", som: "di-Á-bo-los", fala: "di-Á-bo-los", tts: "διάβολος", mp3: "" },
+        tiberiana: { translit: "Diábolos (grego)", som: "di-Á-bo-los", fala: "di-Á-bo-los", tts: "διάβολος", mp3: "" },
+        explicacao: "O caluniador, quem acusa para difamar. Paulo condena esse espírito acusador nas pessoas (2Tm 3.3; Tt 2.3) e a mesma palavra é o título do Diabo, o acusador dos irmãos (Ap 12.10)."
+      },
+      {
+        id: "qesem",
+        original: "קֶסֶם",
+        traducao: "Adivinhação / Adivinhador",
+        classe: "Substantivo Masculino • H7081",
+        sefardita: { translit: "Késem", som: "KÉ-sem", fala: "KÉ-sem", tts: "קסם", mp3: "" },
+        tiberiana: { translit: "Qesem", som: "QÉ-sem", fala: "QÉ-sem", tts: "קסם", mp3: "" },
+        explicacao: "A prática de buscar respostas ocultas por sortes, sinais ou espíritos, e quem a exerce é o adivinhador. A Lei proíbe a adivinhação em Israel (Dt 18.10-14): o povo devia ouvir a Deus, não os adivinhos."
+      },
+      {
+        id: "shaba",
+        original: "שָׁבַע",
+        traducao: "Adjurar / Fazer jurar",
+        classe: "Verbo • H7650",
+        sefardita: { translit: "Shavá", som: "sha-VÁ", fala: "sha-VÁ", tts: "שבע", mp3: "" },
+        tiberiana: { translit: "Šāḇaʿ", som: "shā-ḆAʿ", fala: "shā-ḆAʿ", tts: "שבע", mp3: "" },
+        explicacao: "Jurar, e na forma causativa, fazer alguém jurar sob invocação de Deus: adjurar. Saul adjurou o povo a não comer até o fim da batalha (1Sm 14.24), e o sumo sacerdote adjurou Jesus a dizer se era o Cristo (Mt 26.63)."
+      },
+      {
+        id: "ezer",
+        original: "עֵזֶר",
+        traducao: "Adjutora / Esposa",
+        classe: "Substantivo Masculino • H5828",
+        sefardita: { translit: "Ézer", som: "É-zer", fala: "É-zer", tts: "עזר", mp3: "" },
+        tiberiana: { translit: "ʿĒzer", som: "ʿĒ-zer", fala: "ʿĒ-zer", tts: "עזר", mp3: "" },
+        explicacao: "Ajuda forte e correspondente. Deus disse que faria para o homem uma adjutora que lhe fosse idônea (Gn 2.18): não uma serva inferior, mas uma aliada à altura, pois a mesma palavra descreve o socorro do próprio Deus (Sl 121.1-2)."
+      },
+      {
+        id: "proskyneo",
+        original: "προσκυνέω",
+        traducao: "Adoração",
+        classe: "Verbo Grego • G4352",
+        sefardita: { translit: "Proskynéō (grego)", som: "pros-ki-NÉ-o", fala: "pros-ki-NÉ-o", tts: "προσκυνέω", mp3: "" },
+        tiberiana: { translit: "Proskynéō (grego)", som: "pros-ki-NÉ-o", fala: "pros-ki-NÉ-o", tts: "προσκυνέω", mp3: "" },
+        explicacao: "Prostrar-se em reverência e adorar. O oficial etíope tinha ido a Jerusalém para adorar (At 8.27), e Jesus ensina que os verdadeiros adoradores adoram o Pai em espírito e em verdade (Jo 4.23-24)."
+      },
+      {
+        id: "naaf",
+        original: "נָאַף",
+        traducao: "Adultério",
+        classe: "Verbo • H5003",
+        sefardita: { translit: "Naáf", som: "na-ÁF", fala: "na-ÁF", tts: "נאף", mp3: "" },
+        tiberiana: { translit: "Nāʾap̄", som: "nā-ʾĀF", fala: "nā-ʾĀF", tts: "נאף", mp3: "" },
+        explicacao: "Quebrar a fidelidade do casamento com outra pessoa. É o sétimo mandamento: não adulterarás (Êx 20.14). Os profetas usam a mesma palavra para a infidelidade de Israel para com Deus."
+      },
+      {
+        id: "satan",
+        original: "שָׂטָן",
+        traducao: "Adversário",
+        classe: "Substantivo Masculino • H7854",
+        sefardita: { translit: "Satán", som: "sa-TÁN", fala: "sa-TÁN", tts: "שטן", mp3: "" },
+        tiberiana: { translit: "Śāṭān", som: "śā-ṬĀN", fala: "śā-ṬĀN", tts: "שטן", mp3: "" },
+        explicacao: "O opositor, quem se levanta contra. Com o artigo definido, é o título de Satanás, o grande adversário de Deus e do seu povo, como no livro de Jó (Jó 1.6-12)."
+      },
+      {
+        id: "parakletos",
+        original: "παράκλητος",
+        traducao: "Advogado / Consolador",
+        classe: "Substantivo Grego • G3875",
+        sefardita: { translit: "Paráklētos (grego)", som: "pa-RÁ-cle-tos", fala: "pa-RÁ-cle-tos", tts: "παράκλητος", mp3: "" },
+        tiberiana: { translit: "Paráklētos (grego)", som: "pa-RÁ-cle-tos", fala: "pa-RÁ-cle-tos", tts: "παράκλητος", mp3: "" },
+        explicacao: "Quem é chamado para estar ao lado e defender: advogado, consolador, ajudador. Jesus promete outro Consolador, o Espírito Santo (Jo 14.16-17), e João chama o próprio Jesus de nosso Advogado junto ao Pai (1Jo 2.1)."
+      },
+      {
+        id: "oni",
+        original: "עֳנִי",
+        traducao: "Aflição 1 — miséria e opressão",
+        classe: "Substantivo Masculino • H6040",
+        sefardita: { translit: "Oní", som: "o-NÍ", fala: "o-NÍ", tts: "עני", mp3: "" },
+        tiberiana: { translit: "ʿŎnî", som: "ʿo-NÎ", fala: "ʿo-NÎ", tts: "עני", mp3: "" },
+        explicacao: "A miséria de quem é esmagado pela opressão e pela pobreza. O Salmo 107 descreve os que estavam assentados em trevas e aflição, presos em ferros (Sl 107.10), e Deus os livrou."
+      },
+      {
+        id: "tugah",
+        original: "תּוּגָה",
+        traducao: "Aflição 2 — tristeza da alma",
+        classe: "Substantivo Feminino • H8424",
+        sefardita: { translit: "Tugá", som: "tu-GÁ", fala: "tu-GÁ", tts: "תוגה", mp3: "" },
+        tiberiana: { translit: "Tûḡāh", som: "tû-ḠĀH", fala: "tû-ḠĀH", tts: "תוגה", mp3: "" },
+        explicacao: "A tristeza pesada que consome por dentro. O salmista diz que a sua alma se consome de tristeza e pede a Deus que o fortaleça segundo a sua Palavra (Sl 119.28)."
+      },
+      {
+        id: "taba",
+        original: "טָבַע",
+        traducao: "Afogar-se / Afundar",
+        classe: "Verbo • H2883",
+        sefardita: { translit: "Tavá", som: "ta-VÁ", fala: "ta-VÁ", tts: "טבע", mp3: "" },
+        tiberiana: { translit: "Ṭāḇaʿ", som: "ṭā-ḆAʿ", fala: "ṭā-ḆAʿ", tts: "טבע", mp3: "" },
+        explicacao: "Afundar e submergir nas águas. Os carros de Faraó afundaram no Mar Vermelho (Êx 15.4), e Hebreus lembra que os egípcios foram tragados pelo mar ao tentar atravessá-lo (Hb 11.29)."
+      },
+      {
+        id: "agonia",
+        original: "ἀγωνία",
+        traducao: "Agonia",
+        classe: "Substantivo Grego • G74",
+        sefardita: { translit: "Agōnía (grego)", som: "a-go-NÍ-a", fala: "a-go-NÍ-a", tts: "ἀγωνία", mp3: "" },
+        tiberiana: { translit: "Agōnía (grego)", som: "a-go-NÍ-a", fala: "a-go-NÍ-a", tts: "ἀγωνία", mp3: "" },
+        explicacao: "A angústia extrema de quem luta por dentro. No Getsêmani, Jesus, em agonia, orava mais intensamente, e o seu suor se tornou como gotas de sangue (Lc 22.44)."
+      },
+      {
+        id: "agora",
+        original: "ἀγορά",
+        traducao: "Ágora (praça pública)",
+        classe: "Substantivo Grego • G58",
+        sefardita: { translit: "Agorá (grego)", som: "a-go-RÁ", fala: "a-go-RÁ", tts: "ἀγορά", mp3: "" },
+        tiberiana: { translit: "Agorá (grego)", som: "a-go-RÁ", fala: "a-go-RÁ", tts: "ἀγορά", mp3: "" },
+        explicacao: "A praça central da cidade grega, lugar de mercado, debate e reunião pública. Paulo discutia na ágora de Atenas com quem passava (At 17.17), levando a mensagem ao coração da vida da cidade."
+      },
+      {
+        id: "mei-hammarim",
+        original: "מֵי הַמָּרִים",
+        traducao: "Água amarga / Água de ciúmes",
+        classe: "Expressão Hebraica • H4325 + H4751",
+        sefardita: { translit: "Mei Hamarím", som: "mei ha-ma-RIM", fala: "mei ha-ma-RIM", tts: "מי המרים", mp3: "" },
+        tiberiana: { translit: "Mê Hammārîm", som: "mê ham-mā-RÎM", fala: "mê ham-mā-RÎM", tts: "מי המרים", mp3: "" },
+        explicacao: "As águas amargas do ritual de Números 5, que a mulher suspeita de adultério bebia diante do sacerdote para que Deus revelasse a verdade. Mar é amargo, a mesma raiz de Mara, onde as águas eram amargas (Êx 15.23)."
+      },
+      {
+        id: "mei-niddah",
+        original: "מֵי נִדָּה",
+        traducao: "Água da separação",
+        classe: "Expressão Hebraica • H4325 + H5079",
+        sefardita: { translit: "Mei Nidá", som: "mei ni-DÁ", fala: "mei ni-DÁ", tts: "מי נדה", mp3: "" },
+        tiberiana: { translit: "Mê Niddāh", som: "mê nid-DĀH", fala: "mê nid-DĀH", tts: "מי נדה", mp3: "" },
+        explicacao: "A água preparada com as cinzas da novilha vermelha para purificar quem tocava num morto (Nm 19.9-21). Separação aqui é a impureza ritual que afastava a pessoa do santuário até ser purificada."
+      },
+      {
+        id: "rhaphis",
+        original: "ῥαφίς",
+        traducao: "Agulha",
+        classe: "Substantivo Grego • G4476",
+        sefardita: { translit: "Rhaphís (grego)", som: "ra-FÍS", fala: "ra-FÍS", tts: "ῥαφίς", mp3: "" },
+        tiberiana: { translit: "Rhaphís (grego)", som: "ra-FÍS", fala: "ra-FÍS", tts: "ῥαφίς", mp3: "" },
+        explicacao: "A agulha de costura. Jesus usa a imagem impossível do camelo passar pelo fundo de uma agulha para mostrar a dificuldade do rico entrar no Reino de Deus (Mt 19.24)."
+      },
+      {
+        id: "teruah",
+        original: "תְּרוּעָה",
+        traducao: "Alarido",
+        classe: "Substantivo Feminino • H8643",
+        sefardita: { translit: "Teruá", som: "te-ru-Á", fala: "te-ru-Á", tts: "תרועה", mp3: "" },
+        tiberiana: { translit: "Tərûʿāh", som: "tə-rû-ʿĀH", fala: "tə-rû-ʿĀH", tts: "תרועה", mp3: "" },
+        explicacao: "O grito forte e o toque de trombeta: alarido de guerra, de festa ou de aclamação. Foi com alarido e trombetas que caíram os muros de Jericó (Js 6.20), e os Salmos mandam aclamar a Deus com voz de júbilo (Sl 47.1)."
+      },
+      {
+        id: "allegoreo",
+        original: "ἀλληγορέω",
+        traducao: "Alegoria",
+        classe: "Verbo Grego • G238",
+        sefardita: { translit: "Allēgoréō (grego)", som: "a-le-go-RÉ-o", fala: "a-le-go-RÉ-o", tts: "ἀλληγορέω", mp3: "" },
+        tiberiana: { translit: "Allēgoréō (grego)", som: "a-le-go-RÉ-o", fala: "a-le-go-RÉ-o", tts: "ἀλληγορέω", mp3: "" },
+        explicacao: "Falar de um fato como figura de outra realidade. Paulo diz que Sara e Agar são uma alegoria das duas alianças (Gl 4.24): a história é real, mas aponta para um ensino maior."
+      },
+      {
+        id: "sameach",
+        original: "שָׂמֵחַ",
+        traducao: "Alegre",
+        classe: "Adjetivo • H8056",
+        sefardita: { translit: "Samêach", som: "sa-MÊ-ach (ch na garganta)", fala: "sa-MÊ-ach", tts: "שמח", mp3: "" },
+        tiberiana: { translit: "Śāmēaḥ", som: "śā-MĒ-aḥ", fala: "śā-MĒ-aḥ", tts: "שמח", mp3: "" },
+        explicacao: "Quem está alegre e contente diante de Deus. A Lei mandava alegrar-se nas festas com a família e com os necessitados (Dt 16.14): a alegria do povo de Deus é partilhada, não guardada."
+      },
+      {
+        id: "besorah",
+        original: "בְּשׂוֹרָה",
+        traducao: "Alegres novas / Boas notícias",
+        classe: "Substantivo Feminino • H1309",
+        sefardita: { translit: "Bessorá", som: "be-so-RÁ", fala: "be-so-RÁ", tts: "בשורה", mp3: "" },
+        tiberiana: { translit: "Bəśôrāh", som: "bə-śô-RĀH", fala: "bə-śô-RĀH", tts: "בשורה", mp3: "" },
+        explicacao: "A boa notícia que chega e alegra quem a recebe. Isaías celebra os pés do mensageiro que anuncia boas novas de paz e salvação (Is 52.7), imagem que o Novo Testamento aplica ao evangelho."
+      },
+      {
+        id: "simchah",
+        original: "שִׂמְחָה",
+        traducao: "Alegria / Júbilo",
+        classe: "Substantivo Feminino • H8057",
+        sefardita: { translit: "Simchá", som: "sim-CHÁ (ch na garganta)", fala: "sim-CHÁ", tts: "שמחה", mp3: "" },
+        tiberiana: { translit: "Śimḥāh", som: "śim-ḤĀH", fala: "śim-ḤĀH", tts: "שמחה", mp3: "" },
+        explicacao: "A alegria festiva diante de Deus, nas festas, nos cânticos e na presença dele. Neemias declarou que a alegria do Senhor é a força do seu povo (Ne 8.10)."
+      },
+      {
+        id: "pisseach",
+        original: "פִּסֵּחַ",
+        traducao: "Aleijado / Coxo",
+        classe: "Adjetivo • H6455",
+        sefardita: { translit: "Pissêach", som: "pi-SÊ-ach (ch na garganta)", fala: "pi-SÊ-ach", tts: "פסח", mp3: "" },
+        tiberiana: { translit: "Pissēaḥ", som: "pis-SĒ-aḥ", fala: "pis-SĒ-aḥ", tts: "פסח", mp3: "" },
+        explicacao: "Quem não anda bem por defeito nas pernas, o coxo. Mefibosete ficou aleijado dos dois pés (2Sm 9.13), e os profetas anunciam o dia em que o coxo saltará como o cervo (Is 35.6)."
+      },
+      {
+        id: "beged",
+        original: "בֶּגֶד",
+        traducao: "Aleivosia / Traição",
+        classe: "Substantivo Masculino • H899",
+        sefardita: { translit: "Bégued", som: "BÉ-gued", fala: "BÉ-gued", tts: "בגד", mp3: "" },
+        tiberiana: { translit: "Beḡeḏ", som: "BÉ-ḡeḏ", fala: "BÉ-ḡeḏ", tts: "בגד", mp3: "" },
+        explicacao: "A traição escondida, a deslealdade de quem age por baixo dos panos. Isaías lamenta os aleivosos que tratam aleivosamente (Is 24.16). A mesma palavra também significa veste, a cobertura que esconde."
+      },
+      {
+        id: "hallelu-yah",
+        original: "הַלְלוּ־יָהּ",
+        traducao: "Aleluia",
+        classe: "Expressão Hebraica • H1984 + H3050",
+        sefardita: { translit: "Halelu-Iá", som: "ha-le-lu-IÁ", fala: "ha-le-lu-IÁ", tts: "הללויה", mp3: "" },
+        tiberiana: { translit: "Halləlû-Yāh", som: "hal-lə-lû-YĀH", fala: "hal-lə-lû-YĀH", tts: "הללויה", mp3: "" },
+        explicacao: "Louvai ao Senhor: um chamado, no plural, para todo o povo louvar a Deus. Fecha vários Salmos (Sl 150.6) e ecoa no céu em Apocalipse 19. Yah é a forma curta do Nome de Deus."
+      },
+      {
+        id: "berit",
+        original: "בְּרִית",
+        traducao: "Aliança",
+        classe: "Substantivo Feminino • H1285",
+        sefardita: { translit: "Berit", som: "be-RIT", fala: "be-RIT", tts: "ברית", mp3: "" },
+        tiberiana: { translit: "Bərît", som: "bə-RÎT", fala: "bə-RÎT", tts: "ברית", mp3: "" },
+        explicacao: "O pacto solene entre Deus e o seu povo, com promessas e compromissos dos dois lados. O 'e' inicial é uma vogal bem curta, quase só um apoio para a consoante."
+      },
+      {
+        id: "ahavah",
+        original: "אַהֲבָה",
+        traducao: "Amor",
+        classe: "Substantivo Feminino",
+        sefardita: { translit: "Ahavá", som: "a-ha-VÁ", fala: "a-ha-VÁ", tts: "אהבה", mp3: "" },
+        tiberiana: { translit: "ʾAhăḇāh", som: "ʾa-ha-VĀ", fala: "ʾa-ha-VĀ", tts: "אהבה", mp3: "" },
+        explicacao: "No Tiberiano, começa com leve trava na garganta (Alef), o H do meio é bem soprado e o 'a' final é longo, sem som de H."
+      },
+      {
+        id: "lev",
+        original: "לֵב",
+        traducao: "Coração",
+        classe: "Substantivo Masculino • H3820",
+        sefardita: { translit: "Lev", som: "LÉV", fala: "LÉV", tts: "לב", mp3: "" },
+        tiberiana: { translit: "Lēḇ", som: "LĒV", fala: "LĒV", tts: "לב", mp3: "" },
+        explicacao: "No hebraico, o coração é o centro da pessoa: sentimento, vontade e pensamento juntos, não só emoção. O Bet sem ponto tem som de V."
+      },
+      {
+        id: "tzelav",
+        original: "צְלָב",
+        traducao: "Cruz",
+        classe: "Substantivo (Pós-bíblico)",
+        sefardita: { translit: "Tzeláv", som: "tze-LÁV", fala: "tze-LÁV", tts: "צלב", mp3: "" },
+        tiberiana: { translit: "Ṣəlaḇ", som: "ṣə-LĀV", fala: "ṣə-LĀV", tts: "צלב", mp3: "" },
+        explicacao: "No Tiberiano, o Tsade (צ) é enfático no céu da boca e o 'e' inicial (Sheva) é uma vogal neutra ultrabreve."
+      },
+      {
+        id: "elohim",
+        original: "אֱלֹהִים",
+        traducao: "Deus",
+        classe: "Substantivo Masculino (forma plural) • H430",
+        sefardita: { translit: "Elohim", som: "e-lo-HIM", fala: "e-lo-HIM", tts: "אלהים", mp3: "" },
+        tiberiana: { translit: "ʾĔlōhîm", som: "ʾe-lō-HÎM", fala: "ʾe-lō-HÎM", tts: "אלהים", mp3: "" },
+        explicacao: "Nome comum para Deus no Antigo Testamento. A forma é plural, mas, falando do Deus de Israel, o verbo que acompanha costuma ir no singular: um só Deus. O H do meio é soprado."
+      },
+      {
+        id: "ruach",
+        original: "רוּחַ",
+        traducao: "Espírito / Sopro / Vento",
+        classe: "Substantivo Feminino • H7307",
+        sefardita: { translit: "Rúach", som: "RÚ-ach (ch na garganta)", fala: "RÚ-ach", tts: "רוח", mp3: "" },
+        tiberiana: { translit: "Rûaḥ", som: "RÛ-aḥ", fala: "RÛ-aḥ", tts: "רוח", mp3: "" },
+        explicacao: "Palavra comum com três sentidos ligados: vento, sopro e espírito. O contexto é que decide qual sentido vale em cada versículo. O som final sai do fundo da garganta."
+      },
+      {
+        id: "emunah",
+        original: "אֱמוּנָה",
+        traducao: "Fé / Fidelidade",
+        classe: "Substantivo Feminino • H530",
+        sefardita: { translit: "Emuná", som: "e-mu-NÁ", fala: "e-mu-NÁ", tts: "אמונה", mp3: "" },
+        tiberiana: { translit: "ʾĔmûnāh", som: "ʾe-mû-NĀH", fala: "ʾe-mû-NĀH", tts: "אמונה", mp3: "" },
+        explicacao: "A ideia de fundo é firmeza: fé é confiar com firmeza, e fidelidade é permanecer firme. Da mesma raiz vem a palavra amém, que confirma: é firme, é verdade."
+      },
+      {
+        id: "kavod",
+        original: "כָּבוֹד",
+        traducao: "Glória",
+        classe: "Substantivo Masculino • H3519",
+        sefardita: { translit: "Kavód", som: "ka-VÓD", fala: "ka-VÓD", tts: "כבוד", mp3: "" },
+        tiberiana: { translit: "Kāḇôḏ", som: "kā-VÔDH", fala: "kā-VÔDH", tts: "כבוד", mp3: "" },
+        explicacao: "A ideia de fundo é peso: a glória de Deus é a sua presença com peso e honra, não leve nem vazia. O Kaf sem ponto vira som de V nos dois sistemas."
+      },
+      {
+        id: "torah",
+        original: "תּוֹרָה",
+        traducao: "Instrução / Lei",
+        classe: "Substantivo Feminino • H8451",
+        sefardita: { translit: "Torá", som: "to-RÁ", fala: "to-RÁ", tts: "תורה", mp3: "" },
+        tiberiana: { translit: "Tôrāh", som: "tō-RĀH", fala: "tō-RĀH", tts: "תורה", mp3: "" },
+        explicacao: "Antes de lei, é instrução e ensino: a direção que Deus dá ao seu povo para viver. O 'a' final é longo no Tiberiano, sem som de H."
+      },
+      {
+        id: "mishpat",
+        original: "מִשְׁפָּט",
+        traducao: "Juízo / Direito",
+        classe: "Substantivo Masculino • H4941",
+        sefardita: { translit: "Mishpát", som: "mish-PÁT", fala: "mish-PÁT", tts: "משפט", mp3: "" },
+        tiberiana: { translit: "Mišpāṭ", som: "mish-PĀṬ", fala: "mish-PĀṬ", tts: "משפט", mp3: "" },
+        explicacao: "A decisão justa, o direito de cada um e também o julgamento que põe as coisas no lugar. O T final é enfático, articulado com a língua mais tensa."
+      },
+      {
+        id: "tsedaqah",
+        original: "צְדָקָה",
+        traducao: "Justiça",
+        classe: "Substantivo Feminino • H6666",
+        sefardita: { translit: "Tsedaká", som: "tse-da-KÁ", fala: "tse-da-KÁ", tts: "צדקה", mp3: "" },
+        tiberiana: { translit: "Ṣəḏāqāh", som: "ṣə-dhā-QĀH", fala: "ṣə-dhā-QĀH", tts: "צדקה", mp3: "" },
+        explicacao: "Retidão nas relações: fazer o que é certo diante de Deus e do próximo. No Tiberiano, o Qof sai do fundo da garganta e o 'a' final é longo, sem som de H."
+      },
+      {
+        id: "chesed",
+        original: "חֵסֵד",
+        traducao: "Misericórdia leal",
+        classe: "Substantivo Masculino • H2617",
+        sefardita: { translit: "Chésed", som: "CHÉ-sed (ch na garganta)", fala: "CHÉ-sed", tts: "חסד", mp3: "" },
+        tiberiana: { translit: "Ḥeseḏ", som: "ḤÉ-seḏ", fala: "ḤÉ-seḏ", tts: "חסד", mp3: "" },
+        explicacao: "Não é misericórdia genérica: é o amor leal de quem mantém a aliança, a bondade firme de Deus para com o seu povo. Começa com som de garganta e termina com o D suavizado no Tiberiano."
+      },
+      {
+        id: "yhwh",
+        original: "יְהֹוָה",
+        traducao: "O Senhor (o Nome)",
+        classe: "Nome próprio de Deus • H3068",
+        sefardita: { translit: "YHWH (lê-se Adonai)", som: "a-do-NAI", fala: "a-do-NAI", tts: "אדוני", mp3: "" },
+        tiberiana: { translit: "YHWH (lê-se Adonai)", som: "a-do-NAI", fala: "a-do-NAI", tts: "אדוני", mp3: "" },
+        explicacao: "É o Nome próprio de Deus, escrito com quatro consoantes. Por reverência, ele não se pronuncia na leitura: diz-se Adonai, que significa O Senhor. A pronúncia original exata não é afirmada aqui."
+      },
+      {
+        id: "davar",
+        original: "דָּבָר",
+        traducao: "Palavra",
+        classe: "Substantivo Masculino • H1697",
+        sefardita: { translit: "Davár", som: "da-VÁR", fala: "da-VÁR", tts: "דבר", mp3: "" },
+        tiberiana: { translit: "Dāḇār", som: "dā-VĀR", fala: "dā-VĀR", tts: "דבר", mp3: "" },
+        explicacao: "Palavra, e também a coisa ou o assunto de que se fala: no hebraico, a palavra de Deus não é só som, ela acontece. O Bet sem ponto tem som de V."
+      },
+      {
+        id: "shalom",
+        original: "שָׁלוֹם",
+        traducao: "Paz / Inteireza",
+        classe: "Substantivo Masculino",
+        sefardita: { translit: "Shalóm", som: "sha-LÓM", fala: "sha-LÓM", tts: "שלום", mp3: "" },
+        tiberiana: { translit: "Šālôm", som: "shā-LÔM", fala: "shā-LÔM", tts: "שלום", mp3: "" },
+        explicacao: "Consoantes iguais nos dois sistemas, mas no Tiberiano o primeiro 'a' é mais arredondado e o 'o' final é fechado e prolongado."
+      },
+      {
+        id: "malkut",
+        original: "מַלְכוּת",
+        traducao: "Reino",
+        classe: "Substantivo Feminino • H4438",
+        sefardita: { translit: "Malchút", som: "mal-CHÚT (ch na garganta)", fala: "mal-CHÚT", tts: "מלכות", mp3: "" },
+        tiberiana: { translit: "Malkût", som: "mal-KÛT", fala: "mal-KÛT", tts: "מלכות", mp3: "" },
+        explicacao: "O reinado, o governo do rei e o domínio onde ele reina. Repare na diferença: no Sefardita o Kaf sem ponto soa na garganta; no Tiberiano, continua som de K."
+      },
+      {
+        id: "yeshuah",
+        original: "יְשׁוּעָה",
+        traducao: "Salvação",
+        classe: "Substantivo Feminino • H3444",
+        sefardita: { translit: "Yeshuá", som: "ie-shu-Á", fala: "ie-shu-Á", tts: "ישועה", mp3: "" },
+        tiberiana: { translit: "Yəšûʿāh", som: "yə-shû-ʿĀH", fala: "yə-shû-ʿĀH", tts: "ישועה", mp3: "" },
+        explicacao: "Livramento, socorro e vitória que vêm de Deus. No Tiberiano, a letra Ayin aperta a garganta antes do 'a' final; no Sefardita esse som quase some."
+      },
       {
         id: "kodesh",
         original: "קֹדֶשׁ",
@@ -25,38 +584,21 @@ const MODULOS_ESTUDO = [
         explicacao: "No Tiberiano, o Q sai do fundo da garganta, o 'a' (Qamats) é longo e arredondado (puxando para um 'ó' aberto) e o D é suavizado."
       },
       {
-        id: "ahavah",
-        original: "אַהֲבָה",
-        traducao: "Amor",
-        classe: "Substantivo Feminino",
-        sefardita: { translit: "Ahavá", som: "a-ha-VÁ", fala: "a-ha-VÁ", tts: "אהבה", mp3: "" },
-        tiberiana: { translit: "ʾAhăḇāh", som: "ʾa-ha-VĀ", fala: "ʾa-ha-VĀ", tts: "אהבה", mp3: "" },
-        explicacao: "No Tiberiano, começa com leve trava na garganta (Alef), o H do meio é bem soprado e o 'a' final é longo, sem som de H."
-      },
-      {
-        id: "tzelav",
-        original: "צְלָב",
-        traducao: "Cruz",
-        classe: "Substantivo (Pós-bíblico)",
-        sefardita: { translit: "Tzeláv", som: "tze-LÁV", fala: "tze-LÁV", tts: "צלב", mp3: "" },
-        tiberiana: { translit: "Ṣəlaḇ", som: "ṣə-LĀV", fala: "ṣə-LĀV", tts: "צלב", mp3: "" },
-        explicacao: "No Tiberiano, o Tsade (צ) é enfático no céu da boca e o 'e' inicial (Sheva) é uma vogal neutra ultrabreve."
-      },
-      {
-        id: "shalom",
-        original: "שָׁלוֹם",
-        traducao: "Paz / Inteireza",
-        classe: "Substantivo Masculino",
-        sefardita: { translit: "Shalóm", som: "sha-LÓM", fala: "sha-LÓM", tts: "שלום", mp3: "" },
-        tiberiana: { translit: "Šālôm", som: "shā-LÔM", fala: "shā-LÔM", tts: "שלום", mp3: "" },
-        explicacao: "Consoantes iguais nos dois sistemas, mas no Tiberiano o primeiro 'a' é mais arredondado e o 'o' final é fechado e prolongado."
+        id: "chayim",
+        original: "חַי",
+        traducao: "Vida / Vivo",
+        classe: "Adjetivo e Substantivo Masculino • H2416",
+        sefardita: { translit: "Chai", som: "CHAI (ch na garganta)", fala: "CHAI", tts: "חי", mp3: "" },
+        tiberiana: { translit: "Ḥay", som: "ḤAI", fala: "ḤAI", tts: "חי", mp3: "" },
+        explicacao: "Vivo, e também vida. A forma mais conhecida é o plural chayim, vida em plenitude, como em Deus vivo e águas vivas. Começa com som do fundo da garganta."
       }
     ]
   },
   {
     id: "mod-consoantes",
-    menuNome: "2. Consoantes & Guturais",
-    tag: "Aula 02 • Fonética",
+    menuNome: "Aula 01 · Alfabeto e Consoantes",
+    grupo: "Nível 1 · Alfabetização e leitura",
+    tag: "Aula 01 • Alfabeto",
     titulo: "Consoantes e Diferenças de Articulação",
     descricao: "Domine o som individual das letras onde o Sefardita e o Tiberiano mais se diferenciam.",
     itens: [
@@ -262,8 +804,9 @@ const MODULOS_ESTUDO = [
   },
   {
     id: "mod-vogais",
-    menuNome: "3. Vogais e Sinais",
-    tag: "Aula 03 • Vogais e Sinais",
+    menuNome: "Aula 02 · Vogais e Sinais",
+    grupo: "Nível 1 · Alfabetização e leitura",
+    tag: "Aula 02 • Vogais e Sinais",
     titulo: "Vogais Massoréticas (Nikud) por Classe de Som",
     descricao: "Vogais agrupadas por classe de som (A, E, I, O, U), mais o Sheva e os sinais auxiliares. A letra ב aparece apenas como suporte visual para mostrar a posição do sinal.",
     itens: [
@@ -434,8 +977,9 @@ const MODULOS_ESTUDO = [
   },
   {
     id: "mod-leitura",
-    menuNome: "4. Mecânica de Leitura",
-    tag: "Aula 04 • Leitura",
+    menuNome: "Aula 03 · Mecânica de Leitura",
+    grupo: "Nível 1 · Alfabetização e leitura",
+    tag: "Aula 03 • Leitura",
     titulo: "Mecânica de Leitura: Sílabas e Daguesh",
     descricao: "Aprenda a dividir as sílabas e a distinguir o Daguesh Lene (fraco) do Daguesh Forte (duplicador). Clique em Ouvir ou abra a linha para ler a explicação.",
     itens: [
@@ -479,8 +1023,9 @@ const MODULOS_ESTUDO = [
   },
   {
     id: "mod-prefixos",
-    menuNome: "5. Prefixos Inseparáveis",
-    tag: "Aula 05 • Prefixos",
+    menuNome: "Aula 04 · Prefixos Inseparáveis",
+    grupo: "Nível 2 · Básico",
+    tag: "Aula 04 • Prefixos",
     titulo: "Prefixos Inseparáveis",
     descricao: "Artigo definido, conjunção Vav e preposições Be, Ke e Le: pequenas partículas coladas à palavra. Clique em Ouvir ou abra a linha para ler a explicação.",
     itens: [
@@ -542,8 +1087,9 @@ const MODULOS_ESTUDO = [
   },
   {
     id: "mod-substantivos",
-    menuNome: "6. Substantivos",
-    tag: "Aula 06 • Substantivos",
+    menuNome: "Aula 05 · Substantivos",
+    grupo: "Nível 2 · Básico",
+    tag: "Aula 05 • Substantivos",
     titulo: "Substantivos: Gênero, Número, Dual e Estado Construto",
     descricao: "Veja as terminações de masculino, feminino, plural e dual, e como a posse 'de' é formada pelo estado construto. Exemplos com a palavra סוּס (cavalo).",
     itens: [
@@ -605,8 +1151,9 @@ const MODULOS_ESTUDO = [
   },
   {
     id: "mod-pronomes",
-    menuNome: "7. Pronomes e Sufixos",
-    tag: "Aula 07 • Pronomes",
+    menuNome: "Aula 06 · Pronomes e Sufixos",
+    grupo: "Nível 2 · Básico",
+    tag: "Aula 06 • Pronomes",
     titulo: "Pronomes Pessoais e Sufixos Possessivos",
     descricao: "Cada pronome com o sufixo possessivo correspondente. Base de todos os exemplos: סוּס (cavalo).",
     itens: [
@@ -686,8 +1233,9 @@ const MODULOS_ESTUDO = [
   },
   {
     id: "mod-verbos",
-    menuNome: "8. Verbos (Qal)",
-    tag: "Aula 08 • Verbos",
+    menuNome: "Aula 07 · Verbos no Qal",
+    grupo: "Nível 2 · Básico",
+    tag: "Aula 07 • Verbos",
     titulo: "Verbos: Tronco Qal, Perfeito e Imperfeito",
     descricao: "O verbo hebraico não marca tempo (passado/futuro) como o português, mas ASPECTO: ação concluída ou ação incompleta. Exemplos com a raiz ק־ט־ל (matar). No fim, a regra de ouro da narrativa: o Vav conversivo.",
     itens: [
@@ -875,10 +1423,11 @@ const MODULOS_ESTUDO = [
   },
   {
     id: "mod-laboratorio",
-    menuNome: "9. Laboratório de Tradução",
-    tag: "Aula 09 • Tradução",
+    menuNome: "Laboratório de Tradução",
+    grupo: "Ferramentas e leitura",
+    tag: "Ferramentas • Tradução",
     titulo: "Laboratório de Tradução: Palavra por Palavra",
-    descricao: "Aplique o que viu nas Aulas 02 a 08 em versículos reais. Cada versículo aparece completo e, em seguida, cada palavra numerada (da direita para a esquerda) com transliteração Sefardita e Tiberiana, anatomia gramatical e tradução.",
+    descricao: "Aplique o que viu nas Aulas 01 a 08 em versículos reais. Cada versículo aparece completo e, em seguida, cada palavra numerada (da direita para a esquerda) com transliteração Sefardita e Tiberiana, anatomia gramatical e tradução.",
     itens: [
       {
         id: "gn1-1-verso",
@@ -1112,7 +1661,8 @@ if (typeof strongsHebrewDictionary !== "undefined") {
 
   MODULOS_ESTUDO.push({
     id: "mod-strong",
-    menuNome: "10. Dicionário Strong",
+    menuNome: "Dicionário Strong",
+    grupo: "Ferramentas e leitura",
     tag: "Léxico Completo • 8.674 verbetes",
     titulo: "Dicionário Bíblico Strong (Hebraico)",
     descricao: "Pesquise pelo número Strong (ex: H430, H7965), transliteração ou significado em inglês. Clique na linha para ver a definição completa.",
