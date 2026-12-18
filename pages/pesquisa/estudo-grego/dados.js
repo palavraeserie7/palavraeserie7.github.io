@@ -1,4 +1,4 @@
-/* EstudoGrego — dados do curso (lote 3: Níveis 1, 2 e 3 completos; 6.1 em diante com selo depois).
+/* EstudoGrego — dados do curso (lote final: Níveis 1 a 4 completos, nenhuma lição com selo depois).
    Campos de cada cartão: id, original, traducao, classe,
    erasmiana{translit,som,fala,tts,mp3}, koine{translit,som,fala,tts,mp3}, explicacao.
    erasmiana espelha o campo sefardita do EstudoHebraico; koine espelha o tiberiana. */
@@ -3011,29 +3011,133 @@ const MODULOS_ESTUDO = [
     "modulo": "Módulo 6 · Sintaxe Exegética",
     "tag": "Nível 4 · Módulo 6 · Lição 6.1",
     "titulo": "Sintaxe Avançada dos Casos (Genitivo Subjetivo/Objetivo, Dativo Instrumental)",
-    "descricao": "Os usos exegéticos dos casos: genitivo subjetivo e objetivo, dativo instrumental, de meio e de modo.",
-    "futuro": true,
+    "descricao": "Os usos exegéticos dos casos: genitivo subjetivo e objetivo, epexegético, partitivo e de separação, dativo de esfera, instrumental e de vantagem, e o duplo acusativo. Clique em Ouvir ou abra a linha para estudar.",
     "itens": [
       {
-        "id": "licao-6-1-objetivo",
-        "original": "—",
-        "traducao": "Objetivo da lição",
-        "classe": "Lição futura",
+        "id": "genitivo-subjetivo-objetivo",
+        "original": "ἡ ἀγάπη τοῦ θεοῦ · πίστις Ἰησοῦ Χριστοῦ",
+        "traducao": "Genitivo Subjetivo e Objetivo",
+        "classe": "Sintaxe · Genitivo · G26 · G4102",
         "erasmiana": {
-          "translit": "depois",
-          "som": "entra depois, na sequência do curso",
-          "fala": "depois",
-          "tts": "depois",
+          "translit": "hē agápē toû theoû · pístis Iēsoû Christoû",
+          "som": "η como ê longo; ου como u",
+          "fala": "i agápi tu theú",
+          "tts": "ἡ ἀγάπη τοῦ θεοῦ",
           "mp3": ""
         },
         "koine": {
-          "translit": "depois",
-          "som": "entra depois, na sequência do curso",
-          "fala": "depois",
-          "tts": "depois",
+          "translit": "i agápi tu theú · pístis Iisú Christú",
+          "som": "η soa i; θ fricativa [θ]; χ fricativa [x]",
+          "fala": "i agápi tu theú",
+          "tts": "ἡ ἀγάπη τοῦ θεοῦ",
           "mp3": ""
         },
-        "explicacao": "Os usos exegéticos dos casos: genitivo subjetivo e objetivo, dativo instrumental, de meio e de modo. Esta lição está no menu, na ordem do curso, mas ainda não tem conteúdo: entra depois, seguindo a sequência."
+        "explicacao": "Quando um substantivo de ação leva um genitivo, pergunte quem pratica e quem recebe a ação. Subjetivo: o genitivo pratica, como na leitura “o amor de Deus por nós”. Objetivo: o genitivo recebe, “o nosso amor por Deus”. Exemplo: 1 João 2.5, ἡ ἀγάπη τοῦ θεοῦ τετελείωται, o amor de Deus foi aperfeiçoado; o contexto costuma pesar para o amor que vem de Deus, mas a gramática sozinha não fecha a questão. O debate maior é πίστις Ἰησοῦ Χριστοῦ em Gálatas 2.16, διὰ πίστεως Ἰησοῦ Χριστοῦ: “fé em Jesus Cristo” (objetivo) ou “fidelidade de Jesus Cristo” (subjetivo). Há argumentos sérios dos dois lados, de uso paulino, contexto e teologia; este cartão não decide pelo aluno. Registre as duas leituras e justifique com o parágrafo, não só com o rótulo."
+      },
+      {
+        "id": "genitivo-epexegetico-partitivo",
+        "original": "τὸ σημεῖον Ἰωνᾶ · εἷς τῶν δώδεκα",
+        "traducao": "Genitivo Epexegético e Partitivo",
+        "classe": "Sintaxe · Genitivo · G4592 · G1427",
+        "erasmiana": {
+          "translit": "tò sēmeîon Iōnâ · heîs tôn dṓdeka",
+          "som": "ει como ei; η como ê longo; ω longo",
+          "fala": "to simíon Ioná",
+          "tts": "τὸ σημεῖον Ἰωνᾶ",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "to simíon Ioná · is ton thótheka",
+          "som": "ει soa i; η soa i; δ fricativa [ð]; ω soa o",
+          "fala": "to simíon Ioná",
+          "tts": "τὸ σημεῖον Ἰωνᾶ",
+          "mp3": ""
+        },
+        "explicacao": "Epexegético, ou apositivo: o genitivo explica o substantivo anterior, “isto é, que consiste em”. Mateus 12.39: εἰ μὴ τὸ σημεῖον Ἰωνᾶ τοῦ προφήτου, senão o sinal de Jonas, o profeta; o sinal é o próprio Jonas como sinal. Tiago 1.12: λήμψεται τὸν στέφανον τῆς ζωῆς, receberá a coroa da vida, lida por muitos como a coroa que é a vida. Partitivo: o genitivo indica o todo do qual se toma uma parte. Mateus 26.14: εἷς τῶν δώδεκα, um dos doze. No Novo Testamento o partitivo também aparece muito com ἐκ + genitivo, como João 6.8, εἷς ἐκ τῶν μαθητῶν αὐτοῦ. O rótulo vem depois da pergunta: o genitivo define, ou recorta uma parte do todo?"
+      },
+      {
+        "id": "genitivo-separacao",
+        "original": "ἀπηλλοτριωμένοι τῆς ζωῆς τοῦ θεοῦ",
+        "traducao": "Genitivo de Separação",
+        "classe": "Sintaxe · Genitivo · G526 · G2222",
+        "erasmiana": {
+          "translit": "apēllotriōménoi tês zōês toû theoû",
+          "som": "η como ê longo; ω longo; οι como oi",
+          "fala": "apilotrioméni tis zoís tu theú",
+          "tts": "ἀπηλλοτριωμένοι τῆς ζωῆς τοῦ θεοῦ",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "apilotrioméni tis zoís tu theú",
+          "som": "η soa i; ω soa o; οι soa [y], a caminho de i",
+          "fala": "apilotrioméni tis zoís tu theú",
+          "tts": "ἀπηλλοτριωμένοι τῆς ζωῆς τοῦ θεοῦ",
+          "mp3": ""
+        },
+        "explicacao": "O genitivo também marca afastamento, separação, o antigo ablativo que o grego fundiu no genitivo: separado de quê, distante de quê. Exemplo: Efésios 4.18, ἀπηλλοτριωμένοι τῆς ζωῆς τοῦ θεοῦ, alienados da vida de Deus. O particípio ἀπηλλοτριωμένοι, de ἀπαλλοτριόω (Strong G526), pede o genitivo τῆς ζωῆς: a vida de Deus é aquilo de que estão afastados. O mesmo valor aparece com verbos de cessar, faltar, diferir e com preposições como ἀπό e ἐκ. Na tradução, “de” pode ser posse ou separação; o verbo e o contexto decidem."
+      },
+      {
+        "id": "dativo-esfera-instrumental",
+        "original": "τῇ χάριτί · ἐν πνεύματι",
+        "traducao": "Dativo de Esfera e Instrumental",
+        "classe": "Sintaxe · Dativo · G5485 · G4151",
+        "erasmiana": {
+          "translit": "têi cháriti · en pneúmati",
+          "som": "αι como ai; ευ como eu",
+          "fala": "ti gar cháriti este sesosméni",
+          "tts": "τῇ γὰρ χάριτί ἐστε σεσῳσμένοι",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "ti cháriti · en pnévmati",
+          "som": "αι soa e; ευ soa ev; χ fricativa [x]",
+          "fala": "ti gar cháriti este sesosméni",
+          "tts": "τῇ γὰρ χάριτί ἐστε σεσῳσμένοι",
+          "mp3": ""
+        },
+        "explicacao": "Dois dativos que se confundem: esfera ou locativo, o âmbito em que algo acontece, e instrumental ou de meio, aquilo pelo qual se realiza. Efésios 2.8: τῇ γὰρ χάριτί ἐστε σεσῳσμένοι διὰ πίστεως, pois pela graça estais salvos, por meio da fé; χάριτί, sem preposição, é meio ou causa, e διὰ πίστεως reforça o canal. Romanos 8.9: οὐκ ἐστὲ ἐν σαρκὶ ἀλλὰ ἐν πνεύματι, não estais na carne, mas no Espírito; ἐν + dativo marca esfera, o âmbito de vida, embora em outros contextos ἐν πνεύματι possa ter força instrumental. Não force um rótulo único: pergunte se o texto fala de lugar/âmbito ou de meio."
+      },
+      {
+        "id": "dativo-vantagem-desvantagem",
+        "original": "μαρτυρεῖτε ἑαυτοῖς",
+        "traducao": "Dativo de Vantagem e Desvantagem",
+        "classe": "Sintaxe · Dativo · G3140",
+        "erasmiana": {
+          "translit": "martyreîte heautoîs",
+          "som": "υ como ü; ει como ei; οι como oi",
+          "fala": "martiríte eaftís",
+          "tts": "μαρτυρεῖτε ἑαυτοῖς",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "martiríte eaftís",
+          "som": "υ soa [y]; ει soa i; αυ soa af; οι soa [y]",
+          "fala": "martiríte eaftís",
+          "tts": "μαρτυρεῖτε ἑαυτοῖς",
+          "mp3": ""
+        },
+        "explicacao": "O dativo de vantagem (commodi) indica em benefício de quem a ação ocorre; o de desvantagem (incommodi), em prejuízo de quem. Exemplo: Mateus 23.31, ὥστε μαρτυρεῖτε ἑαυτοῖς ὅτι υἱοί ἐστε τῶν φονευσάντων τοὺς προφήτας, de modo que testemunhais contra vós mesmos que sois filhos dos que mataram os profetas. ἑαυτοῖς não é objeto indireto comum, a quem se entrega algo: é o dativo de referência prejudicial, o testemunho volta contra eles. Em português, traduza pela relação real: para, em favor de, contra, em prejuízo de, conforme o contexto."
+      },
+      {
+        "id": "duplo-acusativo",
+        "original": "ἐκεῖνος ὑμᾶς διδάξει πάντα",
+        "traducao": "Duplo Acusativo: Pessoa e Coisa",
+        "classe": "Sintaxe · Acusativo · G1321",
+        "erasmiana": {
+          "translit": "ekeînos hymâs didáxei pánta",
+          "som": "ει como ei; υ como ü",
+          "fala": "ekínos imás thitháxi pánta",
+          "tts": "ἐκεῖνος ὑμᾶς διδάξει πάντα",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "ekínos imás thitháxi pánta",
+          "som": "ει soa i; υ soa [y]; δ fricativa [ð]",
+          "fala": "ekínos imás thitháxi pánta",
+          "tts": "ἐκεῖνος ὑμᾶς διδάξει πάντα",
+          "mp3": ""
+        },
+        "explicacao": "Alguns verbos levam dois acusativos: um da pessoa e outro da coisa. διδάσκω, ensino, é o exemplo clássico: ensina-se alguém e ensina-se algo. João 14.26: ἐκεῖνος ὑμᾶς διδάξει πάντα, aquele vos ensinará todas as coisas; ὑμᾶς é a pessoa ensinada e πάντα, o conteúdo. O mesmo padrão ocorre com ἐρωτάω, pergunto, e verbos de vestir, despir e nomear. Ao analisar, não transforme um dos acusativos em objeto indireto sem necessidade: identifique quem recebe a ação e qual é o conteúdo. Na voz passiva, um dos acusativos pode virar sujeito e o outro permanecer, construção que pede atenção."
       }
     ]
   },
@@ -3045,29 +3149,112 @@ const MODULOS_ESTUDO = [
     "modulo": "Módulo 6 · Sintaxe Exegética",
     "tag": "Nível 4 · Módulo 6 · Lição 6.2",
     "titulo": "Aspecto Verbal, Aktionsart e Análise do Discurso (Conjunções γάρ, οὖν, δέ)",
-    "descricao": "Aspecto e Aktionsart na exegese e o papel das conjunções γάρ, οὖν e δέ na argumentação.",
-    "futuro": true,
+    "descricao": "Aspecto e Aktionsart na exegese, os usos contextuais do aoristo e o papel das conjunções γάρ, οὖν, δέ e ἀλλά na argumentação. Clique em Ouvir ou abra a linha para estudar.",
     "itens": [
       {
-        "id": "licao-6-2-objetivo",
-        "original": "—",
-        "traducao": "Objetivo da lição",
-        "classe": "Lição futura",
+        "id": "aspecto-aktionsart",
+        "original": "λύω · λῦσαι · λέλυκα",
+        "traducao": "Aspecto Verbal e Aktionsart",
+        "classe": "Sintaxe · Aspecto verbal",
         "erasmiana": {
-          "translit": "depois",
-          "som": "entra depois, na sequência do curso",
-          "fala": "depois",
-          "tts": "depois",
+          "translit": "lýō · lŷsai · lélyka",
+          "som": "υ como ü; ω longo; αι como ai",
+          "fala": "lío",
+          "tts": "λύω",
           "mp3": ""
         },
         "koine": {
-          "translit": "depois",
-          "som": "entra depois, na sequência do curso",
-          "fala": "depois",
-          "tts": "depois",
+          "translit": "lío · líse · lélika",
+          "som": "υ soa [y]; ω soa o; αι soa e",
+          "fala": "lío",
+          "tts": "λύω",
           "mp3": ""
         },
-        "explicacao": "Aspecto e Aktionsart na exegese e o papel das conjunções γάρ, οὖν e δέ na argumentação. Esta lição está no menu, na ordem do curso, mas ainda não tem conteúdo: entra depois, seguindo a sequência."
+        "explicacao": "Aspecto é o ponto de vista do autor sobre a ação: presente, visão interna, ação em curso ou repetida; aoristo, visão externa, ação como um todo; perfeito, estado resultante. Aktionsart é o tipo de ação no contexto: pontual, durativa, iterativa, ingressiva, e nasce do verbo, dos complementos e da situação, não só da forma. Fora do indicativo, o tempo grego marca sobretudo aspecto, não cronologia: um aoristo no infinitivo ou particípio não é automaticamente passado. No indicativo, tempo e aspecto se combinam. Há debate acadêmico real, por exemplo entre as propostas de Stanley Porter e Buist Fanning sobre quanto o indicativo marca tempo; o ponto seguro é não traduzir cada forma por um tempo português fixo sem olhar o contexto."
+      },
+      {
+        "id": "aoristo-constativo-ingressivo-gnomico",
+        "original": "ᾠκοδομήθη · ἐπτώχευσεν · ἀνέτειλεν",
+        "traducao": "Aoristo Constativo, Ingressivo e Gnômico",
+        "classe": "Sintaxe · Aoristo · G3618 · G4433",
+        "erasmiana": {
+          "translit": "ōikodomḗthē · eptṓcheusen · anéteilen",
+          "som": "ω longo; η como ê longo; ευ como eu",
+          "fala": "ikothomíthi o naós útos",
+          "tts": "ᾠκοδομήθη ὁ ναὸς οὗτος",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "ikothomíthi · eptóchessen · anétilen",
+          "som": "ω soa o; η soa i; θ e χ fricativas; ευ soa ev",
+          "fala": "ikothomíthi o naós útos",
+          "tts": "ᾠκοδομήθη ὁ ναὸς οὗτος",
+          "mp3": ""
+        },
+        "explicacao": "Três usos contextuais do aoristo indicativo. Constativo ou complexivo: resume a ação inteira como um todo. João 2.20: Τεσσεράκοντα καὶ ἓξ ἔτεσιν οἰκοδομήθη ὁ ναὸς οὗτος, em quarenta e seis anos foi edificado este templo; a forma real é οἰκοδομήθη, sem aumento visível porque o verbo começa com ditongo. Ingressivo: marca a entrada num estado. 2 Coríntios 8.9: διʼ ὑμᾶς ἐπτώχευσεν πλούσιος ὤν, por vossa causa tornou-se pobre, sendo rico. Gnômico: verdade geral em forma de aoristo, comum em provérbios e comparações; Tiago 1.11, ἀνέτειλεν γὰρ ὁ ἥλιος, pois o sol se levanta, no quadro geral da erva que murcha. Os nomes descrevem o uso no contexto, não três tempos diferentes."
+      },
+      {
+        "id": "conjuncao-gar",
+        "original": "οὐ γὰρ ἐπαισχύνομαι τὸ εὐαγγέλιον",
+        "traducao": "A Conjunção γάρ, Pois",
+        "classe": "Discurso · Conjunção · G1063",
+        "erasmiana": {
+          "translit": "ou gàr epaischýnomai tò euangélion",
+          "som": "αι como ai; ευ como eu; υ como ü",
+          "fala": "u gar epeschínome",
+          "tts": "οὐ γὰρ ἐπαισχύνομαι",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "u gar epeschínome to evangélion",
+          "som": "αι soa e; ευ soa ev; χ fricativa [x]; υ soa [y]",
+          "fala": "u gar epeschínome",
+          "tts": "οὐ γὰρ ἐπαισχύνομαι",
+          "mp3": ""
+        },
+        "explicacao": "γάρ (Strong G1063) é pós-positiva: nunca abre a frase, vem depois da primeira palavra ou expressão, e introduz fundamento, explicação ou prova do que foi dito: pois, porque, com efeito. Romanos 1.16: Οὐ γὰρ ἐπαισχύνομαι τὸ εὐαγγέλιον, δύναμις γὰρ θεοῦ ἐστιν εἰς σωτηρίαν, pois não me envergonho do evangelho, porque é poder de Deus para salvação. Os dois γάρ encadeiam a argumentação. Nem todo γάρ é causal forte; pode ser explicativo ou de transição fundamentada. Na análise do discurso, marque a que afirmação anterior cada γάρ se liga."
+      },
+      {
+        "id": "conjuncao-oun",
+        "original": "παρακαλῶ οὖν ὑμᾶς, ἀδελφοί",
+        "traducao": "A Conjunção οὖν, Portanto",
+        "classe": "Discurso · Conjunção · G3767",
+        "erasmiana": {
+          "translit": "parakalô oûn hymâs, adelphoí",
+          "som": "ου como u; υ como ü; οι como oi",
+          "fala": "parakaló un imás",
+          "tts": "παρακαλῶ οὖν ὑμᾶς",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "parakaló un imás, athelfí",
+          "som": "ου soa u; υ soa [y]; φ fricativa [f]; οι soa [y]",
+          "fala": "parakaló un imás",
+          "tts": "παρακαλῶ οὖν ὑμᾶς",
+          "mp3": ""
+        },
+        "explicacao": "οὖν (Strong G3767), também pós-positiva, marca inferência ou transição consequente: portanto, logo, pois então. Romanos 12.1: Παρακαλῶ οὖν ὑμᾶς, ἀδελφοί, rogo-vos, pois, irmãos, abrindo a aplicação depois da exposição dos capítulos anteriores. Em narrativa, οὖν pode ser mais leve, então, assim, retomando o fio. A força exata depende do gênero: em argumento, conclusão; em relato, sequência. Ao traduzir, não apague a conjunção: ela mostra onde o autor quer que o leitor sinta a consequência."
+      },
+      {
+        "id": "conjuncoes-de-alla",
+        "original": "μὴ μεθύσκεσθε οἴνῳ · ἀλλὰ πληροῦσθε ἐν πνεύματι",
+        "traducao": "δέ e ἀλλά: Continuidade e Contraste",
+        "classe": "Discurso · Conjunções · G1161 · G235",
+        "erasmiana": {
+          "translit": "mḕ methýskesthe oínōi · allà plēroûsthe en pneúmati",
+          "som": "η como ê longo; οι como oi; ευ como eu",
+          "fala": "alá plirústhe en pnévmati",
+          "tts": "ἀλλὰ πληροῦσθε ἐν πνεύματι",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "mi methískesthe íno · alá plirústhe en pnévmati",
+          "som": "η soa i; θ fricativa; οι soa [y]; ευ soa ev",
+          "fala": "alá plirústhe en pnévmati",
+          "tts": "ἀλλὰ πληροῦσθε ἐν πνεύματι",
+          "mp3": ""
+        },
+        "explicacao": "δέ (Strong G1161) é a conjunção leve de continuidade e desenvolvimento: e, ora, mas, por sua vez; marca novo passo sem romper o fio. ἀλλά (Strong G235) é adversativa mais forte: mas, pelo contrário, antes. Efésios 5.18: μὴ μεθύσκεσθε οἴνῳ, ἐν ᾧ ἐστιν ἀσωτία, ἀλλὰ πληροῦσθε ἐν πνεύματι, não vos embriagueis com vinho, no qual há dissolução, mas enchei-vos no Espírito. O contraste não está só nas palavras vinho e Espírito; ἀλλά o sinaliza. Em análise, δέ costuma abrir nova unidade ou mudar o foco; ἀλλά corrige ou opõe."
       }
     ]
   },
@@ -3079,29 +3266,133 @@ const MODULOS_ESTUDO = [
     "modulo": "Módulo 7 · NA28, Septuaginta e Unciais",
     "tag": "Nível 4 · Módulo 7 · Lição 7.1",
     "titulo": "Aparato Crítico do Nestle-Aland 28 (Siglas, Papiros, Unciais e Variantes)",
-    "descricao": "Como ler o aparato do NA28: siglas das testemunhas, papiros, unciais e avaliação de variantes.",
-    "futuro": true,
+    "descricao": "Como ler a página e o aparato do NA28: testemunhas, siglas, símbolos críticos, critérios de avaliação e uma variante clássica, sem reproduzir o aparato. Clique em Ouvir ou abra a linha para estudar.",
     "itens": [
       {
-        "id": "licao-7-1-objetivo",
-        "original": "—",
-        "traducao": "Objetivo da lição",
-        "classe": "Lição futura",
+        "id": "pagina-na28",
+        "original": "NA28 · texto · margem · aparato",
+        "traducao": "A Página do Nestle-Aland 28",
+        "classe": "Crítica textual · NA28",
         "erasmiana": {
-          "translit": "depois",
-          "som": "entra depois, na sequência do curso",
-          "fala": "depois",
-          "tts": "depois",
+          "translit": "Novum Testamentum Graece",
+          "som": "nome latino da edição",
+          "fala": "ene a vinte e oito",
+          "tts": "NA28",
           "mp3": ""
         },
         "koine": {
-          "translit": "depois",
-          "som": "entra depois, na sequência do curso",
-          "fala": "depois",
-          "tts": "depois",
+          "translit": "Novum Testamentum Graece",
+          "som": "nome latino da edição",
+          "fala": "ene a vinte e oito",
+          "tts": "NA28",
           "mp3": ""
         },
-        "explicacao": "Como ler o aparato do NA28: siglas das testemunhas, papiros, unciais e avaliação de variantes. Esta lição está no menu, na ordem do curso, mas ainda não tem conteúdo: entra depois, seguindo a sequência."
+        "explicacao": "A página do Novum Testamentum Graece, na edição Nestle-Aland 28, tem três zonas: no topo, o texto grego reconstruído pelos editores, com sinais críticos; nas margens, referências paralelas e citações; no rodapé, o aparato crítico, que registra variantes e as testemunhas que as apoiam. Este cartão ensina a ler a página; não reproduz o aparato, que é obra protegida. Os sinais no texto avisam onde há variante registrada embaixo: substituição de palavra, omissão, inserção ou dúvida. O aluno deve saber descer do sinal para a nota e voltar ao texto sem confundir leitura adotada com variante."
+      },
+      {
+        "id": "testemunhas-textuais",
+        "original": "𝔓52 · 𝔓46 · 𝔓66 · 𝔓75 · א · B · A · C · D",
+        "traducao": "Papiros, Unciais e Minúsculos",
+        "classe": "Crítica textual · Testemunhas",
+        "erasmiana": {
+          "translit": "papyri · unciales · minusculi",
+          "som": "nomes das classes de manuscritos",
+          "fala": "papiro cinquenta e dois",
+          "tts": "𝔓52",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "papyri · unciales · minusculi",
+          "som": "nomes das classes de manuscritos",
+          "fala": "papiro cinquenta e dois",
+          "tts": "𝔓52",
+          "mp3": ""
+        },
+        "explicacao": "As testemunhas gregas se agrupam por material e escrita. Papiros, citados com 𝔓 e número: 𝔓52, fragmento de João do século II; 𝔓46, cartas de Paulo, por volta do ano 200; 𝔓66 e 𝔓75, evangelhos, séculos II a III. Unciais, em pergaminho e letras maiúsculas, citados por letra: א Sinaítico e B Vaticano, século IV; A Alexandrino e C Efraimita, século V; D Bezae, séculos V a VI, com texto mais livre em evangelhos e Atos. Minúsculos, em escrita cursiva minúscula, citados por número arábico, como 33 e 1739, em geral medievais, mas alguns guardam texto antigo. Data e qualidade pesam juntas: manuscrito antigo não vence automaticamente, nem maioria tardia decide sozinha."
+      },
+      {
+        "id": "siglas-versoes-pais",
+        "original": "lat · sy · co · Orig · Chr · txt",
+        "traducao": "Siglas de Versões e Pais da Igreja",
+        "classe": "Crítica textual · Siglas",
+        "erasmiana": {
+          "translit": "lat · sy · co · Orig · Chr · txt",
+          "som": "siglas latinas do aparato",
+          "fala": "texto",
+          "tts": "txt",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "lat · sy · co · Orig · Chr · txt",
+          "som": "siglas latinas do aparato",
+          "fala": "texto",
+          "tts": "txt",
+          "mp3": ""
+        },
+        "explicacao": "Além dos manuscritos gregos, o aparato cita versões antigas e pais da igreja, que testemunham o texto que circulava em seu tempo e lugar. lat: tradição latina antiga e Vulgata; sy: versões siríacas; co: versões coptas. Orig: Orígenes; Chr: João Crisóstomo, citados quando a citação deles permite reconstruir a leitura que conheciam. txt indica a leitura adotada no texto principal da edição, contra as variantes da nota. Versão antiga pode confirmar uma leitura grega, mas tradução nem sempre distingue detalhes como artigo ou ordem de palavras; por isso o peso dela é avaliado caso a caso."
+      },
+      {
+        "id": "simbolos-criticos",
+        "original": "⌜ ⌝ · ⸂ ⸃ · ⸋ · [ ]",
+        "traducao": "Símbolos Críticos no Texto",
+        "classe": "Crítica textual · Sinais",
+        "erasmiana": {
+          "translit": "signa critica",
+          "som": "sinais da edição crítica",
+          "fala": "sinais críticos",
+          "tts": "NA28",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "signa critica",
+          "som": "sinais da edição crítica",
+          "fala": "sinais críticos",
+          "tts": "NA28",
+          "mp3": ""
+        },
+        "explicacao": "Os sinais no texto do NA28 apontam para o aparato. ⌜ marca o início de uma variante de uma palavra, cujo fim se entende pelo contexto; ⌜ ⌝ delimita a palavra afetada quando necessário. ⸂ ⸃ delimita uma variante de várias palavras. ⸋ indica omissão: testemunhas importantes não trazem a palavra ou trecho seguinte marcado. Colchetes [ ] em torno de palavra ou trecho indicam dúvida editorial: os editores mantêm no texto, mas com incerteza declarada. Aprender os sinais é aprender onde a edição está segura e onde ela pede julgamento do leitor."
+      },
+      {
+        "id": "criterios-critica-textual",
+        "original": "lectio difficilior · lectio brevior",
+        "traducao": "Critérios Internos e Externos",
+        "classe": "Crítica textual · Critérios",
+        "erasmiana": {
+          "translit": "léctio difficílior · léctio brévior",
+          "som": "latim: leitura mais difícil, leitura mais breve",
+          "fala": "léctio difficílior",
+          "tts": "lectio difficilior",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "léctio difficílior · léctio brévior",
+          "som": "latim: leitura mais difícil, leitura mais breve",
+          "fala": "léctio difficílior",
+          "tts": "lectio difficilior",
+          "mp3": ""
+        },
+        "explicacao": "A crítica textual pesa evidência externa, idade, distribuição geográfica e qualidade das testemunhas, e evidência interna, o que o autor provavelmente escreveu e o que copistas provavelmente alteraram. Dois princípios internos clássicos: lectio difficilior, a leitura mais difícil tende a ser original, porque copistas suavizam; lectio brevior, a leitura mais breve tende a ser original, porque copistas expandem e harmonizam. São tendências, não leis: leitura difícil pode ser erro de cópia, e leitura breve pode ser omissão acidental por salto de linha. O critério final é qual leitura explica melhor o surgimento das outras."
+      },
+      {
+        "id": "variante-romanos-5-1",
+        "original": "ἔχωμεν × ἔχομεν",
+        "traducao": "Variante Clássica: Romanos 5.1",
+        "classe": "Crítica textual · Variante · G2192",
+        "erasmiana": {
+          "translit": "échōmen × échomen",
+          "som": "ω longo contra ο breve: uma letra",
+          "fala": "échomen",
+          "tts": "ἔχωμεν",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "échomen × échomen",
+          "som": "na Koiné, ω e ο já soam ambos o",
+          "fala": "échomen",
+          "tts": "ἔχωμεν",
+          "mp3": ""
+        },
+        "explicacao": "Romanos 5.1 difere por uma letra: ἔχωμεν, com ômega, subjuntivo hortatório, tenhamos paz com Deus; ou ἔχομεν, com ômicron, indicativo, temos paz com Deus. Na Koiné, ω e ο já soavam o mesmo, o que explica a troca na cópia e na audição. De forma geral e honesta, sem reproduzir o aparato: testemunhas antigas e importantes se dividem, com apoio antigo dos dois lados, e as edições modernas também se dividem na escolha. O sentido muda o tom: declaração de posse ou exortação a viver a paz. O aluno deve declarar a variante ao pregar ou traduzir o versículo, em vez de esconder a decisão."
       }
     ]
   },
@@ -3113,29 +3404,112 @@ const MODULOS_ESTUDO = [
     "modulo": "Módulo 7 · NA28, Septuaginta e Unciais",
     "tag": "Nível 4 · Módulo 7 · Lição 7.2",
     "titulo": "O Grego da Septuaginta (LXX) e Semitismos no Novo Testamento",
-    "descricao": "As marcas do grego de tradução da LXX e os semitismos que atravessam o Novo Testamento.",
-    "futuro": true,
+    "descricao": "A Septuaginta e sua influência no Novo Testamento: equivalências vocabulares, κύριος pelo Nome divino, semitismos e leitura comparativa de Gênesis 1.1. Clique em Ouvir ou abra a linha para estudar.",
     "itens": [
       {
-        "id": "licao-7-2-objetivo",
-        "original": "—",
-        "traducao": "Objetivo da lição",
-        "classe": "Lição futura",
+        "id": "o-que-e-septuaginta",
+        "original": "ἡ μετάφρασις τῶν Ἑβδομήκοντα",
+        "traducao": "O que é a Septuaginta",
+        "classe": "LXX · História",
         "erasmiana": {
-          "translit": "depois",
-          "som": "entra depois, na sequência do curso",
-          "fala": "depois",
-          "tts": "depois",
+          "translit": "hē metáphrasis tôn Hebdomḗkonta",
+          "som": "η como ê longo; θ aspirado",
+          "fala": "Evdomíkonta",
+          "tts": "Ἑβδομήκοντα",
           "mp3": ""
         },
         "koine": {
-          "translit": "depois",
-          "som": "entra depois, na sequência do curso",
-          "fala": "depois",
-          "tts": "depois",
+          "translit": "i metáfrasis ton Evdomíkonta",
+          "som": "η soa i; β soa v; θ e φ fricativas",
+          "fala": "Evdomíkonta",
+          "tts": "Ἑβδομήκοντα",
           "mp3": ""
         },
-        "explicacao": "As marcas do grego de tradução da LXX e os semitismos que atravessam o Novo Testamento. Esta lição está no menu, na ordem do curso, mas ainda não tem conteúdo: entra depois, seguindo a sequência."
+        "explicacao": "Septuaginta, LXX, é a tradução grega das Escrituras hebraicas feita em Alexandria entre os séculos III e II antes de Cristo, começando pela Torá e seguindo pelos demais livros, com revisões posteriores. O nome vem da tradição dos setenta tradutores. Para o Novo Testamento, ela é decisiva: os autores citam muitas vezes a forma grega, e o vocabulário teológico deles, νόμος, δικαιοσύνη, δόξα, κύριος, foi moldado por esse grego de tradução. Nem todo livro da LXX traduz o mesmo texto hebraico que hoje chamamos massorético; em alguns, ela testemunha uma forma hebraica anterior ou diferente."
+      },
+      {
+        "id": "equivalencias-lxx",
+        "original": "תּוֹרָה → νόμος · חֶסֶד → ἔλεος",
+        "traducao": "Equivalências Hebraico, LXX e NT",
+        "classe": "LXX · Vocabulário · G3551 · G1656",
+        "erasmiana": {
+          "translit": "nómos · éleos · dikaiosýnē · dóxa · eirḗnē",
+          "som": "η como ê longo; ει como ei",
+          "fala": "nómos",
+          "tts": "νόμος",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "nómos · éleos · dikeosíni · thóxa · iríni",
+          "som": "η soa i; ει soa i; δ e χ fricativas",
+          "fala": "nómos",
+          "tts": "νόμος",
+          "mp3": ""
+        },
+        "explicacao": "Equivalências que o aluno precisa reconhecer: תּוֹרָה, Torá, instrução e lei, vira νόμος (Strong G3551); חֶסֶד, amor leal e misericórdia da aliança, vira muitas vezes ἔλεος (G1656), misericórdia, e em alguns contextos χάρις, graça, conforme o tradutor e o livro; צְדָקָה, justiça e retidão, vira δικαιοσύνη (G1343); כָּבוֹד, glória e peso, vira δόξα (G1391); שָׁלוֹם, paz e inteireza, vira εἰρήνη (G1515). A equivalência não é identidade perfeita: cada palavra grega traz seu campo próprio, e o Novo Testamento herda esse campo já carregado pelo uso na LXX."
+      },
+      {
+        "id": "kyrios-tetragrama",
+        "original": "κύριος · τὸ ὄνομα κυρίου",
+        "traducao": "κύριος pelo Nome Divino",
+        "classe": "LXX · NT · G2962",
+        "erasmiana": {
+          "translit": "kýrios · tò ónoma kyríou",
+          "som": "υ como ü; ου como u",
+          "fala": "kírios",
+          "tts": "κύριος",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "kírios · to ónoma kiríu",
+          "som": "υ soa [y]; ου soa u",
+          "fala": "kírios",
+          "tts": "κύριος",
+          "mp3": ""
+        },
+        "explicacao": "Na Septuaginta, o Tetragrama, o Nome divino de quatro consoantes, é vertido regularmente por κύριος, Senhor (Strong G2962), seguindo a reverência de não pronunciar o Nome; este curso não afirma uma pronúncia original do Tetragrama. Assim, textos do Antigo Testamento sobre o Senhor passam ao Novo Testamento com κύριος, e o título é aplicado a Jesus. Exemplo: Joel 2.32 na numeração das traduções gregas e portuguesas, Joel 3.5 na numeração hebraica, citado em Romanos 10.13: πᾶς γὰρ ὃς ἂν ἐπικαλέσηται τὸ ὄνομα κυρίου σωθήσεται, todo aquele que invocar o nome do Senhor será salvo. A força exegética está na transferência do título."
+      },
+      {
+        "id": "semitismos-nt",
+        "original": "ἐγένετο δὲ · ἐν τῷ + infinitivo",
+        "traducao": "Semitismos Sintáticos no NT",
+        "classe": "LXX · Sintaxe · G1096",
+        "erasmiana": {
+          "translit": "egéneto dé · en tôi + infinitivo",
+          "som": "αι e ει como ditongos da escola",
+          "fala": "egéneto thé en tes iméres ekínes",
+          "tts": "ἐγένετο δὲ ἐν ταῖς ἡμέραις ἐκείναις",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "egéneto thé · en to + infinitivo",
+          "som": "δ fricativa [ð]; ω soa o",
+          "fala": "egéneto thé en tes iméres ekínes",
+          "tts": "ἐγένετο δὲ ἐν ταῖς ἡμέραις ἐκείναις",
+          "mp3": ""
+        },
+        "explicacao": "Semitismo é construção grega calcada do hebraico ou aramaico. Lucas abre cenas com ἐγένετο δέ, e aconteceu, calco de וַיְהִי: Lucas 2.1, Ἐγένετο δὲ ἐν ταῖς ἡμέραις ἐκείναις, aconteceu naqueles dias; Lucas 1.5 tem a mesma abertura. ἐν τῷ + infinitivo, ao fazer, quando, calca בְּ + infinitivo construto hebraico. Pronome resumptivo após relativo: Marcos 7.25, ἧς εἶχεν τὸ θυγάτριον αὐτῆς πνεῦμα ἀκάθαρτον, cuja filhinha tinha espírito impuro, com αὐτῆς repetindo a referência, como o hebraico costuma fazer. Reconhecer o calco evita forçar o grego a soar como grego clássico onde ele soa como Escritura traduzida."
+      },
+      {
+        "id": "genesis-1-1-lxx",
+        "original": "ἐν ἀρχῇ ἐποίησεν ὁ θεὸς τὸν οὐρανὸν καὶ τὴν γῆν",
+        "traducao": "Gênesis 1.1 na Septuaginta",
+        "classe": "LXX · Leitura · G746 · G2316",
+        "erasmiana": {
+          "translit": "en archêi epoíēsen ho theòs tòn ouranòn kaì tḕn gên",
+          "som": "η como ê longo; οι como oi; αι como ai",
+          "fala": "en archí epíisen o theós",
+          "tts": "ἐν ἀρχῇ ἐποίησεν ὁ θεός",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "en archí epíisen o theós ton uranón ke tin yi",
+          "som": "η soa i; οι soa [y]; χ e θ fricativas; γ antes de η soa [ʝ]",
+          "fala": "en archí epíisen o theós",
+          "tts": "ἐν ἀρχῇ ἐποίησεν ὁ θεός",
+          "mp3": ""
+        },
+        "explicacao": "Gênesis 1.1 na Septuaginta, em minúsculas politônicas: ἐν ἀρχῇ ἐποίησεν ὁ θεὸς τὸν οὐρανὸν καὶ τὴν γῆν, no princípio Deus fez o céu e a terra. Compare João 1.1: Ἐν ἀρχῇ ἦν ὁ λόγος, no princípio era o Verbo. João toma o ἐν ἀρχῇ da LXX e troca o verbo: ἐποίησεν, fez, ação na criação, por ἦν, era, existência anterior. A leitura comparativa mostra como o Novo Testamento argumenta com as palavras da LXX. Em manuscrito antigo, o mesmo texto apareceria em unciais contínuas, ilustração da lição 7.3, sem acentos nem espaços."
       }
     ]
   },
@@ -3147,29 +3521,112 @@ const MODULOS_ESTUDO = [
     "modulo": "Módulo 7 · NA28, Septuaginta e Unciais",
     "tag": "Nível 4 · Módulo 7 · Lição 7.3",
     "titulo": "Leitura Fluente de Manuscritos Unciais (Scriptio Continua sem Espaços)",
-    "descricao": "Leitura de texto uncial sem espaços, sem acentos e com as abreviaturas sagradas, os nomina sacra.",
-    "futuro": true,
+    "descricao": "Leitura de texto uncial sem espaços, sem acentos e com os nomina sacra, em três textos reais, e o protocolo de exegese que conclui o curso. Clique em Ouvir ou abra a linha para estudar.",
     "itens": [
       {
-        "id": "licao-7-3-objetivo",
-        "original": "—",
-        "traducao": "Objetivo da lição",
-        "classe": "Lição futura",
+        "id": "scriptio-continua-nomina-sacra",
+        "original": "ΘΣ · ΚΣ · ΙΣ · ΧΣ · ΠΝΑ",
+        "traducao": "Scriptio Continua e Nomina Sacra",
+        "classe": "Unciais · Manuscritos",
         "erasmiana": {
-          "translit": "depois",
-          "som": "entra depois, na sequência do curso",
-          "fala": "depois",
-          "tts": "depois",
+          "translit": "theós · kýrios · Iēsoûs · Christós · pneûma",
+          "som": "formas plenas dos nomina sacra",
+          "fala": "theós",
+          "tts": "θεός",
           "mp3": ""
         },
         "koine": {
-          "translit": "depois",
-          "som": "entra depois, na sequência do curso",
-          "fala": "depois",
-          "tts": "depois",
+          "translit": "theós · kírios · Iisús · Christós · pnévma",
+          "som": "θ, χ fricativas; υ soa [y]; ευ soa ev",
+          "fala": "theós",
+          "tts": "θεός",
           "mp3": ""
         },
-        "explicacao": "Leitura de texto uncial sem espaços, sem acentos e com as abreviaturas sagradas, os nomina sacra. Esta lição está no menu, na ordem do curso, mas ainda não tem conteúdo: entra depois, seguindo a sequência."
+        "explicacao": "Os manuscritos antigos do Novo Testamento foram escritos em letras maiúsculas unciais, sem espaços entre palavras, scriptio continua, sem acentos nem espíritos, e com pontuação mínima. Certos nomes sagrados, nomina sacra, eram abreviados por contração, primeira e última letras, com uma linha sobre a abreviatura: ΘΣ por θεός, Deus; ΚΣ por κύριος, Senhor; ΙΣ por Ἰησοῦς, Jesus; ΧΣ por Χριστός, Cristo; ΠΝΑ por πνεῦμα, Espírito, com formas conforme o caso, como ΘΝ, ΘΥ, ΥΝ. Ler uncial é segmentar: reconhecer terminações, artigos e nomina sacra até as palavras emergirem do contínuo."
+      },
+      {
+        "id": "uncial-joao-1-1",
+        "original": "ΕΝΑΡΧΗΗΝΟΛΟΓΟΣΚΑΙΟΛΟΓΟΣΗΝΠΡΟΣΤΟΝΘΝΚΑΙΘΣΗΝΟΛΟΓΟΣ",
+        "traducao": "Leitura Uncial: João 1.1",
+        "classe": "Unciais · Leitura · G3056 · G2316",
+        "erasmiana": {
+          "translit": "En archêi ên ho lógos",
+          "som": "transliteração do texto segmentado",
+          "fala": "en archí in o lógos",
+          "tts": "Ἐν ἀρχῇ ἦν ὁ λόγος",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "En archí in o lógos",
+          "som": "η soa i; χ fricativa [x]",
+          "fala": "en archí in o lógos",
+          "tts": "Ἐν ἀρχῇ ἦν ὁ λόγος",
+          "mp3": ""
+        },
+        "explicacao": "Segmente o contínuo: ΕΝ ΑΡΧΗ ΗΝ Ο ΛΟΓΟΣ ΚΑΙ Ο ΛΟΓΟΣ ΗΝ ΠΡΟΣ ΤΟΝ ΘΝ ΚΑΙ ΘΣ ΗΝ Ο ΛΟΓΟΣ. Normalizado: Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν, καὶ θεὸς ἦν ὁ λόγος, João 1.1. Os nomina sacra são ΘΝ, acusativo θεόν, e ΘΣ, nominativo θεός: a última letra da contração mostra o caso. Sem acentos, ΗΝ pode ser ἦν, era, e o contexto decide. Exercício: leia em voz alta primeiro segmentando com o dedo, depois corrido."
+      },
+      {
+        "id": "uncial-joao-3-16",
+        "original": "ΟΥΤΩΣΓΑΡΗΓΑΠΗΣΕΝΟΘΣΤΟΝΚΟΣΜΟΝΩΣΤΕΤΟΝΥΝΤΟΝΜΟΝΟΓΕΝΗΕΔΩΚΕΝΙΝΑΠΑΣΟΠΙΣΤΕΥΩΝΕΙΣΑΥΤΟΝΜΗΑΠΟΛΗΤΑΙΑΛΛΕΧΗΖΩΗΝΑΙΩΝΙΟΝ",
+        "traducao": "Leitura Uncial: João 3.16",
+        "classe": "Unciais · Leitura · G5207 · G26",
+        "erasmiana": {
+          "translit": "Hoútōs gàr ēgápēsen ho theòs tòn kósmon",
+          "som": "transliteração do texto segmentado",
+          "fala": "útos gar igápisen o theós",
+          "tts": "Οὕτως γὰρ ἠγάπησεν ὁ θεός",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "Útos gar igápisen o theós ton kósmon",
+          "som": "η soa i; θ fricativa; ω soa o",
+          "fala": "útos gar igápisen o theós",
+          "tts": "Οὕτως γὰρ ἠγάπησεν ὁ θεός",
+          "mp3": ""
+        },
+        "explicacao": "Segmente: ΟΥΤΩΣ ΓΑΡ ΗΓΑΠΗΣΕΝ Ο ΘΣ ΤΟΝ ΚΟΣΜΟΝ ΩΣΤΕ ΤΟΝ ΥΝ ΤΟΝ ΜΟΝΟΓΕΝΗ ΕΔΩΚΕΝ ΙΝΑ ΠΑΣ Ο ΠΙΣΤΕΥΩΝ ΕΙΣ ΑΥΤΟΝ ΜΗ ΑΠΟΛΗΤΑΙ ΑΛΛ ΕΧΗ ΖΩΗΝ ΑΙΩΝΙΟΝ. Normalizado: Οὕτως γὰρ ἠγάπησεν ὁ θεὸς τὸν κόσμον, ὥστε τὸν υἱὸν τὸν μονογενῆ ἔδωκεν, ἵνα πᾶς ὁ πιστεύων εἰς αὐτὸν μὴ ἀπόληται ἀλλὰ ἔχῃ ζωὴν αἰώνιον, João 3.16. Nomina sacra: ΘΣ, θεός, e ΥΝ, υἱόν, Filho no acusativo. Note ΑΛΛ por ἀλλά antes de vogal, elisão também sem apóstrofo no contínuo."
+      },
+      {
+        "id": "uncial-romanos-1-16",
+        "original": "ΟΥΓΑΡΕΠΑΙΣΧΥΝΟΜΑΙΤΟΕΥΑΓΓΕΛΙΟΝΔΥΝΑΜΙΣΓΑΡΘΥΕΣΤΙΝΕΙΣΣΩΤΗΡΙΑΝΠΑΝΤΙΤΩΠΙΣΤΕΥΟΝΤΙΙΟΥΔΑΙΩΤΕΠΡΩΤΟΝΚΑΙΕΛΛΗΝΙ",
+        "traducao": "Leitura Uncial: Romanos 1.16",
+        "classe": "Unciais · Leitura · G2098 · G1411",
+        "erasmiana": {
+          "translit": "Ou gàr epaischýnomai tò euangélion",
+          "som": "transliteração do texto segmentado",
+          "fala": "u gar epeschínome to evangélion",
+          "tts": "Οὐ γὰρ ἐπαισχύνομαι τὸ εὐαγγέλιον",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "U gar epeschínome to evangélion",
+          "som": "αι soa e; ευ soa ev; χ fricativa [x]",
+          "fala": "u gar epeschínome to evangélion",
+          "tts": "Οὐ γὰρ ἐπαισχύνομαι τὸ εὐαγγέλιον",
+          "mp3": ""
+        },
+        "explicacao": "Segmente: ΟΥ ΓΑΡ ΕΠΑΙΣΧΥΝΟΜΑΙ ΤΟ ΕΥΑΓΓΕΛΙΟΝ ΔΥΝΑΜΙΣ ΓΑΡ ΘΥ ΕΣΤΙΝ ΕΙΣ ΣΩΤΗΡΙΑΝ ΠΑΝΤΙ ΤΩ ΠΙΣΤΕΥΟΝΤΙ ΙΟΥΔΑΙΩ ΤΕ ΠΡΩΤΟΝ ΚΑΙ ΕΛΛΗΝΙ. Normalizado: Οὐ γὰρ ἐπαισχύνομαι τὸ εὐαγγέλιον, δύναμις γὰρ θεοῦ ἐστιν εἰς σωτηρίαν παντὶ τῷ πιστεύοντι, Ἰουδαίῳ τε πρῶτον καὶ Ἕλληνι, Romanos 1.16. O nomen sacrum é ΘΥ, genitivo θεοῦ, de Deus. Os dois ΓΑΡ, γάρ, mostram a argumentação mesmo sem pontuação: fundamento sobre fundamento. Leia corrido depois de segmentar, mantendo as pausas onde γάρ pede respiro lógico."
+      },
+      {
+        "id": "protocolo-exegese",
+        "original": "γάρ · οὖν · δέ → sintaxe → aparato → LXX",
+        "traducao": "Protocolo de Exegese Independente",
+        "classe": "Conclusão · Método",
+        "erasmiana": {
+          "translit": "gár · oûn · dé",
+          "som": "conjunções que delimitam o discurso",
+          "fala": "gar",
+          "tts": "γάρ",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "gar · un · thé",
+          "som": "δ fricativa [ð]",
+          "fala": "gar",
+          "tts": "γάρ",
+          "mp3": ""
+        },
+        "explicacao": "Conclusão do curso: um protocolo de quatro passos para qualquer perícope. Primeiro, delimite a unidade pelas conjunções do discurso, γάρ que fundamenta, οὖν que conclui, δέ que avança ou muda o foco. Segundo, analise a sintaxe: casos e suas funções, particípios e sua relação com o verbo principal, aspecto verbal sem forçar tempo cronológico. Terceiro, cheque o aparato crítico: há variante que muda o sentido, como Romanos 5.1? Declare a decisão. Quarto, verifique o pano de fundo da Septuaginta: citação, equivalência vocabular, semitismo. Só então traduza com comentário, mostrando onde a gramática decide, onde ela permite duas leituras e onde o contexto inclina a balança."
       }
     ]
   }
