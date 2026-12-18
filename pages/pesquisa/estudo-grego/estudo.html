@@ -62,6 +62,17 @@ button,input{font:inherit}button{cursor:pointer}
 @media(max-width:800px){.studio-shell{display:block}.sidebar{width:100%;min-height:auto;padding:14px}.nav-list{flex-direction:row;flex-wrap:wrap}.nav-btn{width:auto}.nav-nivel-label,.nav-modulo-label{flex:1 1 100%}.workspace{padding:22px 14px}.item-bar{grid-template-columns:90px 1fr auto;gap:10px}.phonetic-preview{grid-column:2/3}.item-bar .btn-toggle{grid-column:3;grid-row:1}.item-bar .btn-play{grid-column:3;grid-row:2}.cards-stack.compact-mode .item-bar{grid-template-columns:90px 1fr auto}}
 @media(max-width:520px){.lesson-header h1{font-size:23px}.toolbar{align-items:stretch}.search-box,.segmented,.check-pill{width:100%}.segmented{display:flex}.seg-btn{flex:1}.item-bar{grid-template-columns:1fr auto}.meaning-col,.phonetic-preview{grid-column:1/-1}.item-bar .btn-play,.item-bar .btn-toggle{grid-column:2;grid-row:auto}}
 [hidden]{display:none!important}
+.nt-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.nt-controls select,.nt-controls input{height:38px;padding:0 10px;border:1px solid #cdbfaa;border-radius:6px;background:#fffaf0;color:var(--ink);font-size:13px}
+.nt-btn{height:38px;padding:0 14px;border:1px solid #cdbfaa;border-radius:6px;background:var(--panel);color:var(--green);font-size:12px;font-weight:800}
+.nt-texto{font-family:"SBL Greek","Gentium Plus","Times New Roman",serif;font-size:20px;line-height:1.75;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:20px 24px}
+.nt-verso{cursor:pointer;border-radius:4px;padding:1px 2px}
+.nt-verso:hover{background:#f3ead2}.nt-verso.destaque{background:#f7e7b8;outline:1px solid #c9a227}
+.nt-num{font-family:"Segoe UI",Tahoma,sans-serif;font-size:11px;font-weight:900;color:#186a3b;vertical-align:super;margin-right:3px}
+.nt-resultados{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.nt-ocorrencia{text-align:left;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:14px;line-height:1.55}
+.nt-ocorrencia strong{color:#186a3b}
+.nt-credito{margin-top:16px;padding:10px 14px;border-left:4px solid #c9a24a;background:#fff6dc;border-radius:0 6px 6px 0;font-size:12px;line-height:1.6}
 .institutional-footer{margin-top:26px;padding:16px 4px 6px;border-top:1px solid var(--line);color:var(--muted);font-size:11.5px;line-height:1.6;text-align:center}
 </style>
 </head>
@@ -70,10 +81,12 @@ button,input{font:inherit}button{cursor:pointer}
 <aside class="sidebar">
 <div class="brand"><span class="brand-title">EstudoGrego</span><span class="brand-sub">Grego Bíblico · Do Zero à Fluência</span></div>
 <nav class="nav-list" id="menuNav" aria-label="Estrutura do curso EstudoGrego"></nav>
+<div class="nav-nivel-label">FERRAMENTAS DE CONSULTA</div>
+<button type="button" class="nav-btn" id="btnNtSbl"><span>Novo Testamento Grego (SBL)</span><span class="nav-badge">27 livros</span></button>
 </aside>
 <main class="workspace"><div class="container">
-<header class="lesson-header"><span class="lesson-tag" id="lessonTag"></span><h1 id="lessonTitle"></h1><p class="lesson-desc" id="lessonDesc"></p></header>
-<div class="toolbar">
+<header class="lesson-header" id="lessonHeader"><span class="lesson-tag" id="lessonTag"></span><h1 id="lessonTitle"></h1><p class="lesson-desc" id="lessonDesc"></p></header>
+<div class="toolbar" id="lessonToolbar">
 <input type="search" id="searchInput" class="search-box" placeholder="Filtrar palavra, som, significado, termo gramatical ou código Strong (ex.: G3056)..." aria-label="Filtrar palavras">
 <div class="segmented" role="group" aria-label="Modo de pronúncia">
 <button type="button" class="seg-btn active" data-mode="erasmiana">Erasmiana</button>
@@ -85,6 +98,23 @@ button,input{font:inherit}button{cursor:pointer}
 </div>
 <p class="voice-note" id="voiceNote">A voz grega do navegador, quando existe, é a do grego moderno: uma aproximação, não a pronúncia Erasmiana nem a Koiné Histórica reconstruída. Sem voz grega instalada, o botão OUVIR lê a transliteração em português. Para o som exato de cada tradição, preencha o campo <strong>mp3</strong> dos itens com gravações.</p>
 <section class="cards-stack" id="cardsStack" aria-live="polite"></section>
+<section id="ntView" hidden>
+<header class="lesson-header"><span class="lesson-tag">Ferramenta de consulta</span><h1>Novo Testamento Grego (SBL)</h1><p class="lesson-desc">Leia o texto grego por livro e capítulo, ou busque uma palavra grega com ou sem acentos. Toque num versículo para destacá-lo.</p></header>
+<div class="nt-controls">
+<select id="ntLivro" aria-label="Livro"></select>
+<select id="ntCapitulo" aria-label="Capítulo"></select>
+<select id="ntVersiculo" aria-label="Versículo"></select>
+<button type="button" class="nt-btn" id="ntAnterior">← Capítulo anterior</button>
+<button type="button" class="nt-btn" id="ntSeguinte">Capítulo seguinte →</button>
+</div>
+<div class="nt-controls">
+<input type="search" id="ntBusca" placeholder="Buscar palavra grega (ex.: λόγος ou λογος)" aria-label="Buscar palavra grega" style="flex:1 1 240px">
+<button type="button" class="nt-btn" id="ntBuscar">Buscar</button>
+</div>
+<div id="ntResultados" class="nt-resultados" aria-live="polite"></div>
+<article id="ntTexto" class="nt-texto" lang="el"></article>
+<p class="nt-credito">Texto grego: <strong>SBL Greek New Testament (SBLGNT)</strong>, © 2010 Society of Biblical Literature e Logos Bible Software, licenciado sob <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>. Fonte: github.com/Faithlife/SBLGNT. Modificação indicada: os sinais de aparato foram removidos para leitura corrida; o texto das palavras não foi alterado. A Palavra de Deus lida aqui é o texto grego; nenhuma tradução protegida foi copiada.</p>
+</section>
 <footer class="institutional-footer">EstudoGrego · Metodologia Progressiva do Zero à Fluência | Texto-base: Nestle-Aland 28 (NA28) e Septuaginta (Rahlfs) | Referências: W. D. Mounce, D. B. Wallace e BDF | Transliteração acadêmica: padrão SBL.</footer>
 </div></main>
 </div>
@@ -115,7 +145,7 @@ function renderMenu(){const nav=document.getElementById("menuNav");nav.innerHTML
   const b=document.createElement("button");b.type="button";
   b.className="nav-btn"+(modulo.id===appState.moduloId?" active":"")+(modulo.futuro?" futuro":"");
   b.innerHTML=`<span>${escaparHtml(modulo.menuNome)}</span><span class="nav-badge">${modulo.futuro?"depois":modulo.itens.length}</span>`;
-  b.addEventListener("click",()=>{appState.moduloId=modulo.id;appState.abertoId=modulo.itens[0].id;renderMenu();renderAula()});
+  b.addEventListener("click",()=>{appState.moduloId=modulo.id;appState.abertoId=modulo.itens[0].id;mostrarCurso()});
   nav.appendChild(b)})}
 function montarCartao(item,compacto){
  const aberto=!compacto&&(appState.abertoId===item.id||appState.modo==="ambos");
@@ -164,6 +194,67 @@ document.querySelectorAll(".seg-btn").forEach(b=>b.addEventListener("click",()=>
  appState.modo=b.dataset.mode;renderAula()}));
 document.getElementById("compactView").addEventListener("change",renderAula);
 renderMenu();renderAula();
+
+/* ===== Consulta Novo Testamento Grego (SBL) ===== */
+const ntState={livro:3,cap:0,verso:1,carregado:false};
+function ntNorm(v){return String(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ς/g,"σ").toLowerCase()}
+function mostrarCurso(){document.getElementById("ntView").hidden=true;
+ ["lessonHeader","lessonToolbar","voiceNote","cardsStack"].forEach(id=>document.getElementById(id).hidden=false);
+ document.getElementById("btnNtSbl").classList.remove("active");renderMenu();renderAula()}
+function mostrarNt(){["lessonHeader","lessonToolbar","voiceNote","cardsStack"].forEach(id=>document.getElementById(id).hidden=true);
+ document.getElementById("ntView").hidden=false;
+ document.querySelectorAll("#menuNav .nav-btn").forEach(b=>b.classList.remove("active"));
+ document.getElementById("btnNtSbl").classList.add("active");
+ if(window.NT_SBL){ntIniciar();return}
+ const t=document.getElementById("ntTexto");t.textContent="Carregando o texto grego…";
+ const sc=document.createElement("script");sc.src="nt-sbl.js";
+ sc.onload=ntIniciar;sc.onerror=()=>{t.textContent="Não foi possível carregar nt-sbl.js. Confira se o arquivo está na mesma pasta."};
+ document.head.appendChild(sc)}
+function ntIniciar(){if(ntState.carregado){ntRender();return}ntState.carregado=true;
+ const sel=document.getElementById("ntLivro");
+ NT_SBL.livros.forEach((l,i)=>{const o=document.createElement("option");o.value=i;o.textContent=l.nome;sel.appendChild(o)});
+ sel.value=ntState.livro;
+ sel.addEventListener("change",()=>{ntState.livro=+sel.value;ntState.cap=0;ntState.verso=1;ntRender()});
+ document.getElementById("ntCapitulo").addEventListener("change",e=>{ntState.cap=+e.target.value;ntState.verso=1;ntRender()});
+ document.getElementById("ntVersiculo").addEventListener("change",e=>{ntState.verso=+e.target.value;ntRender()});
+ document.getElementById("ntAnterior").addEventListener("click",()=>ntMover(-1));
+ document.getElementById("ntSeguinte").addEventListener("click",()=>ntMover(1));
+ document.getElementById("ntBuscar").addEventListener("click",ntBuscar);
+ document.getElementById("ntBusca").addEventListener("keydown",e=>{if(e.key==="Enter")ntBuscar()});
+ ntRender()}
+function ntMover(d){const livro=NT_SBL.livros[ntState.livro];let cap=ntState.cap+d;
+ if(cap<0){if(ntState.livro===0)return;ntState.livro--;cap=NT_SBL.livros[ntState.livro].caps.length-1}
+ if(cap>=livro.caps.length){if(ntState.livro===NT_SBL.livros.length-1)return;ntState.livro++;cap=0}
+ ntState.cap=cap;ntState.verso=1;document.getElementById("ntLivro").value=ntState.livro;ntRender()}
+function ntRender(){const livro=NT_SBL.livros[ntState.livro];
+ const selCap=document.getElementById("ntCapitulo");selCap.innerHTML="";
+ livro.caps.forEach((c,i)=>{const o=document.createElement("option");o.value=i;o.textContent="Capítulo "+(i+1);selCap.appendChild(o)});
+ selCap.value=ntState.cap;
+ const versos=livro.caps[ntState.cap];
+ const selVer=document.getElementById("ntVersiculo");selVer.innerHTML="";
+ versos.forEach((v,i)=>{if(!v)return;const o=document.createElement("option");o.value=i+1;o.textContent="Versículo "+(i+1);selVer.appendChild(o)});
+ selVer.value=ntState.verso;
+ const art=document.getElementById("ntTexto");art.innerHTML="";
+ const titulo=document.createElement("h2");titulo.style.cssText="font-family:'Segoe UI',Tahoma,sans-serif;font-size:17px;margin:0 0 12px";
+ titulo.textContent=livro.nome+" "+(ntState.cap+1);art.appendChild(titulo);
+ versos.forEach((v,i)=>{if(!v)return;const sp=document.createElement("span");
+  sp.className="nt-verso"+(i+1===ntState.verso?" destaque":"");sp.dataset.verso=i+1;
+  sp.innerHTML=`<span class="nt-num">${i+1}</span>${escaparHtml(v)} `;
+  sp.addEventListener("click",()=>{ntState.verso=i+1;ntRender()});art.appendChild(sp)});
+ const dest=art.querySelector(".destaque");if(dest&&dest.scrollIntoView)dest.scrollIntoView({block:"center"})}
+function ntBuscar(){const q=ntNorm(document.getElementById("ntBusca").value).trim();
+ const box=document.getElementById("ntResultados");box.innerHTML="";if(!q)return;
+ const achados=[];let total=0;
+ NT_SBL.livros.forEach((livro,li)=>livro.caps.forEach((cap,ci)=>cap.forEach((v,vi)=>{
+  if(v&&ntNorm(v).includes(q)){total++;if(achados.length<100)achados.push({li,ci,vi,v})}})));
+ const cab=document.createElement("p");cab.style.cssText="margin:0;font-size:13px;color:var(--muted)";
+ cab.textContent=total?total+" versículo(s) com a palavra buscada"+(total>100?" (mostrando os 100 primeiros)":"")+":":
+  "Nenhum versículo encontrado para essa busca.";box.appendChild(cab);
+ achados.forEach(a=>{const b=document.createElement("button");b.type="button";b.className="nt-ocorrencia";
+  b.innerHTML=`<strong>${escaparHtml(NT_SBL.livros[a.li].nome)} ${a.ci+1}.${a.vi+1}</strong> — <span lang="el">${escaparHtml(a.v)}</span>`;
+  b.addEventListener("click",()=>{ntState.livro=a.li;ntState.cap=a.ci;ntState.verso=a.vi+1;
+   document.getElementById("ntLivro").value=a.li;ntRender()});box.appendChild(b)})}
+document.getElementById("btnNtSbl").addEventListener("click",mostrarNt);
 </script>
 </body>
 </html>
