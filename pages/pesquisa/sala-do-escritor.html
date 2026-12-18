@@ -3601,7 +3601,92 @@ document.addEventListener("visibilitychange",function(){
   }
 })();
 </script>
-  
+  <!-- ===== INÍCIO: ESCOLAS DO HEBRAICO E DO GREGO — FAIXAS DA SALA =====
+     Cola uma única vez em sala-do-escritor.html, no fim do arquivo,
+     depois do carregador dos módulos e antes de </body>.
+     Não apaga nada e não mexe em nenhuma faixa existente: cria as
+     faixas "Escola do Hebraico" e "Escola do Grego" logo abaixo da
+     faixa do Diagramador, no mesmo padrão visual das outras.
+     O botão ABRIR de cada faixa abre o curso numa nova aba.
+     A liberação para a página de Estudos será estudada mais tarde;
+     este bloco não tem chave de liberação, banco nem Worker.
+     Apagar este bloco remove as duas faixas e devolve tudo ao
+     estado anterior. -->
+<style>
+a.panel-toggle{text-decoration:none}
+</style>
+<script>
+(function(){
+  var ESCOLAS = [
+    {
+      id: "escolaHebraicoFaixa",
+      titulo: "Escola do Hebraico",
+      descricao: "Curso de hebraico bíblico: alfabeto, gramática, vocabulário, Strong e leitura do texto. Daqui decides o que aparece na página de Estudos.",
+      endereco: "EstudoHebraico/estudo.html"
+    },
+    {
+      id: "escolaGregoFaixa",
+      titulo: "Escola do Grego",
+      descricao: "Curso de grego bíblico: alfabeto, gramática, vocabulário, Strong e leitura do texto. Daqui decides o que aparece na página de Estudos.",
+      endereco: "estudo-grego/estudo.html"
+    }
+  ];
+
+  function criarFaixa(escola){
+    var faixa = document.createElement("a");
+    faixa.id = escola.id;
+    faixa.className = "panel-toggle";
+    faixa.href = escola.endereco;
+    faixa.target = "_blank";
+    faixa.rel = "noopener";
+    faixa.innerHTML =
+      '<span>' +
+        '<span class="panel-toggle-title">' + escola.titulo + '</span>' +
+        '<span class="panel-toggle-sub">' + escola.descricao + '</span>' +
+      '</span>' +
+      '<span class="panel-toggle-action">ABRIR</span>';
+    return faixa;
+  }
+
+  function faixaDoDiagramador(){
+    var titulos = document.querySelectorAll(".panel-toggle-title");
+    for(var i = 0; i < titulos.length; i++){
+      if(titulos[i].textContent.trim() === "Diagramador"){
+        return titulos[i].closest(".panel-toggle");
+      }
+    }
+    return null;
+  }
+
+  function montar(){
+    if(document.getElementById("escolaHebraicoFaixa")) return true;
+    var diagramador = faixaDoDiagramador();
+    if(!diagramador) return false;
+    /* entra depois do painel do Diagramador, para as faixas novas
+       ficarem abaixo dele mesmo quando o painel estiver aberto */
+    var referencia = diagramador;
+    var painelId = diagramador.getAttribute("aria-controls");
+    var painel = painelId ? document.getElementById(painelId) : null;
+    if(painel) referencia = painel;
+    var anterior = referencia;
+    ESCOLAS.forEach(function(escola){
+      var faixa = criarFaixa(escola);
+      anterior.insertAdjacentElement("afterend", faixa);
+      anterior = faixa;
+    });
+    return true;
+  }
+
+  if(!montar()){
+    var tentativas = 0;
+    var relogio = setInterval(function(){
+      if(montar() || ++tentativas > 40) clearInterval(relogio);
+    }, 500);
+  }
+})();
+</script>
+<!-- ===== FIM: ESCOLAS DO HEBRAICO E DO GREGO — FAIXAS DA SALA ===== -->
+
 </body>
 
  
