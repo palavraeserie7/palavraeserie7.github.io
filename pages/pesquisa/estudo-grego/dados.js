@@ -1,2526 +1,3175 @@
+/* EstudoGrego — dados do curso (lote 3: Níveis 1, 2 e 3 completos; 6.1 em diante com selo depois).
+   Campos de cada cartão: id, original, traducao, classe,
+   erasmiana{translit,som,fala,tts,mp3}, koine{translit,som,fala,tts,mp3}, explicacao.
+   erasmiana espelha o campo sefardita do EstudoHebraico; koine espelha o tiberiana. */
 const MODULOS_ESTUDO = [
   {
-    "id": "mod-alfabeto",
+    "id": "licao-1-1",
     "menuNome": "1.1 As 24 Letras do Alfabeto Grego",
-    "grupo": "Nível 1 Iniciante (Alfabetização, Fonética e Leitura Mecânica)",
-    "nivel": "Nível 1 Iniciante (Alfabetização, Fonética e Leitura Mecânica)",
-    "modulo": "Módulo 1 Fundamentos da Escrita e Fonologia",
-    "tag": "Nível 1 Iniciante · Módulo 1 · Lição 1.1",
-    "titulo": "As 24 Letras e o Sigma Final",
-    "descricao": "O alfabeto grego se lê da esquerda para a direita. Maiúsculas aparecem em nomes próprios e início de parágrafo; o sigma tem forma própria no fim da palavra. Compare a pronúncia escolar, erasmiana, com a moderna.",
+    "grupo": "Nível 1 · Iniciante",
+    "nivel": "Nível 1 · Iniciante (Alfabetização, Fonologia e Acentuação)",
+    "modulo": "Módulo 1 · Alfabetização, Fonologia e Acentuação",
+    "tag": "Nível 1 · Módulo 1 · Lição 1.1",
+    "titulo": "As 24 Letras do Alfabeto Grego",
+    "descricao": "Um cartão para cada letra, com maiúscula e minúscula, a pronúncia Erasmiana da escola comparada com a Koiné Histórica do século I e um exemplo real do Novo Testamento com código Strong. Clique em Ouvir ou abra a linha para estudar.",
     "itens": [
       {
         "id": "alfa",
         "original": "Α α",
         "traducao": "Alfa",
-        "classe": "Vogal • Letra do alfabeto",
-        "escolar": {
-          "translit": "Alfa",
-          "som": "a curto, como em pai",
-          "fala": "Alfa",
-          "tts": "Α α",
+        "classe": "Vogal · 1ª letra",
+        "erasmiana": {
+          "translit": "Alfa · agápē",
+          "som": "a (curto ou longo, conforme a palavra)",
+          "fala": "agápi",
+          "tts": "ἀγάπη",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "Alfa",
-          "som": "a",
-          "fala": "Alfa",
-          "tts": "Α α",
+        "koine": {
+          "translit": "Alfa · agápē",
+          "som": "a (a duração já não distingue palavras)",
+          "fala": "agápi",
+          "tts": "ἀγάπη",
           "mp3": ""
         },
-        "explicacao": "Primeira letra. É vogal de quantidade variável: pode ser curta ou longa conforme a palavra."
+        "explicacao": "Exemplo: ἀγάπη, amor (Strong G26), em 1 João 4.8: ὁ θεὸς ἀγάπη ἐστίν, Deus é amor. Alfa pode ser curto ou longo; a quantidade importa para o acento."
       },
       {
         "id": "beta",
         "original": "Β β",
         "traducao": "Beta",
-        "classe": "Consoante • Letra do alfabeto",
-        "escolar": {
-          "translit": "Beta",
+        "classe": "Consoante · 2ª letra",
+        "erasmiana": {
+          "translit": "Beta · bíblos / vívlos",
           "som": "b, como em bola",
-          "fala": "Beta",
-          "tts": "Β β",
+          "fala": "vívlos",
+          "tts": "βίβλος",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "Beta",
-          "som": "v, como em vida",
-          "fala": "Beta",
-          "tts": "Β β",
+        "koine": {
+          "translit": "Beta · bíblos / vívlos",
+          "som": "v, fricativa [v]",
+          "fala": "vívlos",
+          "tts": "βίβλος",
           "mp3": ""
         },
-        "explicacao": "Na pronúncia escolar soa b; no grego moderno soa v. Por isso Βίβλος se lê bíblos na escola e vívlos hoje."
+        "explicacao": "Exemplo: βίβλος, livro (Strong G976), em Mateus 1.1: βίβλος γενέσεως Ἰησοῦ Χριστοῦ. Na escola lê-se bíblos; na Koiné do século I o β já soava v em amplas regiões: vívlos."
       },
       {
         "id": "gama",
         "original": "Γ γ",
         "traducao": "Gama",
-        "classe": "Consoante • Letra do alfabeto",
-        "escolar": {
-          "translit": "Gama",
+        "classe": "Consoante · 3ª letra",
+        "erasmiana": {
+          "translit": "Gama · gē / yi",
           "som": "g duro, como em gato",
-          "fala": "Gama",
-          "tts": "Γ γ",
+          "fala": "yi",
+          "tts": "γῆ",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "Gama",
-          "som": "g suave, quase um i consonantal antes de e/i",
-          "fala": "Gama",
-          "tts": "Γ γ",
+        "koine": {
+          "translit": "Gama · gē / yi",
+          "som": "fricativa [ɣ]; antes de e/i, [ʝ], quase um i consonantal",
+          "fala": "yi",
+          "tts": "γῆ",
           "mp3": ""
         },
-        "explicacao": "Antes de γ, κ, χ, ξ o gama soa nasal, como n: ἄγγελος, ánguelos, anjo."
+        "explicacao": "Exemplo: γῆ, terra (Strong G1093), em Mateus 5.5: κληρονομήσουσιν τὴν γῆν, herdarão a terra. Antes de γ, κ, χ e ξ, o gama soa nasal, como n: ἄγγελος."
       },
       {
         "id": "delta",
         "original": "Δ δ",
         "traducao": "Delta",
-        "classe": "Consoante • Letra do alfabeto",
-        "escolar": {
-          "translit": "Delta",
+        "classe": "Consoante · 4ª letra",
+        "erasmiana": {
+          "translit": "Delta · dóxa",
           "som": "d, como em Deus",
-          "fala": "Delta",
-          "tts": "Δ δ",
+          "fala": "dókssa",
+          "tts": "δόξα",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "Delta",
-          "som": "d suave, entre os dentes, como o th inglês de the",
-          "fala": "Delta",
-          "tts": "Δ δ",
+        "koine": {
+          "translit": "Delta · dóxa",
+          "som": "fricativa [ð], como o th inglês de the",
+          "fala": "dókssa",
+          "tts": "δόξα",
           "mp3": ""
         },
-        "explicacao": "Quarta letra. Não confundir com lambda λ nem com alfa α maiúsculo."
+        "explicacao": "Exemplo: δόξα, glória (Strong G1391), em João 1.14: εἴδομεν τὴν δόξαν αὐτοῦ, vimos a sua glória. Não confundir o Δ maiúsculo com o lambda λ minúsculo."
       },
       {
         "id": "epsilon",
         "original": "Ε ε",
         "traducao": "Épsilon",
-        "classe": "Vogal curta • Letra do alfabeto",
-        "escolar": {
-          "translit": "Épsilon",
-          "som": "e curto e aberto, como em fé",
-          "fala": "Épsilon",
-          "tts": "Ε ε",
+        "classe": "Vogal breve · 5ª letra",
+        "erasmiana": {
+          "translit": "Épsilon · elpís",
+          "som": "e breve, como em fé",
+          "fala": "elpís",
+          "tts": "ἐλπίς",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "Épsilon",
-          "som": "e, como em fé",
-          "fala": "Épsilon",
-          "tts": "Ε ε",
+        "koine": {
+          "translit": "Épsilon · elpís",
+          "som": "e breve, como em fé",
+          "fala": "elpís",
+          "tts": "ἐλπίς",
           "mp3": ""
         },
-        "explicacao": "Épsilon é sempre curto. O e longo é o eta η."
+        "explicacao": "Exemplo: ἐλπίς, esperança (Strong G1680), em Romanos 8.24 na forma ἐλπίδι: τῇ γὰρ ἐλπίδι ἐσώθημεν, pela esperança fomos salvos. Épsilon é sempre breve; o e longo é o eta η."
       },
       {
         "id": "zeta",
         "original": "Ζ ζ",
         "traducao": "Zeta",
-        "classe": "Consoante dupla • Letra do alfabeto",
-        "escolar": {
-          "translit": "Zeta",
-          "som": "dz, como em adze",
-          "fala": "Zeta",
-          "tts": "Ζ ζ",
+        "classe": "Consoante dupla · 6ª letra",
+        "erasmiana": {
+          "translit": "Zeta · dzōḗ / zoí",
+          "som": "dz",
+          "fala": "zoí",
+          "tts": "ζωή",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "Zeta",
+        "koine": {
+          "translit": "Zeta · dzōḗ / zoí",
           "som": "z, como em zebra",
-          "fala": "Zeta",
-          "tts": "Ζ ζ",
+          "fala": "zoí",
+          "tts": "ζωή",
           "mp3": ""
         },
-        "explicacao": "Vale por dois sons juntos. Em ζωή, vida, a escola lê dzo-ḗ."
+        "explicacao": "Exemplo: ζωή, vida (Strong G2222), em João 1.4: ἐν αὐτῷ ζωὴ ἦν, nele estava a vida. A escola lê dz; na Koiné o som já era z simples."
       },
       {
         "id": "eta",
         "original": "Η η",
         "traducao": "Eta",
-        "classe": "Vogal longa • Letra do alfabeto",
-        "escolar": {
-          "translit": "Eta",
-          "som": "ê longo, como em você prolongado",
-          "fala": "Eta",
-          "tts": "Η η",
+        "classe": "Vogal longa · 7ª letra",
+        "erasmiana": {
+          "translit": "Eta · hēméra / iméra",
+          "som": "ē longo, ê prolongado",
+          "fala": "iméra",
+          "tts": "ἡμέρα",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "Eta",
-          "som": "i, como em vida",
-          "fala": "Eta",
-          "tts": "Η η",
+        "koine": {
+          "translit": "Eta · hēméra / iméra",
+          "som": "i, como em vida (itacismo em curso)",
+          "fala": "iméra",
+          "tts": "ἡμέρα",
           "mp3": ""
         },
-        "explicacao": "Eta é o e longo do grego antigo; no moderno virou i, por isso muitas palavras mudam de som."
+        "explicacao": "Exemplo: ἡμέρα, dia (Strong G2250), em Mateus 24.36 na forma ἡμέρας. A escola lê ē longo; na Koiné o eta caminhava para i, processo chamado itacismo, com ritmo diferente por região."
       },
       {
         "id": "teta",
         "original": "Θ θ",
         "traducao": "Teta",
-        "classe": "Consoante aspirada • Letra do alfabeto",
-        "escolar": {
-          "translit": "Teta",
-          "som": "th soprado, como o th inglês de think",
-          "fala": "Teta",
-          "tts": "Θ θ",
+        "classe": "Consoante aspirada · 8ª letra",
+        "erasmiana": {
+          "translit": "Teta · theós",
+          "som": "t aspirado [tʰ], como o th inglês de think na leitura escolar",
+          "fala": "teós",
+          "tts": "θεός",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "Teta",
-          "som": "th soprado, igual",
-          "fala": "Teta",
-          "tts": "Θ θ",
+        "koine": {
+          "translit": "Teta · theós",
+          "som": "fricativa [θ], como o th inglês de think",
+          "fala": "teós",
+          "tts": "θεός",
           "mp3": ""
         },
-        "explicacao": "Não é t comum nem f: é t com sopro. θεός, Deus, começa com esse som."
+        "explicacao": "Exemplo: θεός, Deus (Strong G2316), em João 1.1: θεὸς ἦν ὁ λόγος, o Verbo era Deus. Não é t comum nem f: é o som soprado entre os dentes."
       },
       {
         "id": "iota",
         "original": "Ι ι",
         "traducao": "Iota",
-        "classe": "Vogal • Letra do alfabeto",
-        "escolar": {
-          "translit": "Iota",
+        "classe": "Vogal · 9ª letra",
+        "erasmiana": {
+          "translit": "Iota · Iēsoûs / Iisoús",
           "som": "i, como em vida",
-          "fala": "Iota",
-          "tts": "Ι ι",
+          "fala": "iisús",
+          "tts": "Ἰησοῦς",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "Iota",
+        "koine": {
+          "translit": "Iota · Iēsoûs / Iisoús",
           "som": "i, como em vida",
-          "fala": "Iota",
-          "tts": "Ι ι",
+          "fala": "iisús",
+          "tts": "Ἰησοῦς",
           "mp3": ""
         },
-        "explicacao": "A menor letra, a que Jesus menciona em Mt 5.18. Pode ser curta ou longa e forma ditongos."
+        "explicacao": "Exemplo: Ἰησοῦς, Jesus (Strong G2424), em João 1.17 na forma Ἰησοῦ Χριστοῦ. Iota pode ser curto ou longo e também aparece subscrito: ᾳ, ῃ, ῳ."
       },
       {
-        "id": "capa",
+        "id": "kapa",
         "original": "Κ κ",
-        "traducao": "Capa",
-        "classe": "Consoante • Letra do alfabeto",
-        "escolar": {
-          "translit": "Capa",
+        "traducao": "Kapa",
+        "classe": "Consoante · 10ª letra",
+        "erasmiana": {
+          "translit": "Kapa · kardía",
           "som": "k, como em casa",
-          "fala": "Capa",
-          "tts": "Κ κ",
+          "fala": "kardía",
+          "tts": "καρδία",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "Capa",
+        "koine": {
+          "translit": "Kapa · kardía",
           "som": "k, como em casa",
-          "fala": "Capa",
-          "tts": "Κ κ",
+          "fala": "kardía",
+          "tts": "καρδία",
           "mp3": ""
         },
-        "explicacao": "Sempre som de k, mesmo antes de e e i: κύριος, kýrios, Senhor."
+        "explicacao": "Exemplo: καρδία, coração (Strong G2588), em Mateus 5.8 na forma καρδίᾳ: μακάριοι οἱ καθαροὶ τῇ καρδίᾳ, bem-aventurados os limpos de coração."
       },
       {
         "id": "lambda",
         "original": "Λ λ",
         "traducao": "Lambda",
-        "classe": "Consoante • Letra do alfabeto",
-        "escolar": {
-          "translit": "Lambda",
-          "som": "l, como em luz",
-          "fala": "Lambda",
-          "tts": "Λ λ",
+        "classe": "Consoante líquida · 11ª letra",
+        "erasmiana": {
+          "translit": "Lambda · lógos",
+          "som": "l, como em lua",
+          "fala": "lógos",
+          "tts": "λόγος",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "Lambda",
-          "som": "l, como em luz",
-          "fala": "Lambda",
-          "tts": "Λ λ",
+        "koine": {
+          "translit": "Lambda · lógos",
+          "som": "l, como em lua",
+          "fala": "lógos",
+          "tts": "λόγος",
           "mp3": ""
         },
-        "explicacao": "Não confundir com alfa maiúsculo Α nem com delta δ."
+        "explicacao": "Exemplo: λόγος, palavra, Verbo (Strong G3056), em João 1.1: ἐν ἀρχῇ ἦν ὁ λόγος, no princípio era o Verbo."
       },
       {
         "id": "mi",
         "original": "Μ μ",
         "traducao": "Mi",
-        "classe": "Consoante • Letra do alfabeto",
-        "escolar": {
-          "translit": "Mi",
-          "som": "m, como em mão",
-          "fala": "Mi",
-          "tts": "Μ μ",
+        "classe": "Consoante nasal · 12ª letra",
+        "erasmiana": {
+          "translit": "Mi · mḗtēr / mítir",
+          "som": "m, como em mãe",
+          "fala": "mítir",
+          "tts": "μήτηρ",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "Mi",
-          "som": "m, como em mão",
-          "fala": "Mi",
-          "tts": "Μ μ",
+        "koine": {
+          "translit": "Mi · mḗtēr / mítir",
+          "som": "m, como em mãe",
+          "fala": "mítir",
+          "tts": "μήτηρ",
           "mp3": ""
         },
-        "explicacao": "Som nasal dos lábios, igual ao português."
+        "explicacao": "Exemplo: μήτηρ, mãe (Strong G3384), em João 2.1: ἡ μήτηρ τοῦ Ἰησοῦ, a mãe de Jesus. Repare: o eta de μήτηρ soa i na Koiné."
       },
       {
         "id": "ni",
         "original": "Ν ν",
         "traducao": "Ni",
-        "classe": "Consoante • Letra do alfabeto",
-        "escolar": {
-          "translit": "Ni",
-          "som": "n, como em nome",
-          "fala": "Ni",
-          "tts": "Ν ν",
+        "classe": "Consoante nasal · 13ª letra",
+        "erasmiana": {
+          "translit": "Ni · nómos",
+          "som": "n, como em navio",
+          "fala": "nómos",
+          "tts": "νόμος",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "Ni",
-          "som": "n, como em nome",
-          "fala": "Ni",
-          "tts": "Ν ν",
+        "koine": {
+          "translit": "Ni · nómos",
+          "som": "n, como em navio",
+          "fala": "nómos",
+          "tts": "νόμος",
           "mp3": ""
         },
-        "explicacao": "No fim de palavra aparece muito, como em ἔργον, obra."
+        "explicacao": "Exemplo: νόμος, lei (Strong G3551), em Romanos 7.12: ὁ νόμος ἅγιος, a lei é santa. O ni final pode ser móvel: εἶπεν, ele disse."
       },
       {
         "id": "csi",
         "original": "Ξ ξ",
         "traducao": "Csi",
-        "classe": "Consoante dupla • Letra do alfabeto",
-        "escolar": {
-          "translit": "Csi",
+        "classe": "Consoante dupla · 14ª letra",
+        "erasmiana": {
+          "translit": "Csi · xénos",
           "som": "ks, como em táxi",
-          "fala": "Csi",
-          "tts": "Ξ ξ",
+          "fala": "ksénos",
+          "tts": "ξένος",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "Csi",
+        "koine": {
+          "translit": "Csi · xénos",
           "som": "ks, como em táxi",
-          "fala": "Csi",
-          "tts": "Ξ ξ",
+          "fala": "ksénos",
+          "tts": "ξένος",
           "mp3": ""
         },
-        "explicacao": "Uma letra só para dois sons: k mais s."
+        "explicacao": "Exemplo: ξένος, estrangeiro, hóspede (Strong G3581), em Mateus 25.35: ξένος ἤμην, eu era estrangeiro. Uma só letra para dois sons: k + s."
       },
       {
         "id": "omicron",
         "original": "Ο ο",
         "traducao": "Ômicron",
-        "classe": "Vogal curta • Letra do alfabeto",
-        "escolar": {
-          "translit": "Ômicron",
-          "som": "o curto, como em pó cortado",
-          "fala": "Ômicron",
-          "tts": "Ο ο",
+        "classe": "Vogal breve · 15ª letra",
+        "erasmiana": {
+          "translit": "Ômicron · ouranós",
+          "som": "o breve, como em pó",
+          "fala": "uranós",
+          "tts": "οὐρανός",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "Ômicron",
+        "koine": {
+          "translit": "Ômicron · ouranós",
           "som": "o, como em pó",
-          "fala": "Ômicron",
-          "tts": "Ο ο",
+          "fala": "uranós",
+          "tts": "οὐρανός",
           "mp3": ""
         },
-        "explicacao": "Ômicron é sempre curto. O o longo é o ômega ω."
+        "explicacao": "Exemplo: οὐρανός, céu (Strong G3772), em Mateus 5.3 na forma οὐρανῶν: ἡ βασιλεία τῶν οὐρανῶν, o reino dos céus. Ômicron é o o breve; o o longo é o ômega ω."
       },
       {
         "id": "pi",
         "original": "Π π",
         "traducao": "Pi",
-        "classe": "Consoante • Letra do alfabeto",
-        "escolar": {
-          "translit": "Pi",
+        "classe": "Consoante · 16ª letra",
+        "erasmiana": {
+          "translit": "Pi · pístis",
           "som": "p, como em pai",
-          "fala": "Pi",
-          "tts": "Π π",
+          "fala": "pístis",
+          "tts": "πίστις",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "Pi",
+        "koine": {
+          "translit": "Pi · pístis",
           "som": "p, como em pai",
-          "fala": "Pi",
-          "tts": "Π π",
+          "fala": "pístis",
+          "tts": "πίστις",
           "mp3": ""
         },
-        "explicacao": "Não confundir com eta maiúsculo Η nem com rô maiúsculo Ρ."
+        "explicacao": "Exemplo: πίστις, fé (Strong G4102), em Hebreus 11.1: ἔστιν δὲ πίστις, ora, a fé é. Pi é o p sem sopro; o p aspirado antigo é o fi φ."
       },
       {
         "id": "ro",
         "original": "Ρ ρ",
         "traducao": "Rô",
-        "classe": "Consoante • Letra do alfabeto",
-        "escolar": {
-          "translit": "Rô",
-          "som": "r vibrado, como em carro no início",
-          "fala": "Rô",
-          "tts": "Ρ ρ",
+        "classe": "Consoante líquida · 17ª letra",
+        "erasmiana": {
+          "translit": "Rô · rhêma",
+          "som": "r vibrante",
+          "fala": "ríma",
+          "tts": "ῥῆμα",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "Rô",
-          "som": "r vibrado",
-          "fala": "Rô",
-          "tts": "Ρ ρ",
+        "koine": {
+          "translit": "Rô · rhêma",
+          "som": "r vibrante; no início da palavra, com espírito áspero: ῥ",
+          "fala": "ríma",
+          "tts": "ῥῆμα",
           "mp3": ""
         },
-        "explicacao": "No início de palavra o rô sempre leva espírito áspero: ῥῆμα, rhêma, palavra dita."
+        "explicacao": "Exemplo: ῥῆμα, palavra, dito (Strong G4487), em Lucas 1.37: πᾶν ῥῆμα, nenhuma palavra. Rô inicial leva sempre espírito áspero: ῥῆμα."
       },
       {
         "id": "sigma",
         "original": "Σ σ / ς",
         "traducao": "Sigma",
-        "classe": "Consoante • Letra do alfabeto",
-        "escolar": {
-          "translit": "Sigma",
+        "classe": "Consoante sibilante · 18ª letra",
+        "erasmiana": {
+          "translit": "Sigma · sōtēría / sotiría",
           "som": "s, como em sal",
-          "fala": "Sigma",
-          "tts": "Σ σ / ς",
+          "fala": "sotiría",
+          "tts": "σωτηρία",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "Sigma",
+        "koine": {
+          "translit": "Sigma · sōtēría / sotiría",
           "som": "s, como em sal",
-          "fala": "Sigma",
-          "tts": "Σ σ / ς",
+          "fala": "sotiría",
+          "tts": "σωτηρία",
           "mp3": ""
         },
-        "explicacao": "Sigma tem duas formas minúsculas: σ no início e no meio, ς só no fim da palavra. λόγος tem sigma final; κόσμος tem os dois."
+        "explicacao": "Exemplo: σωτηρία, salvação (Strong G4991), em Lucas 19.9: σήμερον σωτηρία τῷ οἴκῳ τούτῳ ἐγένετο, hoje houve salvação nesta casa. No fim da palavra o sigma muda de forma: λόγος, com ς final."
       },
       {
         "id": "tau",
         "original": "Τ τ",
         "traducao": "Tau",
-        "classe": "Consoante • Letra do alfabeto",
-        "escolar": {
-          "translit": "Tau",
-          "som": "t, como em terra",
-          "fala": "Tau",
-          "tts": "Τ τ",
+        "classe": "Consoante · 19ª letra",
+        "erasmiana": {
+          "translit": "Tau · téknon",
+          "som": "t, como em tela",
+          "fala": "téknon",
+          "tts": "τέκνον",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "Tau",
-          "som": "t, como em terra",
-          "fala": "Tau",
-          "tts": "Τ τ",
+        "koine": {
+          "translit": "Tau · téknon",
+          "som": "t, como em tela",
+          "fala": "téknon",
+          "tts": "τέκνον",
           "mp3": ""
         },
-        "explicacao": "T seco, sem sopro. Com sopro vira teta θ."
+        "explicacao": "Exemplo: τέκνον, filho, criança (Strong G5043), em João 1.12 na forma τέκνα: τέκνα θεοῦ γενέσθαι, tornarem-se filhos de Deus."
       },
       {
         "id": "ipsilon",
         "original": "Υ υ",
         "traducao": "Ípsilon",
-        "classe": "Vogal • Letra do alfabeto",
-        "escolar": {
-          "translit": "Ípsilon",
-          "som": "u com lábios de u e língua de i, como o ü alemão",
-          "fala": "Ípsilon",
-          "tts": "Υ υ",
+        "classe": "Vogal · 20ª letra",
+        "erasmiana": {
+          "translit": "Ípsilon · huiós",
+          "som": "ü [y], como o u francês; muitos seminários leem i",
+          "fala": "iiós",
+          "tts": "υἱός",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "Ípsilon",
-          "som": "i, como em vida",
-          "fala": "Ípsilon",
-          "tts": "Υ υ",
+        "koine": {
+          "translit": "Ípsilon · huiós",
+          "som": "ü [y], ainda arredondado no século I; depois vira i",
+          "fala": "iiós",
+          "tts": "υἱός",
           "mp3": ""
         },
-        "explicacao": "A letra mais difícil para o brasileiro. No início de palavra sempre leva espírito áspero: υἱός, filho."
+        "explicacao": "Exemplo: υἱός, filho (Strong G5207), em Mateus 1.1 na forma υἱοῦ: υἱοῦ Δαυίδ, filho de Davi. O som [y] é o i com os lábios arredondados, como o u francês."
       },
       {
         "id": "fi",
         "original": "Φ φ",
         "traducao": "Fi",
-        "classe": "Consoante aspirada • Letra do alfabeto",
-        "escolar": {
-          "translit": "Fi",
-          "som": "f soprado, como em fé com sopro",
-          "fala": "Fi",
-          "tts": "Φ φ",
+        "classe": "Consoante aspirada · 21ª letra",
+        "erasmiana": {
+          "translit": "Fi · phôs / fos",
+          "som": "p aspirado [pʰ]; a leitura escolar comum é f",
+          "fala": "fos",
+          "tts": "φῶς",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "Fi",
+        "koine": {
+          "translit": "Fi · phôs / fos",
           "som": "f, como em fé",
-          "fala": "Fi",
-          "tts": "Φ φ",
+          "fala": "fos",
+          "tts": "φῶς",
           "mp3": ""
         },
-        "explicacao": "Nasceu como p aspirado e virou f. φῶς, luz, começa com fi."
+        "explicacao": "Exemplo: φῶς, luz (Strong G5457), em João 1.4: τὸ φῶς τῶν ἀνθρώπων, a luz dos homens. Na Koiné o fi já era f fricativo."
       },
       {
         "id": "qui",
         "original": "Χ χ",
         "traducao": "Qui",
-        "classe": "Consoante aspirada • Letra do alfabeto",
-        "escolar": {
-          "translit": "Qui",
-          "som": "kh na garganta, como o ch alemão",
-          "fala": "Qui",
-          "tts": "Χ χ",
+        "classe": "Consoante aspirada · 22ª letra",
+        "erasmiana": {
+          "translit": "Qui · Christós",
+          "som": "k aspirado [kʰ]; a leitura escolar comum é o ch alemão de Bach",
+          "fala": "kristós",
+          "tts": "Χριστός",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "Qui",
-          "som": "h aspirado forte na garganta",
-          "fala": "Qui",
-          "tts": "Χ χ",
+        "koine": {
+          "translit": "Qui · Christós",
+          "som": "fricativa [x], como o ch alemão de Bach; antes de e/i, [ç]",
+          "fala": "kristós",
+          "tts": "Χριστός",
           "mp3": ""
         },
-        "explicacao": "Não é x de xícara: é k com sopro na garganta. χάρις, graça, começa com qui."
+        "explicacao": "Exemplo: Χριστός, Cristo, Ungido (Strong G5547), em João 1.17 na forma Ἰησοῦ Χριστοῦ. Não é o x português nem k simples: é sopro no fundo da garganta."
       },
       {
         "id": "psi",
         "original": "Ψ ψ",
         "traducao": "Psi",
-        "classe": "Consoante dupla • Letra do alfabeto",
-        "escolar": {
-          "translit": "Psi",
+        "classe": "Consoante dupla · 23ª letra",
+        "erasmiana": {
+          "translit": "Psi · psychḗ / psikhí",
           "som": "ps, como em psicologia",
-          "fala": "Psi",
-          "tts": "Ψ ψ",
+          "fala": "psikí",
+          "tts": "ψυχή",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "Psi",
+        "koine": {
+          "translit": "Psi · psychḗ / psikhí",
           "som": "ps, como em psicologia",
-          "fala": "Psi",
-          "tts": "Ψ ψ",
+          "fala": "psikí",
+          "tts": "ψυχή",
           "mp3": ""
         },
-        "explicacao": "Uma letra para p mais s: ψυχή, psychḗ, alma."
+        "explicacao": "Exemplo: ψυχή, alma, vida (Strong G5590), em Mateus 22.37 na forma ψυχῇ: ἐν ὅλῃ τῇ ψυχῇ σου, de toda a tua alma. Uma só letra para p + s."
       },
       {
         "id": "omega",
         "original": "Ω ω",
         "traducao": "Ômega",
-        "classe": "Vogal longa • Letra do alfabeto",
-        "escolar": {
-          "translit": "Ômega",
-          "som": "ô longo, como em avô prolongado",
-          "fala": "Ômega",
-          "tts": "Ω ω",
+        "classe": "Vogal longa · 24ª letra",
+        "erasmiana": {
+          "translit": "Ômega · hṓra / óra",
+          "som": "ō longo, ô prolongado",
+          "fala": "óra",
+          "tts": "ὥρα",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "Ômega",
-          "som": "o, como em avô",
-          "fala": "Ômega",
-          "tts": "Ω ω",
+        "koine": {
+          "translit": "Ômega · hṓra / óra",
+          "som": "o, sem distinção de duração do ômicron",
+          "fala": "óra",
+          "tts": "ὥρα",
           "mp3": ""
         },
-        "explicacao": "Ômega é o o longo; ômicron ο é o curto. A diferença importava na leitura antiga."
+        "explicacao": "Exemplo: ὥρα, hora (Strong G5610), em João 2.4: οὔπω ἥκει ἡ ὥρα μου, ainda não chegou a minha hora. Na Koiné, ômega e ômicron já soavam iguais; a diferença ficou só na escrita."
       }
     ]
   },
   {
-    "id": "mod-ditongos",
-    "menuNome": "1.2 Vogais e Ditongos e Iota Subscrito",
-    "grupo": "Nível 1 Iniciante (Alfabetização, Fonética e Leitura Mecânica)",
-    "nivel": "Nível 1 Iniciante (Alfabetização, Fonética e Leitura Mecânica)",
-    "modulo": "Módulo 1 Fundamentos da Escrita e Fonologia",
-    "tag": "Nível 1 Iniciante · Módulo 1 · Lição 1.2",
-    "titulo": "Vogais, Ditongos e Iota Subscrito",
-    "descricao": "Os oito ditongos próprios e o iota subscrito, que não se pronuncia mas guarda o caso da palavra.",
+    "id": "licao-1-2",
+    "menuNome": "1.2 Vogais, Ditongos Próprios e Impróprios (Iota Subscrito)",
+    "grupo": "Nível 1 · Iniciante",
+    "nivel": "Nível 1 · Iniciante (Alfabetização, Fonologia e Acentuação)",
+    "modulo": "Módulo 1 · Alfabetização, Fonologia e Acentuação",
+    "tag": "Nível 1 · Módulo 1 · Lição 1.2",
+    "titulo": "Vogais, Ditongos Próprios e Impróprios",
+    "descricao": "As 7 vogais e os ditongos, onde a leitura da escola e a pronúncia histórica mais se separam: αι, ει, οι, αυ, ευ, ου, υι e o iota subscrito que marca o dativo sem soar.",
     "itens": [
       {
-        "id": "dit-ai",
+        "id": "vogais",
+        "original": "α ε η ι ο υ ω",
+        "traducao": "As 7 Vogais",
+        "classe": "Fonologia · Vogais",
+        "erasmiana": {
+          "translit": "a, e, ē, i, o, y, ō",
+          "som": "breves ε e ο; longas η e ω; α, ι e υ curtas ou longas",
+          "fala": "iméra",
+          "tts": "ἡμέρα",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "a, e, i, i, o, y, o",
+          "som": "η já soa i e ω já soa o; a duração vocálica se perdeu",
+          "fala": "iméra",
+          "tts": "ἡμέρα",
+          "mp3": ""
+        },
+        "explicacao": "O grego tem 7 vogais escritas. Na leitura escolar, ε e ο são breves, η e ω longas, e α, ι e υ podem ser curtas ou longas. Na Koiné do século I, a duração já não distinguia palavras: η soava i, como em ἡμέρα (Strong G2250), e ω soava o, como em ὥρα (Strong G5610). Por isso a escrita guarda diferenças que o ouvido já não ouvia."
+      },
+      {
+        "id": "ditongo-ai",
         "original": "αι",
         "traducao": "Ditongo αι",
-        "classe": "Ditongo próprio",
-        "escolar": {
-          "translit": "ai",
+        "classe": "Fonologia · Ditongo próprio",
+        "erasmiana": {
+          "translit": "kai",
           "som": "ai, como em pai",
-          "fala": "ai, como em pai",
-          "tts": "αι",
+          "fala": "ké",
+          "tts": "καί",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "ai",
-          "som": "ai, como em pai",
-          "fala": "ai, como em pai",
-          "tts": "αι",
+        "koine": {
+          "translit": "ke",
+          "som": "é aberto [e]",
+          "fala": "ké",
+          "tts": "καί",
           "mp3": ""
         },
-        "explicacao": "Exemplo: καί, kaí, e/também, a palavra mais comum do Novo Testamento. No grego moderno αι soa e."
+        "explicacao": "Exemplo: καί, e, também (Strong G2532), em João 1.1: καὶ θεὸς ἦν ὁ λόγος. A escola lê kai, com ditongo audível; na Koiné, αι já soava como e aberto: ke. É uma das marcas mais claras da pronúncia histórica."
       },
       {
-        "id": "dit-ei",
+        "id": "ditongo-ei",
         "original": "ει",
         "traducao": "Ditongo ει",
-        "classe": "Ditongo próprio",
-        "escolar": {
-          "translit": "ei",
-          "som": "ei, como em leite",
-          "fala": "ei, como em leite",
-          "tts": "ει",
+        "classe": "Fonologia · Ditongo próprio",
+        "erasmiana": {
+          "translit": "eirḗnē",
+          "som": "ei, como em lei",
+          "fala": "irínin",
+          "tts": "εἰρήνην",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "ei",
-          "som": "ei, como em leite",
-          "fala": "ei, como em leite",
-          "tts": "ει",
+        "koine": {
+          "translit": "irínin",
+          "som": "i longo",
+          "fala": "irínin",
+          "tts": "εἰρήνην",
           "mp3": ""
         },
-        "explicacao": "Exemplo: εἰρήνη, eirḗnē, paz. Na pronúncia moderna ει soa i."
+        "explicacao": "Exemplo: εἰρήνη, paz (Strong G1515), em João 14.27 na forma εἰρήνην: εἰρήνην ἀφίημι ὑμῖν, deixo-vos a paz. A escola lê ei; na Koiné, ει já soava i: irínin."
       },
       {
-        "id": "dit-oi",
+        "id": "ditongo-oi",
         "original": "οι",
         "traducao": "Ditongo οι",
-        "classe": "Ditongo próprio",
-        "escolar": {
-          "translit": "oi",
-          "som": "oi, como em noite",
-          "fala": "oi, como em noite",
-          "tts": "οι",
+        "classe": "Fonologia · Ditongo próprio",
+        "erasmiana": {
+          "translit": "oîkos",
+          "som": "oi, como em boi",
+          "fala": "íkos",
+          "tts": "οἶκος",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "oi",
-          "som": "oi, como em noite",
-          "fala": "oi, como em noite",
-          "tts": "οι",
+        "koine": {
+          "translit": "íkos",
+          "som": "ü [y], caminhando para i",
+          "fala": "íkos",
+          "tts": "οἶκος",
           "mp3": ""
         },
-        "explicacao": "Exemplo: οἶκος, oîkos, casa. No moderno οι soa i."
+        "explicacao": "Exemplo: οἶκος, casa (Strong G3624), em Lucas 19.9 na forma οἴκῳ: σωτηρία τῷ οἴκῳ τούτῳ, salvação a esta casa. A escola lê oi; na Koiné, οι soava como o ü francês e depois virou i."
       },
       {
-        "id": "dit-yi",
-        "original": "υι",
-        "traducao": "Ditongo υι",
-        "classe": "Ditongo próprio",
-        "escolar": {
-          "translit": "yi",
-          "som": "üi, u francês mais i rápido",
-          "fala": "üi, u francês mais i rápido",
-          "tts": "υι",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "yi",
-          "som": "üi, u francês mais i rápido",
-          "fala": "üi, u francês mais i rápido",
-          "tts": "υι",
-          "mp3": ""
-        },
-        "explicacao": "Exemplo: υἱός, hyiós, filho, sempre com espírito áspero no início. É o ditongo mais raro."
-      },
-      {
-        "id": "dit-au",
+        "id": "ditongo-au",
         "original": "αυ",
         "traducao": "Ditongo αυ",
-        "classe": "Ditongo próprio",
-        "escolar": {
-          "translit": "au",
-          "som": "au, como em aula",
-          "fala": "au, como em aula",
-          "tts": "αυ",
+        "classe": "Fonologia · Ditongo próprio",
+        "erasmiana": {
+          "translit": "autós",
+          "som": "au, como em auto",
+          "fala": "aftós",
+          "tts": "αὐτός",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "au",
-          "som": "au, como em aula",
-          "fala": "au, como em aula",
-          "tts": "αυ",
+        "koine": {
+          "translit": "aftós",
+          "som": "av antes de vogal e consoante sonora; af antes de consoante surda",
+          "fala": "aftós",
+          "tts": "αὐτός",
           "mp3": ""
         },
-        "explicacao": "Exemplo: αὐτός, autós, ele mesmo. Antes de consoante surda o υ pode soar f no moderno."
+        "explicacao": "Exemplo: αὐτός, ele, mesmo (Strong G846), em Mateus 1.21: αὐτὸς γὰρ σώσει, pois ele salvará. Na Koiné, o υ de αυ virou fricativa: aftós, porque segue consoante surda. Antes de vogal, soa av."
       },
       {
-        "id": "dit-eu",
-        "original": "ευ",
-        "traducao": "Ditongo ευ",
-        "classe": "Ditongo próprio",
-        "escolar": {
-          "translit": "eu",
+        "id": "ditongo-eu",
+        "original": "ευ / ηυ",
+        "traducao": "Ditongos ευ e ηυ",
+        "classe": "Fonologia · Ditongo próprio",
+        "erasmiana": {
+          "translit": "euangelíou",
           "som": "eu, como em eu",
-          "fala": "eu, como em eu",
-          "tts": "ευ",
+          "fala": "evangélion",
+          "tts": "εὐαγγέλιον",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "eu",
-          "som": "eu, como em eu",
-          "fala": "eu, como em eu",
-          "tts": "ευ",
+        "koine": {
+          "translit": "evangelíu",
+          "som": "ev antes de vogal e consoante sonora; ef antes de consoante surda",
+          "fala": "evangélion",
+          "tts": "εὐαγγέλιον",
           "mp3": ""
         },
-        "explicacao": "Exemplo: εὐαγγέλιον, euangélion, boa notícia, evangelho. Daí vem a palavra evangelho."
+        "explicacao": "Exemplo: εὐαγγέλιον, evangelho, boa notícia (Strong G2098), em Marcos 1.1 na forma εὐαγγελίου: ἀρχὴ τοῦ εὐαγγελίου, princípio do evangelho. Na Koiné lê-se evangelíu, com v. O mesmo vale para ηυ, mais raro."
       },
       {
-        "id": "dit-ou",
-        "original": "ου",
-        "traducao": "Ditongo ου",
-        "classe": "Ditongo próprio",
-        "escolar": {
-          "translit": "ou",
-          "som": "u longo, como em lua",
-          "fala": "u longo, como em lua",
-          "tts": "ου",
+        "id": "ditongo-ou-ui",
+        "original": "ου / υι",
+        "traducao": "Ditongos ου e υι",
+        "classe": "Fonologia · Ditongo próprio",
+        "erasmiana": {
+          "translit": "ouranôn · huioû",
+          "som": "ου como u longo; υι como ui",
+          "fala": "uranós",
+          "tts": "οὐρανός",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "ou",
-          "som": "u longo, como em lua",
-          "fala": "u longo, como em lua",
-          "tts": "ου",
+        "koine": {
+          "translit": "uranón · iú",
+          "som": "ου como u; υι com ü [y] caminhando para i",
+          "fala": "uranós",
+          "tts": "οὐρανός",
           "mp3": ""
         },
-        "explicacao": "Exemplo: οὐρανός, ouranós, céu. Atenção: ου não soa ou, soa u."
-      },
-      {
-        "id": "dit-eu-longo",
-        "original": "ηυ",
-        "traducao": "Ditongo ηυ",
-        "classe": "Ditongo próprio",
-        "escolar": {
-          "translit": "ēu",
-          "som": "êu, e longo mais u rápido",
-          "fala": "êu, e longo mais u rápido",
-          "tts": "ηυ",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "ēu",
-          "som": "êu, e longo mais u rápido",
-          "fala": "êu, e longo mais u rápido",
-          "tts": "ηυ",
-          "mp3": ""
-        },
-        "explicacao": "Ditongo raro, de vogal longa mais υ. Aparece em formas verbais como ηὗρον, achei."
+        "explicacao": "Dois ditongos de uma vez. ου soa u nas duas tradições: οὐρανός, céu (Strong G3772), em Mateus 5.3 na forma οὐρανῶν. υι aparece em υἱός, filho (Strong G5207), em Mateus 1.1 na forma υἱοῦ: a escola lê ui; na Koiné, o som era o ü arredondado, depois i."
       },
       {
         "id": "iota-subscrito",
         "original": "ᾳ ῃ ῳ",
-        "traducao": "Iota subscrito",
-        "classe": "Ditongo impróprio",
-        "escolar": {
-          "translit": "āi, ēi, ōi",
-          "som": "a, e, o longos; o iota não se pronuncia",
-          "fala": "a, e, o longos; o iota não se pronuncia",
-          "tts": "ᾳ ῃ ῳ",
+        "traducao": "Ditongos Impróprios e Iota Subscrito",
+        "classe": "Fonologia · Iota subscrito",
+        "erasmiana": {
+          "translit": "en tē̂i archē̂i",
+          "som": "o iota subscrito não se pronuncia na leitura escolar",
+          "fala": "en ti arkí",
+          "tts": "ἐν τῇ ἀρχῇ",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "āi, ēi, ōi",
-          "som": "a, e, o longos; o iota não se pronuncia",
-          "fala": "a, e, o longos; o iota não se pronuncia",
-          "tts": "ᾳ ῃ ῳ",
+        "koine": {
+          "translit": "en ti arkhí",
+          "som": "o iota subscrito não se pronuncia",
+          "fala": "en ti arkí",
+          "tts": "ἐν τῇ ἀρχῇ",
           "mp3": ""
         },
-        "explicacao": "O iota escrito embaixo da vogal longa não soa, mas guarda informação gramatical. Exemplo: ἀρχῇ, archêi, no princípio (Jo 1.1), dativo. Quem ignora o iota subscrito perde o caso da palavra."
+        "explicacao": "Nas vogais longas α, η e ω, o iota antigo deixou de soar e passou a ser escrito pequeno, abaixo da letra: ᾳ, ῃ, ῳ. Com maiúscula, escreve-se ao lado: ᾼ, ῌ, ῼ, o iota adscrito. Não altera a pronúncia, mas marca gramática, sobretudo o caso dativo: ἐν τῇ ἀρχῇ, no princípio (João 1.1), com iota subscrito em τῇ e em ἀρχῇ."
       }
     ]
   },
   {
-    "id": "mod-espiritacoes",
-    "menuNome": "1.3 Espiritações e Sinais de Pontuação",
-    "grupo": "Nível 1 Iniciante (Alfabetização, Fonética e Leitura Mecânica)",
-    "nivel": "Nível 1 Iniciante (Alfabetização, Fonética e Leitura Mecânica)",
-    "modulo": "Módulo 1 Fundamentos da Escrita e Fonologia",
-    "tag": "Nível 1 Iniciante · Módulo 1 · Lição 1.3",
-    "titulo": "Espírito Áspero, Espírito Brando e Pontuação",
-    "descricao": "Toda palavra começada por vogal leva espírito. O áspero acrescenta h; o brando indica ausência de h.",
+    "id": "licao-1-3",
+    "menuNome": "1.3 Espiritações (Áspera e Branda), Apóstrofo, Crase e Nu Móvel",
+    "grupo": "Nível 1 · Iniciante",
+    "nivel": "Nível 1 · Iniciante (Alfabetização, Fonologia e Acentuação)",
+    "modulo": "Módulo 1 · Alfabetização, Fonologia e Acentuação",
+    "tag": "Nível 1 · Módulo 1 · Lição 1.3",
+    "titulo": "Espiritações, Apóstrofo, Crase e Nu Móvel",
+    "descricao": "Os sinais que acompanham as vogais iniciais e o encontro de palavras: espírito brando e áspero, gama nasal, elisão, crase, nu móvel e trema, com exemplos do Novo Testamento.",
     "itens": [
-      {
-        "id": "espirito-aspero",
-        "original": "ὁ",
-        "traducao": "Espírito áspero",
-        "classe": "Sinal diacrítico",
-        "escolar": {
-          "translit": "ho",
-          "som": "h aspirado antes da vogal",
-          "fala": "h aspirado antes da vogal",
-          "tts": "ὁ",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "ho",
-          "som": "h aspirado antes da vogal",
-          "fala": "h aspirado antes da vogal",
-          "tts": "ὁ",
-          "mp3": ""
-        },
-        "explicacao": "Toda palavra começada por vogal leva espírito. O áspero, uma vírgula virada para a esquerda, acrescenta som de h: ὁ, ho, o artigo masculino."
-      },
       {
         "id": "espirito-brando",
-        "original": "ἐν",
-        "traducao": "Espírito brando",
-        "classe": "Sinal diacrítico",
-        "escolar": {
-          "translit": "en",
-          "som": "sem h, vogal pura",
-          "fala": "sem h, vogal pura",
-          "tts": "ἐν",
+        "original": "ἀ",
+        "traducao": "Espírito Brando (Psile)",
+        "classe": "Sinais · Espíritos",
+        "erasmiana": {
+          "translit": "apóstolos",
+          "som": "sem aspiração inicial",
+          "fala": "apóstolos",
+          "tts": "ἀπόστολος",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "en",
-          "som": "sem h, vogal pura",
-          "fala": "sem h, vogal pura",
-          "tts": "ἐν",
+        "koine": {
+          "translit": "apóstolos",
+          "som": "sem aspiração inicial",
+          "fala": "apóstolos",
+          "tts": "ἀπόστολος",
           "mp3": ""
         },
-        "explicacao": "O espírito brando, vírgula para a direita, indica ausência de h: ἐν, en, em. Comparar ὁ e ἐν mostra a diferença dos dois sinais."
+        "explicacao": "Toda palavra que começa por vogal ou ditongo leva um espírito sobre a primeira vogal. O brando, ᾿, não altera o som. Exemplo: ἀπόστολος, apóstolo (Strong G652), em Romanos 1.1: κλητὸς ἀπόστολος, chamado apóstolo. Em ditongo, o espírito vai sobre a segunda vogal: αὐτός."
       },
       {
-        "id": "regra-y-r",
-        "original": "υἱός · ῥῆμα",
-        "traducao": "Regra do υ e do ρ",
-        "classe": "Regra de espiritação",
-        "escolar": {
-          "translit": "hyiós · rhêma",
-          "som": "hi-ÓS · RRÊ-ma",
-          "fala": "hi-ÓS · RRÊ-ma",
-          "tts": "υἱός · ῥῆμα",
+        "id": "espirito-aspero",
+        "original": "ἁ / ῥ",
+        "traducao": "Espírito Áspero (Daseia)",
+        "classe": "Sinais · Espíritos",
+        "erasmiana": {
+          "translit": "hamartían · rhêma",
+          "som": "h aspirado inicial, como o h inglês de house",
+          "fala": "amartía",
+          "tts": "ἁμαρτία",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "hyiós · rhêma",
-          "som": "hi-ÓS · RRÊ-ma",
-          "fala": "hi-ÓS · RRÊ-ma",
-          "tts": "υἱός · ῥῆμα",
+        "koine": {
+          "translit": "amartían · ríma",
+          "som": "a aspiração inicial já caía em amplas regiões da Koiné",
+          "fala": "amartía",
+          "tts": "ἁμαρτία",
           "mp3": ""
         },
-        "explicacao": "Ípsilon e rô no início de palavra sempre levam espírito áspero, sem exceção: υἱός, filho, e ῥῆμα, palavra dita."
+        "explicacao": "O espírito áspero, ῾, marca aspiração inicial na leitura escolar. Exemplo: ἁμαρτία, pecado (Strong G266), em João 1.29 na forma ἁμαρτίαν: ὁ αἴρων τὴν ἁμαρτίαν τοῦ κόσμου, o que tira o pecado do mundo. O rô inicial leva sempre espírito áspero: ῥῆμα, palavra (Strong G4487, Lucas 1.37). Depois de palavra terminada em consoante muda, a aspiração a transforma: κατ᾿ ὅλον vira καθόλου."
       },
       {
-        "id": "pontuacao",
-        "original": ". , · ;",
-        "traducao": "Pontuação grega",
-        "classe": "Sinais de pontuação",
-        "escolar": {
-          "translit": ". , · ;",
-          "som": "ponto, vírgula, ponto alto, ponto e vírgula",
-          "fala": "ponto, vírgula, ponto alto, ponto e vírgula",
-          "tts": ". , · ;",
+        "id": "nasais",
+        "original": "γγ γκ γξ γχ",
+        "traducao": "Gama Nasal",
+        "classe": "Fonologia · Consoantes nasais",
+        "erasmiana": {
+          "translit": "ángelos",
+          "som": "o primeiro γ soa n, como em manga",
+          "fala": "ánguelos",
+          "tts": "ἄγγελος",
           "mp3": ""
         },
-        "moderna": {
-          "translit": ". , · ;",
-          "som": "ponto, vírgula, ponto alto, ponto e vírgula",
-          "fala": "ponto, vírgula, ponto alto, ponto e vírgula",
-          "tts": ". , · ;",
+        "koine": {
+          "translit": "ánguelos",
+          "som": "o primeiro γ soa n; o segundo é fricativa [ɣ]",
+          "fala": "ánguelos",
+          "tts": "ἄγγελος",
           "mp3": ""
         },
-        "explicacao": "Ponto final e vírgula são como os nossos. O ponto alto · vale por dois-pontos ou ponto e vírgula. O sinal ; no grego é o ponto de interrogação: τίς ἐστιν; quem é?"
+        "explicacao": "Antes de γ, κ, ξ e χ, o gama assume som nasal, como o n de manga. Exemplo: ἄγγελος, anjo, mensageiro (Strong G32), em Mateus 1.20: ἄγγελος κυρίου, anjo do Senhor. Lê-se ánguelos, nunca ag-guelos com g duro duplo."
       },
       {
-        "id": "exemplo-pergunta",
-        "original": "τίς ἐστιν;",
-        "traducao": "Quem é?",
-        "classe": "Exemplo de leitura",
-        "escolar": {
-          "translit": "tís estin?",
-          "som": "TÍS és-tin",
-          "fala": "TÍS és-tin",
-          "tts": "τίς ἐστιν;",
+        "id": "elisao",
+        "original": "δι᾿ αὐτοῦ",
+        "traducao": "Elisão e Apóstrofo",
+        "classe": "Sinais · Elisão",
+        "erasmiana": {
+          "translit": "di᾿ autoû",
+          "som": "queda da vogal breve final antes de vogal",
+          "fala": "di aftú",
+          "tts": "δι᾿ αὐτοῦ",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "tís estin?",
-          "som": "TÍS és-tin",
-          "fala": "TÍS és-tin",
-          "tts": "τίς ἐστιν;",
+        "koine": {
+          "translit": "di aftú",
+          "som": "queda da vogal breve final antes de vogal",
+          "fala": "di aftú",
+          "tts": "δι᾿ αὐτοῦ",
           "mp3": ""
         },
-        "explicacao": "Frase de leitura: τίς, quem, com acento agudo, e ἐστιν, é, com espírito brando. O ; final faz a pergunta."
+        "explicacao": "Quando uma palavra termina em vogal breve e a seguinte começa por vogal, a vogal final pode cair; o apóstrofo marca a queda. Exemplo: δι᾿ αὐτοῦ, por meio dele (João 1.3: πάντα δι᾿ αὐτοῦ ἐγένετο, tudo foi feito por meio dele), de διά (Strong G1223) mais αὐτοῦ. O mesmo ocorre em ἀπ᾿, ἐπ᾿, κατ᾿ e μετ᾿."
+      },
+      {
+        "id": "crase",
+        "original": "κἀγώ",
+        "traducao": "Crase (Corônis)",
+        "classe": "Sinais · Crase",
+        "erasmiana": {
+          "translit": "kagṓ",
+          "som": "fusão de καί mais ἐγώ numa palavra só",
+          "fala": "kagó",
+          "tts": "κἀγώ",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "kagó",
+          "som": "fusão de καί mais ἐγώ numa palavra só",
+          "fala": "kagó",
+          "tts": "κἀγώ",
+          "mp3": ""
+        },
+        "explicacao": "Na crase, duas palavras se fundem numa forma única, marcada pela corônis, sinal igual ao espírito brando. Exemplo: κἀγώ, e eu, eu também (João 1.31: κἀγὼ οὐκ ᾔδειν αὐτόν, e eu não o conhecia), de καί (Strong G2532) mais ἐγώ (Strong G1473). Outras formas comuns: τοὔνομα, de τὸ ὄνομα, e κἀκεῖνος, de καὶ ἐκεῖνος."
+      },
+      {
+        "id": "nu-movel-trema",
+        "original": "εἶπεν · Μωϋσῆς",
+        "traducao": "Nu Móvel e Trema",
+        "classe": "Sinais · Nu móvel e trema",
+        "erasmiana": {
+          "translit": "eîpen · Mōÿsês",
+          "som": "ν final acrescentado antes de vogal ou no fim da frase",
+          "fala": "ípen",
+          "tts": "εἶπεν",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "ípen · Moïsís",
+          "som": "ν final acrescentado antes de vogal ou no fim da frase",
+          "fala": "ípen",
+          "tts": "εἶπεν",
+          "mp3": ""
+        },
+        "explicacao": "O nu móvel é um ν final que aparece antes de palavra começada por vogal ou no fim da frase, para evitar o hiato: εἶπεν αὐτοῖς, disse-lhes (João 2.19). Aparece em verbos na 3ª pessoa do singular, no dativo plural em -σιν e em ἐστίν. Já o trema, ¨, separa vogais que não formam ditongo: Μωϋσῆς, Moisés (Strong G3475), em João 1.17 na forma Μωϋσέως; o υ soa separado do ω."
       }
     ]
   },
   {
-    "id": "mod-acentuacao",
-    "menuNome": "1.4 Divisão Silábica e Acentuação",
-    "grupo": "Nível 1 Iniciante (Alfabetização, Fonética e Leitura Mecânica)",
-    "nivel": "Nível 1 Iniciante (Alfabetização, Fonética e Leitura Mecânica)",
-    "modulo": "Módulo 1 Fundamentos da Escrita e Fonologia",
-    "tag": "Nível 1 Iniciante · Módulo 1 · Lição 1.4",
-    "titulo": "Divisão Silábica e Acentuação",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Dividir as palavras em sílabas e dominar o sistema de acentuação: acento agudo, grave e circunflexo. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
+    "id": "licao-1-4",
+    "menuNome": "1.4 Sistema de Acentuação Politônica, Sílabas e Ênclise",
+    "grupo": "Nível 1 · Iniciante",
+    "nivel": "Nível 1 · Iniciante (Alfabetização, Fonologia e Acentuação)",
+    "modulo": "Módulo 1 · Alfabetização, Fonologia e Acentuação",
+    "tag": "Nível 1 · Módulo 1 · Lição 1.4",
+    "titulo": "Acentuação Politônica, Sílabas e Ênclise",
+    "descricao": "Como o acento grego funciona: divisão silábica, os três acentos, as leis de restrição, pares mínimos e as palavras proclíticas e enclíticas que se apoiam nas vizinhas.",
     "itens": [
       {
-        "id": "mod-acentuacao-previsto",
-        "original": "—",
-        "traducao": "Divisão Silábica e Acentuação",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
+        "id": "silabas",
+        "original": "ἄν-θρω-πος",
+        "traducao": "Divisão Silábica",
+        "classe": "Acentuação · Sílabas",
+        "erasmiana": {
+          "translit": "ánthrōpos",
+          "som": "última, penúltima e antepenúltima",
+          "fala": "ántropos",
+          "tts": "ἄνθρωπος",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
+        "koine": {
+          "translit": "ánthropos",
+          "som": "última, penúltima e antepenúltima",
+          "fala": "ántropos",
+          "tts": "ἄνθρωπος",
           "mp3": ""
         },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Dividir as palavras em sílabas e dominar o sistema de acentuação: acento agudo, grave e circunflexo. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
+        "explicacao": "Exemplo: ἄνθρωπος, homem, ser humano (Strong G444), em João 1.6: ἐγένετο ἄνθρωπος, houve um homem. A sílaba se divide em ἄν-θρω-πος. As três últimas sílabas têm nome: última (πος), penúltima (θρω) e antepenúltima (ἄν). O acento grego só pode cair numa dessas três. Ditongos contam como uma sílaba só."
+      },
+      {
+        "id": "tres-acentos",
+        "original": "θεὸς ἦν",
+        "traducao": "Os 3 Acentos: Agudo, Grave e Circunflexo",
+        "classe": "Acentuação · Acentos",
+        "erasmiana": {
+          "translit": "theòs ên",
+          "som": "agudo ´, grave ` e circunflexo ῀",
+          "fala": "teós in",
+          "tts": "θεὸς ἦν",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "theós in",
+          "som": "agudo ´, grave ` e circunflexo ῀",
+          "fala": "teós in",
+          "tts": "θεὸς ἦν",
+          "mp3": ""
+        },
+        "explicacao": "O grego escrito tem três acentos: agudo (´), grave (`) e circunflexo (῀), nascidos de um sistema de tom musical. Quando o agudo está na última sílaba e outra palavra segue sem pausa, ele vira grave: θεός, Deus (Strong G2316), aparece como θεὸς em João 1.1: καὶ θεὸς ἦν ὁ λόγος. O circunflexo só cai sobre vogal longa ou ditongo."
+      },
+      {
+        "id": "leis-acento",
+        "original": "λόγος · δῶρον",
+        "traducao": "Leis de Restrição do Acento",
+        "classe": "Acentuação · Leis do acento",
+        "erasmiana": {
+          "translit": "lógos · dôron",
+          "som": "o acento recua até onde a última sílaba permite",
+          "fala": "dóron",
+          "tts": "δῶρον",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "lógos · dóron",
+          "som": "o acento recua até onde a última sílaba permite",
+          "fala": "dóron",
+          "tts": "δῶρον",
+          "mp3": ""
+        },
+        "explicacao": "Duas leis governam a posição do acento. Primeira: o agudo só recua até a antepenúltima se a última sílaba for breve; se a última for longa, recua no máximo até a penúltima. Segunda, a lei sotera: vogal longa ou ditongo acentuado na penúltima leva circunflexo quando a última é breve, como em δῶρον, dom, presente (Strong G1435, Efésios 2.8: θεοῦ τὸ δῶρον, dom de Deus). Comparar λόγος, palavra (Strong G3056, João 1.1)."
+      },
+      {
+        "id": "pares-minimos",
+        "original": "εἰμί / εἶμι · ἥ / ἤ",
+        "traducao": "Pares Mínimos pelo Acento e Espírito",
+        "classe": "Acentuação · Pares mínimos",
+        "erasmiana": {
+          "translit": "eimí / eîmi · hḗ / ḗ",
+          "som": "o acento e o espírito distinguem palavras iguais nas letras",
+          "fala": "egó ími",
+          "tts": "ἐγώ εἰμι",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "imí / ími · i / i",
+          "som": "na Koiné os pares já soavam iguais; a escrita os distingue",
+          "fala": "egó ími",
+          "tts": "ἐγώ εἰμι",
+          "mp3": ""
+        },
+        "explicacao": "Acento e espírito mudam o sentido. εἰμί, eu sou, em João 6.35: ἐγώ εἰμι ὁ ἄρτος τῆς ζωῆς, eu sou o pão da vida; εἶμι, eu vou, é forma do grego clássico e não ocorre no Novo Testamento, fica aqui só como contraste. ἥ, a qual, pronome relativo feminino, em Lucas 2.37: ἥ οὐκ ἀφίστατο τοῦ ἱεροῦ; ἤ, ou, em Mateus 5.17: ἢ τοὺς προφήτας, ou os profetas (Strong G2228). Na pronúncia da Koiné, os pares já se confundiam no ouvido; é a escrita que os separa."
+      },
+      {
+        "id": "procliticas",
+        "original": "ἐν ἀρχῇ",
+        "traducao": "Palavras Proclíticas",
+        "classe": "Acentuação · Proclíticas",
+        "erasmiana": {
+          "translit": "en archē̂i",
+          "som": "sem acento próprio; apoiam-se na palavra seguinte",
+          "fala": "en arkí",
+          "tts": "ἐν ἀρχῇ",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "en arkhí",
+          "som": "sem acento próprio; apoiam-se na palavra seguinte",
+          "fala": "en arkí",
+          "tts": "ἐν ἀρχῇ",
+          "mp3": ""
+        },
+        "explicacao": "Proclíticas são palavras sem acento próprio, que se apoiam na seguinte: os artigos ὁ, ἡ, οἱ, αἱ; as preposições ἐν, εἰς, ἐκ; a conjunção εἰ, se; ὡς, como; e a negação οὐ, οὐκ, οὐχ. Exemplo: ἐν ἀρχῇ, no princípio (João 1.1), em que ἐν (Strong G1722) não leva acento e forma uma unidade de leitura com ἀρχῇ."
+      },
+      {
+        "id": "encliticas",
+        "original": "οὗτός ἐστιν",
+        "traducao": "Palavras Enclíticas",
+        "classe": "Acentuação · Enclíticas",
+        "erasmiana": {
+          "translit": "hoûtós estin",
+          "som": "lançam o acento na palavra anterior",
+          "fala": "útos estín",
+          "tts": "οὗτός ἐστιν",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "útos estín",
+          "som": "lançam o acento na palavra anterior",
+          "fala": "útos estín",
+          "tts": "οὗτός ἐστιν",
+          "mp3": ""
+        },
+        "explicacao": "Enclíticas são palavras que lançam o seu acento sobre a palavra anterior: formas de εἰμί no presente, como ἐστίν, é; pronomes indefinidos, como τις, alguém; e partículas, como τε e γε. Exemplo: οὗτός ἐστιν, este é (João 1.30: οὗτός ἐστιν ὑπὲρ οὗ ἐγὼ εἶπον), em que οὗτος recebe um segundo acento por causa do ἐστιν enclítico que segue."
       }
     ]
   },
   {
-    "id": "mod-elisao",
-    "menuNome": "1.5 Consoantes Duplas, Oclusivas, Elisão e Nu Móvel",
-    "grupo": "Nível 1 Iniciante (Alfabetização, Fonética e Leitura Mecânica)",
-    "nivel": "Nível 1 Iniciante (Alfabetização, Fonética e Leitura Mecânica)",
-    "modulo": "Módulo 1 Fundamentos da Escrita e Fonologia",
-    "tag": "Nível 1 Iniciante · Módulo 1 · Lição 1.5",
-    "titulo": "Consoantes Duplas, Oclusivas, Elisão e Nu Móvel",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Reconhecer as consoantes duplas e oclusivas e aplicar as regras de elisão e do nu móvel no encontro das palavras. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
+    "id": "licao-2-1",
+    "menuNome": "2.1 O Sistema de Casos e o Artigo Definido (ὁ, ἡ, τό)",
+    "grupo": "Nível 2 · Básico",
+    "nivel": "Nível 2 · Básico (Sistema Nominal e Verbo Indicativo)",
+    "modulo": "Módulo 2 · Sistema Nominal",
+    "tag": "Nível 2 · Módulo 2 · Lição 2.1",
+    "titulo": "O Sistema de Casos e o Artigo Definido (ὁ, ἡ, τό)",
+    "descricao": "Os cinco casos, o artigo definido nos três gêneros e o que acontece quando o artigo falta: a base para ler a frase do Novo Testamento.",
     "itens": [
       {
-        "id": "mod-elisao-previsto",
-        "original": "—",
-        "traducao": "Consoantes Duplas, Oclusivas, Elisão e Nu Móvel",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
+        "id": "cinco-casos",
+        "original": "ὁ λόγος · τοῦ λόγου · τῷ λόγῳ · τὸν λόγον · (ὦ) λόγε",
+        "traducao": "Os 5 Casos e suas Funções",
+        "classe": "Sistema nominal · Casos · G3056",
+        "erasmiana": {
+          "translit": "ho lógos · toû lógou · tô̧ lógō̧ · tòn lógon · lôge",
+          "som": "a terminação marca a função; ō longo e iota subscrito em λόγῳ",
+          "fala": "o lógos",
+          "tts": "ὁ λόγος",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
+        "koine": {
+          "translit": "o lógos · tu lógou · to lógō · ton lógon · lóge",
+          "som": "ω já soa o e o iota subscrito não soa: lógō vira lógo",
+          "fala": "o lógos",
+          "tts": "ὁ λόγος",
           "mp3": ""
         },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Reconhecer as consoantes duplas e oclusivas e aplicar as regras de elisão e do nu móvel no encontro das palavras. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
+        "explicacao": "A terminação da palavra define a função na frase, não a ordem: Nominativo é o sujeito (ὁ λόγος, a palavra, Strong G3056, em João 1.1); Genitivo marca posse e relação (τοῦ λόγου, da palavra); Dativo, objeto indireto e interesse (τῷ λόγῳ, à palavra); Acusativo, objeto direto (τὸν λόγον, a palavra como objeto); Vocativo, chamamento (λόγε). Por isso o grego pode mover as palavras para dar ênfase sem perder quem faz o quê."
+      },
+      {
+        "id": "artigo-masculino",
+        "original": "ὁ · τοῦ · τῷ · τόν | οἱ · τῶν · τοῖς · τούς",
+        "traducao": "Artigo Definido Masculino",
+        "classe": "Artigo · Masculino · G3056",
+        "erasmiana": {
+          "translit": "ho, toû, tô̧, tón | hoi, tôn, toîs, toús",
+          "som": "oi como em boi; ō longo em τῶν",
+          "fala": "o lógos",
+          "tts": "ὁ λόγος",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "o, tu, to, ton | i, ton, tis, tus",
+          "som": "οι já soa ü a caminho de i; ω soa o; ου soa u",
+          "fala": "o lógos",
+          "tts": "ὁ λόγος",
+          "mp3": ""
+        },
+        "explicacao": "Declinação completa do artigo masculino: singular ὁ, τοῦ, τῷ, τόν; plural οἱ, τῶν, τοῖς, τούς. Exemplo: João 1.1, ἐν ἀρχῇ ἦν ὁ λόγος, no princípio era o Verbo (λόγος, Strong G3056). O artigo concorda com o substantivo em gênero, número e caso, e é a pista mais rápida para identificar a função da palavra seguinte."
+      },
+      {
+        "id": "artigo-feminino",
+        "original": "ἡ · τῆς · τῇ · τήν | αἱ · τῶν · ταῖς · τάς",
+        "traducao": "Artigo Definido Feminino",
+        "classe": "Artigo · Feminino · G26",
+        "erasmiana": {
+          "translit": "hē, tês, tȩ̂, tḗn | hai, tôn, taîs, tás",
+          "som": "η como ê longo; αι como em pai",
+          "fala": "i agápi tu theú",
+          "tts": "ἡ ἀγάπη τοῦ θεοῦ",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "i, tis, ti, tin | e, ton, tes, tas",
+          "som": "η já soa i; αι já soa e aberto; o iota subscrito não soa",
+          "fala": "i agápi tu theú",
+          "tts": "ἡ ἀγάπη τοῦ θεοῦ",
+          "mp3": ""
+        },
+        "explicacao": "Declinação completa do artigo feminino: singular ἡ, τῆς, τῇ, τήν; plural αἱ, τῶν, ταῖς, τάς. Exemplo com artigo: Romanos 5.5, ἡ ἀγάπη τοῦ θεοῦ ἐκκέχυται ἐν ταῖς καρδίαις ἡμῶν, o amor de Deus foi derramado em nossos corações (ἀγάπη, Strong G26). Atenção: em 1 João 4.8, ὁ θεὸς ἀγάπη ἐστίν, a palavra ἀγάπη vem sem artigo, como predicado; não é exemplo de ἡ ἀγάπη."
+      },
+      {
+        "id": "artigo-neutro",
+        "original": "τό · τοῦ · τῷ · τό | τά · τῶν · τοῖς · τά",
+        "traducao": "Artigo Definido Neutro",
+        "classe": "Artigo · Neutro · G5457",
+        "erasmiana": {
+          "translit": "tó, toû, tô̧, tó | tá, tôn, toîs, tá",
+          "som": "ō longo em τῶν; οι como em boi",
+          "fala": "to fós",
+          "tts": "τὸ φῶς",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "to, tu, to, to | ta, ton, tis, ta",
+          "som": "ω soa o; οι soa ü a caminho de i",
+          "fala": "to fós",
+          "tts": "τὸ φῶς",
+          "mp3": ""
+        },
+        "explicacao": "Declinação completa do artigo neutro: singular τό, τοῦ, τῷ, τό; plural τά, τῶν, τοῖς, τά. Regra fixa: no neutro, Nominativo e Acusativo são sempre idênticos, no singular e no plural. Exemplo: João 1.5, καὶ τὸ φῶς ἐν τῇ σκοτίᾳ φαίνει, e a luz resplandece nas trevas (φῶς, Strong G5457)."
+      },
+      {
+        "id": "anartro-colwell",
+        "original": "καὶ θεὸς ἦν ὁ λόγος",
+        "traducao": "Sem Artigo: Qualidade, não Indefinição",
+        "classe": "Artigo · Anartro · João 1.1",
+        "erasmiana": {
+          "translit": "kaì theòs ên ho lógos",
+          "som": "αι como em pai; η como ê longo",
+          "fala": "ke theós in o lógos",
+          "tts": "καὶ θεὸς ἦν ὁ λόγος",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "ke theòs in o lógos",
+          "som": "αι como e aberto; η como i; θ como fricativa [θ]",
+          "fala": "ke theós in o lógos",
+          "tts": "καὶ θεὸς ἦν ὁ λόγος",
+          "mp3": ""
+        },
+        "explicacao": "O grego não tem artigo indefinido (um, uma): substantivo sem artigo não é automaticamente indefinido. Em João 1.1, καὶ θεὸς ἦν ὁ λόγος, e o Verbo era Deus, θεός vem sem artigo e antes do verbo. A chamada regra de Colwell observa que predicados definidos nessa posição costumam vir sem artigo, mas ela não prova sozinha que θεός é definido; a leitura mais comum entre os gramáticos é qualitativa: o Verbo era Deus em natureza, sem ser o mesmo que o Pai da frase anterior. É ponto debatido, e o cartão o declara como debate, não como prova fechada."
+      },
+      {
+        "id": "artigo-substantivador",
+        "original": "πᾶς ὁ πιστεύων",
+        "traducao": "O Artigo como Substantivador",
+        "classe": "Artigo · Particípio substantivado · G4100",
+        "erasmiana": {
+          "translit": "pâs ho pisteúōn",
+          "som": "ευ como eu; ω longo no fim",
+          "fala": "pas o pistévon",
+          "tts": "πᾶς ὁ πιστεύων",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "pas o pistévon",
+          "som": "ευ como ev antes de vogal; ω soa o",
+          "fala": "pas o pistévon",
+          "tts": "πᾶς ὁ πιστεύων",
+          "mp3": ""
+        },
+        "explicacao": "O artigo transforma adjetivo, particípio, advérbio e até frase inteira em substantivo. Exemplo: João 3.16, ἵνα πᾶς ὁ πιστεύων εἰς αὐτὸν μὴ ἀπόληται, para que todo o que crê nele não pereça. Aqui ὁ πιστεύων, literalmente o crente, o que está crendo, funciona como substantivo, sujeito da oração. πιστεύω é o Strong G4100."
       }
     ]
   },
   {
-    "id": "mod-casos",
-    "menuNome": "2.1 Introdução ao Sistema de Casos",
-    "grupo": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "nivel": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "modulo": "Módulo 2 Morfologia Nominal",
-    "tag": "Nível 2 Básico · Módulo 2 · Lição 2.1",
-    "titulo": "Os Cinco Casos",
-    "descricao": "No grego, a terminação mostra a função da palavra na frase. Exemplo com θεός, Deus, nos cinco casos.",
+    "id": "licao-2-2",
+    "menuNome": "2.2 Segunda Declinação (Masculinos em -ος e Neutros em -ον)",
+    "grupo": "Nível 2 · Básico",
+    "nivel": "Nível 2 · Básico (Sistema Nominal e Verbo Indicativo)",
+    "modulo": "Módulo 2 · Sistema Nominal",
+    "tag": "Nível 2 · Módulo 2 · Lição 2.2",
+    "titulo": "Segunda Declinação (Masculinos em -ος e Neutros em -ον)",
+    "descricao": "A declinação de λόγος e de ἔργον, o sujeito neutro plural e os femininos em -ος que só o artigo denuncia.",
     "itens": [
       {
-        "id": "caso-nominativo",
-        "original": "θεός",
-        "traducao": "Nominativo — sujeito",
-        "classe": "Caso • θεός, Deus",
-        "escolar": {
-          "translit": "theós",
-          "som": "te-ÓS (th soprado)",
-          "fala": "te-ÓS (th soprado)",
-          "tts": "θεός",
+        "id": "segunda-visao",
+        "original": "λόγος · τέκνον · ὁδός",
+        "traducao": "Visão Geral da Segunda Declinação",
+        "classe": "2ª declinação · Temas em -ο",
+        "erasmiana": {
+          "translit": "lógos · téknon · hodós",
+          "som": "o breve e ō longo se distinguem na escrita",
+          "fala": "lógos téknon odós",
+          "tts": "λόγος τέκνον ὁδός",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "theós",
-          "som": "te-ÓS (th soprado)",
-          "fala": "te-ÓS (th soprado)",
-          "tts": "θεός",
+        "koine": {
+          "translit": "lógos · téknon · odós",
+          "som": "o e ω soam o; a duração se perdeu",
+          "fala": "lógos téknon odós",
+          "tts": "λόγος τέκνον ὁδός",
           "mp3": ""
         },
-        "explicacao": "Responde quem ou o quê faz a ação. ὁ θεός, Deus, como sujeito da frase."
+        "explicacao": "A segunda declinação, de temas em -ο, é a mais regular da Koiné: masculinos em -ος (λόγος), neutros em -ον (τέκνον, filho) e alguns femininos em -ος (ἡ ὁδός, o caminho), que se reconhecem pelo artigo. Quem domina λόγος e τέκνον lê uma parte enorme do vocabulário do Novo Testamento."
       },
       {
-        "id": "caso-genitivo",
-        "original": "θεοῦ",
-        "traducao": "Genitivo — de Deus",
-        "classe": "Caso • θεός, Deus",
-        "escolar": {
-          "translit": "theoû",
-          "som": "te-Ú",
-          "fala": "te-Ú",
-          "tts": "θεοῦ",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "theoû",
-          "som": "te-Ú",
-          "fala": "te-Ú",
-          "tts": "θεοῦ",
-          "mp3": ""
-        },
-        "explicacao": "Responde de quem. Marca posse, origem e relação: λόγος θεοῦ, palavra de Deus."
-      },
-      {
-        "id": "caso-dativo",
-        "original": "θεῷ",
-        "traducao": "Dativo — a/para Deus",
-        "classe": "Caso • θεός, Deus",
-        "escolar": {
-          "translit": "theôi",
-          "som": "te-Ó",
-          "fala": "te-Ó",
-          "tts": "θεῷ",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "theôi",
-          "som": "te-Ó",
-          "fala": "te-Ó",
-          "tts": "θεῷ",
-          "mp3": ""
-        },
-        "explicacao": "Responde a quem ou para quem, e também com que meio. Repare o iota subscrito em θεῷ, que não se pronuncia."
-      },
-      {
-        "id": "caso-acusativo",
-        "original": "θεόν",
-        "traducao": "Acusativo — objeto direto",
-        "classe": "Caso • θεός, Deus",
-        "escolar": {
-          "translit": "theón",
-          "som": "te-ÓN",
-          "fala": "te-ÓN",
-          "tts": "θεόν",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "theón",
-          "som": "te-ÓN",
-          "fala": "te-ÓN",
-          "tts": "θεόν",
-          "mp3": ""
-        },
-        "explicacao": "Responde o quê ou quem recebe a ação: βλέπω τὸν θεόν, vejo a Deus, no sentido de objeto do verbo."
-      },
-      {
-        "id": "caso-vocativo",
-        "original": "θεέ",
-        "traducao": "Vocativo — ó Deus",
-        "classe": "Caso • θεός, Deus",
-        "escolar": {
-          "translit": "theé",
-          "som": "te-Ê",
-          "fala": "te-Ê",
-          "tts": "θεέ",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "theé",
-          "som": "te-Ê",
-          "fala": "te-Ê",
-          "tts": "θεέ",
-          "mp3": ""
-        },
-        "explicacao": "Caso do chamamento direto: θεέ, ó Deus. É o caso mais raro e muitas vezes igual ao nominativo."
-      }
-    ]
-  },
-  {
-    "id": "mod-segunda-declinacao",
-    "menuNome": "2.2 O Artigo Definido e a Segunda Declinação",
-    "grupo": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "nivel": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "modulo": "Módulo 2 Morfologia Nominal",
-    "tag": "Nível 2 Básico · Módulo 2 · Lição 2.2",
-    "titulo": "Artigo Definido e Segunda Declinação",
-    "descricao": "Paradigmas de λόγος, masculino, e ἔργον, neutro, com a regra dos neutros.",
-    "itens": [
-      {
-        "id": "artigo-masc",
-        "original": "ὁ · τοῦ · τῷ · τόν",
-        "traducao": "Artigo masculino singular",
-        "classe": "Artigo definido",
-        "escolar": {
-          "translit": "ho, toû, tôi, tón",
-          "som": "ó, tú, tô, tón",
-          "fala": "ó, tú, tô, tón",
-          "tts": "ὁ · τοῦ · τῷ · τόν",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "ho, toû, tôi, tón",
-          "som": "ó, tú, tô, tón",
-          "fala": "ó, tú, tô, tón",
-          "tts": "ὁ · τοῦ · τῷ · τόν",
-          "mp3": ""
-        },
-        "explicacao": "O artigo grego muda conforme o caso e concorda com o substantivo. Não existe artigo indefinido: λόγος sozinho pode ser uma palavra; ὁ λόγος é a Palavra."
-      },
-      {
-        "id": "logos-sing",
+        "id": "masc-singular",
         "original": "λόγος · λόγου · λόγῳ · λόγον · λόγε",
-        "traducao": "λόγος no singular",
-        "classe": "2ª declinação masculina • G3056",
-        "escolar": {
-          "translit": "lógos, lógou, lógōi, lógon, lóge",
-          "som": "LÓ-gos, LÓ-gu, LÓ-go, LÓ-gon, LÓ-gue",
-          "fala": "LÓ-gos, LÓ-gu, LÓ-go, LÓ-gon, LÓ-gue",
-          "tts": "λόγος · λόγου · λόγῳ · λόγον · λόγε",
+        "traducao": "Masculino Singular: λόγος",
+        "classe": "2ª declinação · Masculino · G5207",
+        "erasmiana": {
+          "translit": "lógos, lógou, lógō̧, lógon, lóge",
+          "som": "ou como u; iota subscrito mudo em λόγῳ",
+          "fala": "o iós tu theú",
+          "tts": "ὁ υἱὸς τοῦ θεοῦ",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "lógos, lógou, lógōi, lógon, lóge",
-          "som": "LÓ-gos, LÓ-gu, LÓ-go, LÓ-gon, LÓ-gue",
-          "fala": "LÓ-gos, LÓ-gu, LÓ-go, LÓ-gon, LÓ-gue",
-          "tts": "λόγος · λόγου · λόγῳ · λόγον · λόγε",
+        "koine": {
+          "translit": "lógos, lógou, lógo, lógon, lóge",
+          "som": "ου soa u; ω e ο soam o",
+          "fala": "o iós tu theú",
+          "tts": "ὁ υἱὸς τοῦ θεοῦ",
           "mp3": ""
         },
-        "explicacao": "Paradigma masculino da segunda declinação: nominativo, genitivo, dativo, acusativo e vocativo. A terminação mostra a função da palavra na frase."
+        "explicacao": "Paradigma do masculino singular: λόγος, λόγου, λόγῳ, λόγον, λόγε. Exemplo real: João 1.34, οὗτός ἐστιν ὁ υἱὸς τοῦ θεοῦ, este é o Filho de Deus. υἱός, filho, é Strong G5207, e τοῦ θεοῦ mostra o Genitivo de posse com artigo. Em Marcos 1.1 a forma é υἱοῦ θεοῦ, no Genitivo, sem artigo em θεοῦ no texto crítico."
       },
       {
-        "id": "logos-plur",
+        "id": "masc-plural",
         "original": "λόγοι · λόγων · λόγοις · λόγους",
-        "traducao": "λόγος no plural",
-        "classe": "2ª declinação masculina • G3056",
-        "escolar": {
+        "traducao": "Masculino Plural: λόγοι",
+        "classe": "2ª declinação · Masculino plural · G652",
+        "erasmiana": {
           "translit": "lógoi, lógōn, lógois, lógous",
-          "som": "LÓ-goi, LÓ-gon, LÓ-gois, LÓ-gus",
-          "fala": "LÓ-goi, LÓ-gon, LÓ-gois, LÓ-gus",
-          "tts": "λόγοι · λόγων · λόγοις · λόγους",
+          "som": "οι como em boi; ō longo em λόγων",
+          "fala": "i apóstoli",
+          "tts": "οἱ ἀπόστολοι",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "lógoi, lógōn, lógois, lógous",
-          "som": "LÓ-goi, LÓ-gon, LÓ-gois, LÓ-gus",
-          "fala": "LÓ-goi, LÓ-gon, LÓ-gois, LÓ-gus",
-          "tts": "λόγοι · λόγων · λόγοις · λόγους",
+        "koine": {
+          "translit": "lógi, lógon, lógis, lógus",
+          "som": "οι soa ü a caminho de i; ω soa o; ου soa u",
+          "fala": "i apóstoli",
+          "tts": "οἱ ἀπόστολοι",
           "mp3": ""
         },
-        "explicacao": "Plural de λόγος: palavras. O vocativo plural é igual ao nominativo, λόγοι."
+        "explicacao": "Paradigma do masculino plural: λόγοι, λόγων, λόγοις, λόγους. Exemplo: Lucas 17.5, καὶ εἶπαν οἱ ἀπόστολοι τῷ κυρίῳ, e disseram os apóstolos ao Senhor (ἀπόστολος, Strong G652). Repare no Dativo τῷ κυρίῳ: objeto indireto marcado pela terminação e pelo artigo."
       },
       {
-        "id": "ergon-sing",
-        "original": "ἔργον · ἔργου · ἔργῳ · ἔργον",
-        "traducao": "ἔργον no singular",
-        "classe": "2ª declinação neutra • G2041",
-        "escolar": {
-          "translit": "érgon, érgou, érgōi, érgon",
-          "som": "ÉR-gon, ÉR-gu, ÉR-go, ÉR-gon",
-          "fala": "ÉR-gon, ÉR-gu, ÉR-go, ÉR-gon",
-          "tts": "ἔργον · ἔργου · ἔργῳ · ἔργον",
+        "id": "neutro-paradigma",
+        "original": "ἔργον · ἔργου · ἔργῳ · ἔργον | ἔργα · ἔργων · ἔργοις · ἔργα",
+        "traducao": "Neutro: ἔργον e ἔργα",
+        "classe": "2ª declinação · Neutro · G2041",
+        "erasmiana": {
+          "translit": "érgon, érgou, érgō̧, érgon | érga, érgōn, érgois, érga",
+          "som": "γ como g duro; ō longo em ἔργων",
+          "fala": "ta érga tu theú",
+          "tts": "τὰ ἔργα τοῦ θεοῦ",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "érgon, érgou, érgōi, érgon",
-          "som": "ÉR-gon, ÉR-gu, ÉR-go, ÉR-gon",
-          "fala": "ÉR-gon, ÉR-gu, ÉR-go, ÉR-gon",
-          "tts": "ἔργον · ἔργου · ἔργῳ · ἔργον",
+        "koine": {
+          "translit": "érgon, érgou, érgo, érgon | érga, érgon, érgis, érga",
+          "som": "γ como fricativa [ɣ]; ω soa o; οι soa i",
+          "fala": "ta érga tu theú",
+          "tts": "τὰ ἔργα τοῦ θεοῦ",
           "mp3": ""
         },
-        "explicacao": "ἔργον, obra, é neutro. Repare: nominativo e acusativo são iguais, ἔργον nos dois."
+        "explicacao": "Paradigma do neutro: singular ἔργον, ἔργου, ἔργῳ, ἔργον; plural ἔργα, ἔργων, ἔργοις, ἔργα. O Nominativo e o Acusativo plural terminam em -α, marca clássica do neutro. Exemplo: João 6.28, τί ποιῶμεν ἵνα ἐργαζώμεθα τὰ ἔργα τοῦ θεοῦ, que faremos para realizarmos as obras de Deus (ἔργον, Strong G2041)."
       },
       {
-        "id": "ergon-plur",
-        "original": "ἔργα · ἔργων · ἔργοις · ἔργα",
-        "traducao": "ἔργον no plural",
-        "classe": "2ª declinação neutra • G2041",
-        "escolar": {
-          "translit": "érga, érgōn, érgois, érga",
-          "som": "ÉR-ga, ÉR-gon, ÉR-gois, ÉR-ga",
-          "fala": "ÉR-ga, ÉR-gon, ÉR-gois, ÉR-ga",
-          "tts": "ἔργα · ἔργων · ἔργοις · ἔργα",
+        "id": "neutro-plural-verbo",
+        "original": "τὰ πρόβατα … ἀκούει",
+        "traducao": "Sujeito Neutro Plural, Verbo no Singular",
+        "classe": "Sintaxe · Neutro plural · G4263",
+        "erasmiana": {
+          "translit": "tà próbata tês phōnês autoû akoúei",
+          "som": "β como b; η como ê longo; ου como u",
+          "fala": "ta próvata akúi",
+          "tts": "τὰ πρόβατα ἀκούει",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "érga, érgōn, érgois, érga",
-          "som": "ÉR-ga, ÉR-gon, ÉR-gois, ÉR-ga",
-          "fala": "ÉR-ga, ÉR-gon, ÉR-gois, ÉR-ga",
-          "tts": "ἔργα · ἔργων · ἔργοις · ἔργα",
+        "koine": {
+          "translit": "ta próvata tis fonís aftú akúi",
+          "som": "β como v; η como i; αυ como af antes de consoante surda",
+          "fala": "ta próvata akúi",
+          "tts": "τὰ πρόβατα ἀκούει",
           "mp3": ""
         },
-        "explicacao": "Plural neutro termina em -α: ἔργα, obras. Nominativo e acusativo continuam iguais."
+        "explicacao": "Regra clássica frequente, mas não absoluta na Koiné: sujeito no neutro plural costuma levar o verbo no singular, porque o conjunto é visto como uma unidade. Exemplo: João 10.3, τὰ πρόβατα τῆς φωνῆς αὐτοῦ ἀκούει, as ovelhas ouvem a voz dele, com ἀκούει no singular (πρόβατον, Strong G4263). Mas o próprio João 10.27 traz τὰ πρόβατα τὰ ἐμὰ τῆς φωνῆς μου ἀκούουσιν, com verbo no plural. As duas construções existem; não transforme a tendência em lei sem exceção."
       },
       {
-        "id": "regra-neutros",
-        "original": "τὰ ἔργα",
-        "traducao": "Regra dos neutros",
-        "classe": "Regra gramatical",
-        "escolar": {
-          "translit": "tà érga",
-          "som": "tá ÉR-ga",
-          "fala": "tá ÉR-ga",
-          "tts": "τὰ ἔργα",
+        "id": "femininos-os",
+        "original": "ἡ ὁδός · ἡ ἔρημος",
+        "traducao": "Femininos em -ος da Segunda Declinação",
+        "classe": "2ª declinação · Feminino · G3598",
+        "erasmiana": {
+          "translit": "hē hodós · hē érēmos",
+          "som": "η como ê longo; espírito áspero como h",
+          "fala": "i odós",
+          "tts": "ἡ ὁδός",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "tà érga",
-          "som": "tá ÉR-ga",
-          "fala": "tá ÉR-ga",
-          "tts": "τὰ ἔργα",
+        "koine": {
+          "translit": "i odós · i érimos",
+          "som": "η como i; a aspiração inicial já se perdia",
+          "fala": "i odós",
+          "tts": "ἡ ὁδός",
           "mp3": ""
         },
-        "explicacao": "Todo substantivo neutro tem nominativo igual ao acusativo, no singular e no plural, e o plural termina em -α. É a regra mais útil da segunda declinação."
+        "explicacao": "Alguns substantivos em -ος são femininos e só o artigo denuncia: ἡ ὁδός, o caminho (Strong G3598), em João 14.6, ἐγώ εἰμι ἡ ὁδὸς καὶ ἡ ἀλήθεια καὶ ἡ ζωή, eu sou o caminho, a verdade e a vida. E ἡ ἔρημος, o deserto (Strong G2048), em Marcos 1.3 na forma ἐν τῇ ἐρήμῳ: φωνὴ βοῶντος ἐν τῇ ἐρήμῳ, voz do que clama no deserto."
       }
     ]
   },
   {
-    "id": "mod-primeira-declinacao",
-    "menuNome": "2.3 A Primeira Declinação",
-    "grupo": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "nivel": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "modulo": "Módulo 2 Morfologia Nominal",
-    "tag": "Nível 2 Básico · Módulo 2 · Lição 2.3",
-    "titulo": "A Primeira Declinação",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Declinar os substantivos de temas em alfa e eta e os substantivos mistos da primeira declinação. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
+    "id": "licao-2-3",
+    "menuNome": "2.3 Primeira Declinação (Femininos em -α/-η e Masculinos em -ας/-ης)",
+    "grupo": "Nível 2 · Básico",
+    "nivel": "Nível 2 · Básico (Sistema Nominal e Verbo Indicativo)",
+    "modulo": "Módulo 2 · Sistema Nominal",
+    "tag": "Nível 2 · Módulo 2 · Lição 2.3",
+    "titulo": "Primeira Declinação (Femininos em -α/-η e Masculinos em -ας/-ης)",
+    "descricao": "Femininos em eta, alfa puro e alfa impuro, o plural comum e os masculinos em -ας e -ης.",
     "itens": [
       {
-        "id": "mod-primeira-declinacao-previsto",
-        "original": "—",
-        "traducao": "A Primeira Declinação",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
+        "id": "primeira-visao",
+        "original": "γραφή · καρδία · δόξα",
+        "traducao": "Visão Geral da Primeira Declinação",
+        "classe": "1ª declinação · Temas em -α/-η",
+        "erasmiana": {
+          "translit": "graphḗ · kardía · dóxa",
+          "som": "η como ê longo; φ como p aspirado ou f",
+          "fala": "grafí kardía dókssa",
+          "tts": "γραφή καρδία δόξα",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
+        "koine": {
+          "translit": "grafí · kardía · dóxa",
+          "som": "η como i; φ como f; δ como fricativa [ð]",
+          "fala": "grafí kardía dókssa",
+          "tts": "γραφή καρδία δόξα",
           "mp3": ""
         },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Declinar os substantivos de temas em alfa e eta e os substantivos mistos da primeira declinação. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "mod-adjetivos",
-    "menuNome": "2.4 Adjetivos",
-    "grupo": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "nivel": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "modulo": "Módulo 2 Morfologia Nominal",
-    "tag": "Nível 2 Básico · Módulo 2 · Lição 2.4",
-    "titulo": "Adjetivos",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Usar os adjetivos em posição atributiva e predicativa e reconhecer o uso substantivado. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "mod-adjetivos-previsto",
-        "original": "—",
-        "traducao": "Adjetivos",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Usar os adjetivos em posição atributiva e predicativa e reconhecer o uso substantivado. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "mod-preposicoes",
-    "menuNome": "2.5 Preposições e Regência dos Casos",
-    "grupo": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "nivel": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "modulo": "Módulo 2 Morfologia Nominal",
-    "tag": "Nível 2 Básico · Módulo 2 · Lição 2.5",
-    "titulo": "Preposições e Regência dos Casos",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Entender como cada preposição rege os casos e distinguir o sentido espacial do sentido metafórico. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "mod-preposicoes-previsto",
-        "original": "—",
-        "traducao": "Preposições e Regência dos Casos",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Entender como cada preposição rege os casos e distinguir o sentido espacial do sentido metafórico. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "mod-pronomes",
-    "menuNome": "2.6 Pronomes",
-    "grupo": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "nivel": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "modulo": "Módulo 2 Morfologia Nominal",
-    "tag": "Nível 2 Básico · Módulo 2 · Lição 2.6",
-    "titulo": "Pronomes",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Reconhecer e traduzir os pronomes pessoais, demonstrativos, relativos e interrogativos. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "mod-pronomes-previsto",
-        "original": "—",
-        "traducao": "Pronomes",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Reconhecer e traduzir os pronomes pessoais, demonstrativos, relativos e interrogativos. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "mod-terceira-declinacao",
-    "menuNome": "2.7 A Terceira Declinação",
-    "grupo": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "nivel": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "modulo": "Módulo 2 Morfologia Nominal",
-    "tag": "Nível 2 Básico · Módulo 2 · Lição 2.7",
-    "titulo": "A Terceira Declinação",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Declinar os temas consonantais e as vogais fracas, aplicando as regras de contração. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "mod-terceira-declinacao-previsto",
-        "original": "—",
-        "traducao": "A Terceira Declinação",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Declinar os temas consonantais e as vogais fracas, aplicando as regras de contração. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "mod-verbos-indicativo",
-    "menuNome": "3.1 Aspecto Verbal vs Tempo",
-    "grupo": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "nivel": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "modulo": "Módulo 3 O Sistema Verbal no Modo Indicativo",
-    "tag": "Nível 2 Básico · Módulo 3 · Lição 3.1",
-    "titulo": "Aspecto Verbal vs Tempo",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Entender o verbo grego a partir do aspecto verbal, e não só do tempo: voz, modo, tempo, pessoa e número. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "mod-verbos-indicativo-previsto",
-        "original": "—",
-        "traducao": "Aspecto Verbal vs Tempo",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Entender o verbo grego a partir do aspecto verbal, e não só do tempo: voz, modo, tempo, pessoa e número. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "mod-presente-imperfeito",
-    "menuNome": "3.2 Presente e Imperfeito Indicativo",
-    "grupo": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "nivel": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "modulo": "Módulo 3 O Sistema Verbal no Modo Indicativo",
-    "tag": "Nível 2 Básico · Módulo 3 · Lição 3.2",
-    "titulo": "Presente e Imperfeito Indicativo",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Conjugar e traduzir o presente e o imperfeito do indicativo nas vozes ativa, média e passiva. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "mod-presente-imperfeito-previsto",
-        "original": "—",
-        "traducao": "Presente e Imperfeito Indicativo",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Conjugar e traduzir o presente e o imperfeito do indicativo nas vozes ativa, média e passiva. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "mod-verbos-contrativos-eimi",
-    "menuNome": "3.3 Verbos Contrativos e o Verbo Eimi",
-    "grupo": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "nivel": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "modulo": "Módulo 3 O Sistema Verbal no Modo Indicativo",
-    "tag": "Nível 2 Básico · Módulo 3 · Lição 3.3",
-    "titulo": "Verbos Contrativos e o Verbo Eimi",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Dominar os verbos contrativos de temas em -αω, -εω e -οω e o verbo εἰμί, ser/estar. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "mod-verbos-contrativos-eimi-previsto",
-        "original": "—",
-        "traducao": "Verbos Contrativos e o Verbo Eimi",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Dominar os verbos contrativos de temas em -αω, -εω e -οω e o verbo εἰμί, ser/estar. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "mod-futuro-liquidos",
-    "menuNome": "3.4 Futuro Indicativo e Verbos Líquidos",
-    "grupo": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "nivel": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "modulo": "Módulo 3 O Sistema Verbal no Modo Indicativo",
-    "tag": "Nível 2 Básico · Módulo 3 · Lição 3.4",
-    "titulo": "Futuro Indicativo e Verbos Líquidos",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Conjugar o futuro do indicativo nas vozes ativa, média e passiva e os verbos líquidos. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "mod-futuro-liquidos-previsto",
-        "original": "—",
-        "traducao": "Futuro Indicativo e Verbos Líquidos",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Conjugar o futuro do indicativo nas vozes ativa, média e passiva e os verbos líquidos. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "mod-aoristo",
-    "menuNome": "3.5 Aoristo Primeiro e Segundo",
-    "grupo": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "nivel": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "modulo": "Módulo 3 O Sistema Verbal no Modo Indicativo",
-    "tag": "Nível 2 Básico · Módulo 3 · Lição 3.5",
-    "titulo": "Aoristo Primeiro e Segundo",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Distinguir o aoristo primeiro, sigmatizado, do aoristo segundo, temático, e a importância do aspecto pontiliar. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "mod-aoristo-previsto",
-        "original": "—",
-        "traducao": "Aoristo Primeiro e Segundo",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Distinguir o aoristo primeiro, sigmatizado, do aoristo segundo, temático, e a importância do aspecto pontiliar. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "mod-perfeito",
-    "menuNome": "3.6 Perfeito e Mais-que-Perfeito Indicativo",
-    "grupo": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "nivel": "Nível 2 Básico (Sistema Nominal e Verbo Indicativo)",
-    "modulo": "Módulo 3 O Sistema Verbal no Modo Indicativo",
-    "tag": "Nível 2 Básico · Módulo 3 · Lição 3.6",
-    "titulo": "Perfeito e Mais-que-Perfeito Indicativo",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Reconhecer o perfeito e o mais-que-perfeito do indicativo: estado resultante e reduplicação. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "mod-perfeito-previsto",
-        "original": "—",
-        "traducao": "Perfeito e Mais-que-Perfeito Indicativo",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Reconhecer o perfeito e o mais-que-perfeito do indicativo: estado resultante e reduplicação. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "mod-participios",
-    "menuNome": "4.1 O Particípio: Morfologia",
-    "grupo": "Nível 3 Intermediário (Modos Não-Indicativos, Particípios e Verbos -mi)",
-    "nivel": "Nível 3 Intermediário (Modos Não-Indicativos, Particípios e Verbos -mi)",
-    "modulo": "Módulo 4 Particípios, Infinitivos e Modos Volitivos",
-    "tag": "Nível 3 Intermediário · Módulo 4 · Lição 4.1",
-    "titulo": "O Particípio: Morfologia",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Formar e reconhecer o particípio grego no presente, no aoristo e no perfeito. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "mod-participios-previsto",
-        "original": "—",
-        "traducao": "O Particípio: Morfologia",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Formar e reconhecer o particípio grego no presente, no aoristo e no perfeito. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "mod-participio-sintaxe",
-    "menuNome": "4.2 Sintaxe do Particípio",
-    "grupo": "Nível 3 Intermediário (Modos Não-Indicativos, Particípios e Verbos -mi)",
-    "nivel": "Nível 3 Intermediário (Modos Não-Indicativos, Particípios e Verbos -mi)",
-    "modulo": "Módulo 4 Particípios, Infinitivos e Modos Volitivos",
-    "tag": "Nível 3 Intermediário · Módulo 4 · Lição 4.2",
-    "titulo": "Sintaxe do Particípio",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Traduzir o particípio em uso adjetival e adverbial (circunstancial) e o genitivo absoluto. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "mod-participio-sintaxe-previsto",
-        "original": "—",
-        "traducao": "Sintaxe do Particípio",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Traduzir o particípio em uso adjetival e adverbial (circunstancial) e o genitivo absoluto. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "mod-infinitivo",
-    "menuNome": "4.3 O Infinitivo",
-    "grupo": "Nível 3 Intermediário (Modos Não-Indicativos, Particípios e Verbos -mi)",
-    "nivel": "Nível 3 Intermediário (Modos Não-Indicativos, Particípios e Verbos -mi)",
-    "modulo": "Módulo 4 Particípios, Infinitivos e Modos Volitivos",
-    "tag": "Nível 3 Intermediário · Módulo 4 · Lição 4.3",
-    "titulo": "O Infinitivo",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Dominar a morfologia do infinitivo e seus usos sintáticos: complementar, final e articular com preposições. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "mod-infinitivo-previsto",
-        "original": "—",
-        "traducao": "O Infinitivo",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Dominar a morfologia do infinitivo e seus usos sintáticos: complementar, final e articular com preposições. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "mod-subjuntivo",
-    "menuNome": "4.4 O Modo Subjuntivo",
-    "grupo": "Nível 3 Intermediário (Modos Não-Indicativos, Particípios e Verbos -mi)",
-    "nivel": "Nível 3 Intermediário (Modos Não-Indicativos, Particípios e Verbos -mi)",
-    "modulo": "Módulo 4 Particípios, Infinitivos e Modos Volitivos",
-    "tag": "Nível 3 Intermediário · Módulo 4 · Lição 4.4",
-    "titulo": "O Modo Subjuntivo",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Usar o subjuntivo em orações finais e condicionais e nas proibições. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "mod-subjuntivo-previsto",
-        "original": "—",
-        "traducao": "O Modo Subjuntivo",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Usar o subjuntivo em orações finais e condicionais e nas proibições. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "mod-imperativo-optativo",
-    "menuNome": "4.5 Imperativo e Optativo",
-    "grupo": "Nível 3 Intermediário (Modos Não-Indicativos, Particípios e Verbos -mi)",
-    "nivel": "Nível 3 Intermediário (Modos Não-Indicativos, Particípios e Verbos -mi)",
-    "modulo": "Módulo 4 Particípios, Infinitivos e Modos Volitivos",
-    "tag": "Nível 3 Intermediário · Módulo 4 · Lição 4.5",
-    "titulo": "Imperativo e Optativo",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Reconhecer os modos imperativo e optativo: ordens, súplicas e desejos. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "mod-imperativo-optativo-previsto",
-        "original": "—",
-        "traducao": "Imperativo e Optativo",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Reconhecer os modos imperativo e optativo: ordens, súplicas e desejos. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "mod-verbos-mi",
-    "menuNome": "5.1 Verbos em -mi",
-    "grupo": "Nível 3 Intermediário (Modos Não-Indicativos, Particípios e Verbos -mi)",
-    "nivel": "Nível 3 Intermediário (Modos Não-Indicativos, Particípios e Verbos -mi)",
-    "modulo": "Módulo 5 Verbos Atemáticos (-mi) e Raízes Irregulares",
-    "tag": "Nível 3 Intermediário · Módulo 5 · Lição 5.1",
-    "titulo": "Verbos em -mi",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Dominar a estrutura dos verbos em -μι, como δίδωμι, τίθημι, ἵστημι e ἀφίημι. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "mod-verbos-mi-previsto",
-        "original": "—",
-        "traducao": "Verbos em -mi",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Dominar a estrutura dos verbos em -μι, como δίδωμι, τίθημι, ἵστημι e ἀφίημι. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "mod-polimorfismo",
-    "menuNome": "5.2 Polimorfismo Verbal",
-    "grupo": "Nível 3 Intermediário (Modos Não-Indicativos, Particípios e Verbos -mi)",
-    "nivel": "Nível 3 Intermediário (Modos Não-Indicativos, Particípios e Verbos -mi)",
-    "modulo": "Módulo 5 Verbos Atemáticos (-mi) e Raízes Irregulares",
-    "tag": "Nível 3 Intermediário · Módulo 5 · Lição 5.2",
-    "titulo": "Polimorfismo Verbal",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Reconhecer os verbos com múltiplas raízes, como ἔρχομαι, λέγω, ὁράω e φέρω. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "mod-polimorfismo-previsto",
-        "original": "—",
-        "traducao": "Polimorfismo Verbal",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Reconhecer os verbos com múltiplas raízes, como ἔρχομαι, λέγω, ὁράω e φέρω. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "mod-comparativos-numerais",
-    "menuNome": "5.3 Comparativos, Superlativos e Numerais",
-    "grupo": "Nível 3 Intermediário (Modos Não-Indicativos, Particípios e Verbos -mi)",
-    "nivel": "Nível 3 Intermediário (Modos Não-Indicativos, Particípios e Verbos -mi)",
-    "modulo": "Módulo 5 Verbos Atemáticos (-mi) e Raízes Irregulares",
-    "tag": "Nível 3 Intermediário · Módulo 5 · Lição 5.3",
-    "titulo": "Comparativos, Superlativos e Numerais",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Formar e traduzir comparativos e superlativos e ler os numerais gregos. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "mod-comparativos-numerais-previsto",
-        "original": "—",
-        "traducao": "Comparativos, Superlativos e Numerais",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Formar e traduzir comparativos e superlativos e ler os numerais gregos. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "mod-sintaxe",
-    "menuNome": "6.1 Usos Exegéticos dos Casos",
-    "grupo": "Nível 4 Avançado (Sintaxe Exegética, Crítica Textual e Leitura Uncial)",
-    "nivel": "Nível 4 Avançado (Sintaxe Exegética, Crítica Textual e Leitura Uncial)",
-    "modulo": "Módulo 6 Sintaxe Avançada e Análise do Discurso",
-    "tag": "Nível 4 Avançado · Módulo 6 · Lição 6.1",
-    "titulo": "Usos Exegéticos dos Casos",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Aplicar os usos exegéticos avançados dos casos, como o genitivo subjetivo e objetivo e o dativo instrumental. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "mod-sintaxe-previsto",
-        "original": "—",
-        "traducao": "Usos Exegéticos dos Casos",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Aplicar os usos exegéticos avançados dos casos, como o genitivo subjetivo e objetivo e o dativo instrumental. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "mod-condicionais-conjuncoes",
-    "menuNome": "6.2 Orações Condicionais e Conjunções",
-    "grupo": "Nível 4 Avançado (Sintaxe Exegética, Crítica Textual e Leitura Uncial)",
-    "nivel": "Nível 4 Avançado (Sintaxe Exegética, Crítica Textual e Leitura Uncial)",
-    "modulo": "Módulo 6 Sintaxe Avançada e Análise do Discurso",
-    "tag": "Nível 4 Avançado · Módulo 6 · Lição 6.2",
-    "titulo": "Orações Condicionais e Conjunções",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Distinguir as orações condicionais de 1ª, 2ª, 3ª e 4ª classes e as conjunções subordinativas complexas. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "mod-condicionais-conjuncoes-previsto",
-        "original": "—",
-        "traducao": "Orações Condicionais e Conjunções",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Distinguir as orações condicionais de 1ª, 2ª, 3ª e 4ª classes e as conjunções subordinativas complexas. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "mod-analise-discurso",
-    "menuNome": "6.3 Análise do Discurso",
-    "grupo": "Nível 4 Avançado (Sintaxe Exegética, Crítica Textual e Leitura Uncial)",
-    "nivel": "Nível 4 Avançado (Sintaxe Exegética, Crítica Textual e Leitura Uncial)",
-    "modulo": "Módulo 6 Sintaxe Avançada e Análise do Discurso",
-    "tag": "Nível 4 Avançado · Módulo 6 · Lição 6.3",
-    "titulo": "Análise do Discurso",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Ler o texto observando conectivos, prominência e ordem das palavras. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "mod-analise-discurso-previsto",
-        "original": "—",
-        "traducao": "Análise do Discurso",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Ler o texto observando conectivos, prominência e ordem das palavras. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "mod-critica-textual",
-    "menuNome": "7.1 Aparato Crítico do NA28",
-    "grupo": "Nível 4 Avançado (Sintaxe Exegética, Crítica Textual e Leitura Uncial)",
-    "nivel": "Nível 4 Avançado (Sintaxe Exegética, Crítica Textual e Leitura Uncial)",
-    "modulo": "Módulo 7 Crítica Textual, Septuaginta e Leitura Fluente",
-    "tag": "Nível 4 Avançado · Módulo 7 · Lição 7.1",
-    "titulo": "Aparato Crítico do NA28",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Ler o aparato crítico do Nestle-Aland 28: siglas, papiros, unciais e variantes textuais. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "mod-critica-textual-previsto",
-        "original": "—",
-        "traducao": "Aparato Crítico do NA28",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Ler o aparato crítico do Nestle-Aland 28: siglas, papiros, unciais e variantes textuais. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "mod-septuaginta",
-    "menuNome": "7.2 O Grego da Septuaginta (LXX)",
-    "grupo": "Nível 4 Avançado (Sintaxe Exegética, Crítica Textual e Leitura Uncial)",
-    "nivel": "Nível 4 Avançado (Sintaxe Exegética, Crítica Textual e Leitura Uncial)",
-    "modulo": "Módulo 7 Crítica Textual, Septuaginta e Leitura Fluente",
-    "tag": "Nível 4 Avançado · Módulo 7 · Lição 7.2",
-    "titulo": "O Grego da Septuaginta (LXX)",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Conhecer o grego da Septuaginta: hebraísmos sintáticos e vocabulário teológico. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "mod-septuaginta-previsto",
-        "original": "—",
-        "traducao": "O Grego da Septuaginta (LXX)",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Conhecer o grego da Septuaginta: hebraísmos sintáticos e vocabulário teológico. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "mod-estilistica",
-    "menuNome": "7.3 Estilística dos Autores Bíblicos",
-    "grupo": "Nível 4 Avançado (Sintaxe Exegética, Crítica Textual e Leitura Uncial)",
-    "nivel": "Nível 4 Avançado (Sintaxe Exegética, Crítica Textual e Leitura Uncial)",
-    "modulo": "Módulo 7 Crítica Textual, Septuaginta e Leitura Fluente",
-    "tag": "Nível 4 Avançado · Módulo 7 · Lição 7.3",
-    "titulo": "Estilística dos Autores Bíblicos",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Perceber o estilo de cada autor, como o grego semítico de Marcos e o grego literário de Lucas e Hebreus. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "mod-estilistica-previsto",
-        "original": "—",
-        "traducao": "Estilística dos Autores Bíblicos",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Perceber o estilo de cada autor, como o grego semítico de Marcos e o grego literário de Lucas e Hebreus. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "mod-manuscritos-unciais",
-    "menuNome": "7.4 Leitura de Manuscritos Unciais",
-    "grupo": "Nível 4 Avançado (Sintaxe Exegética, Crítica Textual e Leitura Uncial)",
-    "nivel": "Nível 4 Avançado (Sintaxe Exegética, Crítica Textual e Leitura Uncial)",
-    "modulo": "Módulo 7 Crítica Textual, Septuaginta e Leitura Fluente",
-    "tag": "Nível 4 Avançado · Módulo 7 · Lição 7.4",
-    "titulo": "Leitura de Manuscritos Unciais",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Ler manuscritos em scriptio continua: texto maiúsculo, sem espaços e sem acentos. Lição ainda não montada; entra depois, sem data prometida.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "mod-manuscritos-unciais-previsto",
-        "original": "—",
-        "traducao": "Leitura de Manuscritos Unciais",
-        "classe": "Lição prevista no Manual Pedagógico — conteúdo ainda não montado",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Ler manuscritos em scriptio continua: texto maiúsculo, sem espaços e sem acentos. Esta lição entra depois, sem data prometida; o conteúdo ainda não foi montado e nada aqui é aula pronta."
-      }
-    ]
-  },
-  {
-    "id": "ferramenta-nt-interativo",
-    "menuNome": "1 Novo Testamento Grego Interativo (NA28 + LXX)",
-    "grupo": "Ferramentas de Apoio (Parte 2 do manual)",
-    "nivel": "Ferramentas de Apoio (Parte 2 do manual)",
-    "modulo": "",
-    "tag": "Ferramentas de Apoio · 1",
-    "titulo": "Novo Testamento Grego Interativo (NA28 + LXX)",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Leitor do texto crítico com alternância entre texto padrão, texto sem acentos e modo scriptio continua (uncial); análise morfológica (parsing) ao clique; áudio na pronúncia erasmiana ou reuchliniana (moderna); modo Tutor Socrático. Ferramenta ainda não montada; entra depois.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "ferramenta-nt-interativo-previsto",
-        "original": "—",
-        "traducao": "Novo Testamento Grego Interativo (NA28 + LXX)",
-        "classe": "Ferramenta prevista no Manual Pedagógico — ainda não montada",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Leitor do texto crítico com alternância entre texto padrão, texto sem acentos e modo scriptio continua (uncial); análise morfológica (parsing) ao clique; áudio na pronúncia erasmiana ou reuchliniana (moderna); modo Tutor Socrático. Esta ferramenta entra depois; ela ainda não foi montada e nada aqui finge que ela já existe."
-      }
-    ]
-  },
-  {
-    "id": "ferramenta-lexico-raizes",
-    "menuNome": "2 Léxico e Árvore de Raízes (BDAG/Louw-Nida)",
-    "grupo": "Ferramentas de Apoio (Parte 2 do manual)",
-    "nivel": "Ferramentas de Apoio (Parte 2 do manual)",
-    "modulo": "",
-    "tag": "Ferramentas de Apoio · 2",
-    "titulo": "Léxico e Árvore de Raízes (BDAG/Louw-Nida)",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Busca por forma flexionada ou lema (forma de dicionário), com campos semânticos, cognatos derivados da mesma raiz, frequência no Novo Testamento e paralelos na Septuaginta (LXX). Ferramenta ainda não montada; entra depois.",
-    "futuro": true,
-    "itens": [
-      {
-        "id": "ferramenta-lexico-raizes-previsto",
-        "original": "—",
-        "traducao": "Léxico e Árvore de Raízes (BDAG/Louw-Nida)",
-        "classe": "Ferramenta prevista no Manual Pedagógico — ainda não montada",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
-          "mp3": ""
-        },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Busca por forma flexionada ou lema (forma de dicionário), com campos semânticos, cognatos derivados da mesma raiz, frequência no Novo Testamento e paralelos na Septuaginta (LXX). Esta ferramenta entra depois; ela ainda não foi montada e nada aqui finge que ela já existe."
-      }
-    ]
-  },
-  {
-    "id": "mod-vocabulario",
-    "menuNome": "3 Treinador de Vocabulário (SRS)",
-    "grupo": "Ferramentas de Apoio (Parte 2 do manual)",
-    "nivel": "Ferramentas de Apoio (Parte 2 do manual)",
-    "modulo": "",
-    "tag": "Ferramentas de Apoio · 3",
-    "titulo": "Treinador de Vocabulário (SRS)",
-    "descricao": "Objetivo no manual: baralhos de repetição espaçada (SRS) por frequência no Novo Testamento e por lição. Nesta etapa, esta ferramenta abre o Vocabulário existente: 16 palavras da fé em ordem alfabética pelo nome em português, com número Strong e explicação própria curta.",
-    "itens": [
-      {
-        "id": "acepcao",
-        "original": "προσωπολημψία",
-        "traducao": "Acepção de pessoas",
-        "classe": "Substantivo Grego • G4382",
-        "escolar": {
-          "translit": "prosōpolēmpsía",
-          "som": "pro-so-po-lemp-SÍ-a",
-          "fala": "pro-so-po-lemp-SÍ-a",
-          "tts": "προσωπολημψία",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "prosōpolēmpsía",
-          "som": "pro-so-po-lemp-SÍ-a",
-          "fala": "pro-so-po-lemp-SÍ-a",
-          "tts": "προσωπολημψία",
-          "mp3": ""
-        },
-        "explicacao": "Fazer distinção de pessoas por aparência ou posição. Tiago e Paulo ensinam que Deus não faz acepção de pessoas (Tg 2.1; Rm 2.11)."
+        "explicacao": "A primeira declinação, de temas em -α e -η, é majoritariamente feminina e tem três padrões no singular: eta puro (γραφή, γραφῆς), alfa puro após ε, ι e ρ (καρδία, καρδίας) e alfa impuro ou misto (δόξα, δόξης), em que Nominativo e Acusativo têm -α, mas Genitivo e Dativo passam a -ης e -ῃ. O plural é o mesmo para todos os tipos."
       },
       {
-        "id": "acesso",
-        "original": "προσαγωγή",
-        "traducao": "Acesso a Deus",
-        "classe": "Substantivo Grego • G4318",
-        "escolar": {
-          "translit": "prosagōgḗ",
-          "som": "pro-sa-go-GUÊ",
-          "fala": "pro-sa-go-GUÊ",
-          "tts": "προσαγωγή",
+        "id": "eta-puro",
+        "original": "γραφή · γραφῆς · γραφῇ · γραφήν",
+        "traducao": "Feminino em Eta: γραφή",
+        "classe": "1ª declinação · Eta puro · G1124",
+        "erasmiana": {
+          "translit": "graphḗ, graphês, graphȩ̂, graphḗn",
+          "som": "η como ê longo em todas as formas",
+          "fala": "i grafí",
+          "tts": "ἡ γραφή",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "prosagōgḗ",
-          "som": "pro-sa-go-GUÊ",
-          "fala": "pro-sa-go-GUÊ",
-          "tts": "προσαγωγή",
+        "koine": {
+          "translit": "grafí, grafís, grafí, grafín",
+          "som": "η como i; o iota subscrito não soa",
+          "fala": "i grafí",
+          "tts": "ἡ γραφή",
           "mp3": ""
         },
-        "explicacao": "Aproximação, entrada livre à presença de alguém. Por Cristo temos acesso ao Pai (Rm 5.2; Ef 2.18)."
+        "explicacao": "Paradigma em eta: γραφή, γραφῆς, γραφῇ, γραφήν. Exemplo: João 19.24, ἵνα ἡ γραφὴ πληρωθῇ ἡ λέγουσα, para se cumprir a Escritura que diz (γραφή, Strong G1124). Outro eta puro: ἀγάπη, em Romanos 13.10, ἡ ἀγάπη τῷ πλησίον κακὸν οὐκ ἐργάζεται, o amor não faz mal ao próximo."
       },
       {
-        "id": "advogado",
-        "original": "παράκλητος",
-        "traducao": "Advogado / Consolador",
-        "classe": "Substantivo Grego • G3875",
-        "escolar": {
-          "translit": "paráklētos",
-          "som": "pa-RÁ-cle-tos",
-          "fala": "pa-RÁ-cle-tos",
-          "tts": "παράκλητος",
+        "id": "alfa-puro",
+        "original": "καρδία · καρδίας · καρδίᾳ · καρδίαν",
+        "traducao": "Feminino em Alfa Puro: καρδία",
+        "classe": "1ª declinação · Alfa puro · G932",
+        "erasmiana": {
+          "translit": "kardía, kardías, kardía̧, kardían",
+          "som": "α permanece em todos os casos do singular",
+          "fala": "i vasilía",
+          "tts": "ἡ βασιλεία",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "paráklētos",
-          "som": "pa-RÁ-cle-tos",
-          "fala": "pa-RÁ-cle-tos",
-          "tts": "παράκλητος",
+        "koine": {
+          "translit": "kardía, kardías, kardía, kardían",
+          "som": "δ como fricativa [ð]; iota subscrito mudo",
+          "fala": "i vasilía",
+          "tts": "ἡ βασιλεία",
           "mp3": ""
         },
-        "explicacao": "Quem é chamado para estar ao lado e ajudar: defensor e consolador. Jesus chama assim o Espírito Santo (Jo 14.16)."
+        "explicacao": "Após ε, ι e ρ, o alfa permanece em todos os casos do singular: καρδία, καρδίας, καρδίᾳ, καρδίαν. Exemplos: Mateus 3.2, ἤγγικεν γὰρ ἡ βασιλεία τῶν οὐρανῶν, porque está próximo o reino dos céus (βασιλεία, Strong G932); e Atos 2.1, na forma τὴν ἡμέραν τῆς πεντηκοστῆς, o dia de Pentecostes no Acusativo (ἡμέρα, Strong G2250)."
       },
       {
-        "id": "agonia",
-        "original": "ἀγωνία",
-        "traducao": "Agonia",
-        "classe": "Substantivo Grego • G74",
-        "escolar": {
-          "translit": "agōnía",
-          "som": "a-go-NÍ-a",
-          "fala": "a-go-NÍ-a",
-          "tts": "ἀγωνία",
+        "id": "alfa-impuro",
+        "original": "δόξα · δόξης · δόξῃ · δόξαν",
+        "traducao": "Feminino em Alfa Impuro: δόξα",
+        "classe": "1ª declinação · Alfa misto · G1391",
+        "erasmiana": {
+          "translit": "dóxa, dóksēs, dóksȩ̄, dóksan",
+          "som": "α no Nominativo e Acusativo; η no Genitivo e Dativo",
+          "fala": "tin dókssan",
+          "tts": "τὴν δόξαν",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "agōnía",
-          "som": "a-go-NÍ-a",
-          "fala": "a-go-NÍ-a",
-          "tts": "ἀγωνία",
+        "koine": {
+          "translit": "dókssa, dóksis, dóksi, dókssan",
+          "som": "η como i; δ como fricativa [ð]",
+          "fala": "tin dókssan",
+          "tts": "τὴν δόξαν",
           "mp3": ""
         },
-        "explicacao": "Luta intensa, angústia profunda. Lucas usa a palavra para a oração de Jesus no Getsêmani (Lc 22.44)."
+        "explicacao": "Paradigma misto: δόξα, δόξης, δόξῃ, δόξαν. Exemplo: João 1.14, εἴδομεν τὴν δόξαν αὐτοῦ, vimos a sua glória, com δόξαν no Acusativo (δόξα, Strong G1391). Outro: θάλασσα, mar (Strong G2281), em Mateus 4.18, περιπατῶν δὲ παρὰ τὴν θάλασσαν τῆς Γαλιλαίας, andando junto ao mar da Galileia."
       },
       {
-        "id": "alegoria",
-        "original": "ἀλληγορέω",
-        "traducao": "Alegoria",
-        "classe": "Substantivo Grego • G238",
-        "escolar": {
-          "translit": "allēgoréō",
-          "som": "a-le-go-RÊ-o",
-          "fala": "a-le-go-RÊ-o",
-          "tts": "ἀλληγορέω",
+        "id": "primeira-plural",
+        "original": "-αι · -ῶν · -αις · -ας",
+        "traducao": "Plural da Primeira Declinação",
+        "classe": "1ª declinação · Plural · G1577",
+        "erasmiana": {
+          "translit": "-ai, -ôn, -ais, -as",
+          "som": "αι como em pai; genitivo plural sempre com circunflexo -ῶν",
+          "fala": "e ekklisíes",
+          "tts": "αἱ ἐκκλησίαι",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "allēgoréō",
-          "som": "a-le-go-RÊ-o",
-          "fala": "a-le-go-RÊ-o",
-          "tts": "ἀλληγορέω",
+        "koine": {
+          "translit": "-e, -on, -es, -as",
+          "som": "αι como e aberto; ω soa o",
+          "fala": "e ekklisíes",
+          "tts": "αἱ ἐκκλησίαι",
           "mp3": ""
         },
-        "explicacao": "Falar uma coisa significando outra. Paulo diz que Agar e Sara são ditas por alegoria (Gl 4.24)."
+        "explicacao": "O plural é idêntico nos três tipos: -αι, -ῶν, -αις, -ας. O Genitivo plural leva sempre acento circunflexo na terminação -ῶν, pista visual útil. Exemplo: Atos 16.5, αἱ μὲν οὖν ἐκκλησίαι ἐστερεοῦντο τῇ πίστει, as igrejas eram fortalecidas na fé (ἐκκλησία, Strong G1577)."
       },
       {
-        "id": "agape",
-        "original": "ἀγάπη",
-        "traducao": "Amor",
-        "classe": "Substantivo Grego • G26",
-        "escolar": {
-          "translit": "agápē",
-          "som": "a-GÁ-pe",
-          "fala": "a-GÁ-pe",
-          "tts": "ἀγάπη",
+        "id": "masculinos-primeira",
+        "original": "ὁ προφήτης · ὁ μαθητής",
+        "traducao": "Masculinos em -ας e -ης",
+        "classe": "1ª declinação · Masculino · G4396",
+        "erasmiana": {
+          "translit": "ho prophḗtēs · ho mathētḗs",
+          "som": "η como ê longo; φ e θ aspirados na escola",
+          "fala": "o profítis",
+          "tts": "ὁ προφήτης",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "agápē",
-          "som": "a-GÁ-pe",
-          "fala": "a-GÁ-pe",
-          "tts": "ἀγάπη",
+        "koine": {
+          "translit": "o profítis · o mathitís",
+          "som": "η como i; φ como f; θ como fricativa [θ]",
+          "fala": "o profítis",
+          "tts": "ὁ προφήτης",
           "mp3": ""
         },
-        "explicacao": "Amor que se entrega pelo bem do outro, o amor de Deus e o mandamento maior (1Co 13). É a palavra central do Novo Testamento para amor."
-      },
-      {
-        "id": "theos",
-        "original": "θεός",
-        "traducao": "Deus",
-        "classe": "Substantivo Grego • G2316",
-        "escolar": {
-          "translit": "theós",
-          "som": "te-ÓS (th soprado)",
-          "fala": "te-ÓS (th soprado)",
-          "tts": "θεός",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "theós",
-          "som": "te-ÓS (th soprado)",
-          "fala": "te-ÓS (th soprado)",
-          "tts": "θεός",
-          "mp3": ""
-        },
-        "explicacao": "Deus. No princípio era o Verbo, e o Verbo era Deus (Jo 1.1). Começa com teta, th soprado."
-      },
-      {
-        "id": "pistis",
-        "original": "πίστις",
-        "traducao": "Fé",
-        "classe": "Substantivo Grego • G4102",
-        "escolar": {
-          "translit": "pístis",
-          "som": "PÍS-tis",
-          "fala": "PÍS-tis",
-          "tts": "πίστις",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "pístis",
-          "som": "PÍS-tis",
-          "fala": "PÍS-tis",
-          "tts": "πίστις",
-          "mp3": ""
-        },
-        "explicacao": "Confiança e fidelidade. A fé é a certeza das coisas que se esperam (Hb 11.1)."
-      },
-      {
-        "id": "charis",
-        "original": "χάρις",
-        "traducao": "Graça",
-        "classe": "Substantivo Grego • G5485",
-        "escolar": {
-          "translit": "cháris",
-          "som": "KHÁ-ris (kh na garganta)",
-          "fala": "KHÁ-ris (kh na garganta)",
-          "tts": "χάρις",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "cháris",
-          "som": "KHÁ-ris (kh na garganta)",
-          "fala": "KHÁ-ris (kh na garganta)",
-          "tts": "χάρις",
-          "mp3": ""
-        },
-        "explicacao": "Favor imerecido de Deus. Pela graça sois salvos, mediante a fé (Ef 2.8)."
-      },
-      {
-        "id": "ekklesia",
-        "original": "ἐκκλησία",
-        "traducao": "Igreja",
-        "classe": "Substantivo Grego • G1577",
-        "escolar": {
-          "translit": "ekklēsía",
-          "som": "e-cle-SÍ-a",
-          "fala": "e-cle-SÍ-a",
-          "tts": "ἐκκλησία",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "ekklēsía",
-          "som": "e-cle-SÍ-a",
-          "fala": "e-cle-SÍ-a",
-          "tts": "ἐκκλησία",
-          "mp3": ""
-        },
-        "explicacao": "Assembleia dos chamados para fora: o povo reunido de Deus. Jesus disse: edificarei a minha igreja (Mt 16.18)."
-      },
-      {
-        "id": "phos",
-        "original": "φῶς",
-        "traducao": "Luz",
-        "classe": "Substantivo Grego • G5457",
-        "escolar": {
-          "translit": "phôs",
-          "som": "FÔS",
-          "fala": "FÔS",
-          "tts": "φῶς",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "phôs",
-          "som": "FÔS",
-          "fala": "FÔS",
-          "tts": "φῶς",
-          "mp3": ""
-        },
-        "explicacao": "Luz. Eu sou a luz do mundo, disse Jesus (Jo 8.12). Começa com fi e tem ômega longo."
-      },
-      {
-        "id": "logos",
-        "original": "λόγος",
-        "traducao": "Palavra / Verbo",
-        "classe": "Substantivo Grego • G3056",
-        "escolar": {
-          "translit": "lógos",
-          "som": "LÓ-gos",
-          "fala": "LÓ-gos",
-          "tts": "λόγος",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "lógos",
-          "som": "LÓ-gos",
-          "fala": "LÓ-gos",
-          "tts": "λόγος",
-          "mp3": ""
-        },
-        "explicacao": "Palavra, razão, mensagem. No princípio era o Verbo (Jo 1.1). Observe os dois ômicrons e o sigma final."
-      },
-      {
-        "id": "eirene",
-        "original": "εἰρήνη",
-        "traducao": "Paz",
-        "classe": "Substantivo Grego • G1515",
-        "escolar": {
-          "translit": "eirḗnē",
-          "som": "ei-RÊ-ne",
-          "fala": "ei-RÊ-ne",
-          "tts": "εἰρήνη",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "eirḗnē",
-          "som": "ei-RÊ-ne",
-          "fala": "ei-RÊ-ne",
-          "tts": "εἰρήνη",
-          "mp3": ""
-        },
-        "explicacao": "Paz, inteireza e reconciliação. Deixo-vos a paz, a minha paz vos dou (Jo 14.27)."
-      },
-      {
-        "id": "aletheia",
-        "original": "ἀλήθεια",
-        "traducao": "Verdade",
-        "classe": "Substantivo Grego • G225",
-        "escolar": {
-          "translit": "alḗtheia",
-          "som": "a-LÊ-tei-a",
-          "fala": "a-LÊ-tei-a",
-          "tts": "ἀλήθεια",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "alḗtheia",
-          "som": "a-LÊ-tei-a",
-          "fala": "a-LÊ-tei-a",
-          "tts": "ἀλήθεια",
-          "mp3": ""
-        },
-        "explicacao": "Verdade, realidade sem véu. Conhecereis a verdade, e a verdade vos libertará (Jo 8.32)."
-      },
-      {
-        "id": "zoe",
-        "original": "ζωή",
-        "traducao": "Vida",
-        "classe": "Substantivo Grego • G2222",
-        "escolar": {
-          "translit": "zōḗ",
-          "som": "dzo-Ê",
-          "fala": "dzo-Ê",
-          "tts": "ζωή",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "zōḗ",
-          "som": "dzo-Ê",
-          "fala": "dzo-Ê",
-          "tts": "ζωή",
-          "mp3": ""
-        },
-        "explicacao": "Vida em plenitude, a vida de Deus. Eu sou o caminho, e a verdade, e a vida (Jo 14.6)."
-      },
-      {
-        "id": "agora",
-        "original": "ἀγορά",
-        "traducao": "Ágora / Praça",
-        "classe": "Substantivo Grego • G58",
-        "escolar": {
-          "translit": "agorá",
-          "som": "a-go-RÁ",
-          "fala": "a-go-RÁ",
-          "tts": "ἀγορά",
-          "mp3": ""
-        },
-        "moderna": {
-          "translit": "agorá",
-          "som": "a-go-RÁ",
-          "fala": "a-go-RÁ",
-          "tts": "ἀγορά",
-          "mp3": ""
-        },
-        "explicacao": "Praça pública e mercado da cidade grega, lugar de encontro e discussão. Paulo pregou na ágora de Atenas (At 17.17)."
+        "explicacao": "Masculinos da primeira declinação terminam em -ας e -ης, com Genitivo singular em -ου, emprestado da segunda: προφήτης, προφήτου. Exemplo: Mateus 1.22, τὸ ῥηθὲν ὑπὸ κυρίου διὰ τοῦ προφήτου, o que foi dito pelo Senhor por meio do profeta (προφήτης, Strong G4396). E μαθητής, discípulo (Strong G3101), em João 18.15: ὁ δὲ μαθητὴς ἐκεῖνος ἦν γνωστὸς τῷ ἀρχιερεῖ, aquele discípulo era conhecido do sumo sacerdote."
       }
     ]
   },
   {
-    "id": "ferramenta-laboratorio-declinacoes",
-    "menuNome": "4 Laboratório de Declinações e Conjugações",
-    "grupo": "Ferramentas de Apoio (Parte 2 do manual)",
-    "nivel": "Ferramentas de Apoio (Parte 2 do manual)",
-    "modulo": "",
-    "tag": "Ferramentas de Apoio · 4",
-    "titulo": "Laboratório de Declinações e Conjugações",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Tabelas interativas das 3 declinações, matriz completa dos tempos e modos verbais, regras visuais de contração vocálica e tabela de preposições com diagramas espaciais. Ferramenta ainda não montada; entra depois.",
-    "futuro": true,
+    "id": "licao-2-4",
+    "menuNome": "2.4 Adjetivos, Preposições e Pronomes Pessoais/Demonstrativos",
+    "grupo": "Nível 2 · Básico",
+    "nivel": "Nível 2 · Básico (Sistema Nominal e Verbo Indicativo)",
+    "modulo": "Módulo 2 · Sistema Nominal",
+    "tag": "Nível 2 · Módulo 2 · Lição 2.4",
+    "titulo": "Adjetivos, Preposições e Pronomes Pessoais/Demonstrativos",
+    "descricao": "Concordância e posição do adjetivo, preposições que mudam com o caso e os pronomes pessoais, demonstrativos e relativo.",
     "itens": [
       {
-        "id": "ferramenta-laboratorio-declinacoes-previsto",
-        "original": "—",
-        "traducao": "Laboratório de Declinações e Conjugações",
-        "classe": "Ferramenta prevista no Manual Pedagógico — ainda não montada",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
+        "id": "concordancia-adjetivo",
+        "original": "ἀγαθός · ἀγαθή · ἀγαθόν",
+        "traducao": "Concordância do Adjetivo",
+        "classe": "Adjetivo · Concordância · G18",
+        "erasmiana": {
+          "translit": "agathós, agathḗ, agathón",
+          "som": "θ aspirado; η como ê longo no feminino",
+          "fala": "agathós",
+          "tts": "ἀγαθός",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
+        "koine": {
+          "translit": "agathós, agathí, agathón",
+          "som": "θ como fricativa [θ]; η como i",
+          "fala": "agathós",
+          "tts": "ἀγαθός",
           "mp3": ""
         },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Tabelas interativas das 3 declinações, matriz completa dos tempos e modos verbais, regras visuais de contração vocálica e tabela de preposições com diagramas espaciais. Esta ferramenta entra depois; ela ainda não foi montada e nada aqui finge que ela já existe."
+        "explicacao": "O adjetivo concorda com o substantivo em caso, gênero e número: ἀγαθός, ἀγαθή, ἀγαθόν, bom (Strong G18). Exemplo: Mateus 19.16, διδάσκαλε ἀγαθέ, τί ἀγαθὸν ποιήσω, Mestre, que bem farei. Repare: ἀγαθέ está no Vocativo, acompanhando διδάσκαλε, e ἀγαθόν no Acusativo neutro, objeto de ποιήσω."
+      },
+      {
+        "id": "atributiva-predicativa",
+        "original": "ὁ ἀγαθὸς ἄνθρωπος · ὁ νόμος ἅγιος",
+        "traducao": "Posição Atributiva e Predicativa",
+        "classe": "Adjetivo · Posição · G18",
+        "erasmiana": {
+          "translit": "ho agathòs ánthrōpos · ho nómos hágios",
+          "som": "ω longo em ἄνθρωπος; espírito áspero como h",
+          "fala": "o agathós ánthropos",
+          "tts": "ὁ ἀγαθὸς ἄνθρωπος",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "o agathòs ánthropos · o nómos ágios",
+          "som": "ω soa o; θ como fricativa [θ]",
+          "fala": "o agathós ánthropos",
+          "tts": "ὁ ἀγαθὸς ἄνθρωπος",
+          "mp3": ""
+        },
+        "explicacao": "Com artigo antes do adjetivo, a posição é atributiva: ὁ ἀγαθὸς ἄνθρωπος, o homem bom, em Mateus 12.35. Sem artigo no adjetivo, a posição é predicativa e o verbo ser fica subentendido: Romanos 7.12, ὁ νόμος ἅγιος καὶ ἡ ἐντολὴ ἁγία καὶ δικαία καὶ ἀγαθή, a lei é santa, e o mandamento é santo, justo e bom. Atenção: em Romanos 7.16 o adjetivo é καλός, não ἀγαθός: σύμφημι τῷ νόμῳ ὅτι καλός, concordo com a lei que ela é boa."
+      },
+      {
+        "id": "preposicoes-caso",
+        "original": "διὰ τοῦ προφήτου · διὰ τὸν ὄχλον",
+        "traducao": "Preposições Mudam com o Caso",
+        "classe": "Preposição · διά · G1223",
+        "erasmiana": {
+          "translit": "dià toû prophḗtou · dià tòn óchlon",
+          "som": "η como ê longo; χ aspirado na escola",
+          "fala": "diá tu profítu",
+          "tts": "διὰ τοῦ προφήτου",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "dià tu profítu · dià ton óchlon",
+          "som": "η como i; χ como fricativa [x]",
+          "fala": "diá tu profítu",
+          "tts": "διὰ τοῦ προφήτου",
+          "mp3": ""
+        },
+        "explicacao": "Várias preposições mudam de sentido conforme o caso que regem. διά (Strong G1223) com Genitivo é por meio de: Mateus 1.22, διὰ τοῦ προφήτου, por meio do profeta. Com Acusativo é por causa de: Marcos 2.4, μὴ δυνάμενοι προσενεγκεῖν αὐτῷ διὰ τὸν ὄχλον, não podendo apresentá-lo por causa da multidão. O mesmo vale, com nuances próprias, para κατά, μετά, περί e ὑπό: o caso faz parte do significado."
+      },
+      {
+        "id": "pronomes-pessoais",
+        "original": "ἐγώ · σύ · ἡμεῖς · ὑμεῖς",
+        "traducao": "Pronomes Pessoais de 1ª e 2ª Pessoa",
+        "classe": "Pronome pessoal · G1473",
+        "erasmiana": {
+          "translit": "egṓ, sý, hēmeîs, hymeîs",
+          "som": "ω e η longos; υ como ü; ει como em lei",
+          "fala": "egó imi to fós",
+          "tts": "ἐγώ εἰμι τὸ φῶς",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "egó, si, imís, imís",
+          "som": "ω soa o; η e ει soam i; υ a caminho de i",
+          "fala": "egó imi to fós",
+          "tts": "ἐγώ εἰμι τὸ φῶς",
+          "mp3": ""
+        },
+        "explicacao": "Paradigmas: ἐγώ, ἐμοῦ (μου), ἐμοί (μοι), ἐμέ (με); σύ, σοῦ, σοί, σέ; ἡμεῖς, ἡμῶν, ἡμῖν, ἡμᾶς; ὑμεῖς, ὑμῶν, ὑμῖν, ὑμᾶς. As formas curtas entre parênteses são enclíticas, sem ênfase. O Nominativo só aparece quando há ênfase ou contraste, porque a desinência do verbo já diz a pessoa: João 8.12, ἐγώ εἰμι τὸ φῶς τοῦ κόσμου, eu sou a luz do mundo (ἐγώ, Strong G1473)."
+      },
+      {
+        "id": "autos-tres-funcoes",
+        "original": "αὐτός · αὐτὸς ὁ κύριος · τὸ αὐτὸ πνεῦμα",
+        "traducao": "αὐτός em Três Funções",
+        "classe": "Pronome · αὐτός · G846",
+        "erasmiana": {
+          "translit": "autós · autòs ho kýrios · tò autò pneûma",
+          "som": "αυ como au; υ como ü",
+          "fala": "aftós o kíríos",
+          "tts": "αὐτὸς ὁ κύριος",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "aftós · aftòs o kíríos · to aftò pnévma",
+          "som": "αυ como af antes de consoante surda; ευ como ev",
+          "fala": "aftós o kíríos",
+          "tts": "αὐτὸς ὁ κύριος",
+          "mp3": ""
+        },
+        "explicacao": "αὐτός, αὐτή, αὐτό (Strong G846) tem três funções: pronome pessoal de 3ª pessoa, ele, ela, sem artigo; intensivo, o próprio, em posição predicativa: 1 Tessalonicenses 4.16, αὐτὸς ὁ κύριος ἐν κελεύσματι καταβήσεται, o próprio Senhor descerá; e identidade, o mesmo, em posição atributiva: 1 Coríntios 12.4, τὸ δὲ αὐτὸ πνεῦμα, mas o mesmo Espírito. A posição em relação ao artigo decide a leitura."
+      },
+      {
+        "id": "demonstrativos",
+        "original": "οὗτος ὁ ἄνθρωπος · ἐκεῖνος",
+        "traducao": "Demonstrativos οὗτος e ἐκεῖνος",
+        "classe": "Pronome demonstrativo · G3778",
+        "erasmiana": {
+          "translit": "hoûtos ho ánthrōpos · ekeînos",
+          "som": "ου como u; ει como em lei",
+          "fala": "útos o ánthropos",
+          "tts": "οὗτος ὁ ἄνθρωπος",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "útos o ánthropos · ekínos",
+          "som": "ου soa u; ει soa i; ω soa o",
+          "fala": "útos o ánthropos",
+          "tts": "οὗτος ὁ ἄνθρωπος",
+          "mp3": ""
+        },
+        "explicacao": "οὗτος, este (Strong G3778), e ἐκεῖνος, aquele, aparecem em posição predicativa, fora do conjunto artigo mais substantivo: οὗτος ὁ ἄνθρωπος ou ὁ ἄνθρωπος οὗτος, este homem. Exemplo: Lucas 23.47, ὄντως ὁ ἄνθρωπος οὗτος δίκαιος ἦν, verdadeiramente este homem era justo. Se o demonstrativo estivesse entre artigo e substantivo, a construção seria outra."
+      },
+      {
+        "id": "pronome-relativo",
+        "original": "ὃς ἔχει ὦτα ἀκούειν",
+        "traducao": "Pronome Relativo ὅς, ἥ, ὅ",
+        "classe": "Pronome relativo · G3739",
+        "erasmiana": {
+          "translit": "hòs échei ôta akoúein",
+          "som": "ει como em lei; ω longo em ὦτα",
+          "fala": "ós échi óta",
+          "tts": "ὃς ἔχει ὦτα",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "òs échi óta akúin",
+          "som": "ει soa i; χ como fricativa [ç] antes de e; ω soa o",
+          "fala": "ós échi óta",
+          "tts": "ὃς ἔχει ὦτα",
+          "mp3": ""
+        },
+        "explicacao": "O relativo ὅς, ἥ, ὅ, que, o qual, quem (Strong G3739), concorda em gênero e número com o antecedente, mas o caso vem da função dele dentro da própria oração. Declina como o artigo com espírito áspero: ὅς, οὗ, ᾧ, ὅν. Exemplo: Marcos 4.9, ὃς ἔχει ὦτα ἀκούειν ἀκουέτω, quem tem ouvidos para ouvir, ouça. Aqui ὃς é Nominativo porque é sujeito de ἔχει."
       }
     ]
   },
   {
-    "id": "ferramenta-laboratorio-livre-ia",
-    "menuNome": "5 Laboratório Livre com IA",
-    "grupo": "Ferramentas de Apoio (Parte 2 do manual)",
-    "nivel": "Ferramentas de Apoio (Parte 2 do manual)",
-    "modulo": "",
-    "tag": "Ferramentas de Apoio · 5",
-    "titulo": "Laboratório Livre com IA",
-    "descricao": "Objetivo conforme o Manual Pedagógico: Treinador de leitura em voz alta com reconhecimento de fala, gerador de exercícios de parsing e tradução inversa, do português para o grego koiné. Ferramenta ainda não montada; entra depois.",
+    "id": "licao-2-5",
+    "menuNome": "2.5 Terceira Declinação (Temas Consonantais, Vocálicos e Irregulares)",
+    "grupo": "Nível 2 · Básico",
+    "nivel": "Nível 2 · Básico (Sistema Nominal e Verbo Indicativo)",
+    "modulo": "Módulo 2 · Sistema Nominal",
+    "tag": "Nível 2 · Módulo 2 · Lição 2.5",
+    "titulo": "Terceira Declinação (Temas Consonantais, Vocálicos e Irregulares)",
+    "descricao": "A declinação que se identifica pelo Genitivo: oclusivas, parentesco, neutros em -μα, temas em -ις e irregulares frequentes.",
+    "itens": [
+      {
+        "id": "terceira-conceito",
+        "original": "σάρξ, σαρκός",
+        "traducao": "Identificar pelo Genitivo em -ος",
+        "classe": "3ª declinação · Conceito · G4561",
+        "erasmiana": {
+          "translit": "sárx, sarkós",
+          "som": "ξ como ks; o Genitivo revela o radical σαρκ-",
+          "fala": "sárks sarkós",
+          "tts": "σάρξ σαρκός",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "sárks, sarkós",
+          "som": "ξ como ks; κ antes de s funde no som",
+          "fala": "sárks sarkós",
+          "tts": "σάρξ σαρκός",
+          "mp3": ""
+        },
+        "explicacao": "Na terceira declinação o Nominativo sofre alterações fonéticas e esconde o radical; o Genitivo singular em -ος revela a forma verdadeira. Por isso o dicionário cita σάρξ, σαρκός, carne (Strong G4561): o radical é σαρκ-. Exemplo: João 1.14, ὁ λόγος σὰρξ ἐγένετο, o Verbo se fez carne. Aprenda cada substantivo da terceira declinação com o Genitivo ao lado."
+      },
+      {
+        "id": "temas-oclusiva",
+        "original": "χάρις, χάριτος · ἐλπίς, ἐλπίδος",
+        "traducao": "Temas em Oclusiva",
+        "classe": "3ª declinação · Oclusivas · G5485",
+        "erasmiana": {
+          "translit": "cháris, cháritos · elpís, elpídos",
+          "som": "χ aspirado na escola; δ como d",
+          "fala": "cháris cháritos",
+          "tts": "χάρις χάριτος",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "cháris, cháritos · elpís, elpídos",
+          "som": "χ como fricativa [ç] antes de i; δ como fricativa [ð]",
+          "fala": "cháris cháritos",
+          "tts": "χάρις χάριτος",
+          "mp3": ""
+        },
+        "explicacao": "Temas em oclusiva labial (π, β, φ), velar (κ, γ, χ) e dental (τ, δ, θ): o Nominativo funde a oclusiva com o -ς final. χάρις, χάριτος, graça (Strong G5485), em João 1.17: ἡ χάρις καὶ ἡ ἀλήθεια διὰ Ἰησοῦ Χριστοῦ ἐγένετο, a graça e a verdade vieram por Jesus Cristo. E ἐλπίς, ἐλπίδος, esperança (Strong G1680), em Romanos 5.5: ἡ δὲ ἐλπὶς οὐ καταισχύνει, a esperança não decepciona."
+      },
+      {
+        "id": "temas-nasal-liquida",
+        "original": "πατήρ, πατρός · ἀνήρ, ἀνδρός",
+        "traducao": "Temas em Nasal e Líquida: Parentesco",
+        "classe": "3ª declinação · ρ e ν · G3962",
+        "erasmiana": {
+          "translit": "patḗr, patrós · anḗr, andrós",
+          "som": "η como ê longo; δ como d",
+          "fala": "patír patrós",
+          "tts": "πατήρ πατρός",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "patír, patrós · anír, andrós",
+          "som": "η como i; δ como fricativa [ð]",
+          "fala": "patír patrós",
+          "tts": "πατήρ πατρός",
+          "mp3": ""
+        },
+        "explicacao": "Temas em ρ e ν incluem a família do parentesco, com alternância de vogal: πατήρ, πατρός, pai (Strong G3962), em João 14.6: οὐδεὶς ἔρχεται πρὸς τὸν πατέρα εἰ μὴ δι᾽ ἐμοῦ, ninguém vem ao Pai senão por mim. E ἀνήρ, ἀνδρός, homem, marido (Strong G435), em Atos 1.11: ἄνδρες Γαλιλαῖοι, τί ἑστήκατε, homens galileus, por que estais parados. O δ de ἀνδρός é inserido entre ν e ρ."
+      },
+      {
+        "id": "neutros-ma",
+        "original": "πνεῦμα, πνεύματος · ὄνομα, ὀνόματος",
+        "traducao": "Neutros em -μα, -ματος",
+        "classe": "3ª declinação · Neutro · G4151",
+        "erasmiana": {
+          "translit": "pneûma, pneúmatos · ónoma, onómatos",
+          "som": "ευ como eu; υ como ü",
+          "fala": "pnévma pnévmatos",
+          "tts": "πνεῦμα πνεύματος",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "pnévma, pnévmatos · ónoma, onómatos",
+          "som": "ευ como ev antes de vogal e consoante sonora",
+          "fala": "pnévma pnévmatos",
+          "tts": "πνεῦμα πνεύματος",
+          "mp3": ""
+        },
+        "explicacao": "Neutros em -μα, com Genitivo em -ματος, são frequentíssimos: πνεῦμα, πνεύματος, espírito, vento (Strong G4151), em João 3.8: τὸ πνεῦμα ὅπου θέλει πνεῖ, o vento sopra onde quer. E ὄνομα, ὀνόματος, nome (Strong G3686), em Mateus 1.21: καλέσεις τὸ ὄνομα αὐτοῦ Ἰησοῦν, chamarás o nome dele Jesus. Nominativo e Acusativo iguais, como todo neutro."
+      },
+      {
+        "id": "temas-vogal-ditongo",
+        "original": "πίστις, πίστεως · πόλις, πόλεως · βασιλεύς, βασιλέως",
+        "traducao": "Temas em -ις/-εως e -εύς/-έως",
+        "classe": "3ª declinação · Vogal e ditongo · G4102",
+        "erasmiana": {
+          "translit": "pístis, písteōs · pólis, póleōs · basileús, basiléōs",
+          "som": "ω longo no Genitivo; ευ como eu",
+          "fala": "pístis písteos",
+          "tts": "πίστις πίστεως",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "pístis, písteos · pólis, póleos · vasiléfs, vasiléos",
+          "som": "β como v; ευ como ef antes de consoante surda; ω soa o",
+          "fala": "pístis písteos",
+          "tts": "πίστις πίστεως",
+          "mp3": ""
+        },
+        "explicacao": "Temas em vogal e ditongo: πίστις, πίστεως, fé (Strong G4102), em Romanos 1.17: ἐκ πίστεως εἰς πίστιν, de fé em fé. πόλις, πόλεως, cidade (Strong G4172), em Mateus 5.14: οὐ δύναται πόλις κρυβῆναι, não pode uma cidade esconder-se. E βασιλεύς, βασιλέως, rei (Strong G935), em João 18.37: σὺ λέγεις ὅτι βασιλεύς εἰμι, tu dizes que sou rei. O Genitivo em -εως, com acento recuado, é a assinatura do grupo."
+      },
+      {
+        "id": "irregulares-frequentes",
+        "original": "Ἰησοῦς, Ἰησοῦ · γυνή, γυναικός · ὕδωρ, ὕδατος",
+        "traducao": "Irregulares de Alta Frequência",
+        "classe": "3ª declinação · Irregulares · G2424",
+        "erasmiana": {
+          "translit": "Iēsoûs, Iēsoû · gynḗ, gynaikós · hýdōr, hýdatos",
+          "som": "η como ê longo; υ como ü; αι como em pai",
+          "fala": "Iisús Iisú",
+          "tts": "Ἰησοῦς Ἰησοῦ",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "Iisús, Iisú · giní, ginekós · ídor, ídatos",
+          "som": "η e αι soam i e e; υ a caminho de i",
+          "fala": "Iisús Iisú",
+          "tts": "Ἰησοῦς Ἰησοῦ",
+          "mp3": ""
+        },
+        "explicacao": "Ἰησοῦς (Strong G2424) declina assim: Nominativo Ἰησοῦς, Genitivo e Dativo Ἰησοῦ, Acusativo Ἰησοῦν, Vocativo Ἰησοῦ. γυνή, γυναικός, mulher (Strong G1135), troca o radical: em João 2.4 aparece o Vocativo γύναι, τί ἐμοὶ καὶ σοί, γύναι, que tenho eu contigo, mulher. E ὕδωρ, ὕδατος, água, com radical ὑδατ- fora do Nominativo. São irregulares que a frequência obriga a decorar."
+      }
+    ]
+  },
+  {
+    "id": "licao-3-1",
+    "menuNome": "3.1 Introdução ao Verbo Grego e Presente Ativo Indicativo",
+    "grupo": "Nível 2 · Básico",
+    "nivel": "Nível 2 · Básico (Sistema Nominal e Verbo Indicativo)",
+    "modulo": "Módulo 3 · Verbo no Indicativo",
+    "tag": "Nível 2 · Módulo 3 · Lição 3.1",
+    "titulo": "Introdução ao Verbo Grego e Presente Ativo Indicativo",
+    "descricao": "A anatomia do verbo, o Presente ativo de λύω, o aspecto imperfectivo, os contratos, os deponentes e εἰμί.",
+    "itens": [
+      {
+        "id": "anatomia-verbo",
+        "original": "λύ-ο-μεν · λύ-ε-τε",
+        "traducao": "Anatomia do Verbo Grego",
+        "classe": "Verbo · Morfologia · G3089",
+        "erasmiana": {
+          "translit": "lýomen · lýete",
+          "som": "υ como ü; a vogal temática ο/ε liga radical e desinência",
+          "fala": "líomen líete",
+          "tts": "λύομεν λύετε",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "líomen · líete",
+          "som": "υ a caminho de i; ο e ε curtos",
+          "fala": "líomen líete",
+          "tts": "λύομεν λύετε",
+          "mp3": ""
+        },
+        "explicacao": "O verbo grego codifica pessoa, número, tempo e aspecto, voz e modo numa palavra só. No Presente de λύω, desatar (Strong G3089): radical λυ-, vogal temática ο ou ε, desinência pessoal -μεν, -τε. Assim, λύομεν já diz nós desatamos, sem pronome. Ler o verbo é desmontar essas peças da direita para a esquerda: desinência, vogal temática, radical, e prefixos como o aumento do passado."
+      },
+      {
+        "id": "presente-ativo-paradigma",
+        "original": "λύω · λύεις · λύει | λύομεν · λύετε · λύουσι(ν)",
+        "traducao": "Presente Ativo Indicativo: λύω",
+        "classe": "Verbo · Presente ativo · G3089",
+        "erasmiana": {
+          "translit": "lýō, lýeis, lýei | lýomen, lýete, lýousi",
+          "som": "ει como em lei; ω longo; ου como u",
+          "fala": "lío líis líi",
+          "tts": "λύω λύεις λύει",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "lío, líis, líi | líomen, líete, líusi",
+          "som": "ει soa i; ω soa o; ου soa u",
+          "fala": "lío líis líi",
+          "tts": "λύω λύεις λύει",
+          "mp3": ""
+        },
+        "explicacao": "Paradigma completo: λύω, λύεις, λύει; λύομεν, λύετε, λύουσι(ν), com nu móvel na 3ª do plural. Exemplo de Presente real: João 14.10, τὰ ῥήματα ἃ ἐγὼ λέγω ὑμῖν, as palavras que eu vos digo, com λέγω no Presente. Atenção: λύσατε, em João 2.19, λύσατε τὸν ναὸν τοῦτον, destruí este santuário, é Imperativo do Aoristo, não Presente; serve de contraste, não de exemplo desta lição."
+      },
+      {
+        "id": "aspecto-presente",
+        "original": "πιστεύω · βλέπει … καὶ λέγει",
+        "traducao": "Aspecto Imperfectivo e Presente Histórico",
+        "classe": "Verbo · Aspecto · G4100",
+        "erasmiana": {
+          "translit": "pisteúō · blépei kaì légei",
+          "som": "ευ como eu; ει como em lei; αι como em pai",
+          "fala": "pistévo",
+          "tts": "πιστεύω",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "pistévo · vlépi ke légi",
+          "som": "ευ como ev; β como v; γ como fricativa [ʝ] antes de e",
+          "fala": "pistévo",
+          "tts": "πιστεύω",
+          "mp3": ""
+        },
+        "explicacao": "O Presente Indicativo apresenta a ação em andamento, repetida ou habitual: aspecto imperfectivo. Exemplo: Marcos 9.24, πιστεύω· βοήθει μου τῇ ἀπιστίᾳ, eu creio; ajuda a minha incredulidade (πιστεύω, Strong G4100). Na narrativa, o Presente Histórico traz o passado para diante dos olhos: João 1.29, βλέπει τὸν Ἰησοῦν ἐρχόμενον πρὸς αὐτὸν καὶ λέγει, vê Jesus vindo para ele e diz. O tempo é passado pelo contexto; o aspecto continua imperfectivo."
+      },
+      {
+        "id": "verbos-contratos",
+        "original": "ἀγαπάω → ἀγαπῶ · ποιέω → ποιῶ",
+        "traducao": "Verbos Contratos em -έω, -άω, -όω",
+        "classe": "Verbo · Contração · G25",
+        "erasmiana": {
+          "translit": "agapáō → agapô · poiéō → poiô",
+          "som": "a vogal do radical contrai com a temática: α+ω vira ω",
+          "fala": "agapás me",
+          "tts": "ἀγαπᾷς με",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "agapáo → agapó · pió → pió",
+          "som": "οι soa ü a caminho de i; ω soa o",
+          "fala": "agapás me",
+          "tts": "ἀγαπᾷς με",
+          "mp3": ""
+        },
+        "explicacao": "Quando o radical termina em vogal, ela contrai com a vogal temática: ἀγαπάω vira ἀγαπῶ, amo (Strong G25); ποιέω vira ποιῶ, faço (Strong G4160); δηλόω vira δηλῶ. Exemplo: João 21.15, ἀγαπᾷς με πλέον τούτων, amas-me mais do que estes, com a contração ἀγαπᾷς. E João 5.19: ἃ γὰρ ἂν ἐκεῖνος ποιῇ, ταῦτα καὶ ὁ υἱὸς ὁμοίως ποιεῖ, o que ele faz, o Filho também faz semelhantemente."
+      },
+      {
+        "id": "deponentes",
+        "original": "ἔρχομαι · ἀποκρίνομαι",
+        "traducao": "Verbos Deponentes",
+        "classe": "Verbo · Deponente · G2064",
+        "erasmiana": {
+          "translit": "érchomai · apokrínomai",
+          "som": "χ aspirado na escola; αι como em pai",
+          "fala": "érchete",
+          "tts": "ἔρχεται",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "érchome · apokrínome",
+          "som": "χ como fricativa [x]; αι como e aberto",
+          "fala": "érchete",
+          "tts": "ἔρχεται",
+          "mp3": ""
+        },
+        "explicacao": "Deponentes têm forma média ou passiva com sentido ativo, sem forma ativa no uso comum: ἔρχομαι, venho, vou (Strong G2064), em João 14.6: οὐδεὶς ἔρχεται πρὸς τὸν πατέρα, ninguém vem ao Pai, com ἔρχεται em forma média e sentido ativo. E ἀποκρίνομαι, respondo (Strong G611), em João 1.26 na forma ἀπεκρίθη, Aoristo de forma passiva: ἀπεκρίθη αὐτοῖς ὁ Ἰωάννης, respondeu-lhes João. A forma engana; o léxico decide."
+      },
+      {
+        "id": "eimi-presente",
+        "original": "εἰμί · εἶ · ἐστίν | ἐσμέν · ἐστέ · εἰσίν",
+        "traducao": "O Verbo εἰμί no Presente",
+        "classe": "Verbo · εἰμί · G1510",
+        "erasmiana": {
+          "translit": "eimí, eî, estín | esmén, esté, eisín",
+          "som": "ει como em lei; acento próprio só em εἰμί e εἶ",
+          "fala": "egó imi i odós",
+          "tts": "ἐγώ εἰμι ἡ ὁδός",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "imí, i, istín | ismén, isté, isín",
+          "som": "ει soa i; as formas enclíticas apoiam-se na palavra anterior",
+          "fala": "egó imi i odós",
+          "tts": "ἐγώ εἰμι ἡ ὁδός",
+          "mp3": ""
+        },
+        "explicacao": "Conjugação de εἰμί, ser, estar (Strong G1510): εἰμί, εἶ, ἐστίν; ἐσμέν, ἐστέ, εἰσίν. As formas de 3ª pessoa são enclíticas e perdem o acento após palavra acentuada. Exemplo: João 14.6, ἐγώ εἰμι ἡ ὁδὸς καὶ ἡ ἀλήθεια καὶ ἡ ζωή, eu sou o caminho, a verdade e a vida. É o verbo mais frequente do Novo Testamento e a base de todas as frases nominais com ligação."
+      }
+    ]
+  },
+  {
+    "id": "licao-3-2",
+    "menuNome": "3.2 Voz Média e Passiva (Presente e Imperfeito)",
+    "grupo": "Nível 2 · Básico",
+    "nivel": "Nível 2 · Básico (Sistema Nominal e Verbo Indicativo)",
+    "modulo": "Módulo 3 · Verbo no Indicativo",
+    "tag": "Nível 2 · Módulo 3 · Lição 3.2",
+    "titulo": "Voz Média e Passiva (Presente e Imperfeito)",
+    "descricao": "As três vozes, Presente e Imperfeito médio e passivo, o agente com ὑπό e os usos da voz média.",
+    "itens": [
+      {
+        "id": "tres-vozes",
+        "original": "σῴζει · σῴζεται · ἵνα σωθῇ",
+        "traducao": "Ativa, Média e Passiva",
+        "classe": "Verbo · Vozes · G4982",
+        "erasmiana": {
+          "translit": "sṓzei · sṓzetai · hína sōthȩ̂",
+          "som": "ῳ com iota subscrito; αι como em pai",
+          "fala": "sózete",
+          "tts": "σῴζεται",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "sózi · sózete · ína sothí",
+          "som": "ῳ soa o; αι como e aberto; θ como fricativa [θ]",
+          "fala": "sózete",
+          "tts": "σῴζεται",
+          "mp3": ""
+        },
+        "explicacao": "Na voz ativa o sujeito age; na passiva, sofre a ação; na média, o sujeito age com envolvimento próprio, participando do resultado ou agindo no seu interesse. σῴζω, salvar (Strong G4982), ilustra o contraste: ativa, ele salva; média e passiva no Presente têm a mesma forma, σῴζεται, ele se salva ou é salvo, e o contexto decide. O Aoristo separa as formas: João 3.17, ἵνα σωθῇ ὁ κόσμος δι᾽ αὐτοῦ, para que o mundo seja salvo por meio dele, com σωθῇ passivo."
+      },
+      {
+        "id": "presente-medio-passivo",
+        "original": "λύομαι · λύῃ · λύεται | λυόμεθα · λύεσθε · λύονται",
+        "traducao": "Presente Médio/Passivo Indicativo",
+        "classe": "Verbo · Presente médio/passivo · G71",
+        "erasmiana": {
+          "translit": "lýomai, lýȩ̄, lýetai | lyómetha, lýesthe, lýontai",
+          "som": "αι como em pai; θ aspirado na escola",
+          "fala": "ágonte",
+          "tts": "ἄγονται",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "líome, líi, líete | liómetha, líesthe, líonte",
+          "som": "αι como e aberto; θ como fricativa [θ]",
+          "fala": "ágonte",
+          "tts": "ἄγονται",
+          "mp3": ""
+        },
+        "explicacao": "Desinências primárias médias e passivas: -ομαι, -ῃ, -εται; -όμεθα, -εσθε, -ονται. Exemplo real: Romanos 8.14, ὅσοι γὰρ πνεύματι θεοῦ ἄγονται, οὗτοι υἱοὶ θεοῦ εἰσιν, todos os que são guiados pelo Espírito de Deus são filhos de Deus, com ἄγονται, Presente médio/passivo de ἄγω (Strong G71). Correção importante: Efésios 2.8 não tem σῴζεσθε; o texto é τῇ γὰρ χάριτί ἐστε σεσῳσμένοι, pela graça sois salvos, Perfeito perifrástico, assunto da lição 3.4."
+      },
+      {
+        "id": "imperfeito-ativo",
+        "original": "ἔλυον · ἔλυες · ἔλυεν | ἐλύομεν · ἐλύετε · ἔλυον",
+        "traducao": "Imperfeito Ativo: Aumento e Desinências Secundárias",
+        "classe": "Verbo · Imperfeito ativo · G3004",
+        "erasmiana": {
+          "translit": "élyon, élyes, élyen | elýomen, elýete, élyon",
+          "som": "aumento ἐ- marca o passado; υ como ü",
+          "fala": "élegen",
+          "tts": "ἔλεγεν",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "élion, élies, élien | elíomen, elíete, élion",
+          "som": "υ a caminho de i; ο e ε curtos",
+          "fala": "élegen",
+          "tts": "ἔλεγεν",
+          "mp3": ""
+        },
+        "explicacao": "O Imperfeito junta aumento silábico ἐ- ao radical do Presente e desinências secundárias: ἔλυον, ἔλυες, ἔλυεν; ἐλύομεν, ἐλύετε, ἔλυον. Expressa ação contínua, repetida ou em curso no passado. Exemplos: Marcos 4.2, καὶ ἐδίδασκεν αὐτοὺς ἐν παραβολαῖς πολλά, καὶ ἔλεγεν αὐτοῖς, ensinava-lhes muitas coisas em parábolas e dizia-lhes (λέγω, Strong G3004). O mesmo ἐδίδασκεν aparece em Mateus 5.2: ἐδίδασκεν αὐτοὺς λέγων, ensinava-os, dizendo."
+      },
+      {
+        "id": "imperfeito-medio-passivo",
+        "original": "ἐλυόμην · ἐλύου · ἐλύετο | ἐλυόμεθα · ἐλύεσθε · ἐλύοντο",
+        "traducao": "Imperfeito Médio/Passivo",
+        "classe": "Verbo · Imperfeito médio/passivo · G907",
+        "erasmiana": {
+          "translit": "elyómēn, elýou, elýeto | elyómetha, elýesthe, elýonto",
+          "som": "η como ê longo; ου como u",
+          "fala": "evaptízonte",
+          "tts": "ἐβαπτίζοντο",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "eliómin, elíou, elíeto | eliómetha, elíesthe, elíonto",
+          "som": "η como i; θ como fricativa [θ]",
+          "fala": "evaptízonte",
+          "tts": "ἐβαπτίζοντο",
+          "mp3": ""
+        },
+        "explicacao": "O Imperfeito médio e passivo usa o aumento ἐ- com as desinências secundárias médias: ἐλυόμην, ἐλύου, ἐλύετο; ἐλυόμεθα, ἐλύεσθε, ἐλύοντο. Exemplo: Marcos 1.5, καὶ ἐβαπτίζοντο ὑπ᾽ αὐτοῦ ἐν τῷ Ἰορδάνῃ ποταμῷ, e eram batizados por ele no rio Jordão (βαπτίζω, Strong G907). O processo repetido e em curso é exatamente o aspecto imperfectivo no passado."
+      },
+      {
+        "id": "agente-passiva",
+        "original": "τὸ ῥηθὲν ὑπὸ κυρίου διὰ τοῦ προφήτου",
+        "traducao": "O Agente da Passiva: ὑπό com Genitivo",
+        "classe": "Sintaxe · Passiva · G5259",
+        "erasmiana": {
+          "translit": "tò rhēthèn hypò kyríou dià toû prophḗtou",
+          "som": "η como ê longo; υ como ü",
+          "fala": "ipó kiríu",
+          "tts": "ὑπὸ κυρίου",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "to rithèn ipò kiríou dià tu profítu",
+          "som": "η como i; υ a caminho de i; θ como fricativa [θ]",
+          "fala": "ipó kiríu",
+          "tts": "ὑπὸ κυρίου",
+          "mp3": ""
+        },
+        "explicacao": "O agente pessoal da passiva vem com ὑπό e Genitivo (Strong G5259); o intermediário, com διά e Genitivo; o instrumento, muitas vezes no Dativo simples. Mateus 1.22 junta os dois primeiros: τὸ ῥηθὲν ὑπὸ κυρίου διὰ τοῦ προφήτου, o que foi dito pelo Senhor, agente, por meio do profeta, intermediário. Distinguir agente de instrumento muda a leitura de muitas frases teológicas."
+      },
+      {
+        "id": "media-tipos",
+        "original": "ἀπήγξατο · ἐξελέξατο · ἔρχομαι",
+        "traducao": "Média Direta, Indireta e Deponente",
+        "classe": "Verbo · Voz média · G1586",
+        "erasmiana": {
+          "translit": "apḗnxato · exeléxato · érchomai",
+          "som": "η como ê longo; ξ como ks; αι como em pai",
+          "fala": "ekseléksato",
+          "tts": "ἐξελέξατο",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "apínksato · ekseléksato · érchome",
+          "som": "η como i; αι como e aberto",
+          "fala": "ekseléksato",
+          "tts": "ἐξελέξατο",
+          "mp3": ""
+        },
+        "explicacao": "Três usos da média: direta ou reflexiva, o sujeito age sobre si: Mateus 27.5, ἀπελθὼν ἀπήγξατο, retirando-se, enforcou-se. Indireta, age no próprio interesse ou para si: Efésios 1.4, ἐξελέξατο ἡμᾶς ἐν αὐτῷ, escolheu-nos nele, de ἐκλέγομαι (Strong G1586). E a média deponente, forma média com sentido ativo comum, como ἔρχομαι, venho. No Presente e no Imperfeito, média e passiva têm a mesma forma; só o contexto e o léxico separam."
+      }
+    ]
+  },
+  {
+    "id": "licao-3-3",
+    "menuNome": "3.3 Futuro e Aoristo Primeiro (Sigmatismo e Aumento)",
+    "grupo": "Nível 2 · Básico",
+    "nivel": "Nível 2 · Básico (Sistema Nominal e Verbo Indicativo)",
+    "modulo": "Módulo 3 · Verbo no Indicativo",
+    "tag": "Nível 2 · Módulo 3 · Lição 3.3",
+    "titulo": "Futuro e Aoristo Primeiro (Sigmatismo e Aumento)",
+    "descricao": "Futuro com sigma e futuro líquido, Aoristo Primeiro ativo, médio e passivo e o aspecto perfectivo.",
+    "itens": [
+      {
+        "id": "futuro-sigmatismo",
+        "original": "λύσω · λύσεις · λύσει | λύσομεν · λύσετε · λύσουσι(ν)",
+        "traducao": "Futuro com Sigma",
+        "classe": "Verbo · Futuro ativo · G4982",
+        "erasmiana": {
+          "translit": "lýsō, lýseis, lýsei | lýsomen, lýsete, lýsousi",
+          "som": "o sigma entre radical e desinência marca o Futuro",
+          "fala": "sósi",
+          "tts": "σώσει",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "líso, lísis, lísi | lísomen, lísete, lísusi",
+          "som": "ει soa i; ω soa o",
+          "fala": "sósi",
+          "tts": "σώσει",
+          "mp3": ""
+        },
+        "explicacao": "O Futuro ativo e médio junta sigma ao radical e usa as desinências do Presente: λύσω, λύσεις, λύσει; λύσομεν, λύσετε, λύσουσι(ν). Exemplo: Mateus 1.21, αὐτὸς γὰρ σώσει τὸν λαὸν αὐτοῦ ἀπὸ τῶν ἁμαρτιῶν αὐτῶν, ele salvará o seu povo dos pecados deles, com σώσει, Futuro de σῴζω (Strong G4982). Antes de oclusiva, o sigma funde: γράφω faz γράψω."
+      },
+      {
+        "id": "futuro-liquido",
+        "original": "μένω → μενῶ · ἀποστέλλω → ἀποστελῶ",
+        "traducao": "Futuro Líquido, sem Sigma Visível",
+        "classe": "Verbo · Futuro líquido · G649",
+        "erasmiana": {
+          "translit": "ménō → menô · apostéllō → apostelô",
+          "som": "radicais em λ, μ, ν, ρ contraem e o sigma some",
+          "fala": "apostelí",
+          "tts": "ἀποστελεῖ",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "méno → menó · apostélo → aposteló",
+          "som": "ω soa o; a contração dá acento circunflexo",
+          "fala": "apostelí",
+          "tts": "ἀποστελεῖ",
+          "mp3": ""
+        },
+        "explicacao": "Radicais terminados em líquida ou nasal (λ, μ, ν, ρ) perdem o sigma do Futuro e contraem, com acento circunflexo: μένω faz μενῶ, permanecerei; ἀποστέλλω faz ἀποστελῶ. Exemplo: Mateus 13.41, ἀποστελεῖ ὁ υἱὸς τοῦ ἀνθρώπου τοὺς ἀγγέλους αὐτοῦ, o Filho do homem enviará os seus anjos (ἀποστέλλω, Strong G649). Sem conhecer a regra, ἀποστελεῖ parece Presente; é Futuro."
+      },
+      {
+        "id": "aoristo-primeiro-ativo",
+        "original": "ἔλυσα · ἔλυσας · ἔλυσεν | ἐλύσαμεν · ἐλύσατε · ἔλυσαν",
+        "traducao": "Aoristo Primeiro Ativo",
+        "classe": "Verbo · Aoristo 1 ativo · G4637",
+        "erasmiana": {
+          "translit": "élysa, élysas, élysen | elýsamen, elýsate, élysan",
+          "som": "aumento ἐ- e sigma -σα- são as marcas",
+          "fala": "eskínosen",
+          "tts": "ἐσκήνωσεν",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "élisa, élisas, élisen | elísamen, elísate, élisan",
+          "som": "υ a caminho de i",
+          "fala": "eskínosen",
+          "tts": "ἐσκήνωσεν",
+          "mp3": ""
+        },
+        "explicacao": "O Aoristo Primeiro ativo junta aumento, sigma e desinências secundárias: ἔλυσα, ἔλυσας, ἔλυσεν; ἐλύσαμεν, ἐλύσατε, ἔλυσαν. Exemplo: João 1.14, καὶ ὁ λόγος σὰρξ ἐγένετο καὶ ἐσκήνωσεν ἐν ἡμῖν, o Verbo se fez carne e habitou entre nós, com ἐσκήνωσεν, Aoristo de σκηνόω (Strong G4637). No Indicativo, o Aoristo situa a ação no passado e a apresenta como um todo."
+      },
+      {
+        "id": "aoristo-primeiro-medio",
+        "original": "ἐλυσάμην · ἐλύσω · ἐλύσατο | ἐλυσάμεθα · ἐλύσασθε · ἐλύσαντο",
+        "traducao": "Aoristo Primeiro Médio",
+        "classe": "Verbo · Aoristo 1 médio · G782",
+        "erasmiana": {
+          "translit": "elysámēn, elýsō, elýsato | elysámetha, elýsasthe, elýsanto",
+          "som": "η como ê longo; ω longo em ἐλύσω",
+          "fala": "ispásato",
+          "tts": "ἠσπάσατο",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "elisámin, elíso, elísato | elisámetha, elísasthe, elísanto",
+          "som": "η como i; ω soa o; θ como fricativa [θ]",
+          "fala": "ispásato",
+          "tts": "ἠσπάσατο",
+          "mp3": ""
+        },
+        "explicacao": "O Aoristo Primeiro médio usa aumento, sigma e desinências médias secundárias: ἐλυσάμην, ἐλύσω, ἐλύσατο; ἐλυσάμεθα, ἐλύσασθε, ἐλύσαντο. Exemplo: Lucas 1.40, εἰσῆλθεν εἰς τὸν οἶκον Ζαχαρίου καὶ ἠσπάσατο τὴν Ἐλισάβετ, entrou na casa de Zacarias e saudou Isabel, com ἠσπάσατο, Aoristo médio de ἀσπάζομαι (Strong G782), verbo deponente. O aumento aqui é η-, porque o radical começa com vogal α."
+      },
+      {
+        "id": "aoristo-passivo",
+        "original": "ἐλύθην · ἐλύθης · ἐλύθη | ἐλύθημεν · ἐλύθητε · ἐλύθησαν",
+        "traducao": "Aoristo Passivo em -θη-",
+        "classe": "Verbo · Aoristo passivo · G907",
+        "erasmiana": {
+          "translit": "elýthēn, elýthēs, elýthē | elýthēmen, elýthēte, elýthēsan",
+          "som": "o -θη- separa a passiva da média no Aoristo",
+          "fala": "evaptísthi",
+          "tts": "ἐβαπτίσθη",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "elíthin, elíthis, elíthi | elíthimen, elíthite, elíthisan",
+          "som": "η como i; θ como fricativa [θ]",
+          "fala": "evaptísthi",
+          "tts": "ἐβαπτίσθη",
+          "mp3": ""
+        },
+        "explicacao": "O Aoristo passivo tem marca própria, -θη-, com desinências ativas secundárias: ἐλύθην, ἐλύθης, ἐλύθη; ἐλύθημεν, ἐλύθητε, ἐλύθησαν. Exemplo: Marcos 1.9, ἐβαπτίσθη εἰς τὸν Ἰορδάνην ὑπὸ Ἰωάννου, foi batizado no Jordão por João (βαπτίζω, Strong G907), com o agente ὑπὸ Ἰωάννου. É no Aoristo e no Futuro que média e passiva ganham formas distintas."
+      },
+      {
+        "id": "aspecto-perfectivo",
+        "original": "ἐποίησεν ὁ θεός",
+        "traducao": "Aspecto Perfectivo do Aoristo",
+        "classe": "Verbo · Aspecto · G4160",
+        "erasmiana": {
+          "translit": "epoíēsen ho theós",
+          "som": "η como ê longo; οι como em boi",
+          "fala": "epíisen o theós",
+          "tts": "ἐποίησεν ὁ θεός",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "epíisen o theós",
+          "som": "η e οι soam i e ü a caminho de i",
+          "fala": "epíisen o theós",
+          "tts": "ἐποίησεν ὁ θεός",
+          "mp3": ""
+        },
+        "explicacao": "O Aoristo apresenta a ação como um todo fechado, vista de fora: aspecto perfectivo. Não significa ação instantânea nem pontual por si só; o contexto é que diz a duração. Exemplo: Atos 2.36, καὶ κύριον αὐτὸν καὶ χριστὸν ἐποίησεν ὁ θεός, Deus o fez Senhor e Cristo, resumo inteiro num verbo (ποιέω, Strong G4160). Contraste com o Imperfeito, que mostra a ação por dentro, em curso. Fora do Indicativo, o Aoristo marca sobretudo aspecto, não passado."
+      }
+    ]
+  },
+  {
+    "id": "licao-3-4",
+    "menuNome": "3.4 Aoristo Segundo (Mudança de Radical) e Perfeito / Mais-que-Perfeito",
+    "grupo": "Nível 2 · Básico",
+    "nivel": "Nível 2 · Básico (Sistema Nominal e Verbo Indicativo)",
+    "modulo": "Módulo 3 · Verbo no Indicativo",
+    "tag": "Nível 2 · Módulo 3 · Lição 3.4",
+    "titulo": "Aoristo Segundo (Mudança de Radical) e Perfeito / Mais-que-Perfeito",
+    "descricao": "Aoristo Segundo de radical mudado, Perfeito de estado resultante, Perfeitos com valor de presente e Mais-que-Perfeito.",
+    "itens": [
+      {
+        "id": "aoristo-segundo",
+        "original": "ἔλαβον · ἔλαβες · ἔλαβεν | ἐλάβομεν · ἐλάβετε · ἔλαβον",
+        "traducao": "Aoristo Segundo: Mudança de Radical",
+        "classe": "Verbo · Aoristo 2 · G2983",
+        "erasmiana": {
+          "translit": "élabon, élabes, élaben | elábomen, elábete, élabon",
+          "som": "sem sigma; desinências iguais às do Imperfeito",
+          "fala": "élavon aftón",
+          "tts": "ἔλαβον αὐτόν",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "élavon, élaves, élaven | elávomen, elávete, élavon",
+          "som": "β como v",
+          "fala": "élavon aftón",
+          "tts": "ἔλαβον αὐτόν",
+          "mp3": ""
+        },
+        "explicacao": "O Aoristo Segundo troca o radical e usa as desinências do Imperfeito, sem sigma: λαμβάνω faz ἔλαβον, ἔλαβες, ἔλαβεν; ἐλάβομεν, ἐλάβετε, ἔλαβον. Exemplo: João 1.12, ὅσοι δὲ ἔλαβον αὐτόν, ἔδωκεν αὐτοῖς ἐξουσίαν τέκνα θεοῦ γενέσθαι, a todos quantos o receberam, deu-lhes poder de se tornarem filhos de Deus (λαμβάνω, Strong G2983). A diferença entre Aoristo Primeiro e Segundo é de forma, não de significado."
+      },
+      {
+        "id": "aoristo-segundo-frequentes",
+        "original": "εἶδον · ἦλθον · εἶπον · ἔφαγον · ἔπιον",
+        "traducao": "Aoristos Segundos mais Frequentes",
+        "classe": "Verbo · Aoristo 2 · G3708",
+        "erasmiana": {
+          "translit": "eîdon, êlthon, eîpon, éphagon, épion",
+          "som": "ει como em lei; φ e θ aspirados na escola",
+          "fala": "ídomem tin dókssan",
+          "tts": "εἴδομεν τὴν δόξαν",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "ídon, ílthon, ípon, éragon, épion",
+          "som": "ει e η soam i; φ como f; γ como fricativa [ɣ]",
+          "fala": "ídomem tin dókssan",
+          "tts": "εἴδομεν τὴν δόξαν",
+          "mp3": ""
+        },
+        "explicacao": "Os Aoristos Segundos que mais aparecem: εἶδον, vi, de ὁράω; ἦλθον, vim, de ἔρχομαι; εἶπον, disse, de λέγω; ἔφαγον, comi, de ἐσθίω; ἔπιον, bebi, de πίνω. Exemplos: João 1.14, εἴδομεν τὴν δόξαν αὐτοῦ, vimos a sua glória (ὁράω, Strong G3708); e João 1.11, εἰς τὰ ἴδια ἦλθεν, veio para o que era seu. São formas para reconhecer de imediato, porque o radical muda muito."
+      },
+      {
+        "id": "perfeito-reduplicacao",
+        "original": "λέλυκα · λέλυμαι · γέγραπται",
+        "traducao": "Perfeito: Reduplicação e Estado Resultante",
+        "classe": "Verbo · Perfeito · G1125",
+        "erasmiana": {
+          "translit": "lélyka, lélymai, gégraptai",
+          "som": "a reduplicação repete a consoante inicial com ε",
+          "fala": "gégrapte",
+          "tts": "γέγραπται",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "lélika, lélime, gégrapte",
+          "som": "υ a caminho de i; αι como e aberto; γ como fricativa [ɣ]",
+          "fala": "gégrapte",
+          "tts": "γέγραπται",
+          "mp3": ""
+        },
+        "explicacao": "O Perfeito marca-se pela reduplicação, a consoante inicial repetida com ε: λύω faz λέλυκα, tenho desatado, e na média e passiva λέλυμαι. Exemplo clássico: Mateus 4.4, γέγραπται· οὐκ ἐπ᾽ ἄρτῳ μόνῳ ζήσεται ὁ ἄνθρωπος, está escrito: não só de pão viverá o homem (γράφω, Strong G1125). γέγραπται diz que a escrita foi feita e o texto permanece válido: ação passada com estado presente resultante."
+      },
+      {
+        "id": "perfeito-valor-presente",
+        "original": "οἶδα · πέποιθα",
+        "traducao": "Perfeitos com Valor de Presente",
+        "classe": "Verbo · Perfeito · G1492",
+        "erasmiana": {
+          "translit": "oîda · pépoitha",
+          "som": "οι como em boi; θ aspirado na escola",
+          "fala": "pánta si ídas",
+          "tts": "πάντα σὺ οἶδας",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "ída · pépitha",
+          "som": "οι soa ü a caminho de i; θ como fricativa [θ]",
+          "fala": "pánta si ídas",
+          "tts": "πάντα σὺ οἶδας",
+          "mp3": ""
+        },
+        "explicacao": "Alguns Perfeitos funcionam como Presente, porque o estado resultante é o sentido principal: οἶδα, sei, literalmente tenho visto (Strong G1492), em João 21.17: κύριε, πάντα σὺ οἶδας, Senhor, tu sabes tudo. E πέποιθα, confio, estou persuadido, em Filipenses 2.24: πέποιθα δὲ ἐν κυρίῳ ὅτι καὶ αὐτὸς ταχέως ἐλεύσομαι, confio no Senhor que também eu irei em breve. Traduzir esses Perfeitos como passado simples erra o sentido."
+      },
+      {
+        "id": "mais-que-perfeito",
+        "original": "ἐλελύκειν · ᾔδειν · ἐβέβλητο",
+        "traducao": "Mais-que-Perfeito: Estado no Passado",
+        "classe": "Verbo · Mais-que-perfeito · G906",
+        "erasmiana": {
+          "translit": "elelýkein, ḗdein, ebéblēto",
+          "som": "aumento sobre a reduplicação; η como ê longo",
+          "fala": "evévlito",
+          "tts": "ἐβέβλητο",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "elelíkin, ídin, evévlito",
+          "som": "ει e η soam i; β como v",
+          "fala": "evévlito",
+          "tts": "ἐβέβλητο",
+          "mp3": ""
+        },
+        "explicacao": "O Mais-que-Perfeito é o Perfeito deslocado para o passado: aumento mais reduplicação, ἐλελύκειν, eu tinha desatado e o resultado valia então; ᾔδειν, eu sabia. Exemplo: Lucas 16.20, πτωχὸς δέ τις ὀνόματι Λάζαρος ἐβέβλητο πρὸς τὸν πυλῶνα αὐτοῦ, um mendigo chamado Lázaro jazia lançado junto ao portão dele (βάλλω, Strong G906). ἐβέβλητο descreve o estado em que ele se encontrava, não o ato de lançar. É tempo raro no Novo Testamento."
+      },
+      {
+        "id": "aspecto-estativo",
+        "original": "τετέλεσται · ἐστε σεσῳσμένοι",
+        "traducao": "Aspecto Estativo e o Debate",
+        "classe": "Verbo · Aspecto · G5055",
+        "erasmiana": {
+          "translit": "tetélestai · esté sesō̧sménoi",
+          "som": "αι como em pai; ῳ com iota subscrito",
+          "fala": "tetéleste",
+          "tts": "τετέλεσται",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "tetéleste · isté sesosmíni",
+          "som": "αι como e aberto; ῳ soa o; οι soa i",
+          "fala": "tetéleste",
+          "tts": "τετέλεσται",
+          "mp3": ""
+        },
+        "explicacao": "O Perfeito apresenta um estado resultante, aspecto estativo: João 19.30, τετέλεσται, está consumado, obra feita e resultado permanente (τελέω, Strong G5055). E Efésios 2.8, τῇ γὰρ χάριτί ἐστε σεσῳσμένοι διὰ πίστεως, pela graça sois salvos, mediante a fé, Perfeito perifrástico com ἐστε. Quanto peso dar ao resultado e quanto à ação passada é debatido entre os gramáticos; o cartão declara o debate em vez de fechar a questão por decreto."
+      }
+    ]
+  },
+  {
+    "id": "licao-4-1",
+    "menuNome": "4.1 Particípio Presente e Aoristo (Ativo, Médio e Passivo)",
+    "grupo": "Nível 3 · Intermediário",
+    "nivel": "Nível 3 · Intermediário (Particípios, Modos Não-Indicativos e Verbos -μι)",
+    "modulo": "Módulo 4 · Particípios e Modos Não-Indicativos",
+    "tag": "Nível 3 · Módulo 4 · Lição 4.1",
+    "titulo": "Particípio Presente e Aoristo (Ativo, Médio e Passivo)",
+    "descricao": "A natureza dupla do particípio e as formas do Presente e do Aoristo, ativo, médio e passivo, com exemplos reais.",
+    "itens": [
+      {
+        "id": "participio-natureza",
+        "original": "πιστεύων · ἀκούσας · βαπτισθείς",
+        "traducao": "A Natureza Dupla do Particípio",
+        "classe": "Particípio · adjetivo verbal · G4100",
+        "erasmiana": {
+          "translit": "pisteúōn · akoúsas · baptistheís",
+          "som": "leitura da escola, com vogais distintas",
+          "fala": "pistéuon",
+          "tts": "πιστεύων",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "pistéuon · akúsas · vaftisthís",
+          "som": "leitura reconstruída do século I",
+          "fala": "pistéuon",
+          "tts": "πιστεύων",
+          "mp3": ""
+        },
+        "explicacao": "O particípio é um adjetivo verbal: como verbo, tem tempo/aspecto, voz e pode reger complementos; como adjetivo, concorda em caso, gênero e número com o substantivo a que se refere. O tempo do particípio é relativo ao verbo principal: o Presente costuma indicar simultaneidade e o Aoristo, anterioridade, mas o contexto decide. Exemplo: João 3.16, πᾶς ὁ πιστεύων εἰς αὐτόν, todo aquele que nele crê (πιστεύω, Strong G4100)."
+      },
+      {
+        "id": "participio-presente-ativo",
+        "original": "-ων · -ουσα · -ον (radical -οντ-)",
+        "traducao": "Particípio Presente Ativo",
+        "classe": "Particípio · presente ativo · G4100",
+        "erasmiana": {
+          "translit": "-ōn · -ousa · -on",
+          "som": "ου como u fechado; ω longo",
+          "fala": "pistéuon",
+          "tts": "πιστεύων",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "-on · -usa · -on",
+          "som": "ου soa u; ω soa o",
+          "fala": "pistéuon",
+          "tts": "πιστεύων",
+          "mp3": ""
+        },
+        "explicacao": "Forma-se com o formativo -οντ-: masculino -ων, feminino -ουσα, neutro -ον; genitivo -οντος, -ούσης, -οντος. Expressa ação em curso, simultânea à do verbo principal. Exemplo: João 3.16, ἵνα πᾶς ὁ πιστεύων εἰς αὐτὸν μὴ ἀπόληται, para que todo aquele que nele crê não pereça. Com artigo, ὁ πιστεύων vira substantivo: o que crê, o crente (πιστεύω, Strong G4100)."
+      },
+      {
+        "id": "participio-presente-medio-passivo",
+        "original": "-όμενος · -ομένη · -όμενον",
+        "traducao": "Particípio Presente Médio e Passivo",
+        "classe": "Particípio · presente médio/passivo · G622",
+        "erasmiana": {
+          "translit": "-ómenos · -oménē · -ómenon",
+          "som": "η como ê longo",
+          "fala": "apoliménis",
+          "tts": "ἀπολλυμένοις",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "-ómenos · -oméni · -ómenon",
+          "som": "η como i",
+          "fala": "apoliménis",
+          "tts": "ἀπολλυμένοις",
+          "mp3": ""
+        },
+        "explicacao": "Declina-se como adjetivo da primeira e segunda declinações. No Presente, média e passiva têm a mesma forma; o contexto separa. Exemplo: 1 Coríntios 1.18, ὁ λόγος γὰρ ὁ τοῦ σταυροῦ τοῖς μὲν ἀπολλυμένοις μωρία ἐστίν, a palavra da cruz é loucura para os que perecem, com ἀπολλυμένοις no Dativo plural (ἀπόλλυμι, Strong G622). Outro: Mateus 11.3, σὺ εἶ ὁ ἐρχόμενος, és tu o que vem, particípio deponente substantivado (ἔρχομαι, G2064)."
+      },
+      {
+        "id": "participio-aoristo-primeiro-ativo",
+        "original": "-σας · -σασα · -σαν",
+        "traducao": "Particípio Aoristo Primeiro Ativo",
+        "classe": "Particípio · aoristo 1 ativo · G191",
+        "erasmiana": {
+          "translit": "-sas · -sasa · -san",
+          "som": "leitura da escola, com vogais distintas",
+          "fala": "akúsas",
+          "tts": "ἀκούσας",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "-sas · -sasa · -san",
+          "som": "leitura reconstruída do século I",
+          "fala": "akúsas",
+          "tts": "ἀκούσας",
+          "mp3": ""
+        },
+        "explicacao": "O sigma é a assinatura do Aoristo Primeiro: ἀκούσας, ἀκούσασα, ἀκοῦσαν. Costuma indicar ação anterior à principal e é muito comum nas narrativas: tendo feito isto, fez aquilo. Exemplo: Mateus 2.3, ἀκούσας δὲ ὁ βασιλεὺς Ἡρῴδης ἐταράχθη, tendo ouvido isto, o rei Herodes perturbou-se (ἀκούω, Strong G191). Sem artigo, o particípio é circunstancial: temporal, causal ou modal conforme o contexto."
+      },
+      {
+        "id": "participio-aoristo-segundo-ativo",
+        "original": "-ών · -οῦσα · -όν (radical alterado)",
+        "traducao": "Particípio Aoristo Segundo Ativo",
+        "classe": "Particípio · aoristo 2 ativo · G3708",
+        "erasmiana": {
+          "translit": "-ṓn · -oûsa · -ón",
+          "som": "ου como u fechado; ω longo",
+          "fala": "idón",
+          "tts": "ἰδών",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "-ón · -úsa · -ón",
+          "som": "ου soa u; ω soa o",
+          "fala": "idón",
+          "tts": "ἰδών",
+          "mp3": ""
+        },
+        "explicacao": "Usa o radical alterado do Aoristo Segundo com as terminações do Presente e acento no sufixo: ἰδών, ἰδοῦσα, ἰδόν, de ὁράω. Exemplo: Mateus 5.1, ἰδὼν δὲ τοὺς ὄχλους ἀνέβη εἰς τὸ ὄρος, vendo as multidões, subiu ao monte (ὁράω, Strong G3708). Atenção à forma εἰπών, tendo dito, de λέγω (G3004): aparece, por exemplo, em Lucas 19.28, εἰπὼν ταῦτα ἐπορεύετο, tendo dito isto, seguia adiante. Em Lucas 7.40 o texto não tem εἰπών, tem εἶπεν."
+      },
+      {
+        "id": "participio-aoristo-passivo",
+        "original": "-θείς · -θεῖσα · -θέν",
+        "traducao": "Particípio Aoristo Passivo",
+        "classe": "Particípio · aoristo passivo · G907",
+        "erasmiana": {
+          "translit": "-theís · -theîsa · -thén",
+          "som": "θ aspirado; ει como ei",
+          "fala": "vaftisthís",
+          "tts": "βαπτισθείς",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "-thís · -thísa · -thén",
+          "som": "θ fricativa [θ]; ει soa i",
+          "fala": "vaftisthís",
+          "tts": "βαπτισθείς",
+          "mp3": ""
+        },
+        "explicacao": "O formativo -θε- é a marca do Aoristo Passivo: βαπτισθείς, βαπτισθεῖσα, βαπτισθέν. Exemplo: Mateus 3.16, βαπτισθεὶς δὲ ὁ Ἰησοῦς εὐθὺς ἀνέβη ἀπὸ τοῦ ὕδατος, tendo sido batizado, Jesus subiu logo da água (βαπτίζω, Strong G907). Cuidado: em 1 Coríntios 1.23, Χριστὸν ἐσταυρωμένον, Cristo crucificado, o particípio é Perfeito passivo, não Aoristo; o Aoristo passivo de σταυρόω aparece no infinitivo σταυρωθῆναι, Mateus 26.2 (G4717)."
+      }
+    ]
+  },
+  {
+    "id": "licao-4-2",
+    "menuNome": "4.2 Particípio Perfeito e o Genitivo Absoluto",
+    "grupo": "Nível 3 · Intermediário",
+    "nivel": "Nível 3 · Intermediário (Particípios, Modos Não-Indicativos e Verbos -μι)",
+    "modulo": "Módulo 4 · Particípios e Modos Não-Indicativos",
+    "tag": "Nível 3 · Módulo 4 · Lição 4.2",
+    "titulo": "Particípio Perfeito e o Genitivo Absoluto",
+    "descricao": "O particípio Perfeito, os usos adjetival e adverbial, o genitivo absoluto e as construções perifrásticas.",
+    "itens": [
+      {
+        "id": "participio-perfeito-ativo",
+        "original": "-κώς · -κυῖα · -κός (com reduplicação)",
+        "traducao": "Particípio Perfeito Ativo",
+        "classe": "Particípio · perfeito ativo · G1492",
+        "erasmiana": {
+          "translit": "-kṓs · -kyîa · -kós",
+          "som": "υ como ü arredondado; ω longo",
+          "fala": "idótes",
+          "tts": "εἰδότες",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "-kós · -kía · -kós",
+          "som": "υ a caminho de i; ω soa o",
+          "fala": "idótes",
+          "tts": "εἰδότες",
+          "mp3": ""
+        },
+        "explicacao": "Reduplicação mais -κώς: λελυκώς, tendo desatado e permanecido no resultado. Expressa estado resultante de ação concluída. Exemplo: Romanos 5.3, εἰδότες ὅτι ἡ θλῖψις ὑπομονὴν κατεργάζεται, sabendo que a tribulação produz perseverança, com εἰδότες, Nominativo plural de εἰδώς, particípio de οἶδα (Strong G1492). οἶδα é Perfeito com valor de Presente: sei, por ter visto."
+      },
+      {
+        "id": "participio-perfeito-medio-passivo",
+        "original": "-μένος · -μένη · -μένον (com reduplicação)",
+        "traducao": "Particípio Perfeito Médio e Passivo",
+        "classe": "Particípio · perfeito médio/passivo · G1125",
+        "erasmiana": {
+          "translit": "-ménos · -ménē · -ménon",
+          "som": "η como ê longo",
+          "fala": "guegraménon",
+          "tts": "γεγραμμένον",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "-ménos · -méni · -ménon",
+          "som": "η como i; ῳ soa o",
+          "fala": "guegraménon",
+          "tts": "γεγραμμένον",
+          "mp3": ""
+        },
+        "explicacao": "Reduplicação mais -μένος, sem vogal temática; declina-se como adjetivo comum. Muito frequente no Novo Testamento. Exemplo: João 19.19, ἦν δὲ γεγραμμένον· Ἰησοῦς ὁ Ναζωραῖος, estava escrito: Jesus, o Nazareno, com γεγραμμένον neutro (γράφω, Strong G1125). Outro: Efésios 2.8, τῇ γὰρ χάριτί ἐστε σεσῳσμένοι διὰ πίστεως, pela graça sois salvos, mediante a fé: salvos e permanecendo salvos (σῴζω, G4982)."
+      },
+      {
+        "id": "participio-usos",
+        "original": "ὁ πιστεύων × πιστεύων",
+        "traducao": "Uso Adjetival e Uso Adverbial",
+        "classe": "Particípio · sintaxe · G4100",
+        "erasmiana": {
+          "translit": "ho pisteúōn × pisteúōn",
+          "som": "leitura da escola, com vogais distintas",
+          "fala": "pistéuon",
+          "tts": "πιστεύων",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "o pistéuon × pistéuon",
+          "som": "leitura reconstruída do século I",
+          "fala": "pistéuon",
+          "tts": "πιστεύων",
+          "mp3": ""
+        },
+        "explicacao": "Com artigo, o particípio é adjetival ou substantivado: ὁ πιστεύων, o que crê (João 3.16). Sem artigo e concordando com o sujeito, é adverbial ou circunstancial: pode ser temporal (quando, depois que), causal (porque), concessivo (embora), condicional (se) ou de meio (por meio de). Quem decide é o contexto, não a forma. Exemplo causal: Romanos 5.3, εἰδότες ὅτι, sabendo que, isto é, porque sabemos. Traduzir bem o particípio é interpretar a relação entre as ações."
+      },
+      {
+        "id": "genitivo-absoluto",
+        "original": "αὐτοῦ ἐνθυμηθέντος",
+        "traducao": "O Genitivo Absoluto",
+        "classe": "Particípio · genitivo absoluto · G1760",
+        "erasmiana": {
+          "translit": "autoû enthymēthéntos",
+          "som": "αυ como au; η como ê longo; θ aspirado",
+          "fala": "enthimithéntos",
+          "tts": "ἐνθυμηθέντος",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "aftú enthimithéntos",
+          "som": "αυ soa av/af; η como i; θ fricativa [θ]",
+          "fala": "enthimithéntos",
+          "tts": "ἐνθυμηθέντος",
+          "mp3": ""
+        },
+        "explicacao": "Substantivo ou pronome no Genitivo com particípio no Genitivo, gramaticalmente solto da oração principal: daí absoluto. Marca circunstância, sobretudo temporal ou causal, e o sujeito dele é diferente do sujeito principal. Exemplo: Mateus 1.20, ταῦτα δὲ αὐτοῦ ἐνθυμηθέντος ἰδοὺ ἄγγελος κυρίου κατ᾽ ὄναρ ἐφάνη αὐτῷ, enquanto ele refletia sobre estas coisas, eis que um anjo do Senhor lhe apareceu em sonho (ἐνθυμέομαι, Strong G1760)."
+      },
+      {
+        "id": "perifrastica",
+        "original": "ἦν διδάσκων",
+        "traducao": "Construções Perifrásticas",
+        "classe": "Particípio · εἰμί + particípio · G1321",
+        "erasmiana": {
+          "translit": "ên didáskōn",
+          "som": "leitura da escola, com vogais distintas",
+          "fala": "didáskon",
+          "tts": "διδάσκων",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "in didáskon",
+          "som": "leitura reconstruída do século I",
+          "fala": "didáskon",
+          "tts": "διδάσκων",
+          "mp3": ""
+        },
+        "explicacao": "εἰμί conjugado mais particípio forma um tempo composto, perifrástico, que sublinha continuidade ou estado. Exemplo: Marcos 1.22, ἦν γὰρ διδάσκων αὐτοὺς ὡς ἐξουσίαν ἔχων, ensinava-os como quem tem autoridade, com ἦν, Imperfeito de εἰμί, mais διδάσκων (διδάσκω, Strong G1321). No Perfeito, a perífrase é comum: ἐστε σεσῳσμένοι, Efésios 2.8. Nem toda sequência de εἰμί com particípio é perífrase; às vezes εἰμί é só o verbo ser e o particípio, um adjetivo."
+      }
+    ]
+  },
+  {
+    "id": "licao-4-3",
+    "menuNome": "4.3 Subjuntivo (Orações Finais, Condicionais e Hortatórias)",
+    "grupo": "Nível 3 · Intermediário",
+    "nivel": "Nível 3 · Intermediário (Particípios, Modos Não-Indicativos e Verbos -μι)",
+    "modulo": "Módulo 4 · Particípios e Modos Não-Indicativos",
+    "tag": "Nível 3 · Módulo 4 · Lição 4.3",
+    "titulo": "Subjuntivo (Orações Finais, Condicionais e Hortatórias)",
+    "descricao": "O subjuntivo com ἵνα, ἐάν, οὐ μή e nas exortações e perguntas deliberativas: forma, negação com μή e tradução.",
+    "itens": [
+      {
+        "id": "subjuntivo-marca",
+        "original": "λύωμεν × λύομεν",
+        "traducao": "A Marca Visual do Subjuntivo",
+        "classe": "Verbo · subjuntivo · G3089",
+        "erasmiana": {
+          "translit": "lýōmen × lýomen",
+          "som": "υ como ü; ω longo contra ο breve",
+          "fala": "líomen",
+          "tts": "λύωμεν",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "líomen × líomen",
+          "som": "υ a caminho de i; ω e ο já soam o: a escrita separa o que o ouvido confundia",
+          "fala": "líomen",
+          "tts": "λύωμεν",
+          "mp3": ""
+        },
+        "explicacao": "O Subjuntivo alonga a vogal temática: ο vira ω e ε vira η. Por isso λύομεν, desatamos, Indicativo, difere de λύωμεν, desatemos, Subjuntivo, só pelo ômega. Paradigma de λύω (Strong G3089): λύω, λύῃς, λύῃ; λύωμεν, λύητε, λύωσι(ν). É o modo da probabilidade, do propósito e da exortação, não do fato afirmado. A negação dele é μή, nunca οὐ. No Aoristo, o Subjuntivo não tem aumento: λύσω, λύσῃς, λύσῃ."
+      },
+      {
+        "id": "subjuntivo-hortatorio",
+        "original": "ἔχωμεν εἰρήνην · ἀγαπῶμεν ἀλλήλους",
+        "traducao": "Subjuntivo Hortatório",
+        "classe": "Verbo · subjuntivo exortativo · G2192",
+        "erasmiana": {
+          "translit": "échōmen eirḗnēn · agapômen allḗlous",
+          "som": "χ aspirado; η como ê longo",
+          "fala": "éxomen",
+          "tts": "ἔχωμεν",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "éxomen irínin · agapómen alílus",
+          "som": "χ fricativa [x]; η como i; ει soa i",
+          "fala": "éxomen",
+          "tts": "ἔχωμεν",
+          "mp3": ""
+        },
+        "explicacao": "A primeira pessoa do plural do Subjuntivo exorta: façamos, tenhamos. Exemplo: 1 João 4.7, ἀγαπητοί, ἀγαπῶμεν ἀλλήλους, amados, amemos uns aos outros (ἀγαπάω, Strong G25). E Romanos 5.1 traz a leitura ἔχωμεν εἰρήνην πρὸς τὸν θεόν, tenhamos paz com Deus (ἔχω, G2192). Honestidade textual: os manuscritos se dividem entre ἔχωμεν, Subjuntivo, tenhamos, e ἔχομεν, Indicativo, temos; uma letra muda exortação em afirmação. O cartão declara a variante sem reproduzir o aparato."
+      },
+      {
+        "id": "subjuntivo-ina",
+        "original": "ἵνα … μὴ ἀπόληται ἀλλ᾿ ἔχῃ",
+        "traducao": "Orações Finais com ἵνα",
+        "classe": "Verbo · ἵνα + subjuntivo · G2443",
+        "erasmiana": {
+          "translit": "hína … mḕ apólētai all᾿ échēi",
+          "som": "leitura da escola, com vogais distintas",
+          "fala": "ína",
+          "tts": "ἵνα",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "ína … mi apólite al éx i",
+          "som": "leitura reconstruída do século I",
+          "fala": "ína",
+          "tts": "ἵνα",
+          "mp3": ""
+        },
+        "explicacao": "ἵνα com Subjuntivo é a construção mais comum de propósito: a fim de que, para que. Exemplo: João 3.16, ἵνα πᾶς ὁ πιστεύων εἰς αὐτὸν μὴ ἀπόληται ἀλλ᾿ ἔχῃ ζωὴν αἰώνιον, para que todo aquele que nele crê não pereça, mas tenha a vida eterna (ἵνα, Strong G2443). ἀπόληται é Aoristo Subjuntivo de ἀπόλλυμι e ἔχῃ, Presente Subjuntivo de ἔχω: aspecto também no Subjuntivo. Com ἵνα, a negação é μή."
+      },
+      {
+        "id": "subjuntivo-ean",
+        "original": "ἐὰν ὁμολογῶμεν",
+        "traducao": "Condicionais de Terceira Classe",
+        "classe": "Verbo · ἐάν + subjuntivo · G1437",
+        "erasmiana": {
+          "translit": "eàn homologômen",
+          "som": "leitura da escola, com vogais distintas",
+          "fala": "omologómen",
+          "tts": "ὁμολογῶμεν",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "eán omologómen",
+          "som": "leitura reconstruída do século I",
+          "fala": "omologómen",
+          "tts": "ὁμολογῶμεν",
+          "mp3": ""
+        },
+        "explicacao": "ἐάν, de εἰ mais ἄν, com Subjuntivo forma a condicional de terceira classe: condição eventual, provável ou geral, se acontecer. Exemplo: 1 João 1.9, ἐὰν ὁμολογῶμεν τὰς ἁμαρτίας ἡμῶν, πιστός ἐστιν καὶ δίκαιος, se confessarmos os nossos pecados, ele é fiel e justo (ἐάν, Strong G1437; ὁμολογέω, G3670). Contraste: εἰ com Indicativo supõe a condição como real para argumentar. A classe da condicional é leitura gramatical; o peso teológico vem do contexto."
+      },
+      {
+        "id": "subjuntivo-ou-me",
+        "original": "οὐ μὴ ἀποθάνῃ εἰς τὸν αἰῶνα",
+        "traducao": "Negação Enfática οὐ μή",
+        "classe": "Verbo · οὐ μή + subjuntivo aoristo · G599",
+        "erasmiana": {
+          "translit": "ou mḕ apothánēi eis tòn aiôna",
+          "som": "θ aspirado; αι como ai",
+          "fala": "apotháni",
+          "tts": "ἀποθάνῃ",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "u mí apotháni is ton eóna",
+          "som": "θ fricativa [θ]; αι como e aberto",
+          "fala": "apotháni",
+          "tts": "ἀποθάνῃ",
+          "mp3": ""
+        },
+        "explicacao": "οὐ μή com Subjuntivo do Aoristo, ou com Futuro do Indicativo, é a negação mais forte do grego: de modo nenhum, jamais. Exemplo: João 11.26, πᾶς ὁ ζῶν καὶ πιστεύων εἰς ἐμὲ οὐ μὴ ἀποθάνῃ εἰς τὸν αἰῶνα, todo o que vive e crê em mim jamais morrerá (ἀποθνῄσκω, Strong G599). Não é dupla negação que se cancela, como em lógica formal: as duas partículas reforçam a mesma negação."
+      },
+      {
+        "id": "subjuntivo-deliberativo",
+        "original": "τί ποιήσωμεν;",
+        "traducao": "Subjuntivo Deliberativo",
+        "classe": "Verbo · subjuntivo deliberativo · G4160",
+        "erasmiana": {
+          "translit": "tí poiḗsōmen",
+          "som": "leitura da escola, com vogais distintas",
+          "fala": "piísomen",
+          "tts": "ποιήσωμεν",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "tí piísomen",
+          "som": "leitura reconstruída do século I",
+          "fala": "piísomen",
+          "tts": "ποιήσωμεν",
+          "mp3": ""
+        },
+        "explicacao": "Na pergunta sobre o que fazer, o grego usa o Subjuntivo deliberativo: que faremos, que devemos fazer. Exemplo: Atos 2.37, τί ποιήσωμεν, ἄνδρες ἀδελφοί, que faremos, irmãos, com ποιήσωμεν, Aoristo Subjuntivo de ποιέω (Strong G4160). A resposta de Pedro vem com Imperativo: μετανοήσατε, arrependei-vos, Atos 2.38. Pergunta deliberativa pede decisão; por isso o modo não é o Indicativo do fato."
+      }
+    ]
+  },
+  {
+    "id": "licao-4-4",
+    "menuNome": "4.4 Infinitivo (Articular, Complementar e Expressão de Propósito)",
+    "grupo": "Nível 3 · Intermediário",
+    "nivel": "Nível 3 · Intermediário (Particípios, Modos Não-Indicativos e Verbos -μι)",
+    "modulo": "Módulo 4 · Particípios e Modos Não-Indicativos",
+    "tag": "Nível 3 · Módulo 4 · Lição 4.4",
+    "titulo": "Infinitivo (Articular, Complementar e Expressão de Propósito)",
+    "descricao": "O infinitivo complementar, com sujeito no Acusativo, articular e de propósito.",
+    "itens": [
+      {
+        "id": "infinitivo-morfologia",
+        "original": "λύειν · λύεσθαι · λῦσαι · λυθῆναι",
+        "traducao": "Morfologia do Infinitivo",
+        "classe": "Verbo · infinitivo · G3089",
+        "erasmiana": {
+          "translit": "lýein · lýesthai · lŷsai · lythênai",
+          "som": "ει como ei; αι como ai; η como ê longo",
+          "fala": "líin",
+          "tts": "λύειν",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "líin · líesthe · líse · lithíne",
+          "som": "ει soa i; αι como e aberto; η como i",
+          "fala": "líin",
+          "tts": "λύειν",
+          "mp3": ""
+        },
+        "explicacao": "O infinitivo é um substantivo verbal indeclinável: tem tempo/aspecto e voz, mas não pessoa nem número. Terminações principais de λύω (Strong G3089): Presente ativo λύειν, desatar; Presente médio e passivo λύεσθαι; Aoristo ativo λῦσαι; Aoristo médio λύσασθαι; Aoristo passivo λυθῆναι; Perfeito ativo λελυκέναι. O Aoristo do infinitivo não tem aumento, porque fora do Indicativo o Aoristo marca aspecto, não passado."
+      },
+      {
+        "id": "infinitivo-complementar",
+        "original": "οὐ δύναται … εἰσελθεῖν",
+        "traducao": "Infinitivo Complementar",
+        "classe": "Verbo · infinitivo complementar · G1410",
+        "erasmiana": {
+          "translit": "ou dýnatai … eiseltheîn",
+          "som": "leitura da escola, com vogais distintas",
+          "fala": "iselthín",
+          "tts": "εἰσελθεῖν",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "u dínate … iselthín",
+          "som": "leitura reconstruída do século I",
+          "fala": "iselthín",
+          "tts": "εἰσελθεῖν",
+          "mp3": ""
+        },
+        "explicacao": "Verbos como θέλω, quero, δύναμαι, posso, δεῖ, é necessário, e ἄρχομαι, começo, pedem um infinitivo que completa o sentido. Exemplo: João 3.5, ἐὰν μή τις γεννηθῇ ἐξ ὕδατος καὶ πνεύματος, οὐ δύναται εἰσελθεῖν εἰς τὴν βασιλείαν τοῦ θεοῦ, se alguém não nascer da água e do Espírito, não pode entrar no Reino de Deus (δύναμαι, Strong G1410; εἰσέρχομαι, G1525). εἰσελθεῖν é Aoristo Segundo infinitivo, de εἰσῆλθον."
+      },
+      {
+        "id": "infinitivo-sujeito-acusativo",
+        "original": "μετὰ τὸ παραδοθῆναι τὸν Ἰωάννην",
+        "traducao": "Sujeito do Infinitivo no Acusativo",
+        "classe": "Verbo · acusativo com infinitivo · G3860",
+        "erasmiana": {
+          "translit": "metà tò paradothênai tòn Iōánnēn",
+          "som": "leitura da escola, com vogais distintas",
+          "fala": "paradothíne",
+          "tts": "παραδοθῆναι",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "metá to paradothíne ton Ioánin",
+          "som": "leitura reconstruída do século I",
+          "fala": "paradothíne",
+          "tts": "παραδοθῆναι",
+          "mp3": ""
+        },
+        "explicacao": "Quando o infinitivo tem sujeito próprio, diferente do verbo principal, esse sujeito vai para o Acusativo. Exemplo: Marcos 1.14, μετὰ δὲ τὸ παραδοθῆναι τὸν Ἰωάννην ἦλθεν ὁ Ἰησοῦς εἰς τὴν Γαλιλαίαν, depois de João ter sido entregue, Jesus veio para a Galileia: τὸν Ἰωάννην é o sujeito de παραδοθῆναι, Aoristo Passivo infinitivo de παραδίδωμι (Strong G3860). Em português dizemos depois que João foi preso; o grego comprime a oração no infinitivo articular."
+      },
+      {
+        "id": "infinitivo-articular",
+        "original": "ἐν τῷ σπείρειν · διὰ τὸ εἶναι · εἰς τὸ εἶναι",
+        "traducao": "O Infinitivo Articular",
+        "classe": "Verbo · infinitivo articular · G4687",
+        "erasmiana": {
+          "translit": "en tôi speírein · dià tò eînai · eis tò eînai",
+          "som": "ει como ei; ῳ com iota subscrito audível na escola",
+          "fala": "spírin",
+          "tts": "σπείρειν",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "en to spírin · diá to íne · is to íne",
+          "som": "ει soa i; ῳ soa o, iota mudo",
+          "fala": "spírin",
+          "tts": "σπείρειν",
+          "mp3": ""
+        },
+        "explicacao": "O artigo neutro τό, declinado, com infinitivo transforma a ação em substantivo declinável; com preposição, vira oração adverbial. ἐν τῷ mais infinitivo: enquanto, ao. Mateus 13.4, ἐν τῷ σπείρειν αὐτόν, ao semear ele (σπείρω, Strong G4687). διὰ τὸ mais infinitivo: porque. Lucas 2.4, διὰ τὸ εἶναι αὐτὸν ἐξ οἴκου καὶ πατριᾶς Δαυίδ, por ser ele da casa e família de Davi. εἰς τὸ mais infinitivo: para, a fim de. Romanos 3.26, εἰς τὸ εἶναι αὐτὸν δίκαιον, para ele ser justo."
+      },
+      {
+        "id": "infinitivo-proposito",
+        "original": "ἦλθον καταλῦσαι … ἀλλὰ πληρῶσαι",
+        "traducao": "Infinitivo de Propósito",
+        "classe": "Verbo · infinitivo de propósito · G2647",
+        "erasmiana": {
+          "translit": "êlthon katalŷsai … allà plērôsai",
+          "som": "η como ê longo; υ como ü",
+          "fala": "katalíse",
+          "tts": "καταλῦσαι",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "ílthon katalíse … alá pliróse",
+          "som": "η como i; υ a caminho de i; ω soa o",
+          "fala": "katalíse",
+          "tts": "καταλῦσαι",
+          "mp3": ""
+        },
+        "explicacao": "O infinitivo sozinho, ou com τοῦ, expressa propósito depois de verbo de movimento ou de intenção. Exemplo: Mateus 5.17, οὐκ ἦλθον καταλῦσαι ἀλλὰ πληρῶσαι, não vim revogar, mas cumprir, com καταλῦσαι, Aoristo infinitivo de καταλύω (Strong G2647), e πληρῶσαι, de πληρόω (G4137). O propósito também se diz com ἵνα e Subjuntivo, lição 4.3; o infinitivo é a forma mais enxuta. Resultado e propósito às vezes se confundem: o contexto decide."
+      }
+    ]
+  },
+  {
+    "id": "licao-4-5",
+    "menuNome": "4.5 Imperativo e Optativo (Proibições e Desejos)",
+    "grupo": "Nível 3 · Intermediário",
+    "nivel": "Nível 3 · Intermediário (Particípios, Modos Não-Indicativos e Verbos -μι)",
+    "modulo": "Módulo 4 · Particípios e Modos Não-Indicativos",
+    "tag": "Nível 3 · Módulo 4 · Lição 4.5",
+    "titulo": "Imperativo e Optativo (Proibições e Desejos)",
+    "descricao": "Ordens e proibições no imperativo, aspecto Presente e Aoristo, e o optativo dos desejos, como o μὴ γένοιτο de Paulo.",
+    "itens": [
+      {
+        "id": "imperativo-aspecto",
+        "original": "ἄρον … καὶ περιπάτει",
+        "traducao": "Imperativo Presente e Aoristo",
+        "classe": "Verbo · imperativo · G142",
+        "erasmiana": {
+          "translit": "áron … kaì peripátei",
+          "som": "αι como ai",
+          "fala": "áron",
+          "tts": "ἄρον",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "áron … ke peripáti",
+          "som": "αι como e aberto; ει soa i",
+          "fala": "áron",
+          "tts": "ἄρον",
+          "mp3": ""
+        },
+        "explicacao": "Nos modos fora do Indicativo, Presente e Aoristo diferem em aspecto, não em tempo: o Presente apresenta a ação em curso ou habitual; o Aoristo, como um todo, ordem sumária. Exemplo: Marcos 2.11, ἄρον τὸν κράβαττόν σου καὶ ὕπαγε εἰς τὸν οἶκόν σου, toma o teu leito e vai para tua casa, com ἄρον, Aoristo de αἴρω (Strong G142). E Marcos 2.9 traz περιπάτει, anda, Imperativo Presente de περιπατέω (G4043). A leitura contínua contra pontual é tendência do aspecto, não regra mecânica para cada ordem."
+      },
+      {
+        "id": "imperativo-terminacoes",
+        "original": "ἁγιασθήτω · ἐλθέτω",
+        "traducao": "Terminações do Imperativo",
+        "classe": "Verbo · imperativo 3ª pessoa · G37",
+        "erasmiana": {
+          "translit": "hagiasthḗtō · elthétō",
+          "som": "θ aspirado; η como ê longo; ω longo",
+          "fala": "agiasthíto",
+          "tts": "ἁγιασθήτω",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "agiasthíto · elthéto",
+          "som": "θ fricativa [θ]; η como i; ω soa o",
+          "fala": "agiasthíto",
+          "tts": "ἁγιασθήτω",
+          "mp3": ""
+        },
+        "explicacao": "O Imperativo tem segunda e terceira pessoas, singular e plural. Presente ativo: λῦε, λυέτω; λύετε, λυέτωσαν. Aoristo ativo: λῦσον, λυσάτω; λύσατε, λυσάτωσαν. Aoristo passivo: λύθητι, λυθήτω. Exemplos do Pai Nosso: Mateus 6.9, ἁγιασθήτω τὸ ὄνομά σου, santificado seja o teu nome, Aoristo Passivo, terceira do singular, de ἁγιάζω (Strong G37); Mateus 6.10, ἐλθέτω ἡ βασιλεία σου, venha o teu Reino, Aoristo Segundo de ἔρχομαι (G2064). A terceira pessoa ordena sobre outro: seja, venha."
+      },
+      {
+        "id": "proibicoes",
+        "original": "μὴ φοβοῦ × μὴ φοβηθῆτε",
+        "traducao": "Como Expressar Proibições",
+        "classe": "Verbo · proibição · G5399",
+        "erasmiana": {
+          "translit": "mḕ phoboû × mḕ phobēthête",
+          "som": "φ aspirado; ου como u fechado",
+          "fala": "fovú",
+          "tts": "φοβοῦ",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "mí fovú × mí fovithíte",
+          "som": "φ fricativa [f]; ου soa u; η como i",
+          "fala": "fovú",
+          "tts": "φοβοῦ",
+          "mp3": ""
+        },
+        "explicacao": "Duas construções proíbem: μή com Imperativo Presente e μή com Subjuntivo do Aoristo. Exemplos: Lucas 1.30, μὴ φοβοῦ, Μαριάμ, não temas, Maria, Imperativo Presente médio de φοβέομαι (Strong G5399); Mateus 10.26, μὴ οὖν φοβηθῆτε αὐτούς, não os temais, Subjuntivo Aoristo passivo. A explicação clássica, para de fazer contra nem comeces, é uma tendência ligada ao aspecto, não regra rígida: há proibições com Imperativo Presente de ação ainda não começada. O cartão declara a tendência sem transformá-la em lei."
+      },
+      {
+        "id": "optativo",
+        "original": "-οι- · -αι- · -ει-",
+        "traducao": "O Modo Optativo",
+        "classe": "Verbo · optativo · G1096",
+        "erasmiana": {
+          "translit": "-oi- · -ai- · -ei-",
+          "som": "οι como oi; αι como ai; ει como ei",
+          "fala": "guénito",
+          "tts": "γένοιτο",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "-i- · -e- · -i-",
+          "som": "οι a caminho de i; αι como e aberto; ει soa i",
+          "fala": "guénito",
+          "tts": "γένοιτο",
+          "mp3": ""
+        },
+        "explicacao": "O Optativo é o modo do desejo possível: quem dera, que seja. Marca-se pelos ditongos -οι-, -αι- e -ει- antes das desinências: λύοιμι, λύσαιμι, λυθείην. É raro no Novo Testamento, cerca de 68 ocorrências, número aproximado conforme a contagem, e aparece sobretudo em desejos, bênçãos e na expressão μὴ γένοιτο. Exemplo de bênção: 1 Tessalonicenses 5.23, αὐτὸς δὲ ὁ θεὸς τῆς εἰρήνης ἁγιάσαι ὑμᾶς, o próprio Deus da paz vos santifique, com ἁγιάσαι, Aoristo Optativo (ἁγιάζω, Strong G37). Deus com maiúscula, como em todo o curso."
+      },
+      {
+        "id": "me-genoito",
+        "original": "μὴ γένοιτο",
+        "traducao": "A Expressão μὴ γένοιτο",
+        "classe": "Verbo · optativo idiomático · G1096",
+        "erasmiana": {
+          "translit": "mḕ génoito",
+          "som": "οι como oi",
+          "fala": "guénito",
+          "tts": "γένοιτο",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "mí guénito",
+          "som": "οι a caminho de i",
+          "fala": "guénito",
+          "tts": "γένοιτο",
+          "mp3": ""
+        },
+        "explicacao": "μὴ γένοιτο, literalmente que não aconteça, é o Optativo mais célebre de Paulo: de modo nenhum, longe disso. Exemplo: Romanos 6.2, μὴ γένοιτο· οἵτινες ἀπεθάνομεν τῇ ἁμαρτίᾳ, de modo nenhum; nós que morremos para o pecado, com γένοιτο, Aoristo Optativo médio de γίνομαι (Strong G1096). Paulo usa a expressão para rejeitar uma conclusão errada tirada do ensino dele, como em Romanos 3.4 e Gálatas 6.14. Traduzir ao pé da letra perde a força retórica."
+      }
+    ]
+  },
+  {
+    "id": "licao-5-1",
+    "menuNome": "5.1 Verbos em -μι (δίδωμι, τίθημι, ἵστημι, ἀφίημι) e εἰμί (Ser/Estar)",
+    "grupo": "Nível 3 · Intermediário",
+    "nivel": "Nível 3 · Intermediário (Particípios, Modos Não-Indicativos e Verbos -μι)",
+    "modulo": "Módulo 5 · Verbos em -μι",
+    "tag": "Nível 3 · Módulo 5 · Lição 5.1",
+    "titulo": "Verbos em -μι (δίδωμι, τίθημι, ἵστημι, ἀφίημι) e εἰμί (Ser/Estar)",
+    "descricao": "Os verbos atemáticos mais frequentes do Novo Testamento, δίδωμι, τίθημι, ἵστημι e ἀφίημι, e a conjugação completa de εἰμί.",
+    "itens": [
+      {
+        "id": "verbos-mi-caracteristicas",
+        "original": "δίδωμι · τίθημι · ἵστημι",
+        "traducao": "Características dos Verbos em -μι",
+        "classe": "Verbo · atemático · G1325",
+        "erasmiana": {
+          "translit": "dídōmi · títhēmi · hístēmi",
+          "som": "ω longo; η como ê longo; espírito áspero como h",
+          "fala": "dídome",
+          "tts": "δίδωμι",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "dídome · títhimi · ístimi",
+          "som": "ω soa o; η como i; espírito áspero já não soa",
+          "fala": "dídome",
+          "tts": "δίδωμι",
+          "mp3": ""
+        },
+        "explicacao": "Os verbos em -μι são atemáticos: no Presente e no Imperfeito, as desinências ligam-se direto ao radical, sem vogal temática ο ou ε. Vários têm reduplicação com ι: δίδωμι, dou, de δο-; τίθημι, ponho, de θε-; ἵστημι, ponho de pé, de στα-. O radical alterna vogal longa no singular e breve no plural: δίδωμι, δίδομεν; τίθημι, τίθεμεν. São poucos, mas frequentíssimos no Novo Testamento, e cada um guarda formas próprias no Aoristo."
+      },
+      {
+        "id": "didomi",
+        "original": "δίδωμι · δώσω · ἔδωκα",
+        "traducao": "O Verbo δίδωμι, Dar",
+        "classe": "Verbo · -μι · G1325",
+        "erasmiana": {
+          "translit": "dídōmi · dṓsō · édōka",
+          "som": "δ como d; ω longo",
+          "fala": "édoke",
+          "tts": "ἔδωκεν",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "dídome · dósso · éthoka",
+          "som": "δ fricativa [ð]; ω soa o",
+          "fala": "édoke",
+          "tts": "ἔδωκεν",
+          "mp3": ""
+        },
+        "explicacao": "δίδωμι, dou (Strong G1325): Presente δίδωμι, δίδως, δίδωσιν; Imperfeito ἐδίδουν; Futuro δώσω; Aoristo ἔδωκα, com -κα no lugar do -σα comum, e no plural ἔδομεν, ἔδοτε, ἔδοσαν, com vogal breve. Exemplo: João 3.16, οὕτως γὰρ ἠγάπησεν ὁ θεὸς τὸν κόσμον, ὥστε τὸν υἱὸν τὸν μονογενῆ ἔδωκεν, Deus amou o mundo de tal maneira que deu o Filho unigênito. ἔδωκεν é Aoristo, terceira do singular."
+      },
+      {
+        "id": "tithemi",
+        "original": "τίθημι · θήσω · ἔθηκα",
+        "traducao": "O Verbo τίθημι, Pôr",
+        "classe": "Verbo · -μι · G5087",
+        "erasmiana": {
+          "translit": "títhēmi · thḗsō · éthēka",
+          "som": "θ aspirado; η como ê longo",
+          "fala": "títhimi",
+          "tts": "τίθημι",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "títhimi · thísso · éthika",
+          "som": "θ fricativa [θ]; η como i",
+          "fala": "títhimi",
+          "tts": "τίθημι",
+          "mp3": ""
+        },
+        "explicacao": "τίθημι, ponho, coloco (Strong G5087): Presente τίθημι, τίθης, τίθησιν; Futuro θήσω; Aoristo ἔθηκα, também com -κα, plural ἔθεμεν. Exemplo: João 10.15, τὴν ψυχὴν μου τίθημι ὑπὲρ τῶν προβάτων, dou a minha vida pelas ovelhas, literalmente ponho a minha vida. O mesmo verbo serve para pôr à mesa, depositar, estabelecer e, com ψυχή, dar a vida. O sentido sai do objeto e do contexto."
+      },
+      {
+        "id": "histemi",
+        "original": "ἔστησα × ἔστην · ἕστηκα",
+        "traducao": "O Verbo ἵστημι, Pôr de Pé",
+        "classe": "Verbo · -μι · G2476",
+        "erasmiana": {
+          "translit": "éstēsa × éstēn · héstēka",
+          "som": "η como ê longo; espírito áspero como h",
+          "fala": "paréstiken",
+          "tts": "παρέστηκεν",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "éstissa × éstin · éstika",
+          "som": "η como i; espírito áspero já não soa",
+          "fala": "paréstiken",
+          "tts": "παρέστηκεν",
+          "mp3": ""
+        },
+        "explicacao": "ἵστημι (Strong G2476) divide-se: formas transitivas, ponho de pé, estabeleço, com Aoristo Primeiro ἔστησα; e intransitivas, ponho-me de pé, estou firme, com Aoristo Segundo ἔστην e Perfeito ἕστηκα, estou de pé, com valor de Presente. Exemplo: Atos 4.10, ἐν τούτῳ οὗτος παρέστηκεν ἐνώπιον ὑμῶν ὑγιής, por ele este está de pé diante de vós, são, com παρέστηκεν, Perfeito do composto παρίστημι. Não é ἕστηκεν simples neste versículo; a forma real é a composta."
+      },
+      {
+        "id": "aphiemi",
+        "original": "ἄφες ἡμῖν τὰ ὀφειλήματα",
+        "traducao": "O Verbo ἀφίημι, Perdoar e Deixar",
+        "classe": "Verbo · -μι composto · G863",
+        "erasmiana": {
+          "translit": "áphes hēmîn tà opheilḗmata",
+          "som": "φ aspirado; η como ê longo",
+          "fala": "áfes",
+          "tts": "ἄφες",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "áfes imín ta ofilímata",
+          "som": "φ fricativa [f]; η como i; ει soa i",
+          "fala": "áfes",
+          "tts": "ἄφες",
+          "mp3": ""
+        },
+        "explicacao": "ἀφίημι é composto de ἀπό mais ἵημι, envio: deixo ir, solto, permito, perdoo (Strong G863). Aoristo ἀφῆκα, Imperativo Aoristo ἄφες. Exemplo: Mateus 6.12, καὶ ἄφες ἡμῖν τὰ ὀφειλήματα ἡμῶν, perdoa-nos as nossas dívidas. O mesmo verbo aparece em deixar as redes, Mateus 4.20, ἀφέντες τὰ δίκτυα, e em permitir, Mateus 19.14, ἄφετε τὰ παιδία, deixai vir as crianças. Perdoar é, na imagem do verbo, soltar a dívida."
+      },
+      {
+        "id": "eimi-paradigma",
+        "original": "εἰμί · ἦν · ἔσομαι · ὦ · εἶναι · ὤν",
+        "traducao": "Paradigma Completo de εἰμί",
+        "classe": "Verbo · εἰμί · G1510",
+        "erasmiana": {
+          "translit": "eimí · ên · ésomai · ô · eînai · ṓn",
+          "som": "ει como ei; η como ê longo; ω longo",
+          "fala": "ón",
+          "tts": "ὤν",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "imí · in · éssome · ó · íne · ón",
+          "som": "ει soa i; η como i; ω soa o; ου soa u",
+          "fala": "ón",
+          "tts": "ὤν",
+          "mp3": ""
+        },
+        "explicacao": "εἰμί, sou, estou (Strong G1510), o verbo mais frequente depois dos artigos e conjunções. Presente: εἰμί, εἶ, ἐστίν; ἐσμέν, ἐστέ, εἰσίν. Imperfeito: ἦν, ἦσθα, ἦν; ἦμεν, ἦτε, ἦσαν. Futuro: ἔσομαι. Subjuntivo: ὦ, ᾖς, ᾖ; ὦμεν, ἦτε, ὦσιν. Infinitivo εἶναι, particípio ὤν, οὖσα, ὄν. Exemplo: Apocalipse 1.4, χάρις ὑμῖν καὶ εἰρήνη ἀπὸ ὁ ὢν καὶ ὁ ἦν καὶ ὁ ἐρχόμενος, graça e paz da parte daquele que é, que era e que vem: ὁ ὢν com artigo e particípio, ὁ ἦν com artigo e Imperfeito, construção solene e irregular de propósito."
+      }
+    ]
+  },
+  {
+    "id": "licao-6-1",
+    "menuNome": "6.1 Sintaxe Avançada dos Casos (Genitivo Subjetivo/Objetivo, Dativo Instrumental)",
+    "grupo": "Nível 4 · Avançado / Fluente",
+    "nivel": "Nível 4 · Avançado / Fluente (Sintaxe Exegética, NA28, LXX e Unciais)",
+    "modulo": "Módulo 6 · Sintaxe Exegética",
+    "tag": "Nível 4 · Módulo 6 · Lição 6.1",
+    "titulo": "Sintaxe Avançada dos Casos (Genitivo Subjetivo/Objetivo, Dativo Instrumental)",
+    "descricao": "Os usos exegéticos dos casos: genitivo subjetivo e objetivo, dativo instrumental, de meio e de modo.",
     "futuro": true,
     "itens": [
       {
-        "id": "ferramenta-laboratorio-livre-ia-previsto",
+        "id": "licao-6-1-objetivo",
         "original": "—",
-        "traducao": "Laboratório Livre com IA",
-        "classe": "Ferramenta prevista no Manual Pedagógico — ainda não montada",
-        "escolar": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
+        "traducao": "Objetivo da lição",
+        "classe": "Lição futura",
+        "erasmiana": {
+          "translit": "depois",
+          "som": "entra depois, na sequência do curso",
+          "fala": "depois",
+          "tts": "depois",
           "mp3": ""
         },
-        "moderna": {
-          "translit": "—",
-          "som": "—",
-          "fala": "—",
-          "tts": "—",
+        "koine": {
+          "translit": "depois",
+          "som": "entra depois, na sequência do curso",
+          "fala": "depois",
+          "tts": "depois",
           "mp3": ""
         },
-        "explicacao": "Objetivo conforme o Manual Pedagógico: Treinador de leitura em voz alta com reconhecimento de fala, gerador de exercícios de parsing e tradução inversa, do português para o grego koiné. Esta ferramenta entra depois; ela ainda não foi montada e nada aqui finge que ela já existe."
+        "explicacao": "Os usos exegéticos dos casos: genitivo subjetivo e objetivo, dativo instrumental, de meio e de modo. Esta lição está no menu, na ordem do curso, mas ainda não tem conteúdo: entra depois, seguindo a sequência."
+      }
+    ]
+  },
+  {
+    "id": "licao-6-2",
+    "menuNome": "6.2 Aspecto Verbal, Aktionsart e Análise do Discurso (Conjunções γάρ, οὖν, δέ)",
+    "grupo": "Nível 4 · Avançado / Fluente",
+    "nivel": "Nível 4 · Avançado / Fluente (Sintaxe Exegética, NA28, LXX e Unciais)",
+    "modulo": "Módulo 6 · Sintaxe Exegética",
+    "tag": "Nível 4 · Módulo 6 · Lição 6.2",
+    "titulo": "Aspecto Verbal, Aktionsart e Análise do Discurso (Conjunções γάρ, οὖν, δέ)",
+    "descricao": "Aspecto e Aktionsart na exegese e o papel das conjunções γάρ, οὖν e δέ na argumentação.",
+    "futuro": true,
+    "itens": [
+      {
+        "id": "licao-6-2-objetivo",
+        "original": "—",
+        "traducao": "Objetivo da lição",
+        "classe": "Lição futura",
+        "erasmiana": {
+          "translit": "depois",
+          "som": "entra depois, na sequência do curso",
+          "fala": "depois",
+          "tts": "depois",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "depois",
+          "som": "entra depois, na sequência do curso",
+          "fala": "depois",
+          "tts": "depois",
+          "mp3": ""
+        },
+        "explicacao": "Aspecto e Aktionsart na exegese e o papel das conjunções γάρ, οὖν e δέ na argumentação. Esta lição está no menu, na ordem do curso, mas ainda não tem conteúdo: entra depois, seguindo a sequência."
+      }
+    ]
+  },
+  {
+    "id": "licao-7-1",
+    "menuNome": "7.1 Aparato Crítico do Nestle-Aland 28 (Siglas, Papiros, Unciais e Variantes)",
+    "grupo": "Nível 4 · Avançado / Fluente",
+    "nivel": "Nível 4 · Avançado / Fluente (Sintaxe Exegética, NA28, LXX e Unciais)",
+    "modulo": "Módulo 7 · NA28, Septuaginta e Unciais",
+    "tag": "Nível 4 · Módulo 7 · Lição 7.1",
+    "titulo": "Aparato Crítico do Nestle-Aland 28 (Siglas, Papiros, Unciais e Variantes)",
+    "descricao": "Como ler o aparato do NA28: siglas das testemunhas, papiros, unciais e avaliação de variantes.",
+    "futuro": true,
+    "itens": [
+      {
+        "id": "licao-7-1-objetivo",
+        "original": "—",
+        "traducao": "Objetivo da lição",
+        "classe": "Lição futura",
+        "erasmiana": {
+          "translit": "depois",
+          "som": "entra depois, na sequência do curso",
+          "fala": "depois",
+          "tts": "depois",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "depois",
+          "som": "entra depois, na sequência do curso",
+          "fala": "depois",
+          "tts": "depois",
+          "mp3": ""
+        },
+        "explicacao": "Como ler o aparato do NA28: siglas das testemunhas, papiros, unciais e avaliação de variantes. Esta lição está no menu, na ordem do curso, mas ainda não tem conteúdo: entra depois, seguindo a sequência."
+      }
+    ]
+  },
+  {
+    "id": "licao-7-2",
+    "menuNome": "7.2 O Grego da Septuaginta (LXX) e Semitismos no Novo Testamento",
+    "grupo": "Nível 4 · Avançado / Fluente",
+    "nivel": "Nível 4 · Avançado / Fluente (Sintaxe Exegética, NA28, LXX e Unciais)",
+    "modulo": "Módulo 7 · NA28, Septuaginta e Unciais",
+    "tag": "Nível 4 · Módulo 7 · Lição 7.2",
+    "titulo": "O Grego da Septuaginta (LXX) e Semitismos no Novo Testamento",
+    "descricao": "As marcas do grego de tradução da LXX e os semitismos que atravessam o Novo Testamento.",
+    "futuro": true,
+    "itens": [
+      {
+        "id": "licao-7-2-objetivo",
+        "original": "—",
+        "traducao": "Objetivo da lição",
+        "classe": "Lição futura",
+        "erasmiana": {
+          "translit": "depois",
+          "som": "entra depois, na sequência do curso",
+          "fala": "depois",
+          "tts": "depois",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "depois",
+          "som": "entra depois, na sequência do curso",
+          "fala": "depois",
+          "tts": "depois",
+          "mp3": ""
+        },
+        "explicacao": "As marcas do grego de tradução da LXX e os semitismos que atravessam o Novo Testamento. Esta lição está no menu, na ordem do curso, mas ainda não tem conteúdo: entra depois, seguindo a sequência."
+      }
+    ]
+  },
+  {
+    "id": "licao-7-3",
+    "menuNome": "7.3 Leitura Fluente de Manuscritos Unciais (Scriptio Continua sem Espaços)",
+    "grupo": "Nível 4 · Avançado / Fluente",
+    "nivel": "Nível 4 · Avançado / Fluente (Sintaxe Exegética, NA28, LXX e Unciais)",
+    "modulo": "Módulo 7 · NA28, Septuaginta e Unciais",
+    "tag": "Nível 4 · Módulo 7 · Lição 7.3",
+    "titulo": "Leitura Fluente de Manuscritos Unciais (Scriptio Continua sem Espaços)",
+    "descricao": "Leitura de texto uncial sem espaços, sem acentos e com as abreviaturas sagradas, os nomina sacra.",
+    "futuro": true,
+    "itens": [
+      {
+        "id": "licao-7-3-objetivo",
+        "original": "—",
+        "traducao": "Objetivo da lição",
+        "classe": "Lição futura",
+        "erasmiana": {
+          "translit": "depois",
+          "som": "entra depois, na sequência do curso",
+          "fala": "depois",
+          "tts": "depois",
+          "mp3": ""
+        },
+        "koine": {
+          "translit": "depois",
+          "som": "entra depois, na sequência do curso",
+          "fala": "depois",
+          "tts": "depois",
+          "mp3": ""
+        },
+        "explicacao": "Leitura de texto uncial sem espaços, sem acentos e com as abreviaturas sagradas, os nomina sacra. Esta lição está no menu, na ordem do curso, mas ainda não tem conteúdo: entra depois, seguindo a sequência."
       }
     ]
   }
