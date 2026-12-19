@@ -94,7 +94,27 @@ async function carregarFicha(){
   document.getElementById('login').style.display='block';
   document.getElementById('quiz').style.display='block';
   const t=await token();
-  if(t){document.getElementById('msgLogin').textContent='Você já está dentro da sua conta. Pode responder ao questionário abaixo.';}
+  if(t){
+    document.getElementById('msgLogin').textContent='Você já está dentro da sua conta. Pode responder ao questionário abaixo.';
+    try{
+      const rs=await fetch(WORKER+'/api/questionario-status?video='+encodeURIComponent(video),{headers:{Authorization:'Bearer '+t}});
+      const ds=await rs.json().catch(()=>null);
+      if(ds&&ds.ok&&ds.usado){
+        document.getElementById('quiz').style.display='none';
+        let outros='';
+        try{
+          const rf=await fetch(WORKER+'/api/fichas?categoria='+encodeURIComponent(ficha.categoria||''));
+          const df=await rf.json().catch(()=>null);
+          if(df&&Array.isArray(df.fichas)){
+            outros=df.fichas.filter(f=>f.video!==video&&f.youtube).slice(0,4)
+              .map(f=>'<p style="margin:6px 0"><a href="questionario.html?video='+encodeURIComponent(f.video)+'">'+escapeHtml(f.titulo)+'</a></p>').join('');
+          }
+        }catch(e){}
+        document.getElementById('msgLogin').innerHTML='Este e-mail já usou a consulta gratuita deste vídeo. Não precisa responder de novo.'
+          +(outros?'<br><br>Assista a outro vídeo e ganhe outra consulta gratuita:'+outros:'<br>Assista a outro vídeo em Estudos e ganhe outra consulta gratuita.');
+      }
+    }catch(e){}
+  }
 }
 function escapeHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function montarPerguntas(){
