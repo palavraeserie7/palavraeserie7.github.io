@@ -7459,6 +7459,197 @@ var BASE = window.location.origin + "/pages/pesquisa/sala-modulos/";
 </script>
 <!-- ===== FIM: COLAR FICHA PRONTA (preenche o Questionário do vídeo) ===== -->
 
+<!-- ===== INÍCIO: BIBLIOTECA DE FICHAS (Destino do projeto) =====
+     Salva a ficha do questionário automaticamente neste navegador,
+     guarda na Biblioteca de fichas dentro de "Destino do projeto",
+     com ENVIAR PARA O QUESTIONÁRIO e EXCLUIR em cada ficha.
+     Sair da página por acidente não perde a ficha.
+     Não toca na Matriz nem no registro da ficha.
+     Para remover: apaga deste INÍCIO até ao FIM correspondente. -->
+<style>
+#bfSec{margin-top:16px;padding:12px 14px;border:1px dashed var(--brass,#a8832f);border-radius:8px;background:var(--brass-wash,#f3e9cc)}
+#bfSec h4{margin:0 0 6px;font:700 15px "Segoe UI",Arial,sans-serif;color:var(--ink,#222)}
+#bfSec .bf-nota{margin:0 0 10px;font:13px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink-soft,#6b5f48)}
+#bfLista{display:flex;flex-direction:column;gap:8px}
+.bf-item{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--paper-line,#ccc);border-radius:8px;background:#fffdf6}
+.bf-item .bf-nome{flex:1 1 260px;min-width:0;font:700 14px "Segoe UI",Arial,sans-serif;color:var(--ink,#222)}
+.bf-item .bf-nome small{display:block;font:400 12px "Segoe UI",Arial,sans-serif;color:var(--ink-soft,#6b5f48)}
+#bfMsg{margin:8px 0 0;font:700 13px "Segoe UI",Arial,sans-serif;color:var(--ink-soft,#6b5f48)}
+</style>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var CHAVE = "ps_biblioteca_fichas_v1";
+  var LETRAS = ["a","b","c","d"];
+  var timer = null;
+
+  function ler(){
+    try{ var v = JSON.parse(localStorage.getItem(CHAVE) || "[]"); return Array.isArray(v) ? v : []; }
+    catch(e){ return []; }
+  }
+  function gravar(lista){
+    try{ localStorage.setItem(CHAVE, JSON.stringify(lista)); }catch(e){}
+  }
+  function valor(id){ var el = $(id); return el ? String(el.value || "") : ""; }
+  function porValor(id, v){
+    var el = $(id); if(!el) return;
+    el.value = v == null ? "" : v;
+    el.dispatchEvent(new Event("input", {bubbles:true}));
+    el.dispatchEvent(new Event("change", {bubbles:true}));
+  }
+
+  function coletar(){
+    var perguntas = [];
+    var caixas = document.querySelectorAll("#qePerguntas .qe-pergunta");
+    Array.prototype.forEach.call(caixas, function(caixa, i){
+      var alts = LETRAS.map(function(l){
+        var el = caixa.querySelector('[data-qe-alt="' + l + '"]');
+        return el ? el.value : "";
+      });
+      var marcada = caixa.querySelector('input[name="qeCerta' + i + '"]:checked');
+      var pg = caixa.querySelector("[data-qe-pergunta]");
+      perguntas.push({pergunta: pg ? pg.value : "", alternativas: alts, certa: marcada ? marcada.value : ""});
+    });
+    return {
+      titulo: valor("qeTitulo"), passagem: valor("qePassagem"),
+      categoria: valor("qcCategoria"), youtube: valor("qcYoutube"),
+      tentativas: valor("qeTentativas"), modulo: valor("qeModulo"), etapa: valor("qeEtapa"),
+      perguntas: perguntas,
+      respostaPreparada: valor("qeRespostaPreparada"),
+      fichaColada: valor("qiTexto"),
+      atualizado: new Date().toISOString()
+    };
+  }
+  function temConteudo(f){
+    if(f.titulo.trim() || f.passagem.trim() || f.fichaColada.trim() || f.respostaPreparada.trim()) return true;
+    return f.perguntas.some(function(p){ return p.pergunta.trim() || p.alternativas.some(function(a){ return a.trim(); }); });
+  }
+  function nomeDe(f){
+    return (f.titulo.trim() || f.passagem.trim() || "Ficha sem título");
+  }
+  function chaveDe(f){
+    return (f.titulo.trim().toLowerCase() + "|" + f.passagem.trim().toLowerCase());
+  }
+
+  function salvarAutomatico(){
+    var f = coletar();
+    if(!temConteudo(f)) return;
+    var lista = ler(), k = chaveDe(f), achou = -1;
+    lista.forEach(function(x, i){ if(chaveDe(x) === k) achou = i; });
+    if(achou >= 0) lista[achou] = f; else lista.unshift(f);
+    gravar(lista);
+    desenhar();
+    msg("Ficha guardada automaticamente na biblioteca: " + nomeDe(f));
+  }
+  function agendar(){
+    clearTimeout(timer);
+    timer = setTimeout(salvarAutomatico, 800);
+  }
+
+  function enviarParaQuestionario(f){
+    porValor("qeTitulo", f.titulo); porValor("qePassagem", f.passagem);
+    porValor("qcCategoria", f.categoria); porValor("qcYoutube", f.youtube);
+    porValor("qeTentativas", f.tentativas || "2");
+    porValor("qeModulo", f.modulo || "09"); porValor("qeEtapa", f.etapa || "09.15");
+    porValor("qeRespostaPreparada", f.respostaPreparada || "");
+    if(f.fichaColada) porValor("qiTexto", f.fichaColada);
+    var alvo = Math.max(1, (f.perguntas || []).length);
+    var guarda = 0;
+    while(document.querySelectorAll("#qePerguntas .qe-pergunta").length < alvo && guarda++ < 30){
+      var add = $("qeAdicionar"); if(!add) break; add.click();
+    }
+    guarda = 0;
+    while(document.querySelectorAll("#qePerguntas .qe-pergunta").length > alvo && guarda++ < 30){
+      var caixas = document.querySelectorAll("#qePerguntas .qe-pergunta");
+      var rem = caixas[caixas.length - 1].querySelector("[data-qe-remover]");
+      if(!rem) break; rem.click();
+    }
+    var caixas2 = document.querySelectorAll("#qePerguntas .qe-pergunta");
+    (f.perguntas || []).forEach(function(p, i){
+      var caixa = caixas2[i]; if(!caixa) return;
+      var pg = caixa.querySelector("[data-qe-pergunta]");
+      if(pg){ pg.value = p.pergunta || ""; pg.dispatchEvent(new Event("input",{bubbles:true})); }
+      LETRAS.forEach(function(l, j){
+        var el = caixa.querySelector('[data-qe-alt="' + l + '"]');
+        if(el){ el.value = (p.alternativas && p.alternativas[j]) || ""; el.dispatchEvent(new Event("input",{bubbles:true})); }
+      });
+      if(p.certa){
+        var r = caixa.querySelector('input[name="qeCerta' + i + '"][value="' + p.certa + '"]');
+        if(r){ r.checked = true; r.dispatchEvent(new Event("change",{bubbles:true})); }
+      }
+    });
+    var corpo = $("qeCorpo");
+    if(corpo && !corpo.classList.contains("on")){ var b = $("qeBtn"); if(b) b.click(); }
+    var sec = document.querySelector(".qe-secao");
+    if(sec) sec.scrollIntoView({behavior:"smooth", block:"start"});
+    msg("Ficha enviada para o questionário: " + nomeDe(f) + ". Confira e clique em REGISTRAR FICHA DO QUESTIONÁRIO.");
+  }
+
+  function msg(t){ var m = $("bfMsg"); if(m) m.textContent = t || ""; }
+
+  function desenhar(){
+    var listaEl = $("bfLista"); if(!listaEl) return;
+    var lista = ler();
+    listaEl.innerHTML = "";
+    if(!lista.length){
+      listaEl.innerHTML = '<p class="bf-nota">Nenhuma ficha guardada ainda. Ao preencher o questionário, a ficha guarda sozinha aqui.</p>';
+      return;
+    }
+    lista.forEach(function(f, i){
+      var item = document.createElement("div"); item.className = "bf-item";
+      var quando = "";
+      try{ quando = new Date(f.atualizado).toLocaleString("pt-BR"); }catch(e){}
+      var nome = document.createElement("div"); nome.className = "bf-nome";
+      nome.textContent = nomeDe(f);
+      var sub = document.createElement("small");
+      sub.textContent = (f.passagem || "") + " · " + ((f.perguntas || []).length) + " pergunta(s)" + (quando ? " · guardada em " + quando : "");
+      nome.appendChild(sub);
+      var enviar = document.createElement("button");
+      enviar.type = "button"; enviar.className = "at-btn gold"; enviar.textContent = "ENVIAR PARA O QUESTIONÁRIO";
+      enviar.addEventListener("click", function(){ enviarParaQuestionario(ler()[i]); });
+      var excluir = document.createElement("button");
+      excluir.type = "button"; excluir.className = "at-btn"; excluir.textContent = "EXCLUIR";
+      excluir.addEventListener("click", function(){
+        if(!confirm("Excluir a ficha \"" + nomeDe(f) + "\" da biblioteca? Isto não apaga nada já registrado no site.")) return;
+        var l = ler(); l.splice(i, 1); gravar(l); desenhar();
+        msg("Ficha excluída da biblioteca: " + nomeDe(f));
+      });
+      item.appendChild(nome); item.appendChild(enviar); item.appendChild(excluir);
+      listaEl.appendChild(item);
+    });
+  }
+
+  function montar(){
+    var destino = $("esPublicacao");
+    if(!destino) return false;
+    if($("bfSec")) return true;
+    var sec = document.createElement("div");
+    sec.id = "bfSec";
+    sec.innerHTML = "<h4>Biblioteca de fichas</h4>" +
+      '<p class="bf-nota">A ficha do questionário guarda sozinha aqui enquanto você preenche. ' +
+      "Se sair da página por acidente, volte aqui e clique em ENVIAR PARA O QUESTIONÁRIO. " +
+      "Excluir tira só da biblioteca, não apaga nada já registrado no site.</p>" +
+      '<div id="bfLista"></div><p id="bfMsg" role="status"></p>';
+    destino.appendChild(sec);
+    desenhar();
+    document.addEventListener("input", function(ev){
+      var t = ev.target;
+      if(!t || !t.closest) return;
+      if(t.closest(".qe-secao") || t.id === "qiTexto" || t.id === "qeRespostaPreparada") agendar();
+    });
+    document.addEventListener("change", function(ev){
+      var t = ev.target;
+      if(t && t.closest && t.closest(".qe-secao")) agendar();
+    });
+    return true;
+  }
+  if(!montar()){
+    var n = 0;
+    var iv = setInterval(function(){ if(montar() || ++n > 40) clearInterval(iv); }, 500);
+  }
+})();
+</script>
+<!-- ===== FIM: BIBLIOTECA DE FICHAS (Destino do projeto) ===== -->
 
 
 <!-- ===== INÍCIO: ESTÚDIO SÓ VÍDEOS (sem tela de escolha) =====
