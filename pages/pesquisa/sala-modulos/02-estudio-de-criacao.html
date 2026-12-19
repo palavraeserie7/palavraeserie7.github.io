@@ -6518,6 +6518,102 @@ var BASE = window.location.origin + "/pages/pesquisa/sala-modulos/";
      ATENÇÃO: ESTE BLOCO TEM QUE SER O ÚLTIMO DO ARQUIVO.
      NÃO COLE NADA DEPOIS DELE. Se precisar colar um bloco novo, cole ANTES deste.
      ################################################################################ -->
+<!-- ===== INÍCIO: RESPOSTA PREPARADA DA CONSULTA (opcional) =====
+     Campo opcional na seção Questionário do vídeo do Estúdio.
+     Texto colado aqui vai junto no registro da ficha e vira a
+     resposta da consulta de quem acerta (estudo dirigido do autor,
+     sem IA). Campo vazio e caixa desmarcada: não envia nada e a
+     resposta já registrada fica preservada. Caixa marcada com o
+     campo vazio: apaga a resposta preparada e volta à consulta
+     livre com IA. Só lado grátis; não toca na Matriz. -->
+<style>
+#qeRespSec{display:flex;flex-direction:column;gap:6px}
+#qeRespSec textarea{box-sizing:border-box;width:100%;padding:10px;border:1px solid var(--paper-line,#ccc);border-radius:6px;background:#fff;color:var(--ink,#222);font:14px/1.5 "Segoe UI",Arial,sans-serif;resize:vertical}
+#qeRespSec label.qe-resp-limpar{flex-direction:row;align-items:center;gap:8px;font:600 13px "Segoe UI",Arial,sans-serif}
+#qeRespSec details.qe-norma{border:1px dashed var(--paper-line,#ccc);border-radius:6px;padding:8px 10px;background:rgba(255,255,255,.45)}
+#qeRespSec details.qe-norma summary{cursor:pointer;font:700 13px "Segoe UI",Arial,sans-serif;color:var(--ink,#222)}
+#qeRespSec details.qe-norma p{margin:8px 0 0;font:13px/1.55 "Segoe UI",Arial,sans-serif;color:var(--ink,#222)}
+#qeRespSec button.qe-copiar-norma{margin-top:8px;padding:7px 10px;border:1px solid var(--paper-line,#ccc);border-radius:6px;background:#fff;color:var(--ink,#222);font:700 12px "Segoe UI",Arial,sans-serif;cursor:pointer}
+</style>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  if(window.__qeRespPreparada) return;
+  window.__qeRespPreparada = true;
+
+  function montar(){
+    var reg = $("qeRegistrar");
+    if(!reg || $("qeRespSec")) return !!$("qeRespSec");
+    var linha = reg.closest(".qe-linha") || reg.parentElement;
+    var sec = document.createElement("div");
+    sec.id = "qeRespSec";
+    sec.innerHTML =
+      '<details class="qe-norma"><summary>Norma de pesquisa dos Salmos</summary>' +
+      '<p>Você define o título e o tema do Salmo (ex.: “Salmo 18, Deus libertador”) e oferece esse tema à Matriz Pro. ' +
+      'A etapa 09.1 confirma o tema no texto, pelas palavras e imagens; a etapa 09.15 aprofunda o tema pela Escritura até Cristo; ' +
+      'o Revisor Teológico confere; e o texto final revisado é colado aqui como resposta preparada. ' +
+      'Sem tema definido: rode a 09.1 só com o Salmo, veja os candidatos e escolha.</p>' +
+      '<button type="button" class="qe-copiar-norma" id="qeCopiarNorma">COPIAR NORMA DE PESQUISA</button></details>' +
+      '<label>Resposta preparada da consulta (opcional)' +
+      '<textarea id="qeRespostaPreparada" rows="8" maxlength="20000" ' +
+      'placeholder="Cole aqui o estudo dirigido que quem acertar o questionário vai receber (ex.: a resposta revisada da Matriz). Deixe vazio para a consulta ficar livre, com pergunta e resposta da IA."></textarea></label>' +
+      '<label class="qe-resp-limpar"><input type="checkbox" id="qeRespLimpar"> ' +
+      'Apagar a resposta preparada já registrada deste vídeo (voltar à consulta livre)</label>' +
+      '<p class="es-nota">Com texto aqui, quem acerta recebe este estudo, sem pergunta livre e sem custo de IA. ' +
+      'Vazio e caixa desmarcada: nada muda no que já está registrado.</p>';
+    linha.parentElement.insertBefore(sec, linha);
+    var btn = $("qeCopiarNorma");
+    if(btn) btn.addEventListener("click", function(){
+      var norma = "NORMA DE PESQUISA DOS SALMOS\n" +
+        "1. Eu defino o título e o tema do Salmo (ex.: Salmo 18, Deus libertador) e ofereço esse tema à Matriz Pro.\n" +
+        "2. Etapa 09.1: confirma o tema no texto, pelas palavras e imagens do Salmo.\n" +
+        "3. Etapa 09.15: aprofunda o tema pela Escritura até Cristo.\n" +
+        "4. Revisor Teológico: confere o texto.\n" +
+        "5. Colo o texto final revisado como resposta preparada da consulta do questionário.\n" +
+        "Sem tema definido: rodo a 09.1 só com o Salmo, vejo os temas candidatos e escolho.";
+      function feito(){ btn.textContent = "NORMA COPIADA"; setTimeout(function(){ btn.textContent = "COPIAR NORMA DE PESQUISA"; }, 2000); }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(norma).then(feito).catch(function(){ copiarManual(); });
+      }else copiarManual();
+      function copiarManual(){
+        var ta = document.createElement("textarea");
+        ta.value = norma; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try{ document.execCommand("copy"); feito(); }catch(e){}
+        document.body.removeChild(ta);
+      }
+    });
+    return true;
+  }
+  if(!montar()){
+    var t = setInterval(function(){ if(montar()) clearInterval(t); }, 500);
+  }
+
+  /* Acrescenta respostaPreparada só ao pedido de registrar a ficha,
+     no mesmo padrão do bloco de categoria/youtube. */
+  var fetchOrig = window.fetch.bind(window);
+  window.fetch = function(input, init){
+    var u = typeof input === "string" ? input : ((input && input.url) || "");
+    if(/\/api\/ficha-registrar(\?|$)/.test(u) && init && typeof init.body === "string"){
+      try{
+        var corpo = JSON.parse(init.body);
+        if(corpo && typeof corpo === "object"){
+          var campo = $("qeRespostaPreparada");
+          var limpar = $("qeRespLimpar");
+          var texto = campo ? campo.value.trim() : "";
+          if(texto) corpo.respostaPreparada = texto;
+          else if(limpar && limpar.checked) corpo.respostaPreparada = null;
+          /* vazio e desmarcado: omite o campo e o servidor preserva */
+          init = Object.assign({}, init, {body: JSON.stringify(corpo)});
+        }
+      }catch(e){ /* corpo ilegível: manda como estava */ }
+    }
+    return fetchOrig(input, init);
+  };
+})();
+</script>
+<!-- ===== FIM: RESPOSTA PREPARADA DA CONSULTA (opcional) ===== -->
+
 <!-- ===== INÍCIO: QUESTIONÁRIO DO VÍDEO (ficha no Estúdio de criação) ===== -->
 <style>
 #esPainel .qe-secao{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px dashed var(--brass,#a8832f);border-radius:8px;background:var(--brass-wash,#f3e9cc)}
