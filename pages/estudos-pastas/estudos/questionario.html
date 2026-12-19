@@ -44,6 +44,12 @@ a{color:#e8c766}
 <div id="pesquisa" style="display:none">
 <h2 id="tituloPesquisa">3. Sua pesquisa gratuita</h2>
 <p class="aviso" id="introPesquisa">Escreva sua pergunta sobre a passagem do vídeo. A resposta vem do estudo profundo da passagem.</p>
+<div id="escopoCaixa" style="margin:12px 0">
+<p class="aviso" style="margin:0 0 8px">Escolha o alcance da sua consulta gratuita:</p>
+<button type="button" class="escopoBtn" data-escopo="palavra">Uma palavra</button>
+<button type="button" class="escopoBtn" data-escopo="versiculo">Um versículo</button>
+<button type="button" class="escopoBtn" data-escopo="capitulo">O capítulo inteiro</button>
+</div>
 <textarea id="pergunta" rows="4" placeholder="Escreva sua pergunta sobre a passagem..."></textarea>
 <button id="btnPesquisar">Pesquisar</button>
 <div id="resposta"></div>
@@ -180,11 +186,16 @@ function ajustarPesquisa(){
     ?'Estudo preparado pelo autor como auxílio de estudo: confira sempre na Bíblia. '
     :'As respostas da IA são um auxílio de estudo: confira sempre na Bíblia. ';
 }
+let escopoEscolhido='versiculo';
+const DICAS={palavra:'Escreva a palavra que quer estudar neste Salmo...',versiculo:'Indique o versículo e a sua pergunta...',capitulo:'Capítulo inteiro: não precisa escrever nada. Clique em Pesquisar.'};
+function pintarEscopo(){document.querySelectorAll('.escopoBtn').forEach(b=>{const on=b.dataset.escopo===escopoEscolhido;b.style.background=on?'#c9a227':'#10131c';b.style.color=on?'#111':'#e8c766';b.style.border='1px solid #c9a227';b.style.marginRight='8px';});document.getElementById('pergunta').placeholder=DICAS[escopoEscolhido];}
+document.querySelectorAll('.escopoBtn').forEach(b=>b.onclick=()=>{escopoEscolhido=b.dataset.escopo;pintarEscopo();});
+pintarEscopo();
 document.getElementById('btnPesquisar').onclick=async()=>{
   if(!ficha)return;
   const preparada=!!ficha.temRespostaPreparada;
   const t=await token(); const pergunta=document.getElementById('pergunta').value.trim();
-  if(!preparada&&!pergunta){return;}
+  if(!preparada&&escopoEscolhido!=='capitulo'&&!pergunta){document.getElementById('resposta').style.display='block';document.getElementById('resposta').textContent=escopoEscolhido==='palavra'?'Escreva a palavra que quer estudar.':'Indique o versículo e a sua pergunta.';return;}
   if(!t){document.getElementById('msgQuiz').textContent='Entre com seu e-mail, no passo 1, para pesquisar.';return;}
   const caixa=document.getElementById('resposta'); caixa.style.display='block';
   caixa.textContent=preparada?'Buscando o estudo dirigido...':'Pesquisando...';
@@ -193,7 +204,7 @@ document.getElementById('btnPesquisar').onclick=async()=>{
   const perguntaCompleta=pergunta.toLowerCase().includes(ficha.passagem.toLowerCase())
     ?pergunta:(ficha.passagem+' — '+pergunta);
   const r=await fetch(WORKER+'/api/consulta-gratuita',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},
-    body:JSON.stringify(preparada?{video}:{video,pergunta:perguntaCompleta})});
+    body:JSON.stringify(preparada?{video}:{video,pergunta:perguntaCompleta,escopo:escopoEscolhido})});
   const d=await r.json().catch(()=>({}));
   caixa.textContent=d.text||d.answer||d.error||'Não foi possível pesquisar agora.';
 };
