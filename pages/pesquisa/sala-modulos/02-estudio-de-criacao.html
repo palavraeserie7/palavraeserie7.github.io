@@ -7650,6 +7650,129 @@ var BASE = window.location.origin + "/pages/pesquisa/sala-modulos/";
 })();
 </script>
 <!-- ===== FIM: BIBLIOTECA DE FICHAS (Destino do projeto) ===== -->
+<!-- ===== INÍCIO: FLUXO TUDO NO SITE (descrição, convite, programar, link) =====
+     Corrige o fluxo para não precisar corrigir no canal:
+     1) descrição nasce com domínio novo e convite do questionário;
+     2) visibilidade ganha Programar com data e hora no Estúdio;
+     3) depois de publicar, o link do vídeo entra sozinho na ficha.
+     Não toca na Matriz. Para remover: apaga deste INÍCIO até ao FIM. -->
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var DOMINIO = "https://palavraeserie.com.br";
+
+  function slug(s){
+    return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
+  }
+  function tituloFicha(){
+    var q = $("qeTitulo");
+    if(q && q.value.trim()) return q.value.trim();
+    var f = $("fxTitulo");
+    if(f && f.value.trim()) return f.value.trim().replace(/^Salmo\s+\d+\s*[—-]\s*/i, "");
+    return "";
+  }
+  function corrigirDescricao(){
+    var d = $("ytDesc"); if(!d) return;
+    var t = d.value.split("https://palavraeserie7.github.io").join(DOMINIO);
+    var tit = tituloFicha();
+    if(tit && t.indexOf("questionario.html?video=") < 0){
+      var convite = "Responda ao questionário deste vídeo e receba 1 consulta dirigida gratuita:\n" +
+        DOMINIO + "/pages/estudos-pastas/estudos/questionario.html?video=" + slug(tit);
+      var ass = t.lastIndexOf("\nPalavra & Série —");
+      if(ass > 0) t = t.slice(0, ass) + "\n\n" + convite + t.slice(ass);
+      else t = t.replace(/\s+$/, "") + "\n\n" + convite;
+    }
+    if(t !== d.value){
+      d.value = t.slice(0, 5000);
+      d.dispatchEvent(new Event("input", {bubbles:true}));
+    }
+  }
+
+  /* depois de confirmar a ficha da playlist, a descrição é corrigida */
+  document.addEventListener("click", function(ev){
+    if(ev.target && ev.target.id === "fxConfirmar") setTimeout(corrigirDescricao, 50);
+    if(ev.target && (ev.target.id === "ytEnviar" || ev.target.id === "ytCopD")) corrigirDescricao();
+  }, true);
+
+  /* visibilidade: Programar com data e hora, sem ir ao canal */
+  function montarProgramar(){
+    var vis = $("ytVis"); if(!vis || $("ytQuando")) return !!vis;
+    var op = document.createElement("option");
+    op.value = "scheduled"; op.textContent = "Programar (data e hora)";
+    vis.appendChild(op);
+    var rot = document.createElement("label");
+    rot.id = "ytQuandoRot"; rot.hidden = true;
+    rot.innerHTML = 'Data e hora da publicação<input id="ytQuando" type="datetime-local">';
+    vis.parentElement.insertAdjacentElement("afterend", rot);
+    vis.addEventListener("change", function(){ rot.hidden = vis.value !== "scheduled"; });
+    return true;
+  }
+
+  /* no envio, Programar vira privado + publishAt, como o YouTube pede */
+  if(!window.__psFluxoFetch){
+    window.__psFluxoFetch = true;
+    var fetchOrig = window.fetch;
+    window.fetch = function(input, init){
+      try{
+        var url = typeof input === "string" ? input : (input && input.url) || "";
+        var vis = $("ytVis"), quando = $("ytQuando");
+        if(url.indexOf("upload/youtube/v3/videos") >= 0 && vis && vis.value === "scheduled" && quando && quando.value && init && init.body){
+          var meta = JSON.parse(init.body);
+          meta.status = meta.status || {};
+          meta.status.privacyStatus = "private";
+          meta.status.publishAt = new Date(quando.value).toISOString();
+          init = Object.assign({}, init, {body: JSON.stringify(meta)});
+        }
+      }catch(e){}
+      return fetchOrig(input, init);
+    };
+  }
+
+  /* depois de publicar, o link entra sozinho na ficha do questionário */
+  function vigiarPublicacao(){
+    var m = $("ytMsg"); if(!m || m.__psVigiado) return !!m;
+    m.__psVigiado = true;
+    new MutationObserver(function(){
+      var a = m.querySelector('a[href*="studio.youtube.com/video/"]');
+      if(!a) return;
+      var id = (a.href.match(/\/video\/([\w-]+)\//) || [])[1];
+      if(!id) return;
+      var campo = $("qcYoutube");
+      if(campo && campo.value.indexOf(id) < 0){
+        campo.value = "https://youtu.be/" + id;
+        campo.dispatchEvent(new Event("input", {bubbles:true}));
+        campo.dispatchEvent(new Event("change", {bubbles:true}));
+      }
+      var sec = document.querySelector(".qe-secao");
+      if(sec) setTimeout(function(){ sec.scrollIntoView({behavior:"smooth", block:"start"}); }, 600);
+    }).observe(m, {childList:true, subtree:true});
+    return true;
+  }
+
+  /* link do convite gerado ao registrar também sai no domínio novo */
+  function vigiarLink(){
+    var l = $("qeLink"); if(!l || l.__psVigiado) return !!l;
+    l.__psVigiado = true;
+    new MutationObserver(function(){
+      if(l.value.indexOf("palavraeserie7.github.io") >= 0)
+        l.value = l.value.split("https://palavraeserie7.github.io").join(DOMINIO);
+    }).observe(l, {attributes:true, attributeFilter:["value"]});
+    setInterval(function(){
+      if(l.value.indexOf("palavraeserie7.github.io") >= 0)
+        l.value = l.value.split("https://palavraeserie7.github.io").join(DOMINIO);
+    }, 1000);
+    return true;
+  }
+
+  function montar(){ return montarProgramar() && vigiarPublicacao() && vigiarLink(); }
+  if(!montar()){
+    var n = 0;
+    var iv = setInterval(function(){ if(montar() || ++n > 60) clearInterval(iv); }, 500);
+  }
+})();
+</script>
+<!-- ===== FIM: FLUXO TUDO NO SITE (descrição, convite, programar, link) ===== -->
 
 
 <!-- ===== INÍCIO: ESTÚDIO SÓ VÍDEOS (sem tela de escolha) =====
