@@ -41,7 +41,7 @@ a{color:#e8c766}
 <textarea id="pergunta" rows="4" placeholder="Escreva sua pergunta sobre a passagem..."></textarea>
 <button id="btnPesquisar">Pesquisar</button>
 <div id="resposta"></div>
-<p class="aviso">As respostas da IA são um auxílio de estudo: confira sempre na Bíblia. Para pesquisar qualquer passagem, em todos os blocos, <a href="https://palavraeserie7.github.io/pages/pesquisa/planos.html">veja os planos</a>.</p>
+<p class="aviso" id="notaResposta">As respostas da IA são um auxílio de estudo: confira sempre na Bíblia. Para pesquisar qualquer passagem, em todos os blocos, <a href="https://palavraeserie7.github.io/pages/pesquisa/planos.html">veja os planos</a>.</p>
 </div>
 </div>
 
@@ -71,13 +71,14 @@ async function carregarFicha(){
   ficha=d;
   document.title='Questionário — '+ficha.titulo+' — Palavra e Série';
   document.getElementById('titulo').textContent='Questionário: '+ficha.titulo;
+  const preparada=!!ficha.temRespostaPreparada;
   intro.innerHTML='Assistiu ao vídeo e leu o estudo? Responda às <b>'+ficha.perguntas.length+' pergunta(s)</b>. '+
-    'Acertando, você ganha <b>1 pesquisa gratuita</b> sobre '+escapeHtml(ficha.passagem)+', no bloco '+
-    escapeHtml(String(ficha.modulo||'').replace(/^\d+\s*/,''))+'. Usou, acabou neste vídeo; outra pesquisa gratuita, só em outro vídeo. '+
-    'Quem quer pesquisar livre, assina um plano.';
-  document.getElementById('tituloPesquisa').textContent='3. Sua pesquisa gratuita sobre '+ficha.passagem;
-  document.getElementById('introPesquisa').textContent='Escreva sua pergunta sobre '+ficha.passagem+'. A resposta vem do estudo profundo da passagem.';
-  document.getElementById('pergunta').placeholder='Ex.: O que '+ficha.passagem+' ensina para a minha vida hoje?';
+    (preparada
+      ?'Acertando, você recebe <b>o estudo dirigido deste vídeo</b>, preparado pelo autor sobre '+escapeHtml(ficha.passagem)+'. '
+      :'Acertando, você ganha <b>1 pesquisa gratuita</b> sobre '+escapeHtml(ficha.passagem)+', no bloco '+
+       escapeHtml(String(ficha.modulo||'').replace(/^\d+\s*/,''))+'. ')+
+    'Usou, acabou neste vídeo; outra, só em outro vídeo. Quem quer pesquisar livre, assina um plano.';
+  ajustarPesquisa();
   montarPerguntas();
   document.getElementById('login').style.display='block';
   document.getElementById('quiz').style.display='block';
@@ -124,162 +125,48 @@ document.getElementById('quiz').onsubmit=async(e)=>{
     if(d.passagem)ficha.passagem=d.passagem;
     if(d.modulo)ficha.modulo=d.modulo;
     if(d.etapa)ficha.etapa=d.etapa;
+    if(typeof d.temRespostaPreparada==='boolean')ficha.temRespostaPreparada=d.temRespostaPreparada;
+    ajustarPesquisa();
     document.getElementById('msgQuiz').textContent='Parabéns, você acertou. Sua pesquisa está liberada abaixo.';
     document.getElementById('pesquisa').style.display='block';
     document.getElementById('pesquisa').scrollIntoView({behavior:'smooth',block:'start'});
   }
   else document.getElementById('msgQuiz').textContent=d.error||'Não foi possível conferir agora.';
 };
+function ajustarPesquisa(){
+  if(!ficha)return;
+  const preparada=!!ficha.temRespostaPreparada;
+  document.getElementById('tituloPesquisa').textContent=preparada
+    ?'3. Estudo dirigido sobre '+ficha.passagem
+    :'3. Sua pesquisa gratuita sobre '+ficha.passagem;
+  document.getElementById('introPesquisa').textContent=preparada
+    ?'Este vídeo tem um estudo dirigido preparado pelo autor. Ao clicar abaixo, você recebe esse estudo. Não é uma resposta personalizada à sua pergunta.'
+    :'Escreva sua pergunta sobre '+ficha.passagem+'. A resposta vem do estudo profundo da passagem.';
+  document.getElementById('pergunta').style.display=preparada?'none':'block';
+  document.getElementById('pergunta').placeholder='Ex.: O que '+ficha.passagem+' ensina para a minha vida hoje?';
+  document.getElementById('btnPesquisar').textContent=preparada?'Receber o estudo dirigido':'Pesquisar';
+  document.getElementById('notaResposta').firstChild.textContent=preparada
+    ?'Estudo preparado pelo autor como auxílio de estudo: confira sempre na Bíblia. '
+    :'As respostas da IA são um auxílio de estudo: confira sempre na Bíblia. ';
+}
 document.getElementById('btnPesquisar').onclick=async()=>{
   if(!ficha)return;
+  const preparada=!!ficha.temRespostaPreparada;
   const t=await token(); const pergunta=document.getElementById('pergunta').value.trim();
-  if(!pergunta){return;}
+  if(!preparada&&!pergunta){return;}
   if(!t){document.getElementById('msgQuiz').textContent='Entre com seu e-mail, no passo 1, para pesquisar.';return;}
-  const caixa=document.getElementById('resposta'); caixa.style.display='block'; caixa.textContent='Pesquisando...';
+  const caixa=document.getElementById('resposta'); caixa.style.display='block';
+  caixa.textContent=preparada?'Buscando o estudo dirigido...':'Pesquisando...';
   // Consulta gratuita: vai ao Worker da Sala do Escritor, sem tocar na Matriz Pro.
   // A pergunta leva a passagem na frente, como o servidor exige.
   const perguntaCompleta=pergunta.toLowerCase().includes(ficha.passagem.toLowerCase())
     ?pergunta:(ficha.passagem+' — '+pergunta);
   const r=await fetch(WORKER+'/api/consulta-gratuita',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},
-    body:JSON.stringify({video,pergunta:perguntaCompleta})});
+    body:JSON.stringify(preparada?{video}:{video,pergunta:perguntaCompleta})});
   const d=await r.json().catch(()=>({}));
   caixa.textContent=d.text||d.answer||d.error||'Não foi possível pesquisar agora.';
 };
 carregarFicha();
 </script>
-  <!-- ===== INÍCIO: VÍDEO AUTOMÁTICO NO QUESTIONÁRIO =====
-     v2 automática (2026-12-16). SUBSTITUI o bloco atual
-     "VÍDEO INCORPORADO NO QUESTIONÁRIO" que está no ar:
-     em pages/estudos-pastas/estudos/questionario.html,
-     apague o bloco antigo inteiro, entre os marcadores
-     "INÍCIO: VÍDEO INCORPORADO NO QUESTIONÁRIO" e
-     "FIM: VÍDEO INCORPORADO NO QUESTIONÁRIO",
-     e cole este bloco inteiro no lugar. Não apaga mais nada.
-
-     O QUE MUDA: o vídeo incorporado passa a vir sozinho do
-     campo youtube da ficha (GET /api/ficha?video=<slug> no
-     Worker da Sala, a mesma ficha que a página já carrega).
-     Registou a ficha no Estúdio com o código do vídeo, ele
-     toca aqui sem acrescentar linha nenhuma neste bloco.
-     O mapa slug -> código abaixo fica SÓ como reserva, para
-     ficha antiga sem youtube registado (Salmo 16/17).
-     Mesmo layout de antes: em tela larga o vídeo fica ao lado
-     das perguntas, fixo ao rolar; no celular fica em cima.
-     Login, tentativas e a pesquisa gratuita não são tocados:
-     este bloco só acrescenta o vídeo. Se não houver vídeo
-     (ficha sem youtube e fora do mapa, ou busca falhada),
-     a página funciona como antes, sem vídeo e sem erro. -->
-<style>
-.caixa.qv-tem-video{max-width:1180px}
-.qv-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:18px}
-.qv-video{position:sticky;top:18px}
-.qv-video p{margin:0 0 12px}
-.qv-moldura{position:relative;aspect-ratio:16/9;background:#000;border:1px solid #c9a227;border-radius:12px;overflow:hidden}
-.qv-moldura iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.qv-conteudo{min-width:0}
-.qv-conteudo h2:first-child{margin-top:0}
-@media (max-width:900px){
-  .qv-layout{grid-template-columns:minmax(0,1fr);gap:8px}
-  .qv-video{position:static}
-}
-</style>
-<script>
-(function(){
-  "use strict";
-
-  /* ===== RESERVA: vídeos antigos, só se a ficha não tiver
-     youtube registado. Vídeo novo NÃO entra aqui: ele vem
-     sozinho da ficha registada no Estúdio. ===== */
-  var VIDEOS_RESERVA = {
-    "salmo-16-deus-e-a-minha-heranca": "zqlMkE0FhGE",
-    "a-protecao-de-deus-e-a-esperanca-de-quem-confia-nele": "XsXVq8O1J8U"
-  };
-  /* ===== fim da reserva ===== */
-
-  var WORKER = "https://sala-escritor.palavraeserie.workers.dev";
-
-  var slug = "";
-  try { slug = new URLSearchParams(location.search).get("video") || ""; } catch (e) { slug = ""; }
-  if (!slug) return;
-
-  /* Aceita o código puro (o esperado) ou, por tolerância, um
-     link completo do YouTube guardado na ficha. */
-  function codigoYoutube(valor){
-    var s = String(valor == null ? "" : valor).trim();
-    var m = s.match(/(?:watch\?[^#]*v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,20})/);
-    if (m) return m[1];
-    return /^[A-Za-z0-9_-]{6,20}$/.test(s) ? s : "";
-  }
-
-  var iframe = null;
-  function mostrarVideo(idVideo){
-    if (!idVideo) return;
-    if (iframe) {
-      var src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(idVideo) + "?rel=0";
-      if (iframe.src !== src) iframe.src = src;
-      return;
-    }
-    var caixa = document.querySelector(".caixa");
-    var intro = document.getElementById("intro");
-    var login = document.getElementById("login");
-    var quiz = document.getElementById("quiz");
-    var pesquisa = document.getElementById("pesquisa");
-    if (!caixa || !intro || !login || !quiz || !pesquisa) return;
-    if (caixa.querySelector(".qv-layout")) return;
-
-    var layout = document.createElement("div");
-    layout.className = "qv-layout";
-
-    var colunaVideo = document.createElement("div");
-    colunaVideo.className = "qv-video";
-    var orientacao = document.createElement("p");
-    orientacao.className = "aviso";
-    orientacao.textContent = "Assista ao vídeo aqui mesmo, pause quando quiser e responda ao questionário sem sair desta página.";
-    var moldura = document.createElement("div");
-    moldura.className = "qv-moldura";
-    iframe = document.createElement("iframe");
-    iframe.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(idVideo) + "?rel=0";
-    iframe.title = "Vídeo do questionário — Palavra e Série";
-    iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
-    iframe.setAttribute("allowfullscreen", "");
-    iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-    moldura.appendChild(iframe);
-    colunaVideo.appendChild(orientacao);
-    colunaVideo.appendChild(moldura);
-
-    var colunaConteudo = document.createElement("div");
-    colunaConteudo.className = "qv-conteudo";
-
-    /* Move login, questionário e pesquisa para a coluna das
-       perguntas. Mover os elementos não apaga nada: os botões e
-       o envio continuam ligados como estavam. */
-    intro.parentNode.insertBefore(layout, intro.nextSibling);
-    layout.appendChild(colunaVideo);
-    layout.appendChild(colunaConteudo);
-    colunaConteudo.appendChild(login);
-    colunaConteudo.appendChild(quiz);
-    colunaConteudo.appendChild(pesquisa);
-    caixa.classList.add("qv-tem-video");
-  }
-
-  /* Reserva conhecida entra já, sem esperar a rede; se a ficha
-     trouxer outro youtube, o vídeo é trocado pelo da ficha. */
-  var reserva = codigoYoutube(VIDEOS_RESERVA[slug]);
-  if (reserva) mostrarVideo(reserva);
-
-  if (window.fetch) {
-    fetch(WORKER + "/api/ficha?video=" + encodeURIComponent(slug))
-      .then(function(r){ return r.ok ? r.json() : null; })
-      .then(function(d){
-        var daFicha = d && d.ok ? codigoYoutube(d.youtube) : "";
-        if (daFicha) mostrarVideo(daFicha);
-      })
-      .catch(function(){ /* fica a reserva, ou nenhum vídeo: sem erro visível */ });
-  }
-})();
-</script>
-<!-- ===== FIM: VÍDEO AUTOMÁTICO NO QUESTIONÁRIO ===== -->
-
-
 </body>
 </html>
