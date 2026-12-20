@@ -3687,7 +3687,71 @@ a.panel-toggle{text-decoration:none}
 </script>
 <!-- ===== FIM: ESCOLAS DO HEBRAICO E DO GREGO — FAIXAS DA SALA (V2) ===== -->
 
+<!-- INÍCIO: ESTÚDIO + NARRAÇÃO PRÓPRIA LADO A LADO (v3) -->
+<style>
+.ps-par{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin:6px 0 4px;
+}
+.ps-par > .panel-toggle{margin:0;height:100%}
+a.panel-toggle{text-decoration:none}
+@media(max-width:760px){
+  .ps-par{grid-template-columns:1fr}
+}
+</style>
+<script>
+(function(){
+  var NARRACAO_ENDERECO = "sala-modulos/05-narracao-propria.html"; /* ajuste se o caminho for outro */
 
+  function achaEstudio(){
+    var titulos = document.querySelectorAll(".panel-toggle-title");
+    for(var i = 0; i < titulos.length; i++){
+      if(titulos[i].textContent.trim() === "Estúdio de criação"){
+        var faixa = titulos[i].closest(".panel-toggle");
+        /* segurança: tem que ser só a faixa do Estúdio */
+        if(faixa && faixa.querySelectorAll(".panel-toggle-title").length === 1) return faixa;
+      }
+    }
+    return null;
+  }
+
+  function montar(){
+    if(document.getElementById("psParEstudio")) return true;
+    var estudio = achaEstudio();
+    if(!estudio) return false;
+
+    var par = document.createElement("div");
+    par.id = "psParEstudio";
+    par.className = "ps-par";
+
+    var narracao = document.createElement("a");
+    narracao.id = "psNarracaoFaixa";
+    narracao.className = "panel-toggle";
+    narracao.href = NARRACAO_ENDERECO;
+    narracao.innerHTML =
+      '<span>' +
+        '<span class="panel-toggle-title">Narração própria</span>' +
+        '<span class="panel-toggle-sub">Grave a sua voz, cole o texto e ajuste as pausas pela norma. Sem gasto de toque.</span>' +
+      '</span>' +
+      '<span class="panel-toggle-action">ABRIR</span>';
+
+    estudio.parentNode.insertBefore(par, estudio);
+    par.appendChild(estudio);   /* move o botão original, sem copiar */
+    par.appendChild(narracao);
+    return true;
+  }
+
+  if(!montar()){
+    var n = 0;
+    var relogio = setInterval(function(){
+      if(montar() || ++n > 40) clearInterval(relogio);
+    }, 500);
+  }
+})();
+</script>
+<!-- FIM: ESTÚDIO + NARRAÇÃO PRÓPRIA LADO A LADO (v3) -->
 
 
 
