@@ -48,35 +48,129 @@ document.getElementById('ajustar').onclick=async function(){
     if(inicio!==null)trechos.push([inicio,dados.length]);
     if(!trechos.length)throw new Error('Não achei voz na gravação.');
     var texto=document.getElementById('texto').value||'';
-    var pausasTexto=[];
-    texto.split(/\n\s*\n/).forEach(function(par,pi,arr){
-      if(par.trim()==='===')return;
-      var limpo=par.replace(/\d+:\d+/g,'').replace(/\b(Sr|Dr|cap|Mt|Gn|Jo|Pe)\./g,'$1');
-      var sinais=limpo.match(/\.\.\.|[.!?…]|[,;:—]/g)||[];
-      sinais.forEach(function(sinal,si){
-        var valor=sinal===','?0.5:(sinal==='—'?0.8:(sinal===':'||sinal===';'?1.0:(sinal==='.'?1.5:2.0)));
-        if(si===sinais.length-1&&pi<arr.length-1)valor=Math.max(valor,arr[pi+1].trim()==='==='?5.0:3.0);
-        pausasTexto.push(valor);
+    var analise=analisarTexto(texto), pausasTexto=analise.pausas;
+    var pecas=[], inseridas=0;
+    if(pausasTexto.length>trechos.length-1){
+      // O texto manda mais pausas do que a gravação tem respiros:
+      // casa as que têm silêncio e insere as que faltam no ponto mais
+      // quieto perto de onde o tamanho do trecho do texto manda.
+      var cortes=escolherCortes(dados,taxa,trechos,analise);
+      inseridas=cortes.filter(function(c){return c.tipo==='inserido';}).length;
+      var cursor=trechos[0][0];
+      cortes.forEach(function(c){
+        pecas.push({inicio:cursor,fim:c.depois,pausa:Math.max(0,pausasTexto[c.indice]-(c.depois-c.pos)/taxa)});
+        cursor=c.depois;
       });
-      if(!sinais.length&&pi<arr.length-1)pausasTexto.push(arr[pi+1].trim()==='==='?5.0:3.0);
-    });
-    var pausas=trechos.map(function(t,k){
-      if(k===trechos.length-1)return 0;
-      if(pausasTexto.length)return pausasTexto[Math.min(k,pausasTexto.length-1)];
-      return (trechos[k+1][0]-t[1])/taxa<0.45?0.5:1.5;
-    });
-    var total=trechos.reduce(function(s,t){return s+(t[1]-t[0]);},0)+pausas.reduce(function(s,p){return s+Math.round(p*taxa);},0);
+      pecas.push({inicio:cursor,fim:trechos[trechos.length-1][1],pausa:0});
+    }else{
+      var pausas=trechos.map(function(t,k){
+        if(k===trechos.length-1)return 0;
+        if(pausasTexto.length)return pausasTexto[Math.min(k,pausasTexto.length-1)];
+        return (trechos[k+1][0]-t[1])/taxa<0.45?0.5:1.5;
+      });
+      pecas=trechos.map(function(t,k){var natural=k<trechos.length-1?(trechos[k+1][0]-t[1])/taxa:0; return {inicio:t[0],fim:k<trechos.length-1?trechos[k+1][0]:t[1],pausa:Math.max(0,pausas[k]-natural)};});
+    }
+    var total=pecas.reduce(function(s,p){return s+(p.fim-p.inicio)+Math.round(p.pausa*taxa);},0);
     var saida=ac.createBuffer(1,total,taxa), canal=saida.getChannelData(0), pos=0;
-    trechos.forEach(function(t,k){canal.set(dados.subarray(t[0],t[1]),pos); pos+=t[1]-t[0]+Math.round(pausas[k]*taxa);});
+    pecas.forEach(function(p){canal.set(dados.subarray(p.inicio,p.fim),pos); pos+=p.fim-p.inicio+Math.round(p.pausa*taxa);});
     var url=URL.createObjectURL(bufferParaWav(saida));
     var previa=document.getElementById('previa');
     previa.src=url; previa.style.display='block';
     var baixar=document.getElementById('baixar');
     baixar.href=url; baixar.style.display='inline-block';
-    status.textContent='Pronto: '+trechos.length+' trechos de voz, silêncios casados com as pausas do texto pela norma.'
-      +(pausasTexto.length&&pausasTexto.length!==trechos.length-1?' Atenção: '+pausasTexto.length+' pausas no texto e '+(trechos.length-1)+' silêncios na gravação; alguma pode cair deslocada.':'');
+    status.textContent='Pronto: '+pecas.length+' trechos de voz, pausas naturais preservadas; só entrou o tempo que faltava para a norma.'
+      +(inseridas?' '+inseridas+' pausa(s) do texto não tinham respiro na gravação e foram inseridas no ponto mais quieto perto de onde o texto manda; ouve a prévia e, se alguma cair no meio de uma palavra, grava parando um instante naquele sinal.':'')
+      +(!inseridas&&pausasTexto.length&&pausasTexto.length!==trechos.length-1?' Atenção: '+pausasTexto.length+' pausas no texto e '+(trechos.length-1)+' silêncios na gravação; alguma pode cair deslocada.':'');
   }catch(e){status.textContent='Não consegui ajustar: '+e.message;}
 };
+function analisarTexto(texto){
+  var pausas=[], tamanhos=[], atual=0;
+  function letras(s){return (s.match(/[\p{L}\p{N}]/gu)||[]).length;}
+  texto.split(/\n\s*\n/).forEach(function(par,pi,arr){
+    if(par.trim()==='===')return;
+    var limpo=par.replace(/\d+:\d+/g,'').replace(/\b(Sr|Dr|cap|Mt|Gn|Jo|Pe)\./g,'$1');
+    var partes=limpo.split(/(\.\.\.|[.!?…]|[,;:—])/);
+    var sinais=0;
+    for(var i=0;i<partes.length;i++){
+      if(i%2===0){atual+=letras(partes[i]);continue;}
+      var sinal=partes[i]; sinais++;
+      var valor=sinal===','?0.5:(sinal==='—'?0.8:(sinal===':'||sinal===';'?1.0:(sinal==='.'?1.5:2.0)));
+      tamanhos.push(atual); atual=0; pausas.push(valor);
+    }
+    if(pi<arr.length-1){
+      var alvo=arr[pi+1].trim()==='==='?5.0:3.0;
+      if(sinais&&atual===0)pausas[pausas.length-1]=Math.max(pausas[pausas.length-1],alvo);
+      else{tamanhos.push(atual); atual=0; pausas.push(alvo);}
+    }
+  });
+  tamanhos.push(atual);
+  return {pausas:pausas,tamanhos:tamanhos};
+}
+function escolherCortes(dados,taxa,trechos,analise){
+  var totalVoz=trechos.reduce(function(s,t){return s+(t[1]-t[0]);},0);
+  var totalTexto=analise.tamanhos.reduce(function(s,n){return s+n;},0)||1;
+  var fronteiras=[], acumulado=0;
+  for(var k=0;k<trechos.length-1;k++){
+    acumulado+=trechos[k][1]-trechos[k][0];
+    fronteiras.push({voz:acumulado,pos:trechos[k][1],depois:trechos[k+1][0],usada:false});
+  }
+  // Casa cada silêncio existente com uma pausa do texto, em ordem,
+  // pelo casamento de menor distância total (nunca fora de ordem).
+  var alvos=[], somaTexto=0;
+  analise.pausas.forEach(function(pausa,indice){
+    somaTexto+=analise.tamanhos[indice];
+    alvos.push(somaTexto/totalTexto*totalVoz);
+  });
+  var casamento={};
+  (function(){
+    var n=alvos.length,m=fronteiras.length,INF=Infinity;
+    var dp=[],de=[];
+    for(var i=0;i<=m;i++){dp.push(new Array(n+1).fill(INF)); de.push(new Array(n+1).fill(null));}
+    dp[0][0]=0;
+    for(var f=0;f<m;f++)for(var p=0;p<n;p++){
+      if(dp[f][p]===INF)continue;
+      for(var q=p;q<n;q++){
+        var custo=dp[f][p]+Math.abs(fronteiras[f].voz-alvos[q]);
+        if(custo<dp[f+1][q+1]){dp[f+1][q+1]=custo; de[f+1][q+1]=p;}
+      }
+    }
+    var melhorP=n;
+    for(var p2=m;p2<=n;p2++)if(dp[m][p2]<dp[m][melhorP])melhorP=p2;
+    var atual=melhorP;
+    for(var f2=m;f2>0;f2--){
+      var anterior=de[f2][atual];
+      casamento[atual-1]=fronteiras[f2-1];
+      atual=anterior;
+    }
+  })();
+  var cortes=[];
+  analise.pausas.forEach(function(pausa,indice){
+    var alvo=alvos[indice];
+    if(casamento[indice]){
+      cortes.push({pos:casamento[indice].pos,depois:casamento[indice].depois,indice:indice,tipo:'existente'});
+      return;
+    }
+    // Sem respiro perto do alvo: acha o ponto mais quieto na vizinhança.
+    var resto=alvo, absoluto=trechos[trechos.length-1][1], trecho=trechos[trechos.length-1];
+    for(var t=0;t<trechos.length;t++){
+      var dur=trechos[t][1]-trechos[t][0];
+      if(resto<=dur){absoluto=trechos[t][0]+resto; trecho=trechos[t]; break;}
+      resto-=dur;
+    }
+    var margem=Math.round(taxa*0.25), janela=Math.round(taxa*0.04);
+    var de=Math.max(trecho[0]+margem,Math.round(absoluto-taxa*1.2));
+    var ate=Math.min(trecho[1]-margem,Math.round(absoluto+taxa*1.2));
+    var corte=Math.max(de,Math.min(ate,Math.round(absoluto))), menor=Infinity;
+    for(var i=de;i<=ate;i+=Math.round(taxa*0.01)){
+      var soma=0;
+      for(var j=i;j<Math.min(i+janela,dados.length);j++)soma+=Math.abs(dados[j]);
+      if(soma<menor){menor=soma; corte=i;}
+    }
+    cortes.push({pos:corte,depois:corte,indice:indice,tipo:'inserido'});
+  });
+  cortes.sort(function(a,b){return a.pos-b.pos;});
+  return cortes;
+}
 function bufferParaWav(buf){
   var dados=buf.getChannelData(0), taxa=buf.sampleRate;
   var bytes=44+dados.length*2, ab=new ArrayBuffer(bytes), v=new DataView(ab);
