@@ -56,7 +56,7 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
 <button type="button" id="gerar">GERAR ROTEIRO COM PAUSAS</button>
 <div id="areaRoteiro" style="display:none">
 <p class="leg">Leia em voz alta. Em cada selo, pare e conte o tempo indicado (cinza = curta, amarelo = média, vermelho = longa).</p>
-<p><button type="button" class="p" id="fmenos">A−</button> <button type="button" class="p" id="fmais">A+</button> <button type="button" class="p" id="copiar">COPIAR COM MARCAS</button> <button type="button" class="p" id="imprimir">IMPRIMIR</button> <button type="button" class="p" id="usar">USAR ESTE TEXTO NO PASSO 3</button></p>
+<p><button type="button" class="p" id="fmenos">A−</button> <button type="button" class="p" id="fmais">A+</button> <button type="button" class="p" id="copiar" title="Copia o texto com o tempo de cada pausa entre colchetes">COPIAR COM MARCAS</button> <button type="button" class="p" id="copiarLimpo" title="Copia só o texto, sem tempos de pausa">COPIAR SEM MARCAS</button> <button type="button" class="p" id="imprimir">IMPRIMIR</button> <button type="button" class="p" id="usar">USAR ESTE TEXTO NO PASSO 3</button></p>
 <p><button type="button" class="p" id="teleBtn">▶ INICIAR ROLAGEM</button> <label style="display:inline;font-weight:normal;font-size:.85rem">Velocidade: <input type="range" id="velTele" min="1" max="10" value="3" style="width:90px;vertical-align:middle"></label></p>
 <div id="roteiro"></div>
 </div>
@@ -92,6 +92,7 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
 <h2>Conferência das pausas</h2>
 <div class="rolar"><table><thead><tr><th>#</th><th>Trecho do texto</th><th>Prevista (s)</th><th>Aplicada</th><th>Origem</th><th>Confiança</th><th></th></tr></thead><tbody id="corpo"></tbody></table></div>
 <audio id="previa" controls></audio>
+<p><button type="button" class="p" id="copiarAjustado" title="Texto com o tempo de pausa realmente aplicado no áudio, incluindo seus ajustes manuais">COPIAR TEXTO AJUSTADO</button> <button type="button" class="p" id="copiarColado" title="Texto exatamente como foi colado, sem marcas">COPIAR TEXTO COLADO</button></p>
 <p><label for="nomeArq">Nome do arquivo</label><input type="text" id="nomeArq" placeholder="(automático, a partir do começo do texto)" style="width:100%;box-sizing:border-box;padding:8px;font:inherit"></p>
 <p><button type="button" id="salvarPasta">SALVAR NA PASTA</button> <a id="baixar" href="#" download="narracao-pausas-norma.wav">BAIXAR ÁUDIO AJUSTADO</a></p>
 </div>
@@ -142,7 +143,7 @@ $('ajustar').onclick=async function(){
     var W=$('onda').width, picos=[], passo=Math.max(1,Math.floor(len/W/200));
     for(var x=0;x<W;x++){var a=Math.floor(x*len/W),b=Math.floor((x+1)*len/W),mx=0;for(var q=a;q<b;q+=passo){var v=Math.abs(canais[0][q]);if(v>mx)mx=v;}picos.push(mx);}
     var pm=Math.max.apply(null,picos)||1;
-    estado={arq:arq,buf:buf,ac:ac,rt:capturarRT(canais,env,janela,len,limiar),taxa:taxa,nc:nc,len:len,canais:canais,trechos:trechos,cortes:cortes,picos:picos,pm:pm,
+    estado={tokens:analise.tokens,arq:arq,buf:buf,ac:ac,rt:capturarRT(canais,env,janela,len,limiar),taxa:taxa,nc:nc,len:len,canais:canais,trechos:trechos,cortes:cortes,picos:picos,pm:pm,
       extras:trechos.length-1-cortes.filter(function(c){return c.tipo==='existente';}).length};
     $('painel').style.display='block';
     renderizar();
@@ -152,7 +153,8 @@ $('ajustar').onclick=async function(){
 };
 
 function analisarTexto(texto,cfg){
-  var pausas=[], tamanhos=[], rotulos=[], atual=0;
+  var pausas=[], tamanhos=[], rotulos=[], tokens=[], atual=0;
+  var RE=/((?:\.{3}|…|[.!?])+|[,;:—])/;
   function letras(s){return (s.match(/[\p{L}\p{N}]/gu)||[]).length;}
   function valor(s){
     if(s===',')return cfg.virgula;
@@ -173,22 +175,58 @@ function analisarTexto(texto,cfg){
       return;
     }
     var limpo=par.replace(/\d+:\d+/g,'').replace(/\b(Sr|Dr|cap|Mt|Gn|Jo|Pe)\./g,'$1');
-    var partes=limpo.split(/((?:\.{3}|…|[.!?])+|[,;:—])/), sinais=0;
+    var partes=limpo.split(RE), sinais=0;
+    var prot=par.replace(/(\d):(\d)/g,'$1\u0001$2').replace(/\b(Sr|Dr|cap|Mt|Gn|Jo|Pe)\./g,'$1\u0002').split(RE);
+    var pt=prot.length===partes.length?prot:partes;
     for(var i=0;i<partes.length;i++){
-      if(i%2===0){atual+=letras(partes[i]);continue;}
+      if(i%2===0){atual+=letras(partes[i]);if(pt[i])tokens.push({t:pt[i]});continue;}
       sinais++;tamanhos.push(atual);atual=0;pausas.push(valor(partes[i]));rotulos.push(rot(partes[i-1],partes[i]));
+      tokens.push({t:pt[i]});tokens.push({p:pausas.length-1});
     }
     var prox=pars[pi+1];
     if(prox!==undefined){
       var alvo=prox==='==='?cfg.marcador5:cfg.paragrafo;
       if(sinais&&atual===0){pausas[pausas.length-1]=alvo;rotulos[rotulos.length-1]+=' ¶';}
-      else{tamanhos.push(atual);atual=0;pausas.push(alvo);rotulos.push(rot(partes[partes.length-1],' ¶'));}
+      else{tamanhos.push(atual);atual=0;pausas.push(alvo);rotulos.push(rot(partes[partes.length-1],' ¶'));tokens.push({p:pausas.length-1});}
+      tokens.push({t:'\n\n'});
     }
   });
   if(atual>0||!pausas.length)tamanhos.push(atual);
-  else{pausas.pop();rotulos.pop();}
-  return {pausas:pausas,tamanhos:tamanhos,rotulos:rotulos};
+  else{
+    pausas.pop();rotulos.pop();
+    for(var q=tokens.length-1;q>=0;q--)if(tokens[q].p!==undefined){tokens.splice(q,1);break;}
+  }
+  return {pausas:pausas,tamanhos:tamanhos,rotulos:rotulos,tokens:tokens};
 }
+
+function textoAjustado(){
+  var S=estado;if(!S||!S.tokens)return '';
+  var ap={};S.cortes.forEach(function(c){ap[c.idx]=c.aplicada;});
+  var out='',trim=false;
+  S.tokens.forEach(function(k){
+    if(k.p!==undefined){if(ap[k.p]!==undefined){out+=' ['+fmtS(ap[k.p])+'] ';trim=true;}return;}
+    var v=k.t.replace(/\u0001/g,':').replace(/\u0002/g,'.');
+    if(v==='\n\n'){out=out.replace(/[ \t]+$/,'')+'\n\n';trim=false;return;}
+    if(trim)v=v.replace(/^\s+/,'');
+    out+=v;if(v)trim=false;
+  });
+  return out.trim();
+}
+function copiarTexto(txt,ok){
+  var st=$('status');
+  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){st.textContent=ok;},function(){st.textContent='Não consegui copiar. Selecione o texto e copie com Ctrl+C.';});
+  else st.textContent='Seu navegador não permite copiar daqui. Selecione o texto e copie com Ctrl+C.';
+}
+$('copiarAjustado').onclick=function(){
+  var t=textoAjustado();
+  if(!t){$('status').textContent='Ainda não há áudio ajustado.';return;}
+  copiarTexto(t,'Texto ajustado copiado, com as pausas realmente aplicadas no áudio.');
+};
+$('copiarColado').onclick=function(){
+  var t=$('texto').value||$('bruto').value;
+  if(!t.trim()){$('status').textContent='Não há texto colado para copiar.';return;}
+  copiarTexto(t,'Texto colado copiado, sem nenhuma alteração.');
+};
 
 function escolherCortes(mix,taxa,trechos,analise,limiar){
   var totalVoz=trechos.reduce(function(s,t){return s+(t[1]-t[0]);},0);
@@ -209,7 +247,7 @@ function escolherCortes(mix,taxa,trechos,analise,limiar){
   while(i>0||j>0){var o=op[i][j];if(o===1){casa[j-1]=i-1;i--;j--;}else if(o===2)i--;else j--;}
   var pad=Math.round(taxa*0.12), cortes=[];
   A.forEach(function(alvoSeg,idx){
-    var base={pausa:analise.pausas[idx],rotulo:analise.rotulos[idx],prevista:analise.pausas[idx]};
+    var base={idx:idx,pausa:analise.pausas[idx],rotulo:analise.rotulos[idx],prevista:analise.pausas[idx]};
     if(casa[idx]>=0){
       var f=F[casa[idx]], d=Math.abs(f.voz-alvoSeg);
       base.pos=f.pos;base.depois=f.depois;base.pad=Math.min(pad,Math.floor((f.depois-f.pos)/2));base.tipo='existente';
@@ -454,6 +492,13 @@ $('gerar').onclick=function(){
 $('fmais').onclick=function(){tamRot=Math.min(3,tamRot+0.2);$('roteiro').style.fontSize=tamRot+'rem';};
 $('fmenos').onclick=function(){tamRot=Math.max(0.9,tamRot-0.2);$('roteiro').style.fontSize=tamRot+'rem';};
 $('imprimir').onclick=function(){window.print();};
+$('copiarLimpo').onclick=function(){
+  var s=$('status');
+  var limpo=$('bruto').value.split(/\n\s*\n/).map(function(x){return x.trim();}).filter(function(x){return x!==''&&x!=='==='&&!/^(\.{3}|…)$/.test(x);}).join('\n\n');
+  if(!limpo){s.textContent='Cole primeiro o texto bruto.';return;}
+  if(navigator.clipboard)navigator.clipboard.writeText(limpo).then(function(){s.textContent='Texto sem marcas copiado.';},function(){s.textContent='Não consegui copiar. Selecione o texto do campo e copie com Ctrl+C.';});
+  else s.textContent='Seu navegador não permite copiar daqui. Selecione o texto do campo e copie com Ctrl+C.';
+};
 $('usar').onclick=function(){$('texto').value=$('bruto').value;$('status').textContent='Texto copiado para o passo 3.';};
 $('copiar').onclick=function(){
   var s=$('status');
