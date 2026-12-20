@@ -80,6 +80,8 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
 <label><input type="checkbox" id="usarRT" checked> Preencher as pausas acrescentadas com o ruído de fundo da própria gravação, em vez de silêncio digital (usa o trecho mais quieto da gravação)</label>
 <label><input type="checkbox" id="encurtar"> Encurtar silêncios maiores que a pausa prevista (desmarcado: respirações e silêncios naturais são mantidos)</label>
 <label><input type="checkbox" id="master"> Aplicar filtro passa-alta de 80 Hz, compressor suave e normalização de pico em −1 dBFS (altera a dinâmica da voz; não mede volume em LUFS)</label>
+<label><input type="checkbox" id="guardarAoBaixar" checked> Guardar também uma cópia na pasta de arquivos ao baixar</label>
+<label><input type="checkbox" id="limparAposBaixar" checked> Limpar a área de trabalho depois de baixar (texto, gravação e áudio ajustado saem da memória)</label>
 </div>
 <button type="button" id="ajustar">AJUSTAR PAUSAS PELA NORMA</button> <button type="button" id="descartar" style="background:#8a2f2f;color:#fff">DESCARTAR</button>
 <p id="status" role="status"></p>
@@ -90,8 +92,16 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
 <h2>Conferência das pausas</h2>
 <div class="rolar"><table><thead><tr><th>#</th><th>Trecho do texto</th><th>Prevista (s)</th><th>Aplicada</th><th>Origem</th><th>Confiança</th><th></th></tr></thead><tbody id="corpo"></tbody></table></div>
 <audio id="previa" controls></audio>
-<p><a id="baixar" href="#" download="narracao-pausas-norma.wav">BAIXAR ÁUDIO AJUSTADO</a></p>
+<p><label for="nomeArq">Nome do arquivo</label><input type="text" id="nomeArq" placeholder="(automático, a partir do começo do texto)" style="width:100%;box-sizing:border-box;padding:8px;font:inherit"></p>
+<p><button type="button" id="salvarPasta">SALVAR NA PASTA</button> <a id="baixar" href="#" download="narracao-pausas-norma.wav">BAIXAR ÁUDIO AJUSTADO</a></p>
 </div>
+</section>
+<section class="caixa" style="margin-top:20px">
+<h2 class="passo">Pasta de arquivos (salvos neste navegador)</h2>
+<p class="leg" id="pastaInfo">Os áudios ficam guardados só neste navegador e neste computador. Limpar os dados de navegação apaga a pasta; por isso baixe os que forem importantes.</p>
+<audio id="previaPasta" controls style="display:none"></audio>
+<p class="leg" id="pastaNome"></p>
+<div class="rolar"><table><thead><tr><th>Nome</th><th>Data</th><th>Duração</th><th>Tamanho</th><th></th></tr></thead><tbody id="pastaCorpo"></tbody></table></div>
 </section>
 </main>
 <script>
@@ -249,7 +259,7 @@ async function renderizar(){
   liberarUrl();
   if($('master').checked){try{saida=await masterizar(saida);}catch(e){$('status').textContent='Masterização indisponível neste navegador: '+e.message;}}
   if(rid!==ridGlobal)return;
-  urlAtual=URL.createObjectURL(bufferParaWav(saida));
+  blobAtual=bufferParaWav(saida);duracaoAtual=saida.length/taxa;urlAtual=URL.createObjectURL(blobAtual);
   var prev=$('previa');prev.src=urlAtual;$('baixar').href=urlAtual;
   desenhar();tabela();
   var cont={alta:0,media:0,baixa:0,manual:0};S.cortes.forEach(function(c){cont[c.conf]++;});
@@ -463,13 +473,98 @@ function bufferParaWav(buf){
   return new Blob([ab],{type:'audio/wav'});
 }
 
-$('descartar').onclick=function(){
-  $('texto').value='';$('arquivo').value='';
-  var p=$('previa');p.pause();p.removeAttribute('src');p.load();
-  $('baixar').removeAttribute('href');$('painel').style.display='none';
-  liberarUrl();estado=null;gravacaoBlob=null;$('previaGrav').style.display='none';
-  $('status').textContent='Descartado. O áudio ajustado foi removido da memória.';
+var blobAtual=null,duracaoAtual=0,urlPasta=null;
+function abrirDB(){
+  return new Promise(function(res,rej){
+    if(!window.indexedDB){rej(new Error('Este navegador não permite guardar arquivos.'));return;}
+    var r=indexedDB.open('narracao-propria',1);
+    r.onupgradeneeded=function(){r.result.createObjectStore('audios',{keyPath:'id',autoIncrement:true});};
+    r.onsuccess=function(){res(r.result);};
+    r.onerror=function(){rej(r.error);};
+  });
+}
+function dbOp(modo,fn){
+  return abrirDB().then(function(db){
+    return new Promise(function(res,rej){
+      var tx=db.transaction('audios',modo),rq=fn(tx.objectStore('audios'));
+      tx.oncomplete=function(){db.close();res(rq?rq.result:undefined);};
+      tx.onerror=tx.onabort=function(){db.close();rej(tx.error||new Error('Falha ao acessar a pasta.'));};
+    });
+  });
+}
+function nomeLimpo(n){return n.replace(/[\\\/:*?"<>|]+/g,'').trim();}
+function autoNome(){
+  var t=($('texto').value||$('bruto').value||''),w=(t.match(/[\p{L}\p{N}]+/gu)||['narracao']).slice(0,5).join('-');
+  var d=new Date(),z=function(n){return ('0'+n).slice(-2);};
+  return w+'-'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes());
+}
+function nomeEscolhido(){return nomeLimpo($('nomeArq').value)||autoNome();}
+function fmtDur(s){s=Math.round(s);return ('0'+Math.floor(s/60)).slice(-2)+':'+('0'+s%60).slice(-2);}
+function salvarNaPasta(blob,dur,nome){
+  return dbOp('readwrite',function(st){return st.add({nome:nome,data:Date.now(),tamanho:blob.size,duracao:dur,blob:blob});}).then(listarPasta);
+}
+function listarPasta(){
+  return dbOp('readonly',function(st){return st.getAll();}).then(function(itens){
+    var corpo=$('pastaCorpo');corpo.innerHTML='';
+    itens.sort(function(a,b){return b.data-a.data;});
+    if(!itens.length){var tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='A pasta está vazia.';tr.appendChild(td);corpo.appendChild(tr);return;}
+    itens.forEach(function(it){
+      var tr=document.createElement('tr');
+      function td(t){var d=document.createElement('td');d.textContent=t;tr.appendChild(d);return d;}
+      td(it.nome);td(new Date(it.data).toLocaleString('pt-BR'));td(fmtDur(it.duracao||0));td((it.tamanho/1048576).toFixed(1).replace('.',',')+' MB');
+      var ac=document.createElement('td');
+      function bt(rot,fn){var b=document.createElement('button');b.type='button';b.className='p';b.textContent=rot;b.style.marginRight='4px';b.onclick=function(){fn(b);};ac.appendChild(b);return b;}
+      bt('ABRIR',function(){
+        if(urlPasta)URL.revokeObjectURL(urlPasta);
+        urlPasta=URL.createObjectURL(it.blob);
+        var pl=$('previaPasta');pl.src=urlPasta;pl.style.display='block';pl.play();
+        $('pastaNome').textContent='Aberto: '+it.nome;
+      });
+      bt('BAIXAR',function(){
+        var u=URL.createObjectURL(it.blob),a=document.createElement('a');a.href=u;a.download=it.nome+'.wav';document.body.appendChild(a);a.click();a.remove();
+        setTimeout(function(){URL.revokeObjectURL(u);},60000);
+      });
+      bt('EXCLUIR',function(b){
+        if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='CONFIRMAR';setTimeout(function(){b.dataset.c='';b.textContent='EXCLUIR';},4000);return;}
+        dbOp('readwrite',function(st){return st.delete(it.id);}).then(listarPasta);
+      });
+      tr.appendChild(ac);corpo.appendChild(tr);
+    });
+  }).catch(function(e){$('pastaNome').textContent='Pasta indisponível: '+e.message;});
+}
+$('salvarPasta').onclick=function(){
+  if(!blobAtual){$('status').textContent='Ainda não há áudio ajustado para salvar.';return;}
+  var nome=nomeEscolhido();
+  salvarNaPasta(blobAtual,duracaoAtual,nome).then(function(){$('status').textContent='Salvo na pasta de arquivos: '+nome;},function(e){$('status').textContent='Não consegui salvar na pasta: '+e.message;});
 };
+$('baixar').addEventListener('click',function(){
+  var nome=nomeEscolhido();this.download=nome+'.wav';
+  if($('guardarAoBaixar').checked&&blobAtual)salvarNaPasta(blobAtual,duracaoAtual,nome).catch(function(e){$('status').textContent='Baixado, mas não consegui guardar na pasta: '+e.message;});
+});
+listarPasta();
+
+function limparTudo(msg,revogarDepois){
+  if(typeof pararTele==='function')pararTele();
+  ['bruto','texto','arquivo'].forEach(function(id){$(id).value='';});
+  var p=$('previa');p.pause();p.removeAttribute('src');p.load();
+  var pg=$('previaGrav');pg.pause();
+  if(pg.src&&pg.src.indexOf('blob:')===0)URL.revokeObjectURL(pg.src);
+  pg.removeAttribute('src');pg.style.display='none';
+  $('baixar').removeAttribute('href');$('painel').style.display='none';
+  $('roteiro').innerHTML='';$('areaRoteiro').style.display='none';
+  $('recTempo').textContent='00:00';
+  var u=urlAtual;urlAtual=null;
+  if(u){if(revogarDepois)setTimeout(function(){URL.revokeObjectURL(u);},60000);else URL.revokeObjectURL(u);}
+  estado=null;gravacaoBlob=null;roteiroTxt='';blobAtual=null;
+  $('status').textContent=msg;
+}
+$('descartar').onclick=function(){limparTudo('Tudo foi descartado e removido da memória.',false);};
+$('baixar').addEventListener('click',function(){
+  if(!$('limparAposBaixar').checked)return;
+  setTimeout(function(){
+    limparTudo('Download iniciado e área de trabalho limpa. Se o arquivo não aparecer na pasta Downloads, será preciso processar de novo.',true);
+  },1500);
+});
 </script>
 </body>
 </html>
