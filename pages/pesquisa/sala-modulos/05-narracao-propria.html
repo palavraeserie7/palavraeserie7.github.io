@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Narração própria — Palavra e Série</title>
 <style>
-body{margin:0;background:#071426;color:#eaf2ff;font-family:Georgia,serif;padding:28px}
-main{max-width:940px;margin:0 auto}
+html{font-size:clamp(16px,0.9vw + 5px,22px)}
+body{margin:0;background:#071426;color:#eaf2ff;font-family:Georgia,serif;padding:clamp(12px,2vw,32px)}
+main{max-width:min(1500px,100%);margin:0 auto}
 h1{margin:0 0 8px}h2{font-size:1.05rem;margin:18px 0 8px}.sub{color:#b9cbe4;margin:0 0 22px}
 .caixa{background:#fffaf0;color:#222;border:1px solid #c9a227;border-radius:12px;padding:20px}
 label{display:block;font-weight:bold;margin:0 0 6px}
@@ -29,7 +30,7 @@ td input{width:62px}
 .alta{color:#1c6b2a;font-weight:bold}.media{color:#8a6100;font-weight:bold}.baixa{color:#a12020;font-weight:bold}.manual{color:#1b5fbf;font-weight:bold}
 .leg{font-size:.85rem;color:#555}
 h2.passo{font-size:1.15rem;margin:22px 0 8px;border-top:1px solid #e3d6a8;padding-top:14px}h2.passo:first-of-type{border:0;padding:0;margin-top:0}
-#roteiro{background:#fff;border:1px solid #c9a227;border-radius:8px;padding:16px 20px;font-size:1.5rem;line-height:2.3;max-height:380px;overflow-y:auto}
+#roteiro{background:#fff;border:1px solid #c9a227;border-radius:8px;padding:16px 20px;font-size:1.5rem;line-height:2.3;max-height:55vh;overflow-y:auto}
 .gravador-box{background:#f7f0dc;border:1px solid #c9a227;border-radius:8px;padding:12px;margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}button:disabled{opacity:.5;cursor:not-allowed}
 #vuMeter{width:140px;height:14px;background:#ddd;border-radius:7px;overflow:hidden;border:1px solid #bbb}#vuBar{height:100%;width:0;background:#1c8a3a}
@@ -140,7 +141,9 @@ $('ajustar').onclick=async function(){
     if(!trechos.length)throw new Error('Não achei voz na gravação.');
     var analise=analisarTexto($('texto').value||'',lerCfg());
     var cortes=escolherCortes(mix,taxa,trechos,analise,limiar);
-    var W=$('onda').width, picos=[], passo=Math.max(1,Math.floor(len/W/200));
+    var cvs=$('onda'),dpr=window.devicePixelRatio||1;
+    cvs.width=Math.min(3200,Math.max(600,Math.round((document.querySelector('.caixa').clientWidth-44)*dpr)));cvs.height=Math.round(110*dpr);
+    var W=cvs.width, picos=[], passo=Math.max(1,Math.floor(len/W/200));
     for(var x=0;x<W;x++){var a=Math.floor(x*len/W),b=Math.floor((x+1)*len/W),mx=0;for(var q=a;q<b;q+=passo){var v=Math.abs(canais[0][q]);if(v>mx)mx=v;}picos.push(mx);}
     var pm=Math.max.apply(null,picos)||1;
     estado={tokens:analise.tokens,arq:arq,buf:buf,ac:ac,rt:capturarRT(canais,env,janela,len,limiar),taxa:taxa,nc:nc,len:len,canais:canais,trechos:trechos,cortes:cortes,picos:picos,pm:pm,
@@ -309,12 +312,16 @@ async function renderizar(){
 }
 
 function desenhar(){
-  var S=estado,cv=$('onda'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  var S=estado,cv=$('onda'),g=cv.getContext('2d'),W=cv.width,H=cv.height,k=H/110;
   g.clearRect(0,0,W,H);g.fillStyle='#7a8aa5';
-  for(var x=0;x<W;x++){var h=S.picos[x]/S.pm*(H/2-4);g.fillRect(x,H/2-h,1,Math.max(1,2*h));}
+  for(var x=0;x<W&&x<S.picos.length;x++){var h=S.picos[x]/S.pm*(H/2-4*k);g.fillRect(x,H/2-h,1,Math.max(1,2*h));}
   var cor={alta:'#1c8a3a',media:'#d49a00',baixa:'#c62828',manual:'#1b5fbf'};
-  g.font='11px sans-serif';
-  S.cortes.forEach(function(c,i){var x=Math.round(c.pos/S.len*W);g.fillStyle=cor[c.conf];g.fillRect(x-1,0,3,H);g.fillText(String(i+1),x+4,11+(i%3)*11);});
+  g.font=Math.round(11*k)+'px sans-serif';
+  S.cortes.forEach(function(c,i){
+    var x=Math.round(c.pos/S.len*W);g.fillStyle=cor[c.conf];
+    g.fillRect(x-Math.round(k),0,Math.max(2,Math.round(3*k)),H);
+    g.fillText(String(i+1),x+Math.round(4*k),Math.round(11*k)*(1+(i%3)));
+  });
 }
 
 function tabela(){
