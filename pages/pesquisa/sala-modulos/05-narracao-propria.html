@@ -28,6 +28,13 @@ th,td{border-bottom:1px solid #e3d6a8;padding:6px 8px;text-align:left}
 td input{width:62px}
 .alta{color:#1c6b2a;font-weight:bold}.media{color:#8a6100;font-weight:bold}.baixa{color:#a12020;font-weight:bold}.manual{color:#1b5fbf;font-weight:bold}
 .leg{font-size:.85rem;color:#555}
+h2.passo{font-size:1.15rem;margin:22px 0 8px;border-top:1px solid #e3d6a8;padding-top:14px}h2.passo:first-of-type{border:0;padding:0;margin-top:0}
+#roteiro{background:#fff;border:1px solid #c9a227;border-radius:8px;padding:16px 20px;font-size:1.5rem;line-height:2.3}
+#roteiro p{margin:0 0 .9em}
+.pz{display:inline-block;font:bold .62em sans-serif;border-radius:6px;padding:1px 7px;margin:0 6px;vertical-align:middle;line-height:1.5}
+.pz.p{background:#e8e8e8;color:#444}.pz.m{background:#ffe08a;color:#5a4300}.pz.g{background:#c62828;color:#fff}
+.marca{background:#071426;color:#ffe08a;text-align:center;font:bold .7em sans-serif;border-radius:6px;padding:4px}
+@media print{body *{visibility:hidden}#roteiro,#roteiro *{visibility:visible}#roteiro{position:absolute;left:0;top:0;border:0}}
 </style>
 </head>
 <body>
@@ -35,14 +42,27 @@ td input{width:62px}
 <h1>Narração própria</h1>
 <p class="sub">Grave a sua voz, cole o texto, ajuste as pausas pela norma e confira cada ponto antes de baixar.</p>
 <section class="caixa">
-<p>Marcadores: linha só com <strong>...</strong> = pausa longa; linha só com <strong>===</strong> = transição.</p>
-<label for="texto">Texto da gravação</label>
-<textarea id="texto" rows="8" placeholder="Cole aqui o texto da gravação..."></textarea>
-<label for="arquivo">Arquivo da gravação</label>
-<input type="file" id="arquivo" accept="audio/*,video/mp4,.mp4,.mp3,.wav,.m4a">
+<h2 class="passo">1. Preparar o roteiro de leitura</h2>
+<p>Cole o texto bruto. Marcadores opcionais: linha só com <strong>...</strong> = pausa longa; linha só com <strong>===</strong> = transição.</p>
+<label for="bruto">Texto bruto</label>
+<textarea id="bruto" rows="8" placeholder="Cole aqui o texto que você vai ler..."></textarea>
 <details><summary>Tempos das pausas (segundos)</summary>
 <div class="grade" id="grade"></div>
-<p class="leg">Alterar os tempos vale ao clicar em Ajustar de novo, e apaga os ajustes manuais.</p></details>
+<p class="leg">Estes tempos valem para o roteiro e para o ajuste do áudio.</p></details>
+<button type="button" id="gerar">GERAR ROTEIRO COM PAUSAS</button>
+<div id="areaRoteiro" style="display:none">
+<p class="leg">Leia em voz alta. Em cada selo, pare e conte o tempo indicado (cinza = curta, amarelo = média, vermelho = longa).</p>
+<p><button type="button" class="p" id="fmenos">A−</button> <button type="button" class="p" id="fmais">A+</button> <button type="button" class="p" id="copiar">COPIAR COM MARCAS</button> <button type="button" class="p" id="imprimir">IMPRIMIR</button> <button type="button" class="p" id="usar">USAR ESTE TEXTO NO PASSO 3</button></p>
+<div id="roteiro"></div>
+</div>
+<h2 class="passo">2. Grave a sua voz</h2>
+<p>Grave lendo o roteiro, parando de verdade (0,3 s ou mais) em cada selo. Salve em .wav, .mp3 ou .m4a.</p>
+<h2 class="passo">3. Ajustar as pausas da gravação</h2>
+<label for="texto">Texto da gravação</label>
+<textarea id="texto" rows="6" placeholder="O texto lido (use o botão do passo 1 ou cole aqui)..."></textarea>
+<label for="arquivo">Arquivo da gravação</label>
+<input type="file" id="arquivo" accept="audio/*,video/mp4,.mp4,.mp3,.wav,.m4a">
+<p class="leg">Se mudar os tempos no passo 1, clique em Ajustar de novo (isso apaga os ajustes manuais).</p>
 <p><label style="font-weight:normal"><input type="checkbox" id="encurtar"> Encurtar silêncios maiores que a pausa prevista (por padrão, a respiração e o silêncio naturais são mantidos)</label></p>
 <button type="button" id="ajustar">AJUSTAR PAUSAS PELA NORMA</button> <button type="button" id="descartar" style="background:#8a2f2f;color:#fff">DESCARTAR</button>
 <p id="status" role="status"></p>
@@ -263,6 +283,66 @@ function tabela(){
   cv.addEventListener('pointerup',function(){if(arr>=0){arr=-1;renderizar();}});
 })();
 $('encurtar').onchange=function(){renderizar();};
+
+var roteiroTxt='', tamRot=1.5;
+function fmtS(s){return s.toFixed(1).replace('.',',')+' s';}
+function valorSinal(s,cfg){
+  if(s===',')return cfg.virgula;if(s==='—')return cfg.travessao;if(s===':')return cfg.doispontos;if(s===';')return cfg.pontovirgula;
+  if(s.indexOf('...')>=0||s.indexOf('…')>=0)return cfg.reticencias;
+  if(s.indexOf('?')>=0)return cfg.interrogacao;if(s.indexOf('!')>=0)return cfg.exclamacao;return cfg.ponto;
+}
+function selo(seg,nome){
+  var b=document.createElement('span');b.className='pz '+(seg>=3?'g':(seg>=1.5?'m':'p'));
+  b.textContent='⏸ '+fmtS(seg)+(nome?' '+nome:'');return b;
+}
+$('gerar').onclick=function(){
+  var cfg=lerCfg(),out=$('roteiro'),texto=$('bruto').value;out.innerHTML='';roteiroTxt='';
+  var pars=texto.split(/\n\s*\n/).map(function(p){return p.trim();}).filter(function(p){return p!=='';});
+  if(!pars.length){$('areaRoteiro').style.display='none';$('status').textContent='Cole primeiro o texto bruto.';return;}
+  $('areaRoteiro').style.display='block';
+  var fim=[],pular=[];
+  pars.forEach(function(par,pi){
+    var prox=pars[pi+1];
+    if(prox===undefined||par==='==='||/^(\.{3}|…)$/.test(par)){fim[pi]=null;return;}
+    var seg=cfg.paragrafo,nome='¶';
+    if(prox==='==='){seg=cfg.marcador5;nome='transição';pular[pi+1]=true;}
+    else if(/^(\.{3}|…)$/.test(prox)){seg=cfg.marcador4;nome='pausa longa';pular[pi+1]=true;}
+    fim[pi]={seg:seg,nome:nome};
+  });
+  pars.forEach(function(par,pi){
+    if(pular[pi])return;
+    var div=document.createElement('p');
+    if(par==='==='||/^(\.{3}|…)$/.test(par)){
+      var m=par==='==='?['TRANSIÇÃO',cfg.marcador5]:['PAUSA LONGA',cfg.marcador4];
+      div.className='marca';div.textContent=m[0]+' — '+fmtS(m[1]);out.appendChild(div);
+      roteiroTxt+='['+m[0].toLowerCase()+' '+fmtS(m[1])+']\n\n';return;
+    }
+    var partes=par.replace(/(\d):(\d)/g,'$1\u0001$2').split(/((?:\.{3}|…|[.!?])+|[,;:—])/);
+    for(var i=0;i<partes.length;i++){
+      var t=partes[i].replace(/\u0001/g,':');
+      if(i%2===0){if(t){div.appendChild(document.createTextNode(t));roteiroTxt+=t;}continue;}
+      div.appendChild(document.createTextNode(t));roteiroTxt+=t;
+      var ultimo=(i===partes.length-2&&partes[i+1]==='');
+      var seg=valorSinal(t,cfg),nome='';
+      if(ultimo&&fim[pi]){seg=Math.max(seg,fim[pi].seg);nome=fim[pi].nome;}
+      else if(ultimo)continue;
+      div.appendChild(selo(seg,nome));roteiroTxt+=' ['+fmtS(seg)+(nome?' '+nome:'')+'] ';
+    }
+    if(fim[pi]&&!/(\.{3}|…|[.!?,;:—])$/.test(par)){div.appendChild(selo(fim[pi].seg,fim[pi].nome));roteiroTxt+=' ['+fmtS(fim[pi].seg)+' '+fim[pi].nome+'] ';}
+    roteiroTxt+='\n\n';out.appendChild(div);
+  });
+  out.style.fontSize=tamRot+'rem';
+  $('status').textContent='Roteiro pronto. Leia em voz alta e pare em cada selo.';
+};
+$('fmais').onclick=function(){tamRot=Math.min(3,tamRot+0.2);$('roteiro').style.fontSize=tamRot+'rem';};
+$('fmenos').onclick=function(){tamRot=Math.max(0.9,tamRot-0.2);$('roteiro').style.fontSize=tamRot+'rem';};
+$('imprimir').onclick=function(){window.print();};
+$('usar').onclick=function(){$('texto').value=$('bruto').value;$('status').textContent='Texto copiado para o passo 3.';};
+$('copiar').onclick=function(){
+  var s=$('status');
+  if(navigator.clipboard)navigator.clipboard.writeText(roteiroTxt.trim()).then(function(){s.textContent='Roteiro com marcas copiado.';},function(){s.textContent='Não consegui copiar. Selecione o roteiro e copie com Ctrl+C.';});
+  else s.textContent='Seu navegador não permite copiar daqui. Selecione o roteiro e copie com Ctrl+C.';
+};
 
 function bufferParaWav(buf){
   var nc=buf.numberOfChannels,taxa=buf.sampleRate,n=buf.length,bytes=44+n*nc*2,ab=new ArrayBuffer(bytes),v=new DataView(ab);
