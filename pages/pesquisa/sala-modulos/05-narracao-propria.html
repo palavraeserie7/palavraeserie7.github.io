@@ -101,21 +101,6 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
 <label for="arquivo">Arquivo de áudio da gravação (.wav, .mp3, .m4a, .mp4)</label>
 <p class="arqlinha"><input type="file" id="arquivo" class="oculto" accept="audio/*,video/mp4,.mp4,.mp3,.wav,.m4a,.webm"><label for="arquivo" class="btnarq">ESCOLHER ARQUIVO DE ÁUDIO</label> <i class="luz" id="lArq"></i><span id="infoArq" role="status">Nenhum áudio carregado.</span></p>
 <p class="leg">Se mudar os tempos no passo 1, clique em Ajustar de novo (isso apaga os ajustes manuais).</p>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:0 0 12px">
-  <div><label for="cenario">Cenário da gravação (Ambiente)</label>
-    <select id="cenario" style="width:100%;padding:8px;font:inherit;border:1px solid #c9a227;border-radius:6px">
-      <option value="celular" selected>1. Celular / Ambiente aberto</option>
-      <option value="quarto">2. Quarto fechado / Silencioso</option>
-      <option value="estudio">3. Microfone profissional / Estúdio</option>
-    </select></div>
-  <div><label for="perfilVoz">Perfil de Equalização (Timbre)</label>
-    <select id="perfilVoz" style="width:100%;padding:8px;font:inherit;border:1px solid #c9a227;border-radius:6px">
-      <option value="biblica" selected>Locução Bíblica / Reflexiva (Aveludada)</option>
-      <option value="doc">Documentário / História (Presença Forte)</option>
-      <option value="celularFix">Correção de Celular (Tira som abafado)</option>
-      <option value="flat">Natural / Plano (Apenas corte 85 Hz)</option>
-    </select></div>
-</div>
 <div class="opcoes">
 <label><input type="checkbox" id="usarRT" checked> Preencher as pausas acrescentadas com o ruído de fundo da própria gravação, em vez de silêncio digital (usa o trecho mais quieto da gravação)</label>
 <label><input type="checkbox" id="encurtar"> Encurtar silêncios maiores que a pausa prevista (desmarcado: respirações e silêncios naturais são mantidos)</label>
@@ -325,15 +310,55 @@ async function renderizar(){
   });
   pecas.push({inicio:cursor,fim:Math.max(cursor,fimTotal),pausa:0});
   var total=pecas.reduce(function(s,p){return s+(p.fim-p.inicio)+Math.round(p.pausa*taxa);},0);
+  /* Limpeza de fundo v2: porta suave pelo volume do trecho, não amostra por amostra.
+     O limite nasce do ruído desta gravação (percentil 10) e da voz (percentil 95),
+     com olhar à frente de 30 ms para não cortar o começo das palavras. */
+  var limpar=$('limparFundo').checked,ganhoLimpeza=null;
+  if(limpar){
+    var janL=Math.max(1,Math.round(taxa*0.005)),nfL=Math.ceil(S.len/janL),rmsL=new Float32Array(nfL),fL,iL,chL;
+    for(fL=0;fL<nfL;fL++){
+      var somaL=0,contL=0;
+      for(iL=fL*janL;iL<Math.min(S.len,(fL+1)*janL);iL++)for(chL=0;chL<S.nc;chL++){var vL=S.canais[chL][iL];somaL+=vL*vL;contL++;}
+      rmsL[fL]=Math.sqrt(somaL/Math.max(1,contL));
+    }
+    var ordL=Array.from(rmsL).sort(function(a,b){return a-b;});
+    var ruidoL=ordL[Math.floor(nfL*0.10)]||0,vozL=ordL[Math.floor(nfL*0.95)]||1;
+    var baixoL=Math.max(ruidoL*1.5,vozL*0.02),altoL=Math.max(baixoL*2,vozL*0.08),pisoL=0.08;
+    var ganhoL=new Float32Array(nfL);
+    for(fL=0;fL<nfL;fL++){
+      var envL=0;
+      for(iL=Math.max(0,fL-6);iL<=Math.min(nfL-1,fL+6);iL++)if(rmsL[iL]>envL)envL=rmsL[iL];
+      if(envL<=baixoL)ganhoL[fL]=pisoL;
+      else if(envL>=altoL)ganhoL[fL]=1;
+      else ganhoL[fL]=pisoL*Math.pow(1/pisoL,(Math.log(envL)-Math.log(baixoL))/(Math.log(altoL)-Math.log(baixoL)));
+    }
+    /* média móvel curta do ganho, para a porta abrir e fechar sem estalo */
+    var suaveL=new Float32Array(nfL);
+    for(fL=0;fL<nfL;fL++){
+      var somaGL=0,contGL=0;
+      for(iL=Math.max(0,fL-4);iL<=Math.min(nfL-1,fL+4);iL++){somaGL+=ganhoL[iL];contGL++;}
+      suaveL[fL]=somaGL/contGL;
+    }
+    ganhoLimpeza=new Float32Array(S.len);
+    for(iL=0;iL<S.len;iL++){
+      var posL=iL/janL,f0L=Math.min(nfL-1,Math.floor(posL)),f1L=Math.min(nfL-1,f0L+1),fracL=posL-f0L;
+      ganhoLimpeza[iL]=suaveL[f0L]*(1-fracL)+suaveL[f1L]*fracL;
+    }
+  }
   var saida=S.ac.createBuffer(S.nc,Math.max(1,total),taxa);
   for(var ch=0;ch<S.nc;ch++){
     var arr=saida.getChannelData(ch),pos=0,orig=S.canais[ch];
     pecas.forEach(function(p){
       var n=p.fim-p.inicio;
-      for(var i=0;i<n;i++){var g=1;if(i<fade)g=i/fade;if(n-1-i<fade)g=Math.min(g,(n-1-i)/fade);var amostra=orig[p.inicio+i]; if($('limparFundo').checked&&Math.abs(amostra)<0.015)amostra*=0.15; arr[pos+i]=amostra*g;}
+      for(var i=0;i<n;i++){var g=1;if(i<fade)g=i/fade;if(n-1-i<fade)g=Math.min(g,(n-1-i)/fade);var amostra=orig[p.inicio+i]; if(ganhoLimpeza)amostra*=ganhoLimpeza[p.inicio+i]; arr[pos+i]=amostra*g;}
       if(ch===0&&p.cut)p.cut.saida=(pos+n)/taxa;
       var ns=Math.round(p.pausa*taxa);
-      if(ns>0&&usaRT&&S.rt)preencherRT(arr,pos+n,ns,S.rt[ch],fd);
+      if(ns>0&&usaRT&&S.rt){
+        preencherRT(arr,pos+n,ns,S.rt[ch],fd);
+        /* com a limpeza ligada, o ruído da sala que preenche a pausa
+           acrescentada baixa junto; senão o chiado volta em volume cheio */
+        if(limpar)for(var q=0;q<ns;q++)arr[pos+n+q]*=0.08;
+      }
       pos+=n+ns;
     });
   }
@@ -404,14 +429,6 @@ $('encurtar').onchange=function(){renderizar();};
 $('usarRT').onchange=function(){renderizar();};
 $('master').onchange=function(){renderizar();};
 $('limparFundo').onchange=function(){renderizar();};
-$('cenario').onchange=function(){
-var v=this.value;
-if(v==='celular'){$('usarRT').checked=false;$('limparFundo').checked=true;$('master').checked=true;$('perfilVoz').value='celularFix';}
-else if(v==='quarto'){$('usarRT').checked=true;$('limparFundo').checked=false;$('master').checked=true;$('perfilVoz').value='biblica';}
-else if(v==='estudio'){$('usarRT').checked=true;$('limparFundo').checked=false;$('master').checked=false;$('perfilVoz').value='flat';}
-renderizar();
-};
-$('perfilVoz').onchange=function(){renderizar();};
 $('arquivo').onchange=function(){
   gravacaoBlob=null;$('previaGrav').style.display='none';
   var f=this.files[0];if(f)lerInfoArquivo(f,f.name);else infoArq=null;
@@ -714,3 +731,4 @@ setInterval(atualizarLuzes,400);atualizarLuzes();
 </script>
 </body>
 </html>
+
