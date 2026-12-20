@@ -903,5 +903,34 @@ document.getElementById('processarLote').onclick=async function(){
   progresso.textContent='Lote pronto: '+audios.length+' arquivo(s).';
 };
 </script>
+
+<script>
+(function(){
+  function aviso(msg){
+    var el=document.getElementById('avisoTrava');
+    if(!el){el=document.createElement('p');el.id='avisoTrava';el.style.cssText='color:#b71c1c;font-weight:bold';document.body.appendChild(el);}
+    el.textContent=msg;el.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  function campo(id){return document.getElementById(id);}
+  function vazio(id){var e=campo(id);return !e||!String(e.value||'').trim();}
+  document.addEventListener('click',function(ev){
+    var t=ev.target;
+    if(t.id==='gerarRoteiro'||/GERAR ROTEIRO/.test(t.textContent||'')){
+      if(vazio('textoBruto')){ev.preventDefault();ev.stopPropagation();aviso('Falta o texto bruto no passo 1. Cola o texto antes de gerar o roteiro.');campo('textoBruto')&&campo('textoBruto').focus();}
+    }
+    if(/AJUSTAR PAUSAS/.test(t.textContent||'')){
+      if(vazio('textoGravacao')){ev.preventDefault();ev.stopPropagation();aviso('Falta o texto da gravação no passo 3. Usa o botão USAR O TEXTO BRUTO DO PASSO 1 ou cola o texto.');return;}
+      var arq=campo('arquivo');
+      if(arq&&!arq.files.length&&!window.gravacaoBlob){ev.preventDefault();ev.stopPropagation();aviso('Falta o áudio. Grava no passo 2 ou escolhe o arquivo no passo 3.');}
+    }
+  },true);
+  function semaforo(){
+    document.querySelectorAll('input[type="checkbox"]').forEach(function(c){
+      c.style.accentColor=c.checked?'#1c8a3a':'#c9a227';
+    });
+  }
+  document.addEventListener('change',semaforo);semaforo();
+})();
+</script>
 </body>
 </html>
