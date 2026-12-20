@@ -140,6 +140,14 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
 <button type="button" id="ajustar">AJUSTAR PAUSAS PELA NORMA</button> <button type="button" id="descartar" style="background:#8a2f2f;color:#fff">DESCARTAR</button>
 <p id="status" role="status"></p>
 <div id="painel" style="display:none">
+<details open>
+<summary>✂️ Editor de Texto &amp; Cortes (Clique nas palavras erradas ou repetidas para removê-las do áudio)</summary>
+<p id="avisoEditorPalavras">Ative "Usar IA Local (Whisper)" no Passo 3 para habilitar o corte clicando nas palavras.</p>
+<div id="editorPalavras"></div>
+<p><button type="button" id="restaurarPalavras">↩ RESTAURAR TODAS AS PALAVRAS</button></p>
+</details>
+<style>.palavra-token{cursor:pointer;padding:2px 3px;border-radius:3px}.palavra-token:hover{background:#fff3c4}.palavra-token.cortada{text-decoration:line-through;background:#ffd6d6;color:#900}</style>
+
 <h2>Forma de onda da gravação original</h2>
 <canvas id="onda" width="900" height="110" aria-label="Forma de onda com os pontos de pausa"></canvas>
 <p class="leg">Cada barra é um ponto de pausa: verde = confiança alta, amarelo = média, vermelho = baixa, azul = ajustado por você. Arraste uma barra para mover o ponto de corte.</p>
@@ -1007,7 +1015,7 @@ document.getElementById('salvarProjeto').onclick=async function(){
     const e=document.getElementById(id);if(e)meta.opcoes[id]=e.type==='checkbox'?e.checked:e.value;
   });
   const st=window.__narrEstado&&window.__narrEstado();
-  if(st&&st.cortes)meta.cortes=st.cortes.map(function(c){return {pos:c.pos,depois:c.depois,pad:c.pad,pausa:c.pausa,prevista:c.prevista,rotulo:c.rotulo,tipo:c.tipo,conf:c.conf,idx:c.idx};});
+  if(st&&st.palavras)meta.palavras=st.palavras; if(st&&st.cortes)meta.cortes=st.cortes.map(function(c){return {pos:c.pos,depois:c.depois,pad:c.pad,pausa:c.pausa,prevista:c.prevista,rotulo:c.rotulo,tipo:c.tipo,conf:c.conf,idx:c.idx};});
   zip.file('projeto.json',JSON.stringify(meta,null,2));
   if(st&&st.buf&&window.bufferParaWav)zip.file('audio_original.wav',window.bufferParaWav(st.buf));
   const blob=await zip.generateAsync({type:'blob',compression:'STORE'});
@@ -1032,6 +1040,47 @@ if('serviceWorker' in navigator){
     document.getElementById('statusOffline').textContent='🟢 Offline Pronto';
   }).catch(function(){});
 }
+</script>
+
+<script>
+window.mostrarPalavras=function(palavras){
+  var st=window.__narrEstado&&window.__narrEstado();
+  if(st){st.palavras=palavras;st.exclusoes=palavras.filter(function(p){return p.cortada;});}
+  var box=document.getElementById('editorPalavras');
+  var aviso=document.getElementById('avisoEditorPalavras');
+  if(aviso)aviso.style.display=palavras.length?'none':'block';
+  box.innerHTML='';
+  palavras.forEach(function(p){
+    var span=document.createElement('span');
+    span.className='palavra-token'+(p.cortada?' cortada':'');
+    span.textContent=p.texto+' ';
+    span.title=p.inicio.toFixed(2)+'s – '+p.fim.toFixed(2)+'s';
+    span.onclick=function(){
+      p.cortada=!p.cortada;
+      span.classList.toggle('cortada',p.cortada);
+      if(st)st.exclusoes=palavras.filter(function(x){return x.cortada;});
+      if(window.renderizar)window.renderizar();
+    };
+    box.appendChild(span);
+  });
+};
+document.getElementById('restaurarPalavras').onclick=function(){
+  var st=window.__narrEstado&&window.__narrEstado();
+  if(st&&st.palavras){st.palavras.forEach(function(p){p.cortada=false;});st.exclusoes=[];window.mostrarPalavras(st.palavras);}
+  if(window.renderizar)window.renderizar();
+};
+window.intervalosExclusao=function(palavras,taxa,len){
+  var intervalos=(palavras||[]).filter(function(p){return p.cortada;}).map(function(p){
+    return [Math.max(0,Math.floor((p.inicio-0.035)*taxa)),Math.min(len,Math.ceil((p.fim+0.035)*taxa))];
+  }).sort(function(a,b){return a[0]-b[0];});
+  var fundidos=[];
+  intervalos.forEach(function(iv){
+    var ultimo=fundidos[fundidos.length-1];
+    if(ultimo&&iv[0]-ultimo[1]<0.08*taxa)ultimo[1]=Math.max(ultimo[1],iv[1]);
+    else fundidos.push(iv.slice());
+  });
+  return fundidos;
+};
 </script>
 </body>
 </html>
