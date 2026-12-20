@@ -56,6 +56,12 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
 </head>
 <body>
 <main>
+
+<div style="margin:8px 0">
+<button type="button" id="abrirProjeto">📂 ABRIR PROJETO (.NARR)</button>
+<input type="file" id="arquivoProjeto" accept=".narr" style="display:none">
+<span id="statusOffline">⚪ Offline preparando…</span>
+</div>
 <h1>Narração própria</h1>
 <p class="sub">Grave a sua voz, cole o texto, ajuste as pausas pela norma e confira cada ponto antes de baixar.</p>
 <div class="luzes" aria-label="Andamento do trabalho">
@@ -143,7 +149,7 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
 <canvas id="espectroCanvas" width="900" height="120" style="width:100%;max-width:900px;display:block"></canvas>
 <p><button type="button" class="p" id="copiarAjustado" title="Texto com o tempo de pausa realmente aplicado no áudio, incluindo seus ajustes manuais">COPIAR TEXTO AJUSTADO</button> <button type="button" class="p" id="copiarColado" title="Texto exatamente como foi colado, sem marcas">COPIAR TEXTO COLADO</button></p>
 <p><label for="nomeArq">Nome do arquivo</label><input type="text" id="nomeArq" placeholder="(automático, a partir do começo do texto)" style="width:100%;box-sizing:border-box;padding:8px;font:inherit"></p>
-<p><button type="button" id="salvarPasta">SALVAR NA PASTA</button> <a id="baixar" href="#" download="narracao-pausas-norma.wav">BAIXAR ÁUDIO AJUSTADO</a> <button type="button" id="baixarSrt">BAIXAR LEGENDA (.SRT)</button></p>
+<p><button type="button" id="salvarPasta">SALVAR NA PASTA</button> <button type="button" id="salvarProjeto">💾 SALVAR PROJETO NO HD (.NARR)</button> <a id="baixar" href="#" download="narracao-pausas-norma.wav">BAIXAR ÁUDIO AJUSTADO</a> <button type="button" id="baixarSrt">BAIXAR LEGENDA (.SRT)</button></p>
 </div>
 </section>
 <section class="caixa" style="margin-top:20px">
@@ -158,6 +164,7 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
 var CFG_DEF={virgula:0.5,travessao:0.8,doispontos:1,pontovirgula:1,reticencias:1,ponto:1.5,interrogacao:2,exclamacao:2,paragrafo:1,marcador4:4,marcador5:5};
 var CFG_NOMES={virgula:'Vírgula',travessao:'Travessão',doispontos:'Dois-pontos',pontovirgula:'Ponto e vírgula',reticencias:'Reticências',ponto:'Ponto final',interrogacao:'Interrogação',exclamacao:'Exclamação',paragrafo:'Parágrafo',marcador4:'Linha só com ...',marcador5:'Linha só com ==='};
 var estado=null, urlAtual=null, parar=null;
+window.__narrEstado=function(){return estado;};window.__narrSetEstado=function(v){estado=v;};
 var $=function(id){return document.getElementById(id);};
 (function(){var g=$('grade');for(var k in CFG_DEF){var l=document.createElement('label');l.textContent=CFG_NOMES[k]+' ';var i=document.createElement('input');i.type='number';i.step='0.1';i.min='0';i.id='cfg-'+k;i.value=CFG_DEF[k];l.appendChild(i);g.appendChild(l);}})();
 function lerCfg(){var c={};for(var k in CFG_DEF){var v=parseFloat($('cfg-'+k).value);c[k]=isFinite(v)&&v>=0?v:CFG_DEF[k];}return c;}
@@ -796,6 +803,7 @@ function atualizarLuzes(){
   if($('infoArq').textContent!==t)$('infoArq').textContent=t;
 }
 setInterval(atualizarLuzes,400);atualizarLuzes();
+window.bufferParaWav=bufferParaWav;window.lerCfg=lerCfg;
 </script>
 
 <script type="module">
@@ -984,6 +992,46 @@ document.getElementById('processarLote').onclick=async function(){
   document.addEventListener('input',semaforo);
   aplicarCenario();semaforo();
 })();
+</script>
+
+<script type="module">
+async function zipLib(){return (await import('https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm')).default;}
+document.getElementById('salvarProjeto').onclick=async function(){
+  const JSZip=await zipLib();const zip=new JSZip();
+  const meta={versao:1,data:new Date().toISOString(),
+    bruto:(document.getElementById('bruto')||{}).value||'',
+    texto:(document.getElementById('texto')||{}).value||'',
+    nomeArq:(document.getElementById('nomeArq')||{}).value||'',
+    opcoes:{}};
+  ['cenario','perfilVoz','usarRT','encurtar','limparFundo','master','usarWhisper','supressaoNeural','forcaLimpeza'].forEach(function(id){
+    const e=document.getElementById(id);if(e)meta.opcoes[id]=e.type==='checkbox'?e.checked:e.value;
+  });
+  const st=window.__narrEstado&&window.__narrEstado();
+  if(st&&st.cortes)meta.cortes=st.cortes.map(function(c){return {pos:c.pos,depois:c.depois,pad:c.pad,pausa:c.pausa,prevista:c.prevista,rotulo:c.rotulo,tipo:c.tipo,conf:c.conf,idx:c.idx};});
+  zip.file('projeto.json',JSON.stringify(meta,null,2));
+  if(st&&st.buf&&window.bufferParaWav)zip.file('audio_original.wav',window.bufferParaWav(st.buf));
+  const blob=await zip.generateAsync({type:'blob',compression:'STORE'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=(meta.nomeArq||'meu-video')+'.narr';a.click();
+};
+document.getElementById('abrirProjeto').onclick=function(){document.getElementById('arquivoProjeto').click();};
+document.getElementById('arquivoProjeto').onchange=async function(){
+  const file=this.files[0];if(!file)return;
+  const JSZip=await zipLib();const zip=await JSZip.loadAsync(file);
+  const meta=JSON.parse(await zip.file('projeto.json').async('string'));
+  if(document.getElementById('bruto'))document.getElementById('bruto').value=meta.bruto||'';
+  if(document.getElementById('texto'))document.getElementById('texto').value=meta.texto||'';
+  if(document.getElementById('nomeArq'))document.getElementById('nomeArq').value=meta.nomeArq||'';
+  Object.keys(meta.opcoes||{}).forEach(function(id){
+    const e=document.getElementById(id);if(!e)return;
+    if(e.type==='checkbox')e.checked=!!meta.opcoes[id];else e.value=meta.opcoes[id];
+  });
+};
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').then(function(){
+    document.getElementById('statusOffline').textContent='🟢 Offline Pronto';
+  }).catch(function(){});
+}
 </script>
 </body>
 </html>
