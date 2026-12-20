@@ -101,6 +101,25 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
 <label for="arquivo">Arquivo de áudio da gravação (.wav, .mp3, .m4a, .mp4)</label>
 <p class="arqlinha"><input type="file" id="arquivo" class="oculto" accept="audio/*,video/mp4,.mp4,.mp3,.wav,.m4a,.webm"><label for="arquivo" class="btnarq">ESCOLHER ARQUIVO DE ÁUDIO</label> <i class="luz" id="lArq"></i><span id="infoArq" role="status">Nenhum áudio carregado.</span></p>
 <p class="leg">Se mudar os tempos no passo 1, clique em Ajustar de novo (isso apaga os ajustes manuais).</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:0 0 12px">
+  <div>
+    <label for="cenario">Cenário da gravação (Ambiente)</label>
+    <select id="cenario" style="width:100%;padding:8px;font:inherit;border:1px solid #c9a227;border-radius:6px">
+      <option value="celular" selected>1. Celular / Ambiente aberto</option>
+      <option value="quarto">2. Quarto fechado / Silencioso</option>
+      <option value="estudio">3. Microfone profissional / Estúdio</option>
+    </select>
+  </div>
+  <div>
+    <label for="perfilVoz">Perfil de Equalização (Timbre)</label>
+    <select id="perfilVoz" style="width:100%;padding:8px;font:inherit;border:1px solid #c9a227;border-radius:6px">
+      <option value="biblica">Locução Bíblica / Reflexiva (Aveludada)</option>
+      <option value="doc">Documentário / História (Presença Forte)</option>
+      <option value="celularFix" selected>Correção de Celular (Tira som abafado)</option>
+      <option value="flat">Natural / Plano (Apenas corte 85 Hz)</option>
+    </select>
+  </div>
+</div>
 <div class="opcoes">
 <label><input type="checkbox" id="usarRT" checked> Preencher as pausas acrescentadas com o ruído de fundo da própria gravação, em vez de silêncio digital (usa o trecho mais quieto da gravação)</label>
 <label><input type="checkbox" id="encurtar"> Encurtar silêncios maiores que a pausa prevista (desmarcado: respirações e silêncios naturais são mantidos)</label>
@@ -108,7 +127,7 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
 <label><input type="checkbox" id="usarWhisper"> Usar IA Local (Whisper) para alinhamento exato palavra por palavra (baixa ~240 MB na 1ª vez e roda 100% offline na RAM)</label>
 <label><input type="checkbox" id="supressaoNeural"> Supressão Neural de Ruído (limpa chiado e som ambiente de dentro da voz via WebAssembly)</label>
 <label>Força da limpeza: <input type="range" id="forcaLimpeza" min="50" max="100" value="80"> <span id="forcaLimpezaVal">80%</span></label>
-<label><input type="checkbox" id="master"> Aplicar filtro passa-alta de 80 Hz, compressor suave e normalização de pico em −1 dBFS (altera a dinâmica da voz; não mede volume em LUFS)</label>
+<label><input type="checkbox" id="master"> Cadeia Broadcast: EQ de 5 bandas + De-Esser + dupla compressão + padrão YouTube (-14 LUFS)</label>
 <label><input type="checkbox" id="guardarAoBaixar" checked> Guardar também uma cópia na pasta de arquivos ao baixar</label>
 <label><input type="checkbox" id="limparAposBaixar" checked> Limpar a área de trabalho depois de baixar (texto, gravação e áudio ajustado saem da memória)</label>
 </div>
@@ -906,30 +925,64 @@ document.getElementById('processarLote').onclick=async function(){
 
 <script>
 (function(){
-  function aviso(msg){
-    var el=document.getElementById('avisoTrava');
-    if(!el){el=document.createElement('p');el.id='avisoTrava';el.style.cssText='color:#b71c1c;font-weight:bold';document.body.appendChild(el);}
-    el.textContent=msg;el.scrollIntoView({behavior:'smooth',block:'center'});
-  }
   function campo(id){return document.getElementById(id);}
   function vazio(id){var e=campo(id);return !e||!String(e.value||'').trim();}
+  function aviso(msg,idFoco){
+    var el=campo('avisoTrava');
+    if(!el){
+      el=document.createElement('p');el.id='avisoTrava';
+      el.style.cssText='color:#b71c1c;font-weight:bold;border:1px solid #b71c1c;border-radius:6px;padding:8px 10px;background:#fdf0f0';
+      var st=campo('status');
+      if(st&&st.parentNode)st.parentNode.insertBefore(el,st);else document.body.appendChild(el);
+    }
+    el.textContent='⚠ '+msg;
+    el.scrollIntoView({behavior:'smooth',block:'center'});
+    var f=idFoco&&campo(idFoco);
+    if(f)setTimeout(function(){f.focus();},350);
+  }
+  function limparAviso(){var el=campo('avisoTrava');if(el)el.textContent='';}
+  function barrar(ev,msg,idFoco){ev.preventDefault();ev.stopPropagation();aviso(msg,idFoco);semaforo();}
   document.addEventListener('click',function(ev){
-    var t=ev.target;
-    if(t.id==='gerarRoteiro'||/GERAR ROTEIRO/.test(t.textContent||'')){
-      if(vazio('textoBruto')){ev.preventDefault();ev.stopPropagation();aviso('Falta o texto bruto no passo 1. Cola o texto antes de gerar o roteiro.');campo('textoBruto')&&campo('textoBruto').focus();}
-    }
-    if(/AJUSTAR PAUSAS/.test(t.textContent||'')){
-      if(vazio('textoGravacao')){ev.preventDefault();ev.stopPropagation();aviso('Falta o texto da gravação no passo 3. Usa o botão USAR O TEXTO BRUTO DO PASSO 1 ou cola o texto.');return;}
+    var t=ev.target.closest?ev.target.closest('button,a'):ev.target;
+    if(!t||!t.id)return;
+    if(t.id==='gerar'&&vazio('bruto'))return barrar(ev,'Falta o texto bruto no passo 1. Cola o texto antes de gerar o roteiro.','bruto');
+    if(t.id==='usar'&&vazio('bruto'))return barrar(ev,'Falta o texto bruto no passo 1. Cola o texto antes de usar este botão.','bruto');
+    if(t.id==='ajustar'){
+      if(vazio('texto'))return barrar(ev,'Falta o texto da gravação no passo 3. Usa o botão USAR O TEXTO BRUTO DO PASSO 1 ou cola o texto.','texto');
       var arq=campo('arquivo');
-      if(arq&&!arq.files.length&&!window.gravacaoBlob){ev.preventDefault();ev.stopPropagation();aviso('Falta o áudio. Grava no passo 2 ou escolhe o arquivo no passo 3.');}
+      if((!arq||!arq.files.length)&&!window.gravacaoBlob)
+        return barrar(ev,'Falta o áudio. Grava no passo 2 ou escolhe o arquivo no passo 3.','arquivo');
     }
+    limparAviso();
   },true);
   function semaforo(){
     document.querySelectorAll('input[type="checkbox"]').forEach(function(c){
       c.style.accentColor=c.checked?'#1c8a3a':'#c9a227';
+      var p=c.parentNode&&c.parentNode.querySelector('.pontoSemaforo');
+      if(!p&&c.parentNode){p=document.createElement('span');p.className='pontoSemaforo';
+        p.style.cssText='display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle';
+        c.parentNode.insertBefore(p,c);}
+      if(p)p.style.background=c.checked?'#1c8a3a':'#c9a227';
+    });
+    [['bruto'],['texto']].forEach(function(par){
+      var e=campo(par[0]);if(!e)return;
+      e.style.border='2px solid '+(vazio(par[0])?'#b71c1c':'#1c8a3a');
     });
   }
-  document.addEventListener('change',semaforo);semaforo();
+  function aplicarCenario(){
+    var c=campo('cenario');if(!c)return;
+    var v=c.value;
+    function marca(id,on){var e=campo(id);if(e)e.checked=on;}
+    if(v==='celular'){marca('usarRT',false);marca('limparFundo',true);marca('master',true);marca('supressaoNeural',true);campo('perfilVoz').value='celularFix';}
+    else if(v==='quarto'){marca('usarRT',true);marca('limparFundo',false);marca('master',true);marca('supressaoNeural',false);campo('perfilVoz').value='biblica';}
+    else if(v==='estudio'){marca('usarRT',true);marca('limparFundo',false);marca('master',false);marca('supressaoNeural',false);campo('perfilVoz').value='flat';}
+    semaforo();
+  }
+  document.addEventListener('change',function(ev){
+    if(ev.target&&ev.target.id==='cenario')aplicarCenario();else semaforo();
+  });
+  document.addEventListener('input',semaforo);
+  aplicarCenario();semaforo();
 })();
 </script>
 </body>
