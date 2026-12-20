@@ -126,6 +126,13 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
     </select>
   </div>
 </div>
+
+<div>
+<p><strong>🎵 Trilha Sonora de Fundo (Auto-Ducking inteligente — abaixa a música sozinho quando você fala)</strong></p>
+<p><input type="file" id="trilhaArq" accept="audio/*"> <button type="button" id="removerTrilha">✕ Remover trilha</button></p>
+<label>Volume da música na fala: <input type="range" id="volFala" min="5" max="35" value="15"> <span id="volFalaVal">15%</span></label>
+<label>Volume nas pausas longas: <input type="range" id="volPausa" min="30" max="90" value="55"> <span id="volPausaVal">55%</span></label>
+</div>
 <div class="opcoes">
 <label><input type="checkbox" id="usarRT" checked> Preencher as pausas acrescentadas com o ruído de fundo da própria gravação, em vez de silêncio digital (usa o trecho mais quieto da gravação)</label>
 <label><input type="checkbox" id="encurtar"> Encurtar silêncios maiores que a pausa prevista (desmarcado: respirações e silêncios naturais são mantidos)</label>
@@ -1200,6 +1207,60 @@ window.removerEcoSala=function(buf,intensidade){
       for(var i=0;i<N;i++){saida[inicio+i]+=re[i]*hann[i];norma[inicio+i]+=hann[i]*hann[i];}
     }
     for(var i=0;i<len;i++)if(norma[i]>1e-6)saida[i]/=norma[i];
+  }
+  return out;
+};
+</script>
+
+<script>
+document.getElementById('removerTrilha').onclick=function(){document.getElementById('trilhaArq').value='';};
+window.mixarComTrilha=async function(vozBuf,trilhaBuf){
+  var taxa=vozBuf.sampleRate,nc=vozBuf.numberOfChannels;
+  var cauda=Math.round(taxa*2.5),len=vozBuf.length+cauda;
+  var oc=new OfflineAudioContext(nc,len,taxa);
+  var out=oc.createBuffer(nc,len,taxa);
+  var volFala=(parseInt(document.getElementById('volFala').value,10)||15)/100;
+  var volPausa=(parseInt(document.getElementById('volPausa').value,10)||55)/100;
+  var bloco=Math.round(taxa*0.02),nBlocos=Math.ceil(vozBuf.length/bloco);
+  var ativa=new Array(nBlocos).fill(false);
+  var mix=new Float32Array(vozBuf.length);
+  for(var c=0;c<nc;c++){var d=vozBuf.getChannelData(c);for(var i=0;i<vozBuf.length;i++)mix[i]+=d[i]/nc;}
+  for(var b=0;b<nBlocos;b++){
+    var soma=0,inicio=b*bloco,fim=Math.min(vozBuf.length,inicio+bloco);
+    for(var i=inicio;i<fim;i++)soma+=mix[i]*mix[i];
+    var rms=Math.sqrt(soma/Math.max(1,fim-inicio));
+    if(rms>0.0125)ativa[b]=true;
+  }
+  var lookahead=Math.round(150/20),hold=Math.round(650/20),expandida=ativa.slice();
+  for(var b=0;b<nBlocos;b++)if(ativa[b]){
+    for(var k=Math.max(0,b-lookahead);k<Math.min(nBlocos,b+hold);k++)expandida[k]=true;
+  }
+  var ganho=new Float32Array(len),g=volPausa;
+  var attack=1-Math.exp(-1/(taxa*0.25)),release=1-Math.exp(-1/(taxa*0.8));
+  for(var i=0;i<len;i++){
+    var b=Math.min(nBlocos-1,Math.floor(i/bloco));
+    var alvo=i<vozBuf.length&&expandida[b]?volFala:volPausa;
+    g+=(alvo-g)*(alvo<g?attack:release);
+    var fade=i>vozBuf.length?0.5*(1+Math.cos(Math.PI*(i-vozBuf.length)/cauda)):1;
+    ganho[i]=0.35*g*fade;
+  }
+  var crossfade=Math.round(taxa*2.0);
+  for(var c=0;c<nc;c++){
+    var voz=vozBuf.getChannelData(c),trilha=trilhaBuf.getChannelData(Math.min(c,trilhaBuf.numberOfChannels-1));
+    var saida=out.getChannelData(c);
+    for(var i=0;i<len;i++){
+      var pos=i%trilhaBuf.length;
+      var amostra=trilha[pos];
+      if(pos<crossfade&&i>=trilhaBuf.length){
+        var anterior=trilha[(i-crossfade)%trilhaBuf.length];
+        var t=pos/crossfade,curva=0.5*(1-Math.cos(Math.PI*t));
+        amostra=anterior*(1-curva)+amostra*curva;
+      }
+      var v=(i<vozBuf.length?voz[i]:0)+amostra*ganho[i];
+      var teto=0.89125;
+      if(Math.abs(v)>teto){var sinal=v<0?-1:1,excesso=Math.abs(v)-teto;v=sinal*(teto+excesso/(1+excesso*4)*0.08);if(Math.abs(v)>0.98)v=sinal*0.98;}
+      saida[i]=v;
+    }
   }
   return out;
 };
