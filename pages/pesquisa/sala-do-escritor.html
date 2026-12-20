@@ -3693,10 +3693,18 @@ a.panel-toggle{text-decoration:none}
   if(window.__psFaixaPrimos)return; window.__psFaixaPrimos=true;
   function montar(){
     if(document.getElementById('psFaixaPrimos'))return true;
-    var candidatos=[].slice.call(document.querySelectorAll('section,div,article'));
-    var alvo=candidatos.find(function(el){
-      return /Estúdio de criação/.test(el.textContent||'')&&/ABRIR/.test(el.textContent||'')&&el.children.length<8;
+    var titulos=[].slice.call(document.querySelectorAll('h1,h2,h3,strong,b,span,div'));
+    var titulo=titulos.find(function(el){
+      return (el.textContent||'').trim()==='Estúdio de criação'&&el.offsetParent!==null;
     });
+    var alvo=null;
+    if(titulo){
+      var el=titulo;
+      while(el&&el!==document.body){
+        if(el.querySelector&&el.querySelector('button,a')&&/ABRIR/.test(el.textContent||'')){alvo=el;break;}
+        el=el.parentElement;
+      }
+    }
     if(!alvo)return false;
     var nova=document.createElement('div');
     nova.id='psFaixaPrimos';
@@ -3718,6 +3726,7 @@ a.panel-toggle{text-decoration:none}
 })();
 </script>
 <!-- FIM: FAIXA PRIMOS ESTÚDIO E NARRAÇÃO PRÓPRIA -->
+
 
 
 </body>
