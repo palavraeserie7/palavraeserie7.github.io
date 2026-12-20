@@ -7773,6 +7773,47 @@ var BASE = window.location.origin + "/pages/pesquisa/sala-modulos/";
 })();
 </script>
 <!-- ===== FIM: FLUXO TUDO NO SITE (descrição, convite, programar, link) ===== -->
+<!-- INÍCIO: VOZ QUEBRA NAS PAUSAS E UNIFICA -->
+<script>
+(function(){
+  if(window.__psVozQuebraPausas)return; window.__psVozQuebraPausas=true;
+  var LIMITE=2400;
+  function quebrar(texto){
+    var paragrafos=String(texto||'').split(/\n\s*\n|\n---\n/).map(function(p){return p.trim();}).filter(Boolean);
+    var partes=[], atual='';
+    function empurrar(){if(atual.trim())partes.push(atual.trim()); atual='';}
+    paragrafos.forEach(function(par){
+      if((atual+'\n\n'+par).length<=LIMITE){atual=atual?atual+'\n\n'+par:par; return;}
+      empurrar();
+      if(par.length<=LIMITE){atual=par; return;}
+      var frases=par.match(/[^.!?…]+[.!?…]+["”']?\s*/g)||[par];
+      frases.forEach(function(f){
+        if((atual+f).length>LIMITE)empurrar();
+        atual+=f;
+      });
+    });
+    empurrar();
+    return partes.length?partes:[String(texto||'')];
+  }
+  var fetchOriginal=window.fetch.bind(window);
+  window.fetch=async function(url,opcoes){
+    var u=String(url&&url.url?url.url:url||'');
+    if(u.indexOf('/api/voz')<0||!opcoes||!opcoes.body)return fetchOriginal(url,opcoes);
+    var corpo; try{corpo=JSON.parse(opcoes.body);}catch(e){return fetchOriginal(url,opcoes);}
+    var texto=String(corpo.texto||'');
+    if(texto.length<=LIMITE)return fetchOriginal(url,opcoes);
+    var partes=quebrar(texto), blobs=[];
+    for(var i=0;i<partes.length;i++){
+      var novo=Object.assign({},corpo,{texto:partes[i]});
+      var r=await fetchOriginal(url,Object.assign({},opcoes,{body:JSON.stringify(novo)}));
+      if(!r.ok)return r;
+      blobs.push(await r.blob());
+    }
+    return new Response(new Blob(blobs,{type:blobs[0].type||'audio/mpeg'}),{status:200,headers:{'Content-Type':blobs[0].type||'audio/mpeg'}});
+  };
+})();
+</script>
+<!-- FIM: VOZ QUEBRA NAS PAUSAS E UNIFICA -->
 
 
 <!-- ===== INÍCIO: ESTÚDIO SÓ VÍDEOS (sem tela de escolha) =====
