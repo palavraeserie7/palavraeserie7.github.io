@@ -95,7 +95,7 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
 </section>
 </main>
 <script>
-var CFG_DEF={virgula:0.5,travessao:0.8,doispontos:1,pontovirgula:1,reticencias:1,ponto:1.5,interrogacao:2,exclamacao:2,paragrafo:3,marcador4:4,marcador5:5};
+var CFG_DEF={virgula:0.5,travessao:0.8,doispontos:1,pontovirgula:1,reticencias:1,ponto:1.5,interrogacao:2,exclamacao:2,paragrafo:1,marcador4:4,marcador5:5};
 var CFG_NOMES={virgula:'Vírgula',travessao:'Travessão',doispontos:'Dois-pontos',pontovirgula:'Ponto e vírgula',reticencias:'Reticências',ponto:'Ponto final',interrogacao:'Interrogação',exclamacao:'Exclamação',paragrafo:'Parágrafo',marcador4:'Linha só com ...',marcador5:'Linha só com ==='};
 var estado=null, urlAtual=null, parar=null;
 var $=function(id){return document.getElementById(id);};
@@ -171,7 +171,7 @@ function analisarTexto(texto,cfg){
     var prox=pars[pi+1];
     if(prox!==undefined){
       var alvo=prox==='==='?cfg.marcador5:cfg.paragrafo;
-      if(sinais&&atual===0){pausas[pausas.length-1]=Math.max(pausas[pausas.length-1],alvo);rotulos[rotulos.length-1]+=' ¶';}
+      if(sinais&&atual===0){pausas[pausas.length-1]=alvo;rotulos[rotulos.length-1]+=' ¶';}
       else{tamanhos.push(atual);atual=0;pausas.push(alvo);rotulos.push(rot(partes[partes.length-1],' ¶'));}
     }
   });
@@ -431,7 +431,7 @@ $('gerar').onclick=function(){
       div.appendChild(document.createTextNode(t));roteiroTxt+=t;
       var ultimo=(i===partes.length-2&&partes[i+1]==='');
       var seg=valorSinal(t,cfg),nome='';
-      if(ultimo&&fim[pi]){seg=Math.max(seg,fim[pi].seg);nome=fim[pi].nome;}
+      if(ultimo&&fim[pi]){seg=fim[pi].seg;nome=fim[pi].nome;}
       else if(ultimo)continue;
       div.appendChild(selo(seg,nome));roteiroTxt+=' ['+fmtS(seg)+(nome?' '+nome:'')+'] ';
     }
