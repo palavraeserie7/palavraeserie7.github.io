@@ -133,21 +133,21 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
 <label><input type="checkbox" id="usarWhisper"> Usar IA Local (Whisper) para alinhamento exato palavra por palavra (baixa ~240 MB na 1ª vez e roda 100% offline na RAM)</label>
 <label><input type="checkbox" id="supressaoNeural"> Supressão Neural de Ruído (limpa chiado e som ambiente de dentro da voz via WebAssembly)</label>
 <label>Força da limpeza: <input type="range" id="forcaLimpeza" min="50" max="100" value="80"> <span id="forcaLimpezaVal">80%</span></label>
+<label><input type="checkbox" id="removerEco"> Remover eco de sala (De-Reverb espectral — deixa a voz seca como em cabine fechada)</label>
+<label>Redução de eco: <input type="range" id="forcaEco" min="20" max="80" value="45"> <span id="forcaEcoVal">45%</span></label>
 <label><input type="checkbox" id="master"> Cadeia Broadcast: EQ de 5 bandas + De-Esser + dupla compressão + padrão YouTube (-14 LUFS)</label>
 <label><input type="checkbox" id="guardarAoBaixar" checked> Guardar também uma cópia na pasta de arquivos ao baixar</label>
 <label><input type="checkbox" id="limparAposBaixar" checked> Limpar a área de trabalho depois de baixar (texto, gravação e áudio ajustado saem da memória)</label>
 </div>
 <button type="button" id="ajustar">AJUSTAR PAUSAS PELA NORMA</button> <button type="button" id="descartar" style="background:#8a2f2f;color:#fff">DESCARTAR</button>
 <p id="status" role="status"></p>
-<div id="painel" style="display:none">
-<details open>
+<div id="painel" style="display:none"><details open>
 <summary>✂️ Editor de Texto &amp; Cortes (Clique nas palavras erradas ou repetidas para removê-las do áudio)</summary>
 <p id="avisoEditorPalavras">Ative "Usar IA Local (Whisper)" no Passo 3 para habilitar o corte clicando nas palavras.</p>
 <div id="editorPalavras"></div>
 <p><button type="button" id="restaurarPalavras">↩ RESTAURAR TODAS AS PALAVRAS</button></p>
 </details>
 <style>.palavra-token{cursor:pointer;padding:2px 3px;border-radius:3px}.palavra-token:hover{background:#fff3c4}.palavra-token.cortada{text-decoration:line-through;background:#ffd6d6;color:#900}</style>
-
 <h2>Forma de onda da gravação original</h2>
 <canvas id="onda" width="900" height="110" aria-label="Forma de onda com os pontos de pausa"></canvas>
 <p class="leg">Cada barra é um ponto de pausa: verde = confiança alta, amarelo = média, vermelho = baixa, azul = ajustado por você. Arraste uma barra para mover o ponto de corte.</p>
@@ -812,6 +812,42 @@ function atualizarLuzes(){
 }
 setInterval(atualizarLuzes,400);atualizarLuzes();
 window.bufferParaWav=bufferParaWav;window.lerCfg=lerCfg;
+window.__narrReconstruir=async function(blobAudio,cortesSalvos){
+  var ac=(estado&&estado.ac)||new (window.AudioContext||window.webkitAudioContext)();
+  var buf=await ac.decodeAudioData(await blobAudio.arrayBuffer());
+  var taxa=buf.sampleRate,nc=buf.numberOfChannels,len=buf.length,canais=[],c;
+  for(c=0;c<nc;c++)canais.push(buf.getChannelData(c));
+  function mix(i){var s=0;for(var c2=0;c2<nc;c2++)s+=Math.abs(canais[c2][i]);return s/nc;}
+  var janela=Math.round(taxa*0.02),env=[];
+  for(var i=0;i<len;i+=janela){var s2=0,f=Math.min(i+janela,len);for(var j=i;j<f;j++)s2+=mix(j);env.push(s2/janela);}
+  var ord=env.slice().sort(function(a,b){return a-b;});
+  var ruido=ord[Math.floor(ord.length*0.10)],voz=ord[Math.floor(ord.length*0.95)];
+  var limiar=Math.max(0.003,ruido+(voz-ruido)*0.10);
+  var trechos=[],ini=null,sil=0;
+  for(var k=0;k<env.length;k++){var p0=k*janela;
+    if(env[k]>limiar){if(ini===null)ini=p0;sil=0;}
+    else if(ini!==null){sil+=janela;if(sil>taxa*0.25){trechos.push([ini,p0-sil+janela]);ini=null;sil=0;}}}
+  if(ini!==null)trechos.push([ini,len]);
+  trechos=trechos.filter(function(t){return t[1]-t[0]>taxa*0.12;});
+  if(!trechos.length)throw new Error('Não achei voz no áudio do projeto.');
+  var analise=analisarTexto($('texto').value||'',lerCfg());
+  var cortes=(cortesSalvos&&cortesSalvos.length)?cortesSalvos.map(function(c3){
+    return {pos:c3.pos,depois:c3.depois,pad:c3.pad||0,pausa:c3.pausa,prevista:c3.prevista,rotulo:c3.rotulo,tipo:c3.tipo,conf:c3.conf,idx:c3.idx};
+  }):escolherCortes(mix,taxa,trechos,analise,limiar);
+  var cvs=$('onda'),dpr=window.devicePixelRatio||1;
+  cvs.width=Math.min(3200,Math.max(600,Math.round((document.querySelector('.caixa').clientWidth-44)*dpr)));cvs.height=Math.round(110*dpr);
+  var W=cvs.width,picos=[],passo=Math.max(1,Math.floor(len/W/200));
+  for(var x=0;x<W;x++){var a=Math.floor(x*len/W),b=Math.floor((x+1)*len/W),mx=0;for(var q=a;q<b;q+=passo){var v=Math.abs(canais[0][q]);if(v>mx)mx=v;}picos.push(mx);}
+  var pm=Math.max.apply(null,picos)||1;
+  gravacaoBlob=blobAudio;
+  estado={tokens:analise.tokens,arq:blobAudio,buf:buf,ac:ac,rt:capturarRT(canais,env,janela,len,limiar),taxa:taxa,nc:nc,len:len,canais:canais,trechos:trechos,cortes:cortes,picos:picos,pm:pm,
+    extras:trechos.length-1-cortes.filter(function(c4){return c4.tipo==='existente';}).length};
+  lerInfoArquivo(blobAudio,'Áudio do projeto (.narr)');
+  $('painel').style.display='block';
+  await renderizar();
+  atualizarLuzes();
+  return cortes.length;
+};
 </script>
 
 <script type="module">
@@ -1010,30 +1046,56 @@ document.getElementById('salvarProjeto').onclick=async function(){
     bruto:(document.getElementById('bruto')||{}).value||'',
     texto:(document.getElementById('texto')||{}).value||'',
     nomeArq:(document.getElementById('nomeArq')||{}).value||'',
+    cfg:(window.lerCfg?window.lerCfg():{}),
     opcoes:{}};
   ['cenario','perfilVoz','usarRT','encurtar','limparFundo','master','usarWhisper','supressaoNeural','forcaLimpeza'].forEach(function(id){
     const e=document.getElementById(id);if(e)meta.opcoes[id]=e.type==='checkbox'?e.checked:e.value;
   });
   const st=window.__narrEstado&&window.__narrEstado();
-  if(st&&st.palavras)meta.palavras=st.palavras; if(st&&st.cortes)meta.cortes=st.cortes.map(function(c){return {pos:c.pos,depois:c.depois,pad:c.pad,pausa:c.pausa,prevista:c.prevista,rotulo:c.rotulo,tipo:c.tipo,conf:c.conf,idx:c.idx};});
+  if(st&&st.cortes)meta.cortes=st.cortes.map(function(c){return {pos:c.pos,depois:c.depois,pad:c.pad,pausa:c.pausa,prevista:c.prevista,rotulo:c.rotulo,tipo:c.tipo,conf:c.conf,idx:c.idx};});
   zip.file('projeto.json',JSON.stringify(meta,null,2));
   if(st&&st.buf&&window.bufferParaWav)zip.file('audio_original.wav',window.bufferParaWav(st.buf));
   const blob=await zip.generateAsync({type:'blob',compression:'STORE'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download=(meta.nomeArq||'meu-video')+'.narr';a.click();
+  a.download=((meta.nomeArq||'meu-video').replace(/[\\\/:*?"<>|]+/g,'').trim()||'meu-video')+'.narr';a.click();
+  const stEl=document.getElementById('status');
+  if(stEl)stEl.textContent=(st&&st.buf)
+    ?'Projeto salvo no HD (.narr): textos, tempos, opções, cortes e áudio original dentro do pacote.'
+    :'Projeto salvo no HD (.narr) só com textos, tempos e opções: ainda não havia áudio ajustado, então áudio e cortes não entraram.';
 };
 document.getElementById('abrirProjeto').onclick=function(){document.getElementById('arquivoProjeto').click();};
 document.getElementById('arquivoProjeto').onchange=async function(){
   const file=this.files[0];if(!file)return;
-  const JSZip=await zipLib();const zip=await JSZip.loadAsync(file);
-  const meta=JSON.parse(await zip.file('projeto.json').async('string'));
-  if(document.getElementById('bruto'))document.getElementById('bruto').value=meta.bruto||'';
-  if(document.getElementById('texto'))document.getElementById('texto').value=meta.texto||'';
-  if(document.getElementById('nomeArq'))document.getElementById('nomeArq').value=meta.nomeArq||'';
-  Object.keys(meta.opcoes||{}).forEach(function(id){
-    const e=document.getElementById(id);if(!e)return;
-    if(e.type==='checkbox')e.checked=!!meta.opcoes[id];else e.value=meta.opcoes[id];
-  });
+  const stEl=document.getElementById('status');
+  try{
+    const JSZip=await zipLib();const zip=await JSZip.loadAsync(file);
+    const meta=JSON.parse(await zip.file('projeto.json').async('string'));
+    if(document.getElementById('bruto'))document.getElementById('bruto').value=meta.bruto||'';
+    if(document.getElementById('texto'))document.getElementById('texto').value=meta.texto||'';
+    if(document.getElementById('nomeArq'))document.getElementById('nomeArq').value=meta.nomeArq||'';
+    Object.keys(meta.cfg||{}).forEach(function(k){
+      const e=document.getElementById('cfg-'+k);if(e)e.value=meta.cfg[k];
+    });
+    Object.keys(meta.opcoes||{}).forEach(function(id){
+      const e=document.getElementById(id);if(!e)return;
+      if(e.type==='checkbox')e.checked=!!meta.opcoes[id];else e.value=meta.opcoes[id];
+    });
+    const fl=document.getElementById('forcaLimpeza'),flv=document.getElementById('forcaLimpezaVal');
+    if(fl&&flv)flv.textContent=fl.value+'%';
+    document.dispatchEvent(new Event('input',{bubbles:true}));
+    const arqAudio=zip.file('audio_original.wav');
+    if(arqAudio&&window.__narrReconstruir){
+      if(stEl)stEl.textContent='Abrindo o projeto: decodificando o áudio original e restaurando os cortes…';
+      const blobAudio=await arqAudio.async('blob');
+      const n=await window.__narrReconstruir(new Blob([blobAudio],{type:'audio/wav'}),meta.cortes||[]);
+      if(stEl)stEl.textContent='Projeto aberto (.narr): textos, tempos, opções, áudio original e '+n+' corte(s) restaurados, painel pronto.';
+    }else if(stEl){
+      stEl.textContent='Projeto aberto (.narr) só com textos, tempos e opções: este pacote não tinha áudio original dentro.';
+    }
+  }catch(e){
+    if(stEl)stEl.textContent='Não consegui abrir este projeto (.narr): '+e.message;
+  }
+  this.value='';
 };
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js').then(function(){
@@ -1041,7 +1103,6 @@ if('serviceWorker' in navigator){
   }).catch(function(){});
 }
 </script>
-
 <script>
 window.mostrarPalavras=function(palavras){
   var st=window.__narrEstado&&window.__narrEstado();
@@ -1080,6 +1141,67 @@ window.intervalosExclusao=function(palavras,taxa,len){
     else fundidos.push(iv.slice());
   });
   return fundidos;
+};
+</script>
+
+<script>
+function fft(re,im,inverso){
+  var n=re.length;
+  for(var i=1,j=0;i<n;i++){
+    var bit=n>>1;
+    for(;j&bit;bit>>=1)j^=bit;
+    j^=bit;
+    if(i<j){var tr=re[i];re[i]=re[j];re[j]=tr;var ti=im[i];im[i]=im[j];im[j]=ti;}
+  }
+  for(var len=2;len<=n;len<<=1){
+    var ang=2*Math.PI/len*(inverso?1:-1);
+    var wr=Math.cos(ang),wi=Math.sin(ang);
+    for(var i=0;i<n;i+=len){
+      var cwr=1,cwi=0;
+      for(var j=0;j<len/2;j++){
+        var ur=re[i+j],ui=im[i+j];
+        var vr=re[i+j+len/2]*cwr-im[i+j+len/2]*cwi;
+        var vi=re[i+j+len/2]*cwi+im[i+j+len/2]*cwr;
+        re[i+j]=ur+vr;im[i+j]=ui+vi;
+        re[i+j+len/2]=ur-vr;im[i+j+len/2]=ui-vi;
+        var nwr=cwr*wr-cwi*wi;cwi=cwr*wi+cwi*wr;cwr=nwr;
+      }
+    }
+  }
+  if(inverso)for(var i=0;i<n;i++){re[i]/=n;im[i]/=n;}
+}
+window.removerEcoSala=function(buf,intensidade){
+  var taxa=buf.sampleRate,nc=buf.numberOfChannels,len=buf.length;
+  var N=1024,hop=256,alpha=0.25+0.60*((intensidade||0.45)-0.20)/0.60;
+  var hann=new Float32Array(N);
+  for(var i=0;i<N;i++)hann[i]=0.5*(1-Math.cos(2*Math.PI*i/(N-1)));
+  var oc=new OfflineAudioContext(nc,len,taxa);
+  var out=oc.createBuffer(nc,len,taxa);
+  for(var c=0;c<nc;c++){
+    var entrada=buf.getChannelData(c),saida=out.getChannelData(c),norma=new Float32Array(len);
+    var revEst=new Float32Array(N/2+1),prevGain=new Float32Array(N/2+1).fill(1);
+    var historico=[];
+    for(var inicio=0;inicio+N<=len;inicio+=hop){
+      var re=new Float32Array(N),im=new Float32Array(N);
+      for(var i=0;i<N;i++)re[i]=entrada[inicio+i]*hann[i];
+      fft(re,im,false);
+      var mag=new Float32Array(N/2+1);
+      for(var k=0;k<=N/2;k++)mag[k]=Math.sqrt(re[k]*re[k]+im[k]*im[k]);
+      historico.push(mag);
+      var atrasada=historico.length>4?historico[historico.length-5]:null;
+      for(var k=0;k<=N/2;k++){
+        if(atrasada)revEst[k]=0.86*revEst[k]+0.14*atrasada[k]*atrasada[k];
+        var gain=Math.max(0.25,1.0-(alpha*revEst[k])/(mag[k]*mag[k]+1e-12));
+        var smooth=0.6*prevGain[k]+0.4*gain;prevGain[k]=smooth;
+        re[k]*=smooth;im[k]*=smooth;
+        if(k>0&&k<N/2){re[N-k]*=smooth;im[N-k]*=smooth;}
+      }
+      fft(re,im,true);
+      for(var i=0;i<N;i++){saida[inicio+i]+=re[i]*hann[i];norma[inicio+i]+=hann[i]*hann[i];}
+    }
+    for(var i=0;i<len;i++)if(norma[i]>1e-6)saida[i]/=norma[i];
+  }
+  return out;
 };
 </script>
 </body>
