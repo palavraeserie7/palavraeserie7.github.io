@@ -5,687 +5,191 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Narração própria — Palavra e Série</title>
 <style>
-html{font-size:clamp(16px,0.9vw + 5px,22px)}
-body{margin:0;background:#071426;color:#eaf2ff;font-family:Georgia,serif;padding:clamp(12px,2vw,32px)}
-main{max-width:min(1500px,100%);margin:0 auto}
-h1{margin:0 0 8px}h2{font-size:1.05rem;margin:18px 0 8px}.sub{color:#b9cbe4;margin:0 0 22px}
+body{margin:0;background:#071426;color:#eaf2ff;font-family:Georgia,serif;padding:28px}
+main{max-width:860px;margin:0 auto}
+h1{margin:0 0 8px}.sub{color:#b9cbe4;margin:0 0 22px}
 .caixa{background:#fffaf0;color:#222;border:1px solid #c9a227;border-radius:12px;padding:20px}
-label{display:block;font-weight:bold;margin:0 0 6px}
 textarea{width:100%;box-sizing:border-box;margin:0 0 14px;padding:12px;font:inherit}
-input[type=file]{margin:0 0 14px;max-width:100%}
-button{background:#c9a227;border:0;border-radius:8px;padding:10px 16px;font-weight:bold;cursor:pointer}
-button.p{padding:5px 10px;font-size:.85rem}
-button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #1b5fbf;outline-offset:2px}
+button{background:#c9a227;border:0;border-radius:8px;padding:12px 18px;font-weight:bold;cursor:pointer}
 audio{width:100%;margin-top:14px}
 a{color:#7c5f26;font-weight:bold}
-details{margin:0 0 14px}summary{cursor:pointer;font-weight:bold}
-.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
-.grade label{font-weight:normal;font-size:.9rem}
-.grade input{width:64px}
-canvas{width:100%;height:110px;background:#fff;border:1px solid #c9a227;touch-action:none;cursor:ew-resize}
-.rolar{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:.9rem}
-th,td{border-bottom:1px solid #e3d6a8;padding:6px 8px;text-align:left}
-td input{width:62px}
-.alta{color:#1c6b2a;font-weight:bold}.media{color:#8a6100;font-weight:bold}.baixa{color:#a12020;font-weight:bold}.manual{color:#1b5fbf;font-weight:bold}
-.leg{font-size:.85rem;color:#555}
-h2.passo{font-size:1.15rem;margin:22px 0 8px;border-top:1px solid #e3d6a8;padding-top:14px}h2.passo:first-of-type{border:0;padding:0;margin-top:0}
-#roteiro{background:#fff;border:1px solid #c9a227;border-radius:8px;padding:16px 20px;font-size:1.5rem;line-height:2.3;max-height:55vh;overflow-y:auto}
-.gravador-box{background:#f7f0dc;border:1px solid #c9a227;border-radius:8px;padding:12px;margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}button:disabled{opacity:.5;cursor:not-allowed}
-#vuMeter{width:140px;height:14px;background:#ddd;border-radius:7px;overflow:hidden;border:1px solid #bbb}#vuBar{height:100%;width:0;background:#1c8a3a}
-.opcoes{background:#eef4fb;border:1px solid #b8d0eb;border-radius:8px;padding:10px 14px;margin:0 0 14px}.opcoes label{font-weight:normal;margin:4px 0}
-#roteiro p{margin:0 0 .9em}
-.pz{display:inline-block;font:bold .62em sans-serif;border-radius:6px;padding:1px 7px;margin:0 6px;vertical-align:middle;line-height:1.5}
-.pz.p{background:#e8e8e8;color:#444}.pz.m{background:#ffe08a;color:#5a4300}.pz.g{background:#c62828;color:#fff}
-.marca{background:#071426;color:#ffe08a;text-align:center;font:bold .7em sans-serif;border-radius:6px;padding:4px}
-@media print{body *{visibility:hidden}#roteiro,#roteiro *{visibility:visible}#roteiro{position:absolute;left:0;top:0;border:0;max-height:none}}
-.luzes{position:sticky;top:0;z-index:5;background:#071426;display:flex;flex-wrap:wrap;gap:6px 20px;padding:8px 2px;margin:0 0 12px;border-bottom:1px solid #2a3b57;font:.85rem sans-serif}
-.luzes span{display:inline-flex;align-items:center;gap:7px;color:#eaf2ff}
-.luz{display:inline-block;width:12px;height:12px;border-radius:50%;background:#9aa4b2;border:1px solid #7b8594;flex:none}
-.luz.ok{background:#2ecc71;border-color:#2ecc71;box-shadow:0 0 7px #2ecc71}
-.luz.aviso{background:#f1c40f;border-color:#f1c40f;box-shadow:0 0 7px #f1c40f}
-.luz.erro{background:#e74c3c;border-color:#e74c3c;box-shadow:0 0 7px #e74c3c}
-.luz.rec{background:#e74c3c;border-color:#e74c3c;animation:pisca 1s infinite}
-@keyframes pisca{50%{opacity:.25}}
-.oculto{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
-.btnarq{display:inline-block;background:#c9a227;color:#111;font-weight:bold;border-radius:8px;padding:10px 16px;cursor:pointer;margin:0}
-.oculto:focus-visible+.btnarq{outline:3px solid #1b5fbf;outline-offset:2px}
-.arqlinha{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px}
 </style>
 </head>
 <body>
 <main>
 <h1>Narração própria</h1>
-<p class="sub">Grave a sua voz, cole o texto, ajuste as pausas pela norma e confira cada ponto antes de baixar.</p>
-<div class="luzes" aria-label="Andamento do trabalho">
-<span title="Texto bruto colado no passo 1"><i class="luz" id="l1"></i>1. Texto colado</span>
-<span title="Roteiro com pausas gerado"><i class="luz" id="l2"></i>2. Roteiro gerado</span>
-<span title="Gravação feita ou arquivo de áudio carregado"><i class="luz" id="l3"></i>3. Áudio carregado</span>
-<span title="Texto lido na gravação, usado como guia das pausas"><i class="luz" id="l4"></i>4. Texto da gravação</span>
-<span title="Áudio com as pausas ajustadas"><i class="luz" id="l5"></i>5. Áudio ajustado</span>
-<span title="Cópia guardada na pasta de arquivos"><i class="luz" id="l6"></i>6. Salvo na pasta</span>
-</div>
+<p class="sub">Grave a sua voz, cole o texto e ajuste as pausas pela norma. Sem gasto de toque, sem tocar no Estúdio de criação.</p>
 <section class="caixa">
-<h2 class="passo">1. Preparar o roteiro de leitura</h2>
-<p>Cole o texto bruto. Marcadores opcionais: linha só com <strong>...</strong> = pausa longa; linha só com <strong>===</strong> = transição.</p>
-<label for="bruto">Texto bruto</label>
-<textarea id="bruto" rows="8" placeholder="Cole aqui o texto que você vai ler..."></textarea>
-<details><summary>Tempos das pausas (segundos)</summary>
-<div class="grade" id="grade"></div>
-<p class="leg">Estes tempos valem para o roteiro e para o ajuste do áudio.</p></details>
-<button type="button" id="gerar">GERAR ROTEIRO COM PAUSAS</button>
-<p class="leg">O roteiro com as pausas aparece no passo 2, junto do gravador, para você ler enquanto grava.</p>
-
-<h2 class="passo">2. Grave a sua voz</h2>
-<p>Leia o roteiro parando de verdade (0,3 s ou mais) em cada selo. Deixe uns 2 segundos de silêncio antes de começar, para a ferramenta captar o ruído da sala.</p>
-<div class="gravador-box">
-<button type="button" id="btnRec" class="rec">● GRAVAR NO NAVEGADOR</button>
-<button type="button" id="btnStop" class="stop" disabled>■ PARAR</button>
-<div id="vuMeter" title="Nível do microfone"><div id="vuBar"></div></div>
-<span id="recTempo" style="font-weight:bold;font-family:monospace">00:00</span>
-<label style="font-weight:normal;font-size:.85rem;margin:0"><input type="checkbox" id="rolarAoGravar" checked> Rolar o roteiro sozinho 3 s depois de começar a gravar</label>
-</div>
-<audio id="previaGrav" controls style="display:none"></audio>
-<div id="areaRoteiro" style="display:none">
-<p class="leg">Leia em voz alta. Em cada selo, pare e conte o tempo indicado (cinza = curta, amarelo = média, vermelho = longa).</p>
-<p><button type="button" class="p" id="fmenos">A−</button> <button type="button" class="p" id="fmais">A+</button> <button type="button" class="p" id="copiar" title="Copia o texto com o tempo de cada pausa entre colchetes">COPIAR COM MARCAS</button> <button type="button" class="p" id="copiarLimpo" title="Copia só o texto, sem tempos de pausa">COPIAR SEM MARCAS</button> <button type="button" class="p" id="imprimir">IMPRIMIR</button></p>
-<p><button type="button" class="p" id="teleBtn">▶ INICIAR ROLAGEM</button> <label style="display:inline;font-weight:normal;font-size:.85rem">Velocidade: <input type="range" id="velTele" min="1" max="10" value="3" style="width:90px;vertical-align:middle"></label></p>
-<div id="roteiro"></div>
-</div>
-<p class="leg">Ou grave em outro aplicativo e escolha o arquivo no passo 3 (.wav, .mp3, .m4a).</p>
-<h2 class="passo">3. Ajustar as pausas da gravação</h2>
-<p><button type="button" class="p" id="usar">USAR O TEXTO BRUTO DO PASSO 1</button></p>
-<label for="texto">Texto da gravação</label>
-<textarea id="texto" rows="6" placeholder="O texto lido (use o botão do passo 1 ou cole aqui)..."></textarea>
-<label for="arquivo">Arquivo de áudio da gravação (.wav, .mp3, .m4a, .mp4)</label>
-<p class="arqlinha"><input type="file" id="arquivo" class="oculto" accept="audio/*,video/mp4,.mp4,.mp3,.wav,.m4a,.webm"><label for="arquivo" class="btnarq">ESCOLHER ARQUIVO DE ÁUDIO</label> <i class="luz" id="lArq"></i><span id="infoArq" role="status">Nenhum áudio carregado.</span></p>
-<p class="leg">Se mudar os tempos no passo 1, clique em Ajustar de novo (isso apaga os ajustes manuais).</p>
-<div class="opcoes">
-<label><input type="checkbox" id="usarRT" checked> Preencher as pausas acrescentadas com o ruído de fundo da própria gravação, em vez de silêncio digital (usa o trecho mais quieto da gravação)</label>
-<label><input type="checkbox" id="encurtar"> Encurtar silêncios maiores que a pausa prevista (desmarcado: respirações e silêncios naturais são mantidos)</label>
-<label><input type="checkbox" id="master"> Aplicar filtro passa-alta de 80 Hz, compressor suave e normalização de pico em −1 dBFS (altera a dinâmica da voz; não mede volume em LUFS)</label>
-<label><input type="checkbox" id="guardarAoBaixar" checked> Guardar também uma cópia na pasta de arquivos ao baixar</label>
-<label><input type="checkbox" id="limparAposBaixar" checked> Limpar a área de trabalho depois de baixar (texto, gravação e áudio ajustado saem da memória)</label>
-</div>
+<p>Cole o texto exatamente como gravou, com pontuação e parágrafos. Onde estiver <strong>===</strong> entram 5 segundos de transição.</p>
+<textarea id="texto" rows="8" placeholder="Cole aqui o texto da gravação..."></textarea>
+<input type="file" id="arquivo" accept="audio/*,video/mp4,.mp4,.mp3,.wav,.m4a">
 <button type="button" id="ajustar">AJUSTAR PAUSAS PELA NORMA</button> <button type="button" id="descartar" style="background:#8a2f2f;color:#fff">DESCARTAR</button>
 <p id="status" role="status"></p>
-<div id="painel" style="display:none">
-<h2>Forma de onda da gravação original</h2>
-<canvas id="onda" width="900" height="110" aria-label="Forma de onda com os pontos de pausa"></canvas>
-<p class="leg">Cada barra é um ponto de pausa: verde = confiança alta, amarelo = média, vermelho = baixa, azul = ajustado por você. Arraste uma barra para mover o ponto de corte.</p>
-<h2>Conferência das pausas</h2>
-<div class="rolar"><table><thead><tr><th>#</th><th>Trecho do texto</th><th>Prevista (s)</th><th>Aplicada</th><th>Origem</th><th>Confiança</th><th></th></tr></thead><tbody id="corpo"></tbody></table></div>
-<audio id="previa" controls></audio>
-<p><button type="button" class="p" id="copiarAjustado" title="Texto com o tempo de pausa realmente aplicado no áudio, incluindo seus ajustes manuais">COPIAR TEXTO AJUSTADO</button> <button type="button" class="p" id="copiarColado" title="Texto exatamente como foi colado, sem marcas">COPIAR TEXTO COLADO</button></p>
-<p><label for="nomeArq">Nome do arquivo</label><input type="text" id="nomeArq" placeholder="(automático, a partir do começo do texto)" style="width:100%;box-sizing:border-box;padding:8px;font:inherit"></p>
-<p><button type="button" id="salvarPasta">SALVAR NA PASTA</button> <a id="baixar" href="#" download="narracao-pausas-norma.wav">BAIXAR ÁUDIO AJUSTADO</a></p>
-</div>
-</section>
-<section class="caixa" style="margin-top:20px">
-<h2 class="passo">Pasta de arquivos (salvos neste navegador)</h2>
-<p class="leg" id="pastaInfo">Os áudios ficam guardados só neste navegador e neste computador. Limpar os dados de navegação apaga a pasta; por isso baixe os que forem importantes.</p>
-<audio id="previaPasta" controls style="display:none"></audio>
-<p class="leg" id="pastaNome"></p>
-<div class="rolar"><table><thead><tr><th>Nome</th><th>Data</th><th>Duração</th><th>Tamanho</th><th></th></tr></thead><tbody id="pastaCorpo"></tbody></table></div>
+<audio id="previa" controls style="display:none"></audio>
+<p><a id="baixar" href="#" download="narracao-pausas-norma.wav" style="display:none">BAIXAR ÁUDIO AJUSTADO</a></p>
 </section>
 </main>
 <script>
-var CFG_DEF={virgula:0.5,travessao:0.8,doispontos:1,pontovirgula:1,reticencias:1,ponto:1.5,interrogacao:2,exclamacao:2,paragrafo:1,marcador4:4,marcador5:5};
-var CFG_NOMES={virgula:'Vírgula',travessao:'Travessão',doispontos:'Dois-pontos',pontovirgula:'Ponto e vírgula',reticencias:'Reticências',ponto:'Ponto final',interrogacao:'Interrogação',exclamacao:'Exclamação',paragrafo:'Parágrafo',marcador4:'Linha só com ...',marcador5:'Linha só com ==='};
-var estado=null, urlAtual=null, parar=null;
-var $=function(id){return document.getElementById(id);};
-(function(){var g=$('grade');for(var k in CFG_DEF){var l=document.createElement('label');l.textContent=CFG_NOMES[k]+' ';var i=document.createElement('input');i.type='number';i.step='0.1';i.min='0';i.id='cfg-'+k;i.value=CFG_DEF[k];l.appendChild(i);g.appendChild(l);}})();
-function lerCfg(){var c={};for(var k in CFG_DEF){var v=parseFloat($('cfg-'+k).value);c[k]=isFinite(v)&&v>=0?v:CFG_DEF[k];}return c;}
-function liberarUrl(){if(urlAtual){URL.revokeObjectURL(urlAtual);urlAtual=null;}}
-
-$('ajustar').onclick=async function(){
-  var arq=$('arquivo').files[0]||gravacaoBlob, status=$('status');
-  if(!arq){status.textContent='Grave a sua voz no passo 2 ou escolha um arquivo.';return;}
-  status.textContent='Ouvindo a gravação e ajustando os silêncios...';processando=true;
+document.getElementById('ajustar').onclick=async function(){
+  var arq=document.getElementById('arquivo').files[0];
+  var status=document.getElementById('status');
+  if(!arq){status.textContent='Escolha primeiro o arquivo da sua gravação.';return;}
+  status.textContent='Ouvindo a gravação e ajustando os silêncios...';
   try{
-    var ac=(estado&&estado.ac)||new (window.AudioContext||window.webkitAudioContext)();
-    var buf=(estado&&estado.arq===arq)?estado.buf:await ac.decodeAudioData(await arq.arrayBuffer());
-    var taxa=buf.sampleRate, nc=buf.numberOfChannels, len=buf.length, canais=[], c;
-    for(c=0;c<nc;c++)canais.push(buf.getChannelData(c));
-    function mix(i){var s=0;for(var c=0;c<nc;c++)s+=Math.abs(canais[c][i]);return s/nc;}
-    var janela=Math.round(taxa*0.02), env=[];
-    for(var i=0;i<len;i+=janela){var s=0,f=Math.min(i+janela,len);for(var j=i;j<f;j++)s+=mix(j);env.push(s/janela);}
-    var ord=env.slice().sort(function(a,b){return a-b;});
-    var ruido=ord[Math.floor(ord.length*0.10)], voz=ord[Math.floor(ord.length*0.95)];
-    var limiar=Math.max(0.003,ruido+(voz-ruido)*0.10);
-    var trechos=[], ini=null, sil=0;
-    for(var k=0;k<env.length;k++){
-      var p0=k*janela;
-      if(env[k]>limiar){if(ini===null)ini=p0;sil=0;}
-      else if(ini!==null){sil+=janela;if(sil>taxa*0.25){trechos.push([ini,p0-sil+janela]);ini=null;sil=0;}}
+    var ac=new (window.AudioContext||window.webkitAudioContext)();
+    var buf=await ac.decodeAudioData(await arq.arrayBuffer());
+    var dados=buf.getChannelData(0), taxa=buf.sampleRate;
+    var janela=Math.round(taxa*0.02), limiar=0.02, trechos=[], inicio=null, silencio=0;
+    for(var i=0;i<dados.length;i+=janela){
+      var soma=0; for(var j=i;j<Math.min(i+janela,dados.length);j++)soma+=Math.abs(dados[j]);
+      if(soma/janela>limiar){if(inicio===null)inicio=i; silencio=0;}
+      else if(inicio!==null){silencio+=janela; if(silencio>taxa*0.25){trechos.push([inicio,i-silencio]); inicio=null; silencio=0;}}
     }
-    if(ini!==null)trechos.push([ini,len]);
-    trechos=trechos.filter(function(t){return t[1]-t[0]>taxa*0.12;});
+    if(inicio!==null)trechos.push([inicio,dados.length]);
     if(!trechos.length)throw new Error('Não achei voz na gravação.');
-    var analise=analisarTexto($('texto').value||'',lerCfg());
-    var cortes=escolherCortes(mix,taxa,trechos,analise,limiar);
-    var cvs=$('onda'),dpr=window.devicePixelRatio||1;
-    cvs.width=Math.min(3200,Math.max(600,Math.round((document.querySelector('.caixa').clientWidth-44)*dpr)));cvs.height=Math.round(110*dpr);
-    var W=cvs.width, picos=[], passo=Math.max(1,Math.floor(len/W/200));
-    for(var x=0;x<W;x++){var a=Math.floor(x*len/W),b=Math.floor((x+1)*len/W),mx=0;for(var q=a;q<b;q+=passo){var v=Math.abs(canais[0][q]);if(v>mx)mx=v;}picos.push(mx);}
-    var pm=Math.max.apply(null,picos)||1;
-    estado={tokens:analise.tokens,arq:arq,buf:buf,ac:ac,rt:capturarRT(canais,env,janela,len,limiar),taxa:taxa,nc:nc,len:len,canais:canais,trechos:trechos,cortes:cortes,picos:picos,pm:pm,
-      extras:trechos.length-1-cortes.filter(function(c){return c.tipo==='existente';}).length};
-    $('painel').style.display='block';
-    renderizar();
-  }catch(e){
-    processando=false;status.textContent='Não consegui ajustar: '+e.message+(/decode|EncodingError/i.test(e.message+e.name)?' Tente enviar a gravação em .wav, .mp3 ou .m4a.':'');
-  }
+    var texto=document.getElementById('texto').value||'';
+    var analise=analisarTexto(texto), pausasTexto=analise.pausas;
+    var pecas=[], inseridas=0;
+    if(pausasTexto.length>trechos.length-1){
+      // O texto manda mais pausas do que a gravação tem respiros:
+      // casa as que têm silêncio e insere as que faltam no ponto mais
+      // quieto perto de onde o tamanho do trecho do texto manda.
+      var cortes=escolherCortes(dados,taxa,trechos,analise);
+      inseridas=cortes.filter(function(c){return c.tipo==='inserido';}).length;
+      var cursor=trechos[0][0];
+      cortes.forEach(function(c){
+        pecas.push({inicio:cursor,fim:c.depois,pausa:Math.max(0,pausasTexto[c.indice]-(c.depois-c.pos)/taxa)});
+        cursor=c.depois;
+      });
+      pecas.push({inicio:cursor,fim:trechos[trechos.length-1][1],pausa:0});
+    }else{
+      var pausas=trechos.map(function(t,k){
+        if(k===trechos.length-1)return 0;
+        if(pausasTexto.length)return pausasTexto[Math.min(k,pausasTexto.length-1)];
+        return (trechos[k+1][0]-t[1])/taxa<0.45?0.5:1.5;
+      });
+      pecas=trechos.map(function(t,k){var natural=k<trechos.length-1?(trechos[k+1][0]-t[1])/taxa:0; return {inicio:t[0],fim:k<trechos.length-1?trechos[k+1][0]:t[1],pausa:Math.max(0,pausas[k]-natural)};});
+    }
+    var total=pecas.reduce(function(s,p){return s+(p.fim-p.inicio)+Math.round(p.pausa*taxa);},0);
+    var saida=ac.createBuffer(1,total,taxa), canal=saida.getChannelData(0), pos=0;
+    pecas.forEach(function(p){canal.set(dados.subarray(p.inicio,p.fim),pos); pos+=p.fim-p.inicio+Math.round(p.pausa*taxa);});
+    var url=URL.createObjectURL(bufferParaWav(saida));
+    var previa=document.getElementById('previa');
+    previa.src=url; previa.style.display='block';
+    var baixar=document.getElementById('baixar');
+    baixar.href=url; baixar.style.display='inline-block';
+    status.textContent='Pronto: '+pecas.length+' trechos de voz, pausas naturais preservadas; só entrou o tempo que faltava para a norma.'
+      +(inseridas?' '+inseridas+' pausa(s) do texto não tinham respiro na gravação e foram inseridas no ponto mais quieto perto de onde o texto manda; ouve a prévia e, se alguma cair no meio de uma palavra, grava parando um instante naquele sinal.':'')
+      +(!inseridas&&pausasTexto.length&&pausasTexto.length!==trechos.length-1?' Atenção: '+pausasTexto.length+' pausas no texto e '+(trechos.length-1)+' silêncios na gravação; alguma pode cair deslocada.':'');
+  }catch(e){status.textContent='Não consegui ajustar: '+e.message;}
 };
-
-function analisarTexto(texto,cfg){
-  var pausas=[], tamanhos=[], rotulos=[], tokens=[], atual=0;
-  var RE=/((?:\.{3}|…|[.!?])+|[,;:—])/;
+function analisarTexto(texto){
+  var pausas=[], tamanhos=[], atual=0;
   function letras(s){return (s.match(/[\p{L}\p{N}]/gu)||[]).length;}
-  function valor(s){
-    if(s===',')return cfg.virgula;
-    if(s==='—')return cfg.travessao;
-    if(s===':')return cfg.doispontos;
-    if(s===';')return cfg.pontovirgula;
-    if(s.indexOf('...')>=0||s.indexOf('…')>=0)return cfg.reticencias;
-    if(s.indexOf('?')>=0)return cfg.interrogacao;
-    if(s.indexOf('!')>=0)return cfg.exclamacao;
-    return cfg.ponto;
-  }
-  function rot(t,s){var w=t.trim().split(/\s+/).slice(-4).join(' ');return (w?'…'+w:'')+s;}
-  var pars=texto.split(/\n\s*\n/).map(function(p){return p.trim();}).filter(function(p){return p!=='';});
-  pars.forEach(function(par,pi){
-    if(par==='===')return;
-    if(/^(\.{3}|…)$/.test(par)){
-      if(pausas.length){pausas[pausas.length-1]=Math.max(pausas[pausas.length-1],cfg.marcador4);rotulos[rotulos.length-1]+=' (...)';}
-      return;
-    }
+  texto.split(/\n\s*\n/).forEach(function(par,pi,arr){
+    if(par.trim()==='===')return;
     var limpo=par.replace(/\d+:\d+/g,'').replace(/\b(Sr|Dr|cap|Mt|Gn|Jo|Pe)\./g,'$1');
-    var partes=limpo.split(RE), sinais=0;
-    var prot=par.replace(/(\d):(\d)/g,'$1\u0001$2').replace(/\b(Sr|Dr|cap|Mt|Gn|Jo|Pe)\./g,'$1\u0002').split(RE);
-    var pt=prot.length===partes.length?prot:partes;
+    var partes=limpo.split(/(\.\.\.|[.!?…]|[,;:—])/);
+    var sinais=0;
     for(var i=0;i<partes.length;i++){
-      if(i%2===0){atual+=letras(partes[i]);if(pt[i])tokens.push({t:pt[i]});continue;}
-      sinais++;tamanhos.push(atual);atual=0;pausas.push(valor(partes[i]));rotulos.push(rot(partes[i-1],partes[i]));
-      tokens.push({t:pt[i]});tokens.push({p:pausas.length-1});
+      if(i%2===0){atual+=letras(partes[i]);continue;}
+      var sinal=partes[i]; sinais++;
+      var valor=sinal===','?0.5:(sinal==='—'?0.8:(sinal===':'||sinal===';'?1.0:(sinal==='.'?1.5:2.0)));
+      tamanhos.push(atual); atual=0; pausas.push(valor);
     }
-    var prox=pars[pi+1];
-    if(prox!==undefined){
-      var alvo=prox==='==='?cfg.marcador5:cfg.paragrafo;
-      if(sinais&&atual===0){pausas[pausas.length-1]=alvo;rotulos[rotulos.length-1]+=' ¶';}
-      else{tamanhos.push(atual);atual=0;pausas.push(alvo);rotulos.push(rot(partes[partes.length-1],' ¶'));tokens.push({p:pausas.length-1});}
-      tokens.push({t:'\n\n'});
+    if(pi<arr.length-1){
+      var alvo=arr[pi+1].trim()==='==='?5.0:3.0;
+      if(sinais&&atual===0)pausas[pausas.length-1]=Math.max(pausas[pausas.length-1],alvo);
+      else{tamanhos.push(atual); atual=0; pausas.push(alvo);}
     }
   });
-  if(atual>0||!pausas.length)tamanhos.push(atual);
-  else{
-    pausas.pop();rotulos.pop();
-    for(var q=tokens.length-1;q>=0;q--)if(tokens[q].p!==undefined){tokens.splice(q,1);break;}
-  }
-  return {pausas:pausas,tamanhos:tamanhos,rotulos:rotulos,tokens:tokens};
+  tamanhos.push(atual);
+  return {pausas:pausas,tamanhos:tamanhos};
 }
-
-function textoAjustado(){
-  var S=estado;if(!S||!S.tokens)return '';
-  var ap={};S.cortes.forEach(function(c){ap[c.idx]=c.aplicada;});
-  var out='',trim=false;
-  S.tokens.forEach(function(k){
-    if(k.p!==undefined){if(ap[k.p]!==undefined){out+=' ['+fmtS(ap[k.p])+'] ';trim=true;}return;}
-    var v=k.t.replace(/\u0001/g,':').replace(/\u0002/g,'.');
-    if(v==='\n\n'){out=out.replace(/[ \t]+$/,'')+'\n\n';trim=false;return;}
-    if(trim)v=v.replace(/^\s+/,'');
-    out+=v;if(v)trim=false;
-  });
-  return out.trim();
-}
-function copiarTexto(txt,ok){
-  var st=$('status');
-  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){st.textContent=ok;},function(){st.textContent='Não consegui copiar. Selecione o texto e copie com Ctrl+C.';});
-  else st.textContent='Seu navegador não permite copiar daqui. Selecione o texto e copie com Ctrl+C.';
-}
-$('copiarAjustado').onclick=function(){
-  var t=textoAjustado();
-  if(!t){$('status').textContent='Ainda não há áudio ajustado.';return;}
-  copiarTexto(t,'Texto ajustado copiado, com as pausas realmente aplicadas no áudio.');
-};
-$('copiarColado').onclick=function(){
-  var t=$('texto').value||$('bruto').value;
-  if(!t.trim()){$('status').textContent='Não há texto colado para copiar.';return;}
-  copiarTexto(t,'Texto colado copiado, sem nenhuma alteração.');
-};
-
-function escolherCortes(mix,taxa,trechos,analise,limiar){
+function escolherCortes(dados,taxa,trechos,analise){
   var totalVoz=trechos.reduce(function(s,t){return s+(t[1]-t[0]);},0);
   var totalTexto=analise.tamanhos.reduce(function(s,n){return s+n;},0)||1;
-  var F=[], acum=0, k;
-  for(k=0;k<trechos.length-1;k++){acum+=trechos[k][1]-trechos[k][0];F.push({voz:acum/taxa,pos:trechos[k][1],depois:trechos[k+1][0]});}
-  var A=[], soma=0;
-  analise.pausas.forEach(function(p,i){soma+=analise.tamanhos[i];A.push(soma/totalTexto*totalVoz/taxa);});
-  var m=F.length,n=A.length,PEN=2,dp=[],op=[],i,j;
-  for(i=0;i<=m;i++){dp.push(new Array(n+1).fill(0));op.push(new Array(n+1).fill(0));}
-  for(i=1;i<=m;i++){dp[i][0]=i*PEN;op[i][0]=2;}
-  for(j=1;j<=n;j++){dp[0][j]=j*PEN;op[0][j]=3;}
-  for(i=1;i<=m;i++)for(j=1;j<=n;j++){
-    var c1=dp[i-1][j-1]+Math.abs(F[i-1].voz-A[j-1]),c2=dp[i-1][j]+PEN,c3=dp[i][j-1]+PEN;
-    if(c1<=c2&&c1<=c3){dp[i][j]=c1;op[i][j]=1;}else if(c2<=c3){dp[i][j]=c2;op[i][j]=2;}else{dp[i][j]=c3;op[i][j]=3;}
+  var fronteiras=[], acumulado=0;
+  for(var k=0;k<trechos.length-1;k++){
+    acumulado+=trechos[k][1]-trechos[k][0];
+    fronteiras.push({voz:acumulado,pos:trechos[k][1],depois:trechos[k+1][0],usada:false});
   }
-  var casa=new Array(n).fill(-1);i=m;j=n;
-  while(i>0||j>0){var o=op[i][j];if(o===1){casa[j-1]=i-1;i--;j--;}else if(o===2)i--;else j--;}
-  var pad=Math.round(taxa*0.12), cortes=[];
-  A.forEach(function(alvoSeg,idx){
-    var base={idx:idx,pausa:analise.pausas[idx],rotulo:analise.rotulos[idx],prevista:analise.pausas[idx]};
-    if(casa[idx]>=0){
-      var f=F[casa[idx]], d=Math.abs(f.voz-alvoSeg);
-      base.pos=f.pos;base.depois=f.depois;base.pad=Math.min(pad,Math.floor((f.depois-f.pos)/2));base.tipo='existente';
-      base.conf=d<1.5?'alta':(d<4?'media':'baixa');cortes.push(base);return;
+  // Casa cada silêncio existente com uma pausa do texto, em ordem,
+  // pelo casamento de menor distância total (nunca fora de ordem).
+  var alvos=[], somaTexto=0;
+  analise.pausas.forEach(function(pausa,indice){
+    somaTexto+=analise.tamanhos[indice];
+    alvos.push(somaTexto/totalTexto*totalVoz);
+  });
+  var casamento={};
+  (function(){
+    var n=alvos.length,m=fronteiras.length,INF=Infinity;
+    var dp=[],de=[];
+    for(var i=0;i<=m;i++){dp.push(new Array(n+1).fill(INF)); de.push(new Array(n+1).fill(null));}
+    dp[0][0]=0;
+    for(var f=0;f<m;f++)for(var p=0;p<n;p++){
+      if(dp[f][p]===INF)continue;
+      for(var q=p;q<n;q++){
+        var custo=dp[f][p]+Math.abs(fronteiras[f].voz-alvos[q]);
+        if(custo<dp[f+1][q+1]){dp[f+1][q+1]=custo; de[f+1][q+1]=p;}
+      }
     }
-    var resto=alvoSeg*taxa,abs=trechos[trechos.length-1][1],tr=trechos[trechos.length-1];
-    for(var t=0;t<trechos.length;t++){var dur=trechos[t][1]-trechos[t][0];if(resto<=dur){abs=trechos[t][0]+resto;tr=trechos[t];break;}resto-=dur;}
-    var mg=Math.round(taxa*0.25),jan=Math.round(taxa*0.04);
-    var de=Math.max(tr[0]+mg,Math.round(abs-taxa*1.2)),ate=Math.min(tr[1]-mg,Math.round(abs+taxa*1.2));
-    var corte=Math.max(tr[0],Math.min(tr[1],Math.round(abs))),menor=Infinity;
-    for(var p=de;p<=ate;p+=Math.round(taxa*0.01)){var s=0;for(var q=p;q<p+jan;q++)s+=mix(q);if(s<menor){menor=s;corte=p;}}
-    base.pos=corte;base.depois=corte;base.pad=0;base.tipo='inserido';
-    base.conf=(isFinite(menor)&&menor/jan<limiar*1.5)?'media':'baixa';cortes.push(base);
+    var melhorP=n;
+    for(var p2=m;p2<=n;p2++)if(dp[m][p2]<dp[m][melhorP])melhorP=p2;
+    var atual=melhorP;
+    for(var f2=m;f2>0;f2--){
+      var anterior=de[f2][atual];
+      casamento[atual-1]=fronteiras[f2-1];
+      atual=anterior;
+    }
+  })();
+  var cortes=[];
+  analise.pausas.forEach(function(pausa,indice){
+    var alvo=alvos[indice];
+    if(casamento[indice]){
+      cortes.push({pos:casamento[indice].pos,depois:casamento[indice].depois,indice:indice,tipo:'existente'});
+      return;
+    }
+    // Sem respiro perto do alvo: acha o ponto mais quieto na vizinhança.
+    var resto=alvo, absoluto=trechos[trechos.length-1][1], trecho=trechos[trechos.length-1];
+    for(var t=0;t<trechos.length;t++){
+      var dur=trechos[t][1]-trechos[t][0];
+      if(resto<=dur){absoluto=trechos[t][0]+resto; trecho=trechos[t]; break;}
+      resto-=dur;
+    }
+    var margem=Math.round(taxa*0.25), janela=Math.round(taxa*0.04);
+    var de=Math.max(trecho[0]+margem,Math.round(absoluto-taxa*1.2));
+    var ate=Math.min(trecho[1]-margem,Math.round(absoluto+taxa*1.2));
+    var corte=Math.max(de,Math.min(ate,Math.round(absoluto))), menor=Infinity;
+    for(var i=de;i<=ate;i+=Math.round(taxa*0.01)){
+      var soma=0;
+      for(var j=i;j<Math.min(i+janela,dados.length);j++)soma+=Math.abs(dados[j]);
+      if(soma<menor){menor=soma; corte=i;}
+    }
+    cortes.push({pos:corte,depois:corte,indice:indice,tipo:'inserido'});
   });
   cortes.sort(function(a,b){return a.pos-b.pos;});
   return cortes;
 }
-
-var ridGlobal=0;
-async function renderizar(){
-  var S=estado;if(!S)return;
-  var taxa=S.taxa,enc=$('encurtar').checked,fade=Math.round(taxa*0.004),usaRT=$('usarRT').checked,rid=++ridGlobal,fd=Math.round(taxa*0.01);
-  S.cortes.sort(function(a,b){return a.pos-b.pos;});
-  var cursor=Math.max(0,S.trechos[0][0]-Math.round(taxa*0.05)),pecas=[];
-  var fimTotal=Math.min(S.len,S.trechos[S.trechos.length-1][1]+Math.round(taxa*0.05));
-  S.cortes.forEach(function(c){
-    var nat=(c.depois-c.pos)/taxa,fimP,prox,extra;
-    if(c.tipo==='existente'&&!enc){fimP=c.depois;prox=c.depois;extra=Math.max(0,c.pausa-nat);c.aplicada=nat+extra;}
-    else{fimP=c.pos+c.pad;prox=c.depois-c.pad;extra=Math.max(0,c.pausa-2*c.pad/taxa);c.aplicada=2*c.pad/taxa+extra;}
-    fimP=Math.max(cursor,fimP);
-    pecas.push({inicio:cursor,fim:fimP,pausa:extra,cut:c});cursor=Math.max(fimP,prox);
-  });
-  pecas.push({inicio:cursor,fim:Math.max(cursor,fimTotal),pausa:0});
-  var total=pecas.reduce(function(s,p){return s+(p.fim-p.inicio)+Math.round(p.pausa*taxa);},0);
-  var saida=S.ac.createBuffer(S.nc,Math.max(1,total),taxa);
-  for(var ch=0;ch<S.nc;ch++){
-    var arr=saida.getChannelData(ch),pos=0,orig=S.canais[ch];
-    pecas.forEach(function(p){
-      var n=p.fim-p.inicio;
-      for(var i=0;i<n;i++){var g=1;if(i<fade)g=i/fade;if(n-1-i<fade)g=Math.min(g,(n-1-i)/fade);arr[pos+i]=orig[p.inicio+i]*g;}
-      if(ch===0&&p.cut)p.cut.saida=(pos+n)/taxa;
-      var ns=Math.round(p.pausa*taxa);
-      if(ns>0&&usaRT&&S.rt)preencherRT(arr,pos+n,ns,S.rt[ch],fd);
-      pos+=n+ns;
-    });
-  }
-  liberarUrl();
-  if($('master').checked){try{saida=await masterizar(saida);}catch(e){$('status').textContent='Masterização indisponível neste navegador: '+e.message;}}
-  if(rid!==ridGlobal)return;
-  salvoPasta=false;blobAtual=bufferParaWav(saida);duracaoAtual=saida.length/taxa;urlAtual=URL.createObjectURL(blobAtual);
-  var prev=$('previa');prev.src=urlAtual;$('baixar').href=urlAtual;
-  desenhar();tabela();processando=false;
-  var cont={alta:0,media:0,baixa:0,manual:0};S.cortes.forEach(function(c){cont[c.conf]++;});
-  var msg='Pronto: '+S.cortes.length+' pausas aplicadas ('+cont.alta+' com confiança alta, '+cont.media+' média, '+cont.baixa+' baixa'+(cont.manual?', '+cont.manual+' manual':'')+').';
-  if(usaRT&&!S.rt)msg+=' Não achei um trecho de ruído de fundo limpo; as pausas acrescentadas ficaram em silêncio digital.';
-  if(cont.baixa)msg+=' Confira as marcadas em vermelho: podem estar no lugar errado.';
-  if(S.extras>0)msg+=' '+S.extras+' silêncio(s) da gravação não tinham pausa no texto (hesitação ou respiro) e foram mantidos.';
-  $('status').textContent=msg;
-}
-
-function desenhar(){
-  var S=estado,cv=$('onda'),g=cv.getContext('2d'),W=cv.width,H=cv.height,k=H/110;
-  g.clearRect(0,0,W,H);g.fillStyle='#7a8aa5';
-  for(var x=0;x<W&&x<S.picos.length;x++){var h=S.picos[x]/S.pm*(H/2-4*k);g.fillRect(x,H/2-h,1,Math.max(1,2*h));}
-  var cor={alta:'#1c8a3a',media:'#d49a00',baixa:'#c62828',manual:'#1b5fbf'};
-  g.font=Math.round(11*k)+'px sans-serif';
-  S.cortes.forEach(function(c,i){
-    var x=Math.round(c.pos/S.len*W);g.fillStyle=cor[c.conf];
-    g.fillRect(x-Math.round(k),0,Math.max(2,Math.round(3*k)),H);
-    g.fillText(String(i+1),x+Math.round(4*k),Math.round(11*k)*(1+(i%3)));
-  });
-}
-
-function tabela(){
-  var S=estado,corpo=$('corpo');corpo.innerHTML='';
-  S.cortes.forEach(function(c,i){
-    var tr=document.createElement('tr');
-    function td(t){var d=document.createElement('td');if(t!==undefined)d.textContent=t;tr.appendChild(d);return d;}
-    td(i+1);td(c.rotulo||'(sem texto)');
-    var d3=td(),inp=document.createElement('input');inp.type='number';inp.step='0.1';inp.min='0';inp.value=c.pausa;
-    inp.setAttribute('aria-label','Pausa prevista da pausa '+(i+1));
-    inp.onchange=function(){var v=parseFloat(inp.value);if(isFinite(v)&&v>=0){c.pausa=v;renderizar();}};d3.appendChild(inp);
-    var ap=c.aplicada.toFixed(1).replace('.',',')+' s';
-    if(c.aplicada>c.pausa+0.05)ap+=' (natural, mais longa)';
-    td(ap);td(c.tipo==='existente'?'Silêncio da gravação':(c.tipo==='manual'?'Ajustada por você':'Inserida'));
-    var dc=td(c.conf==='manual'?'manual':c.conf);dc.className=c.conf;
-    var db=td(),b=document.createElement('button');b.type='button';b.className='p';b.textContent='Ouvir';
-    b.onclick=function(){
-      var prev=$('previa');clearTimeout(parar);prev.currentTime=Math.max(0,c.saida-2.5);prev.play();
-      parar=setTimeout(function(){prev.pause();},5500);
-    };db.appendChild(b);
-    corpo.appendChild(tr);
-  });
-}
-
-(function(){
-  var cv=$('onda'),arr=-1;
-  function xAmostra(e){var r=cv.getBoundingClientRect();return (e.clientX-r.left)/r.width;}
-  cv.addEventListener('pointerdown',function(e){
-    if(!estado)return;var fx=xAmostra(e),melhor=-1,md=Infinity;
-    estado.cortes.forEach(function(c,i){var d=Math.abs(c.pos/estado.len-fx)*cv.getBoundingClientRect().width;if(d<md){md=d;melhor=i;}});
-    if(md<10){arr=melhor;cv.setPointerCapture(e.pointerId);}
-  });
-  cv.addEventListener('pointermove',function(e){
-    if(arr<0)return;var c=estado.cortes[arr],p=Math.max(0,Math.min(estado.len-1,Math.round(xAmostra(e)*estado.len)));
-    c.pos=p;c.depois=p;c.pad=0;c.tipo='manual';c.conf='manual';desenhar();
-  });
-  cv.addEventListener('pointerup',function(){if(arr>=0){arr=-1;renderizar();}});
-})();
-$('encurtar').onchange=function(){renderizar();};
-$('usarRT').onchange=function(){renderizar();};
-$('master').onchange=function(){renderizar();};
-$('arquivo').onchange=function(){
-  gravacaoBlob=null;$('previaGrav').style.display='none';
-  var f=this.files[0];if(f)lerInfoArquivo(f,f.name);else infoArq=null;
-  atualizarLuzes();
-};
-
-function capturarRT(canais,env,janela,len,limiar){
-  var n=25; // 25 janelas de 20 ms = 0,5 s
-  if(env.length<n)return null;
-  var melhor=Infinity,k0=0,soma=0,k;
-  for(k=0;k<n;k++)soma+=env[k];
-  melhor=soma;
-  for(k=n;k<env.length;k++){soma+=env[k]-env[k-n];if(soma<melhor){melhor=soma;k0=k-n+1;}}
-  if(melhor/n>limiar)return null; // o trecho mais quieto ainda tem voz
-  var a=k0*janela,b=Math.min(len,a+n*janela);
-  return canais.map(function(c){return c.slice(a,b);});
-}
-function preencherRT(arr,ini,n,rt,fd){
-  var L=rt.length;if(L<2)return;var per=2*L-2;
-  for(var i=0;i<n;i++){
-    var k=i%per;if(k>=L)k=per-k;
-    var g=1;if(i<fd)g=i/fd;if(n-1-i<fd)g=Math.min(g,(n-1-i)/fd);
-    arr[ini+i]=rt[k]*g;
-  }
-}
-async function masterizar(buf){
-  var oc=new OfflineAudioContext(buf.numberOfChannels,buf.length,buf.sampleRate),src=oc.createBufferSource();
-  src.buffer=buf;
-  var hp=oc.createBiquadFilter();hp.type='highpass';hp.frequency.value=80;
-  var cp=oc.createDynamicsCompressor();
-  cp.threshold.value=-20;cp.knee.value=20;cp.ratio.value=3;cp.attack.value=0.01;cp.release.value=0.25;
-  src.connect(hp);hp.connect(cp);cp.connect(oc.destination);src.start();
-  var out=await oc.startRendering(),pico=0,c,i;
-  for(c=0;c<out.numberOfChannels;c++){var d=out.getChannelData(c);for(i=0;i<d.length;i++){var v=Math.abs(d[i]);if(v>pico)pico=v;}}
-  var ganho=pico>0?Math.pow(10,-1/20)/pico:1;
-  for(c=0;c<out.numberOfChannels;c++){var e=out.getChannelData(c);for(i=0;i<e.length;i++)e[i]*=ganho;}
-  return out;
-}
-
-// Teleprompter
-var teleAnim=null,telePos=0;
-function pararTele(){cancelAnimationFrame(teleAnim);teleAnim=null;$('teleBtn').textContent='▶ INICIAR ROLAGEM';}
-function teleLoop(){
-  var r=$('roteiro');telePos+=parseInt($('velTele').value,10)*0.3;r.scrollTop=telePos;
-  if(r.scrollTop+r.clientHeight>=r.scrollHeight-1){pararTele();return;}
-  teleAnim=requestAnimationFrame(teleLoop);
-}
-$('teleBtn').onclick=function(){
-  if(teleAnim){pararTele();return;}
-  telePos=$('roteiro').scrollTop;$('teleBtn').textContent='⏸ PAUSAR ROLAGEM';teleAnim=requestAnimationFrame(teleLoop);
-};
-
-// Gravador
-var mediaRec=null,chunks=[],recTimer=null,recSeg=0,audioStream=null,vuAnim=null,vuCtx=null,gravacaoBlob=null;
-function fimGravacao(){
-  if(teleAnim)pararTele();
-  clearInterval(recTimer);cancelAnimationFrame(vuAnim);
-  if(audioStream)audioStream.getTracks().forEach(function(t){t.stop();});
-  if(vuCtx)vuCtx.close();
-  $('vuBar').style.width='0';$('btnRec').disabled=false;$('btnStop').disabled=true;
-}
-$('btnRec').onclick=async function(){
-  try{
-    audioStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    vuCtx=new (window.AudioContext||window.webkitAudioContext)();
-    var an=vuCtx.createAnalyser();an.fftSize=1024;vuCtx.createMediaStreamSource(audioStream).connect(an);
-    var d=new Uint8Array(an.fftSize);
-    (function vu(){
-      an.getByteTimeDomainData(d);var m=0;for(var i=0;i<d.length;i++)m=Math.max(m,Math.abs(d[i]-128));
-      var pct=Math.min(100,Math.round(m/128*100));$('vuBar').style.width=pct+'%';$('vuBar').style.background=pct>90?'#c62828':'#1c8a3a';
-      vuAnim=requestAnimationFrame(vu);
-    })();
-    chunks=[];mediaRec=new MediaRecorder(audioStream);
-    mediaRec.ondataavailable=function(e){if(e.data.size>0)chunks.push(e.data);};
-    mediaRec.onstop=function(){
-      gravacaoBlob=new Blob(chunks,{type:mediaRec.mimeType||'audio/webm'});
-      lerInfoArquivo(gravacaoBlob,'Gravação feita no navegador');infoArq.fallback=recSeg;
-      $('arquivo').value='';
-      var pg=$('previaGrav');pg.src=URL.createObjectURL(gravacaoBlob);pg.style.display='block';
-      fimGravacao();
-      $('status').textContent='Gravação concluída ('+recSeg+' s). Confira no player e siga para o passo 3.';
-    };
-    mediaRec.start();recSeg=0;$('recTempo').textContent='00:00';
-    if($('rolarAoGravar').checked&&$('areaRoteiro').style.display==='block'){
-      $('roteiro').scrollTop=0;
-      setTimeout(function(){if(mediaRec&&mediaRec.state==='recording'&&!teleAnim)$('teleBtn').click();},3000);
-    }
-    recTimer=setInterval(function(){recSeg++;$('recTempo').textContent=('0'+Math.floor(recSeg/60)).slice(-2)+':'+('0'+recSeg%60).slice(-2);},1000);
-    $('btnRec').disabled=true;$('btnStop').disabled=false;
-  }catch(e){$('status').textContent='Não consegui usar o microfone: '+e.message+'. Permita o acesso ou escolha um arquivo.';}
-};
-$('btnStop').onclick=function(){if(mediaRec&&mediaRec.state!=='inactive')mediaRec.stop();};
-
-var roteiroTxt='', tamRot=1.5;
-function fmtS(s){return s.toFixed(1).replace('.',',')+' s';}
-function valorSinal(s,cfg){
-  if(s===',')return cfg.virgula;if(s==='—')return cfg.travessao;if(s===':')return cfg.doispontos;if(s===';')return cfg.pontovirgula;
-  if(s.indexOf('...')>=0||s.indexOf('…')>=0)return cfg.reticencias;
-  if(s.indexOf('?')>=0)return cfg.interrogacao;if(s.indexOf('!')>=0)return cfg.exclamacao;return cfg.ponto;
-}
-function selo(seg,nome){
-  var b=document.createElement('span');b.className='pz '+(seg>=3?'g':(seg>=1.5?'m':'p'));
-  b.textContent='⏸ '+fmtS(seg)+(nome?' '+nome:'');return b;
-}
-$('gerar').onclick=function(){
-  var cfg=lerCfg(),out=$('roteiro'),texto=$('bruto').value;out.innerHTML='';roteiroTxt='';
-  var pars=texto.split(/\n\s*\n/).map(function(p){return p.trim();}).filter(function(p){return p!=='';});
-  if(!pars.length){$('areaRoteiro').style.display='none';$('status').textContent='Cole primeiro o texto bruto.';return;}
-  $('areaRoteiro').style.display='block';
-  var fim=[],pular=[];
-  pars.forEach(function(par,pi){
-    var prox=pars[pi+1];
-    if(prox===undefined||par==='==='||/^(\.{3}|…)$/.test(par)){fim[pi]=null;return;}
-    var seg=cfg.paragrafo,nome='¶';
-    if(prox==='==='){seg=cfg.marcador5;nome='transição';pular[pi+1]=true;}
-    else if(/^(\.{3}|…)$/.test(prox)){seg=cfg.marcador4;nome='pausa longa';pular[pi+1]=true;}
-    fim[pi]={seg:seg,nome:nome};
-  });
-  pars.forEach(function(par,pi){
-    if(pular[pi])return;
-    var div=document.createElement('p');
-    if(par==='==='||/^(\.{3}|…)$/.test(par)){
-      var m=par==='==='?['TRANSIÇÃO',cfg.marcador5]:['PAUSA LONGA',cfg.marcador4];
-      div.className='marca';div.textContent=m[0]+' — '+fmtS(m[1]);out.appendChild(div);
-      roteiroTxt+='['+m[0].toLowerCase()+' '+fmtS(m[1])+']\n\n';return;
-    }
-    var partes=par.replace(/(\d):(\d)/g,'$1\u0001$2').split(/((?:\.{3}|…|[.!?])+|[,;:—])/);
-    for(var i=0;i<partes.length;i++){
-      var t=partes[i].replace(/\u0001/g,':');
-      if(i%2===0){if(t){div.appendChild(document.createTextNode(t));roteiroTxt+=t;}continue;}
-      div.appendChild(document.createTextNode(t));roteiroTxt+=t;
-      var ultimo=(i===partes.length-2&&partes[i+1]==='');
-      var seg=valorSinal(t,cfg),nome='';
-      if(ultimo&&fim[pi]){seg=fim[pi].seg;nome=fim[pi].nome;}
-      else if(ultimo)continue;
-      div.appendChild(selo(seg,nome));roteiroTxt+=' ['+fmtS(seg)+(nome?' '+nome:'')+'] ';
-    }
-    if(fim[pi]&&!/(\.{3}|…|[.!?,;:—])$/.test(par)){div.appendChild(selo(fim[pi].seg,fim[pi].nome));roteiroTxt+=' ['+fmtS(fim[pi].seg)+' '+fim[pi].nome+'] ';}
-    roteiroTxt+='\n\n';out.appendChild(div);
-  });
-  out.style.fontSize=tamRot+'rem';
-  roteiroDe=texto;
-  $('status').textContent='Roteiro pronto. Ele está no passo 2, junto do gravador.';
-  $('areaRoteiro').scrollIntoView({behavior:'smooth',block:'start'});
-};
-$('fmais').onclick=function(){tamRot=Math.min(3,tamRot+0.2);$('roteiro').style.fontSize=tamRot+'rem';};
-$('fmenos').onclick=function(){tamRot=Math.max(0.9,tamRot-0.2);$('roteiro').style.fontSize=tamRot+'rem';};
-$('imprimir').onclick=function(){window.print();};
-$('copiarLimpo').onclick=function(){
-  var s=$('status');
-  var limpo=$('bruto').value.split(/\n\s*\n/).map(function(x){return x.trim();}).filter(function(x){return x!==''&&x!=='==='&&!/^(\.{3}|…)$/.test(x);}).join('\n\n');
-  if(!limpo){s.textContent='Cole primeiro o texto bruto.';return;}
-  if(navigator.clipboard)navigator.clipboard.writeText(limpo).then(function(){s.textContent='Texto sem marcas copiado.';},function(){s.textContent='Não consegui copiar. Selecione o texto do campo e copie com Ctrl+C.';});
-  else s.textContent='Seu navegador não permite copiar daqui. Selecione o texto do campo e copie com Ctrl+C.';
-};
-$('usar').onclick=function(){$('texto').value=$('bruto').value;$('status').textContent='Texto copiado para o passo 3.';};
-$('copiar').onclick=function(){
-  var s=$('status');
-  if(navigator.clipboard)navigator.clipboard.writeText(roteiroTxt.trim()).then(function(){s.textContent='Roteiro com marcas copiado.';},function(){s.textContent='Não consegui copiar. Selecione o roteiro e copie com Ctrl+C.';});
-  else s.textContent='Seu navegador não permite copiar daqui. Selecione o roteiro e copie com Ctrl+C.';
-};
-
 function bufferParaWav(buf){
-  var nc=buf.numberOfChannels,taxa=buf.sampleRate,n=buf.length,bytes=44+n*nc*2,ab=new ArrayBuffer(bytes),v=new DataView(ab);
+  var dados=buf.getChannelData(0), taxa=buf.sampleRate;
+  var bytes=44+dados.length*2, ab=new ArrayBuffer(bytes), v=new DataView(ab);
   function txt(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));}
-  txt(0,'RIFF');v.setUint32(4,bytes-8,true);txt(8,'WAVEfmt ');v.setUint32(16,16,true);
-  v.setUint16(20,1,true);v.setUint16(22,nc,true);v.setUint32(24,taxa,true);
-  v.setUint32(28,taxa*nc*2,true);v.setUint16(32,nc*2,true);v.setUint16(34,16,true);
-  txt(36,'data');v.setUint32(40,n*nc*2,true);
-  var ch=[];for(var c=0;c<nc;c++)ch.push(buf.getChannelData(c));
-  var o=44;for(var i=0;i<n;i++)for(c=0;c<nc;c++){var s=Math.max(-1,Math.min(1,ch[c][i]));v.setInt16(o,s*32767,true);o+=2;}
+  txt(0,'RIFF'); v.setUint32(4,bytes-8,true); txt(8,'WAVEfmt '); v.setUint32(16,16,true);
+  v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,taxa,true);
+  v.setUint32(28,taxa*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+  txt(36,'data'); v.setUint32(40,dados.length*2,true);
+  for(var i=0;i<dados.length;i++){var s=Math.max(-1,Math.min(1,dados[i])); v.setInt16(44+i*2,s*32767,true);}
   return new Blob([ab],{type:'audio/wav'});
 }
-
-var blobAtual=null,duracaoAtual=0,urlPasta=null;
-function abrirDB(){
-  return new Promise(function(res,rej){
-    if(!window.indexedDB){rej(new Error('Este navegador não permite guardar arquivos.'));return;}
-    var r=indexedDB.open('narracao-propria',1);
-    r.onupgradeneeded=function(){r.result.createObjectStore('audios',{keyPath:'id',autoIncrement:true});};
-    r.onsuccess=function(){res(r.result);};
-    r.onerror=function(){rej(r.error);};
-  });
-}
-function dbOp(modo,fn){
-  return abrirDB().then(function(db){
-    return new Promise(function(res,rej){
-      var tx=db.transaction('audios',modo),rq=fn(tx.objectStore('audios'));
-      tx.oncomplete=function(){db.close();res(rq?rq.result:undefined);};
-      tx.onerror=tx.onabort=function(){db.close();rej(tx.error||new Error('Falha ao acessar a pasta.'));};
-    });
-  });
-}
-function nomeLimpo(n){return n.replace(/[\\\/:*?"<>|]+/g,'').trim();}
-function autoNome(){
-  var t=($('texto').value||$('bruto').value||''),w=(t.match(/[\p{L}\p{N}]+/gu)||['narracao']).slice(0,5).join('-');
-  var d=new Date(),z=function(n){return ('0'+n).slice(-2);};
-  return w+'-'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes());
-}
-function nomeEscolhido(){return nomeLimpo($('nomeArq').value)||autoNome();}
-function fmtDur(s){s=Math.round(s);return ('0'+Math.floor(s/60)).slice(-2)+':'+('0'+s%60).slice(-2);}
-function salvarNaPasta(blob,dur,nome){
-  return dbOp('readwrite',function(st){return st.add({nome:nome,data:Date.now(),tamanho:blob.size,duracao:dur,blob:blob});}).then(function(){salvoPasta=true;return listarPasta();});
-}
-function listarPasta(){
-  return dbOp('readonly',function(st){return st.getAll();}).then(function(itens){
-    var corpo=$('pastaCorpo');corpo.innerHTML='';
-    itens.sort(function(a,b){return b.data-a.data;});
-    if(!itens.length){var tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='A pasta está vazia.';tr.appendChild(td);corpo.appendChild(tr);return;}
-    itens.forEach(function(it){
-      var tr=document.createElement('tr');
-      function td(t){var d=document.createElement('td');d.textContent=t;tr.appendChild(d);return d;}
-      td(it.nome);td(new Date(it.data).toLocaleString('pt-BR'));td(fmtDur(it.duracao||0));td((it.tamanho/1048576).toFixed(1).replace('.',',')+' MB');
-      var ac=document.createElement('td');
-      function bt(rot,fn){var b=document.createElement('button');b.type='button';b.className='p';b.textContent=rot;b.style.marginRight='4px';b.onclick=function(){fn(b);};ac.appendChild(b);return b;}
-      bt('ABRIR',function(){
-        if(urlPasta)URL.revokeObjectURL(urlPasta);
-        urlPasta=URL.createObjectURL(it.blob);
-        var pl=$('previaPasta');pl.src=urlPasta;pl.style.display='block';pl.play();
-        $('pastaNome').textContent='Aberto: '+it.nome;
-      });
-      bt('BAIXAR',function(){
-        var u=URL.createObjectURL(it.blob),a=document.createElement('a');a.href=u;a.download=it.nome+'.wav';document.body.appendChild(a);a.click();a.remove();
-        setTimeout(function(){URL.revokeObjectURL(u);},60000);
-      });
-      bt('EXCLUIR',function(b){
-        if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='CONFIRMAR';setTimeout(function(){b.dataset.c='';b.textContent='EXCLUIR';},4000);return;}
-        dbOp('readwrite',function(st){return st.delete(it.id);}).then(listarPasta);
-      });
-      tr.appendChild(ac);corpo.appendChild(tr);
-    });
-  }).catch(function(e){$('pastaNome').textContent='Pasta indisponível: '+e.message;});
-}
-$('salvarPasta').onclick=function(){
-  if(!blobAtual){$('status').textContent='Ainda não há áudio ajustado para salvar.';return;}
-  var nome=nomeEscolhido();
-  salvarNaPasta(blobAtual,duracaoAtual,nome).then(function(){$('status').textContent='Salvo na pasta de arquivos: '+nome;},function(e){$('status').textContent='Não consegui salvar na pasta: '+e.message;});
+document.getElementById('descartar').onclick=function(){
+  document.getElementById('texto').value='';
+  document.getElementById('arquivo').value='';
+  var previa=document.getElementById('previa');
+  previa.pause(); previa.removeAttribute('src'); previa.style.display='none';
+  document.getElementById('baixar').style.display='none';
+  document.getElementById('status').textContent='Descartado. Nada ficou guardado.';
 };
-$('baixar').addEventListener('click',function(){
-  var nome=nomeEscolhido();this.download=nome+'.wav';
-  if($('guardarAoBaixar').checked&&blobAtual)salvarNaPasta(blobAtual,duracaoAtual,nome).catch(function(e){$('status').textContent='Baixado, mas não consegui guardar na pasta: '+e.message;});
-});
-listarPasta();
-
-function limparTudo(msg,revogarDepois){
-  if(typeof pararTele==='function')pararTele();
-  ['bruto','texto','arquivo'].forEach(function(id){$(id).value='';});
-  var p=$('previa');p.pause();p.removeAttribute('src');p.load();
-  var pg=$('previaGrav');pg.pause();
-  if(pg.src&&pg.src.indexOf('blob:')===0)URL.revokeObjectURL(pg.src);
-  pg.removeAttribute('src');pg.style.display='none';
-  $('baixar').removeAttribute('href');$('painel').style.display='none';
-  $('roteiro').innerHTML='';$('areaRoteiro').style.display='none';
-  $('recTempo').textContent='00:00';
-  var u=urlAtual;urlAtual=null;
-  if(u){if(revogarDepois)setTimeout(function(){URL.revokeObjectURL(u);},60000);else URL.revokeObjectURL(u);}
-  estado=null;gravacaoBlob=null;roteiroTxt='';blobAtual=null;
-  $('status').textContent=msg;
-}
-$('descartar').onclick=function(){limparTudo('Tudo foi descartado e removido da memória.',false);};
-$('baixar').addEventListener('click',function(){
-  if(!$('limparAposBaixar').checked)return;
-  setTimeout(function(){
-    limparTudo('Download iniciado e área de trabalho limpa. Se o arquivo não aparecer na pasta Downloads, será preciso processar de novo.',true);
-  },1500);
-});
-
-// Luzes de andamento
-var infoArq=null,processando=false,salvoPasta=false,roteiroDe='';
-function lerInfoArquivo(f,nome){
-  var info={nome:nome,tam:f.size,dur:null,estado:'lendo'};infoArq=info;
-  var u=URL.createObjectURL(f),a=new Audio();a.preload='metadata';
-  a.onloadedmetadata=function(){info.dur=isFinite(a.duration)?a.duration:(info.fallback||null);info.estado='ok';URL.revokeObjectURL(u);};
-  a.onerror=function(){info.estado='erro';URL.revokeObjectURL(u);};
-  a.src=u;
-}
-function luz(id,cls){$(id).className='luz '+cls;}
-function atualizarLuzes(){
-  var bruto=$('bruto').value,gerado=$('areaRoteiro').style.display==='block';
-  var gravando=!!(mediaRec&&mediaRec.state==='recording');
-  var temArq=!!($('arquivo').files[0]||gravacaoBlob);
-  if(!temArq&&!gravando)infoArq=null;
-  luz('l1',bruto.trim()?'ok':'');
-  luz('l2',!gerado?'':(roteiroDe===bruto?'ok':'aviso'));
-  var est=infoArq?infoArq.estado:'';
-  var arq=!temArq?'':(est==='erro'?'erro':(est==='lendo'?'aviso':'ok'));
-  luz('l3',gravando?'rec':arq);luz('lArq',gravando?'rec':arq);
-  luz('l4',$('texto').value.trim()?'ok':'');
-  luz('l5',processando?'aviso':(estado&&blobAtual?'ok':''));
-  luz('l6',(salvoPasta&&blobAtual)?'ok':'');
-  var t;
-  if(gravando)t='Gravando… '+$('recTempo').textContent;
-  else if(!infoArq)t='Nenhum áudio carregado.';
-  else if(est==='lendo')t='Lendo o arquivo…';
-  else if(est==='erro')t='Não consegui ler este arquivo. Tente .wav, .mp3 ou .m4a.';
-  else t='Áudio carregado: '+infoArq.nome+(infoArq.dur?' — '+fmtDur(infoArq.dur):'')+' — '+(infoArq.tam/1048576).toFixed(1).replace('.',',')+' MB';
-  if($('infoArq').textContent!==t)$('infoArq').textContent=t;
-}
-setInterval(atualizarLuzes,400);atualizarLuzes();
 </script>
 </body>
 </html>
