@@ -102,32 +102,25 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
 <p class="arqlinha"><input type="file" id="arquivo" class="oculto" accept="audio/*,video/mp4,.mp4,.mp3,.wav,.m4a,.webm"><label for="arquivo" class="btnarq">ESCOLHER ARQUIVO DE ÁUDIO</label> <i class="luz" id="lArq"></i><span id="infoArq" role="status">Nenhum áudio carregado.</span></p>
 <p class="leg">Se mudar os tempos no passo 1, clique em Ajustar de novo (isso apaga os ajustes manuais).</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:0 0 12px">
-  <div>
-    <label for="cenario">Cenário da gravação (Ambiente)</label>
+  <div><label for="cenario">Cenário da gravação (Ambiente)</label>
     <select id="cenario" style="width:100%;padding:8px;font:inherit;border:1px solid #c9a227;border-radius:6px">
       <option value="celular" selected>1. Celular / Ambiente aberto</option>
       <option value="quarto">2. Quarto fechado / Silencioso</option>
       <option value="estudio">3. Microfone profissional / Estúdio</option>
-    </select>
-  </div>
-  <div>
-    <label for="perfilVoz">Perfil de Equalização (Timbre)</label>
+    </select></div>
+  <div><label for="perfilVoz">Perfil de Equalização (Timbre)</label>
     <select id="perfilVoz" style="width:100%;padding:8px;font:inherit;border:1px solid #c9a227;border-radius:6px">
-      <option value="biblica">Locução Bíblica / Reflexiva (Aveludada)</option>
+      <option value="biblica" selected>Locução Bíblica / Reflexiva (Aveludada)</option>
       <option value="doc">Documentário / História (Presença Forte)</option>
-      <option value="celularFix" selected>Correção de Celular (Tira som abafado)</option>
+      <option value="celularFix">Correção de Celular (Tira som abafado)</option>
       <option value="flat">Natural / Plano (Apenas corte 85 Hz)</option>
-    </select>
-  </div>
+    </select></div>
 </div>
 <div class="opcoes">
 <label><input type="checkbox" id="usarRT" checked> Preencher as pausas acrescentadas com o ruído de fundo da própria gravação, em vez de silêncio digital (usa o trecho mais quieto da gravação)</label>
 <label><input type="checkbox" id="encurtar"> Encurtar silêncios maiores que a pausa prevista (desmarcado: respirações e silêncios naturais são mantidos)</label>
 <label><input type="checkbox" id="limparFundo"> Limpar ruído de fundo (baixa o barulho do ambiente nas pausas, sem tocar na voz)</label>
-<label><input type="checkbox" id="usarWhisper"> Usar IA Local (Whisper) para alinhamento exato palavra por palavra (baixa ~240 MB na 1ª vez e roda 100% offline na RAM)</label>
-<label><input type="checkbox" id="supressaoNeural"> Supressão Neural de Ruído (limpa chiado e som ambiente de dentro da voz via WebAssembly)</label>
-<label>Força da limpeza: <input type="range" id="forcaLimpeza" min="50" max="100" value="80"> <span id="forcaLimpezaVal">80%</span></label>
-<label><input type="checkbox" id="master"> Cadeia Broadcast: EQ de 5 bandas + De-Esser + dupla compressão + padrão YouTube (-14 LUFS)</label>
+<label><input type="checkbox" id="master"> Aplicar filtro passa-alta de 80 Hz, compressor suave e normalização de pico em −1 dBFS (altera a dinâmica da voz; não mede volume em LUFS)</label>
 <label><input type="checkbox" id="guardarAoBaixar" checked> Guardar também uma cópia na pasta de arquivos ao baixar</label>
 <label><input type="checkbox" id="limparAposBaixar" checked> Limpar a área de trabalho depois de baixar (texto, gravação e áudio ajustado saem da memória)</label>
 </div>
@@ -140,10 +133,9 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
 <h2>Conferência das pausas</h2>
 <div class="rolar"><table><thead><tr><th>#</th><th>Trecho do texto</th><th>Prevista (s)</th><th>Aplicada</th><th>Origem</th><th>Confiança</th><th></th></tr></thead><tbody id="corpo"></tbody></table></div>
 <audio id="previa" controls></audio>
-<canvas id="espectroCanvas" width="900" height="120" style="width:100%;max-width:900px;display:block"></canvas>
 <p><button type="button" class="p" id="copiarAjustado" title="Texto com o tempo de pausa realmente aplicado no áudio, incluindo seus ajustes manuais">COPIAR TEXTO AJUSTADO</button> <button type="button" class="p" id="copiarColado" title="Texto exatamente como foi colado, sem marcas">COPIAR TEXTO COLADO</button></p>
 <p><label for="nomeArq">Nome do arquivo</label><input type="text" id="nomeArq" placeholder="(automático, a partir do começo do texto)" style="width:100%;box-sizing:border-box;padding:8px;font:inherit"></p>
-<p><button type="button" id="salvarPasta">SALVAR NA PASTA</button> <a id="baixar" href="#" download="narracao-pausas-norma.wav">BAIXAR ÁUDIO AJUSTADO</a> <button type="button" id="baixarSrt">BAIXAR LEGENDA (.SRT)</button></p>
+<p><button type="button" id="salvarPasta">SALVAR NA PASTA</button> <a id="baixar" href="#" download="narracao-pausas-norma.wav">BAIXAR ÁUDIO AJUSTADO</a></p>
 </div>
 </section>
 <section class="caixa" style="margin-top:20px">
@@ -164,7 +156,7 @@ function lerCfg(){var c={};for(var k in CFG_DEF){var v=parseFloat($('cfg-'+k).va
 function liberarUrl(){if(urlAtual){URL.revokeObjectURL(urlAtual);urlAtual=null;}}
 
 $('ajustar').onclick=async function(){
-  var arq=('arquivo').files[0]||gravacaoBlob,status=('status');
+  var arq=$('arquivo').files[0]||gravacaoBlob, status=$('status');
   if(!arq){status.textContent='Grave a sua voz no passo 2 ou escolha um arquivo.';return;}
   status.textContent='Ouvindo a gravação e ajustando os silêncios...';processando=true;
   try{
@@ -274,7 +266,7 @@ $('copiarAjustado').onclick=function(){
   copiarTexto(t,'Texto ajustado copiado, com as pausas realmente aplicadas no áudio.');
 };
 $('copiarColado').onclick=function(){
-  var t=('texto').value||('bruto').value;
+  var t=$('texto').value||$('bruto').value;
   if(!t.trim()){$('status').textContent='Não há texto colado para copiar.';return;}
   copiarTexto(t,'Texto colado copiado, sem nenhuma alteração.');
 };
@@ -320,7 +312,7 @@ function escolherCortes(mix,taxa,trechos,analise,limiar){
 var ridGlobal=0;
 async function renderizar(){
   var S=estado;if(!S)return;
-  var taxa=S.taxa,enc=('encurtar').checked,fade=Math.round(taxa*0.004),usaRT=('usarRT').checked,rid=++ridGlobal,fd=Math.round(taxa*0.01);
+  var taxa=S.taxa,enc=$('encurtar').checked,fade=Math.round(taxa*0.004),usaRT=$('usarRT').checked,rid=++ridGlobal,fd=Math.round(taxa*0.01);
   S.cortes.sort(function(a,b){return a.pos-b.pos;});
   var cursor=Math.max(0,S.trechos[0][0]-Math.round(taxa*0.05)),pecas=[];
   var fimTotal=Math.min(S.len,S.trechos[S.trechos.length-1][1]+Math.round(taxa*0.05));
@@ -349,14 +341,14 @@ async function renderizar(){
   if($('master').checked){try{saida=await masterizar(saida);}catch(e){$('status').textContent='Masterização indisponível neste navegador: '+e.message;}}
   if(rid!==ridGlobal)return;
   salvoPasta=false;blobAtual=bufferParaWav(saida);duracaoAtual=saida.length/taxa;urlAtual=URL.createObjectURL(blobAtual);
-  var prev=('previa');prev.src=urlAtual;('baixar').href=urlAtual;
+  var prev=$('previa');prev.src=urlAtual;$('baixar').href=urlAtual;
   desenhar();tabela();processando=false;
   var cont={alta:0,media:0,baixa:0,manual:0};S.cortes.forEach(function(c){cont[c.conf]++;});
   var msg='Pronto: '+S.cortes.length+' pausas aplicadas ('+cont.alta+' com confiança alta, '+cont.media+' média, '+cont.baixa+' baixa'+(cont.manual?', '+cont.manual+' manual':'')+').';
   if(usaRT&&!S.rt)msg+=' Não achei um trecho de ruído de fundo limpo; as pausas acrescentadas ficaram em silêncio digital.';
   if(cont.baixa)msg+=' Confira as marcadas em vermelho: podem estar no lugar errado.';
   if(S.extras>0)msg+=' '+S.extras+' silêncio(s) da gravação não tinham pausa no texto (hesitação ou respiro) e foram mantidos.';
-  ('status').textContent=msg+((('master').checked&&S.lufsInfo)?S.lufsInfo:'');
+  $('status').textContent=msg;
 }
 
 function desenhar(){
@@ -412,6 +404,14 @@ $('encurtar').onchange=function(){renderizar();};
 $('usarRT').onchange=function(){renderizar();};
 $('master').onchange=function(){renderizar();};
 $('limparFundo').onchange=function(){renderizar();};
+$('cenario').onchange=function(){
+var v=this.value;
+if(v==='celular'){$('usarRT').checked=false;$('limparFundo').checked=true;$('master').checked=true;$('perfilVoz').value='celularFix';}
+else if(v==='quarto'){$('usarRT').checked=true;$('limparFundo').checked=false;$('master').checked=true;$('perfilVoz').value='biblica';}
+else if(v==='estudio'){$('usarRT').checked=true;$('limparFundo').checked=false;$('master').checked=false;$('perfilVoz').value='flat';}
+renderizar();
+};
+$('perfilVoz').onchange=function(){renderizar();};
 $('arquivo').onchange=function(){
   gravacaoBlob=null;$('previaGrav').style.display='none';
   var f=this.files[0];if(f)lerInfoArquivo(f,f.name);else infoArq=null;
@@ -419,120 +419,35 @@ $('arquivo').onchange=function(){
 };
 
 function capturarRT(canais,env,janela,len,limiar){
-  var n=75;
-  if(env.length<n)n=35;
+  var n=25; // 25 janelas de 20 ms = 0,5 s
   if(env.length<n)return null;
   var melhor=Infinity,k0=0,soma=0,k;
   for(k=0;k<n;k++)soma+=env[k];
   melhor=soma;
   for(k=n;k<env.length;k++){soma+=env[k]-env[k-n];if(soma<melhor){melhor=soma;k0=k-n+1;}}
-  if(melhor/n>limiar)return null;
+  if(melhor/n>limiar)return null; // o trecho mais quieto ainda tem voz
   var a=k0*janela,b=Math.min(len,a+n*janela);
   return canais.map(function(c){return c.slice(a,b);});
 }
 function preencherRT(arr,ini,n,rt,fd){
-  var L=rt.length;if(L<200)return;
-  var win=Math.min(Math.floor(L*0.4),11025);
-  var hop=Math.floor(win/2);
-  var hann=new Float32Array(win);
-  for(var i=0;i<win;i++)hann[i]=0.5*(1-Math.cos(2*Math.PI*i/(win-1)));
-  var temp=new Float32Array(n+win);
-  var maxStart=Math.max(1,L-win);
-  for(var pos=0;pos<n;pos+=hop){
-    var rndStart=Math.floor(Math.random()*maxStart);
-    for(var j=0;j<win;j++)temp[pos+j]+=rt[rndStart+j]*hann[j];
-  }
-  for(var k=0;k<n;k++){
-    var g=0.40;
-    if(k<fd)g*=k/fd;
-    if(n-1-k<fd)g*=Math.min(1,(n-1-k)/fd);
-    arr[ini+k]=temp[k]*g;
+  var L=rt.length;if(L<2)return;var per=2*L-2;
+  for(var i=0;i<n;i++){
+    var k=i%per;if(k>=L)k=per-k;
+    var g=1;if(i<fd)g=i/fd;if(n-1-i<fd)g=Math.min(g,(n-1-i)/fd);
+    arr[ini+i]=rt[k]*g;
   }
 }
 async function masterizar(buf){
-  var nc=buf.numberOfChannels, len=buf.length, taxa=buf.sampleRate;
-  var perfil=(('perfilVoz')&&('perfilVoz').value)||'biblica';
-  var eqCfg={
-    biblica:{hp:80,bodyF:150,bodyG:2.2,boxF:300,boxG:-3.0,presF:3000,presG:1.8,airG:2.0},
-    doc:{hp:90,bodyF:140,bodyG:1.0,boxF:320,boxG:-3.5,presF:3500,presG:3.5,airG:2.5},
-    celularFix:{hp:100,bodyF:160,bodyG:1.5,boxF:280,boxG:-4.5,presF:3200,presG:3.2,airG:3.0},
-    flat:{hp:85,bodyF:150,bodyG:0.0,boxF:300,boxG:0.0,presF:3200,presG:0.0,airG:0.0}
-  }[perfil]||{hp:85,bodyF:150,bodyG:0,boxF:300,boxG:0,presF:3200,presG:0,airG:0};
-  var oc=new OfflineAudioContext(nc,len,taxa);
-  var src=oc.createBufferSource();src.buffer=buf;
-  var hp=oc.createBiquadFilter();hp.type='highpass';hp.frequency.value=eqCfg.hp;hp.Q.value=0.707;
-  var body=oc.createBiquadFilter();body.type='peaking';body.frequency.value=eqCfg.bodyF;body.Q.value=1.1;body.gain.value=eqCfg.bodyG;
-  var box=oc.createBiquadFilter();box.type='peaking';box.frequency.value=eqCfg.boxF;box.Q.value=1.4;box.gain.value=eqCfg.boxG;
-  var pres=oc.createBiquadFilter();pres.type='peaking';pres.frequency.value=eqCfg.presF;pres.Q.value=1.2;pres.gain.value=eqCfg.presG;
-  var air=oc.createBiquadFilter();air.type='highshelf';air.frequency.value=10000;air.gain.value=eqCfg.airG;
-  var cp1=oc.createDynamicsCompressor();cp1.threshold.value=-16;cp1.knee.value=10;cp1.ratio.value=3.5;cp1.attack.value=0.004;cp1.release.value=0.12;
-  var cp2=oc.createDynamicsCompressor();cp2.threshold.value=-22;cp2.knee.value=18;cp2.ratio.value=2.0;cp2.attack.value=0.025;cp2.release.value=0.30;
-  src.connect(hp);hp.connect(body);body.connect(box);box.connect(pres);pres.connect(air);
-  air.connect(cp1);cp1.connect(cp2);cp2.connect(oc.destination);src.start();
-  var out=await oc.startRendering();
-  if(perfil!=='flat'){
-    var ocS=new OfflineAudioContext(nc,len,taxa);
-    var srcS=ocS.createBufferSource();srcS.buffer=out;
-    var bp=ocS.createBiquadFilter();bp.type='bandpass';bp.frequency.value=6500;bp.Q.value=2.5;
-    srcS.connect(bp);bp.connect(ocS.destination);srcS.start();
-    var sibBuf=await ocS.startRendering();
-    var winS=Math.round(taxa*0.005);
-    for(var c=0;c<nc;c++){
-      var dOut=out.getChannelData(c),dSib=sibBuf.getChannelData(c);
-      for(var i=0;i<len;i+=winS){
-        var fim=Math.min(len,i+winS),rmsS=0,rmsT=0;
-        for(var j=i;j<fim;j++){rmsS+=dSib[j]*dSib[j];rmsT+=dOut[j]*dOut[j];}
-        rmsS=Math.sqrt(rmsS/(fim-i));rmsT=Math.sqrt(rmsT/(fim-i));
-        if(rmsS>0.025&&rmsS>rmsT*0.35){
-          var red=Math.max(0.55,0.025/rmsS);
-          for(var j=i;j<fim;j++)dOut[j]-=dSib[j]*(1-red);
-        }
-      }
-    }
-  }
-  var ocK=new OfflineAudioContext(nc,len,taxa);
-  var srcK=ocK.createBufferSource();srcK.buffer=out;
-  var kShelf=ocK.createBiquadFilter();kShelf.type='highshelf';kShelf.frequency.value=1500;kShelf.gain.value=4.0;
-  var kHp=ocK.createBiquadFilter();kHp.type='highpass';kHp.frequency.value=38;kHp.Q.value=0.5;
-  srcK.connect(kShelf);kShelf.connect(kHp);kHp.connect(ocK.destination);srcK.start();
-  var kBuf=await ocK.startRendering();
-  var blkSize=Math.round(taxa*0.4),stepSize=Math.round(taxa*0.1),blocos=[];
-  for(var p=0;p+blkSize<=len;p+=stepSize){
-    var eBlk=0;
-    for(var c=0;c<nc;c++){
-      var kd=kBuf.getChannelData(c),sCh=0;
-      for(var q=p;q<p+blkSize;q++)sCh+=kd[q]*kd[q];
-      eBlk+=sCh/blkSize;
-    }
-    var lufsBlk=-0.691+10*Math.log10(Math.max(1e-12,eBlk));
-    if(lufsBlk>-70)blocos.push({e:eBlk,l:lufsBlk});
-  }
-  var lufsIntegrado=-14.0;
-  if(blocos.length>0){
-    var mediaAbs=blocos.reduce(function(s,b){return s+b.e;},0)/blocos.length;
-    var gateRel=(-0.691+10*Math.log10(Math.max(1e-12,mediaAbs)))-10.0;
-    var validos=blocos.filter(function(b){return b.l>=gateRel;});
-    if(validos.length>0){
-      var mediaFinal=validos.reduce(function(s,b){return s+b.e;},0)/validos.length;
-      lufsIntegrado=-0.691+10*Math.log10(Math.max(1e-12,mediaFinal));
-    }
-  }
-  var diffDB=Math.max(-12,Math.min(18,-14.0-lufsIntegrado));
-  var ganhoLUFS=Math.pow(10,diffDB/20);
-  var ceiling=Math.pow(10,-1.0/20);
-  for(var c=0;c<nc;c++){
-    var d=out.getChannelData(c);
-    for(var i=0;i<len;i++){
-      var v=d[i]*ganhoLUFS;
-      if(Math.abs(v)>ceiling){
-        var sign=v<0?-1:1,over=Math.abs(v)-ceiling;
-        v=sign*(ceiling+over/(1+over*4)*0.08);
-        if(Math.abs(v)>0.98)v=sign*0.98;
-      }
-      d[i]=v;
-    }
-  }
-  if(estado)estado.lufsInfo=' [Broadcast: '+lufsIntegrado.toFixed(1)+' LUFS → -14.0 LUFS | Perfil: '+perfil.toUpperCase()+']';
+  var oc=new OfflineAudioContext(buf.numberOfChannels,buf.length,buf.sampleRate),src=oc.createBufferSource();
+  src.buffer=buf;
+  var hp=oc.createBiquadFilter();hp.type='highpass';hp.frequency.value=80;
+  var cp=oc.createDynamicsCompressor();
+  cp.threshold.value=-20;cp.knee.value=20;cp.ratio.value=3;cp.attack.value=0.01;cp.release.value=0.25;
+  src.connect(hp);hp.connect(cp);cp.connect(oc.destination);src.start();
+  var out=await oc.startRendering(),pico=0,c,i;
+  for(c=0;c<out.numberOfChannels;c++){var d=out.getChannelData(c);for(i=0;i<d.length;i++){var v=Math.abs(d[i]);if(v>pico)pico=v;}}
+  var ganho=pico>0?Math.pow(10,-1/20)/pico:1;
+  for(c=0;c<out.numberOfChannels;c++){var e=out.getChannelData(c);for(i=0;i<e.length;i++)e[i]*=ganho;}
   return out;
 }
 
@@ -540,13 +455,13 @@ async function masterizar(buf){
 var teleAnim=null,telePos=0;
 function pararTele(){cancelAnimationFrame(teleAnim);teleAnim=null;$('teleBtn').textContent='▶ INICIAR ROLAGEM';}
 function teleLoop(){
-  var r=('roteiro');telePos+=parseInt(('velTele').value,10)*0.3;r.scrollTop=telePos;
+  var r=$('roteiro');telePos+=parseInt($('velTele').value,10)*0.3;r.scrollTop=telePos;
   if(r.scrollTop+r.clientHeight>=r.scrollHeight-1){pararTele();return;}
   teleAnim=requestAnimationFrame(teleLoop);
 }
 $('teleBtn').onclick=function(){
   if(teleAnim){pararTele();return;}
-  telePos=('roteiro').scrollTop;('teleBtn').textContent='⏸ PAUSAR ROLAGEM';teleAnim=requestAnimationFrame(teleLoop);
+  telePos=$('roteiro').scrollTop;$('teleBtn').textContent='⏸ PAUSAR ROLAGEM';teleAnim=requestAnimationFrame(teleLoop);
 };
 
 // Gravador
@@ -556,7 +471,7 @@ function fimGravacao(){
   clearInterval(recTimer);cancelAnimationFrame(vuAnim);
   if(audioStream)audioStream.getTracks().forEach(function(t){t.stop();});
   if(vuCtx)vuCtx.close();
-  ('vuBar').style.width='0';('btnRec').disabled=false;$('btnStop').disabled=true;
+  $('vuBar').style.width='0';$('btnRec').disabled=false;$('btnStop').disabled=true;
 }
 $('btnRec').onclick=async function(){
   try{
@@ -566,7 +481,7 @@ $('btnRec').onclick=async function(){
     var d=new Uint8Array(an.fftSize);
     (function vu(){
       an.getByteTimeDomainData(d);var m=0;for(var i=0;i<d.length;i++)m=Math.max(m,Math.abs(d[i]-128));
-      var pct=Math.min(100,Math.round(m/128*100));('vuBar').style.width=pct+'%';('vuBar').style.background=pct>90?'#c62828':'#1c8a3a';
+      var pct=Math.min(100,Math.round(m/128*100));$('vuBar').style.width=pct+'%';$('vuBar').style.background=pct>90?'#c62828':'#1c8a3a';
       vuAnim=requestAnimationFrame(vu);
     })();
     chunks=[];mediaRec=new MediaRecorder(audioStream);
@@ -580,12 +495,12 @@ $('btnRec').onclick=async function(){
       $('status').textContent='Gravação concluída ('+recSeg+' s). Confira no player e siga para o passo 3.';
     };
     mediaRec.start();recSeg=0;$('recTempo').textContent='00:00';
-    if(('rolarAoGravar').checked&&('areaRoteiro').style.display==='block'){
+    if($('rolarAoGravar').checked&&$('areaRoteiro').style.display==='block'){
       $('roteiro').scrollTop=0;
       setTimeout(function(){if(mediaRec&&mediaRec.state==='recording'&&!teleAnim)$('teleBtn').click();},3000);
     }
     recTimer=setInterval(function(){recSeg++;$('recTempo').textContent=('0'+Math.floor(recSeg/60)).slice(-2)+':'+('0'+recSeg%60).slice(-2);},1000);
-    ('btnRec').disabled=true;('btnStop').disabled=false;
+    $('btnRec').disabled=true;$('btnStop').disabled=false;
   }catch(e){$('status').textContent='Não consegui usar o microfone: '+e.message+'. Permita o acesso ou escolha um arquivo.';}
 };
 $('btnStop').onclick=function(){if(mediaRec&&mediaRec.state!=='inactive')mediaRec.stop();};
@@ -602,9 +517,9 @@ function selo(seg,nome){
   b.textContent='⏸ '+fmtS(seg)+(nome?' '+nome:'');return b;
 }
 $('gerar').onclick=function(){
-  var cfg=lerCfg(),out=('roteiro'),texto=('bruto').value;out.innerHTML='';roteiroTxt='';
+  var cfg=lerCfg(),out=$('roteiro'),texto=$('bruto').value;out.innerHTML='';roteiroTxt='';
   var pars=texto.split(/\n\s*\n/).map(function(p){return p.trim();}).filter(function(p){return p!=='';});
-  if(!pars.length){('areaRoteiro').style.display='none';('status').textContent='Cole primeiro o texto bruto.';return;}
+  if(!pars.length){$('areaRoteiro').style.display='none';$('status').textContent='Cole primeiro o texto bruto.';return;}
   $('areaRoteiro').style.display='block';
   var fim=[],pular=[];
   pars.forEach(function(par,pi){
@@ -652,7 +567,7 @@ $('copiarLimpo').onclick=function(){
   if(navigator.clipboard)navigator.clipboard.writeText(limpo).then(function(){s.textContent='Texto sem marcas copiado.';},function(){s.textContent='Não consegui copiar. Selecione o texto do campo e copie com Ctrl+C.';});
   else s.textContent='Seu navegador não permite copiar daqui. Selecione o texto do campo e copie com Ctrl+C.';
 };
-$('usar').onclick=function(){$('texto').value=('bruto').value;('status').textContent='Texto copiado para o passo 3.';};
+$('usar').onclick=function(){$('texto').value=$('bruto').value;$('status').textContent='Texto copiado para o passo 3.';};
 $('copiar').onclick=function(){
   var s=$('status');
   if(navigator.clipboard)navigator.clipboard.writeText(roteiroTxt.trim()).then(function(){s.textContent='Roteiro com marcas copiado.';},function(){s.textContent='Não consegui copiar. Selecione o roteiro e copie com Ctrl+C.';});
@@ -692,7 +607,7 @@ function dbOp(modo,fn){
 }
 function nomeLimpo(n){return n.replace(/[\\\/:*?"<>|]+/g,'').trim();}
 function autoNome(){
-  var t=(('texto').value||('bruto').value||''),w=(t.match(/[\p{L}\p{N}]+/gu)||['narracao']).slice(0,5).join('-');
+  var t=($('texto').value||$('bruto').value||''),w=(t.match(/[\p{L}\p{N}]+/gu)||['narracao']).slice(0,5).join('-');
   var d=new Date(),z=function(n){return ('0'+n).slice(-2);};
   return w+'-'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes());
 }
@@ -748,8 +663,8 @@ function limparTudo(msg,revogarDepois){
   var pg=$('previaGrav');pg.pause();
   if(pg.src&&pg.src.indexOf('blob:')===0)URL.revokeObjectURL(pg.src);
   pg.removeAttribute('src');pg.style.display='none';
-  ('baixar').removeAttribute('href');('painel').style.display='none';
-  ('roteiro').innerHTML='';('areaRoteiro').style.display='none';
+  $('baixar').removeAttribute('href');$('painel').style.display='none';
+  $('roteiro').innerHTML='';$('areaRoteiro').style.display='none';
   $('recTempo').textContent='00:00';
   var u=urlAtual;urlAtual=null;
   if(u){if(revogarDepois)setTimeout(function(){URL.revokeObjectURL(u);},60000);else URL.revokeObjectURL(u);}
@@ -775,7 +690,7 @@ function lerInfoArquivo(f,nome){
 }
 function luz(id,cls){$(id).className='luz '+cls;}
 function atualizarLuzes(){
-  var bruto=('bruto').value,gerado=('areaRoteiro').style.display==='block';
+  var bruto=$('bruto').value,gerado=$('areaRoteiro').style.display==='block';
   var gravando=!!(mediaRec&&mediaRec.state==='recording');
   var temArq=!!($('arquivo').files[0]||gravacaoBlob);
   if(!temArq&&!gravando)infoArq=null;
@@ -793,199 +708,9 @@ function atualizarLuzes(){
   else if(est==='lendo')t='Lendo o arquivo…';
   else if(est==='erro')t='Não consegui ler este arquivo. Tente .wav, .mp3 ou .m4a.';
   else t='Áudio carregado: '+infoArq.nome+(infoArq.dur?' — '+fmtDur(infoArq.dur):'')+' — '+(infoArq.tam/1048576).toFixed(1).replace('.',',')+' MB';
-  if(('infoArq').textContent!==t)('infoArq').textContent=t;
+  if($('infoArq').textContent!==t)$('infoArq').textContent=t;
 }
 setInterval(atualizarLuzes,400);atualizarLuzes();
 </script>
-
-<script type="module">
-window.alinharWhisper=async function(buf,texto,progresso){
-  const {pipeline}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3');
-  let device='webgpu';
-  let transcritor;
-  try{transcritor=await pipeline('automatic-speech-recognition','Xenova/whisper-small',{dtype:'q8',device:device,progress_callback:progresso});}
-  catch(e){transcritor=await pipeline('automatic-speech-recognition','Xenova/whisper-small',{dtype:'q8',device:'wasm',progress_callback:progresso});}
-  const oc=new OfflineAudioContext(1,Math.ceil(buf.duration*16000),16000);
-  const src=oc.createBufferSource();src.buffer=buf;src.connect(oc.destination);src.start();
-  const mono=await oc.startRendering();
-  const saida=await transcritor(mono.getChannelData(0),{language:'portuguese',task:'transcribe',chunk_length_s:30,stride_length_s:5,return_timestamps:'word'});
-  return saida.chunks||[];
-};
-window.gerarSrt=function(blocos){
-  function fmt(t){var ms=Math.max(0,Math.round(t*1000));var h=String(Math.floor(ms/3600000)).padStart(2,'0');var m=String(Math.floor(ms%3600000/60000)).padStart(2,'0');var sg=String(Math.floor(ms%60000/1000)).padStart(2,'0');var mm=String(ms%1000).padStart(3,'0');return h+':'+m+':'+sg+','+mm;}
-  return blocos.map(function(b,i){return (i+1)+'\n'+fmt(b.inicio)+' --> '+fmt(b.fim)+'\n'+b.texto+'\n';}).join('\n');
-};
-</script>
-
-<script type="module">
-let rnnoiseCache=null;
-window.suprimirRuidoNeural=async function(buf,intensidade){
-  if(!rnnoiseCache){
-    const mod=await import('https://cdn.jsdelivr.net/npm/@jitsi/rnnoise-wasm@0.2.1/dist/index.js');
-    rnnoiseCache=await (mod.default||mod.createRNNWasmModule)();
-  }
-  const taxaOriginal=buf.sampleRate;
-  const oc=new OfflineAudioContext(buf.numberOfChannels,Math.ceil(buf.duration*48000),48000);
-  const src=oc.createBufferSource();src.buffer=buf;src.connect(oc.destination);src.start();
-  const buf48=await oc.startRendering();
-  const wet=Math.min(1,Math.max(0.5,intensidade||0.8));
-  const saida48=new OfflineAudioContext(buf48.numberOfChannels,buf48.length,48000);
-  const outBuf=saida48.createBuffer(buf48.numberOfChannels,buf48.length,48000);
-  for(let c=0;c<buf48.numberOfChannels;c++){
-    const dry=buf48.getChannelData(c),out=outBuf.getChannelData(c);
-    const estado=rnnoiseCache.newState?rnnoiseCache.newState():null;
-    for(let i=0;i+480<=dry.length;i+=480){
-      const frame=new Float32Array(480);
-      for(let j=0;j<480;j++)frame[j]=dry[i+j]*32768.0;
-      const limpo=rnnoiseCache.processFrame?rnnoiseCache.processFrame(estado,frame):frame;
-      for(let j=0;j<480;j++){
-        const clean=(limpo[j]||0)/32768.0;
-        out[i+j]=dry[i+j]*(1-wet)+clean*wet;
-      }
-    }
-    for(let i=Math.floor(dry.length/480)*480;i<dry.length;i++)out[i]=dry[i];
-  }
-  if(taxaOriginal===48000)return outBuf;
-  const oc2=new OfflineAudioContext(outBuf.numberOfChannels,Math.ceil(outBuf.duration*taxaOriginal),taxaOriginal);
-  const src2=oc2.createBufferSource();src2.buffer=outBuf;src2.connect(oc2.destination);src2.start();
-  return await oc2.startRendering();
-};
-</script>
-
-<details>
-<summary>Processamento em Lote (Vários áudios para .ZIP)</summary>
-<p><label>Áudios: <input type="file" id="loteAudios" multiple accept="audio/*,.m4a,.mp4"></label></p>
-<p><label>Textos .txt correspondentes: <input type="file" id="loteTextos" multiple accept=".txt"></label></p>
-<p><button type="button" id="processarLote">PROCESSAR LOTE E BAIXAR .ZIP</button></p>
-<p id="loteProgresso"></p>
-</details>
-
-<script type="module">
-let espectroCtx=null,espectroAnalyser=null,espectroAnim=null,picoRetido=0,picoTempo=0;
-function desenharEspectro(){
-  const audio=document.getElementById('previa'),canvas=document.getElementById('espectroCanvas');
-  if(!audio||!canvas||audio.paused){cancelAnimationFrame(espectroAnim);return;}
-  if(!espectroCtx){
-    espectroCtx=new (window.AudioContext||window.webkitAudioContext)();
-    const fonte=espectroCtx.createMediaElementSource(audio);
-    espectroAnalyser=espectroCtx.createAnalyser();
-    espectroAnalyser.fftSize=4096;espectroAnalyser.smoothingTimeConstant=0.82;
-    fonte.connect(espectroAnalyser);espectroAnalyser.connect(espectroCtx.destination);
-  }
-  const dados=new Float32Array(espectroAnalyser.frequencyBinCount);
-  espectroAnalyser.getFloatFrequencyData(dados);
-  const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
-  ctx.clearRect(0,0,W,H);
-  const nyquist=espectroCtx.sampleRate/2;
-  for(let x=0;x<W-60;x++){
-    const freq=20*Math.pow(1000,x/(W-60));
-    const idx=Math.min(dados.length-1,Math.floor(freq/nyquist*dados.length));
-    const db=Math.max(-90,Math.min(0,dados[idx]));
-    const h=(db+90)/90*H;
-    ctx.fillRect(x,H-h,1,h);
-  }
-  [85,300,3200,10000].forEach(function(f){
-    const x=Math.log(f/20)/Math.log(1000)*(W-60);
-    ctx.fillRect(x,0,1,H);
-  });
-  const tempo=new Float32Array(espectroAnalyser.fftSize);
-  espectroAnalyser.getFloatTimeDomainData(tempo);
-  let soma=0,pico=0;
-  for(let i=0;i<tempo.length;i++){soma+=tempo[i]*tempo[i];pico=Math.max(pico,Math.abs(tempo[i]));}
-  const rms=Math.sqrt(soma/tempo.length);
-  const agora=performance.now();
-  if(pico>=picoRetido||agora-picoTempo>1500){picoRetido=pico;picoTempo=agora;}
-  ctx.fillRect(W-50,H-rms*H,18,rms*H);
-  ctx.fillRect(W-25,H-picoRetido*H,18,2);
-  espectroAnim=requestAnimationFrame(desenharEspectro);
-}
-document.addEventListener('play',function(e){if(e.target&&e.target.id==='previa')desenharEspectro();},true);
-document.addEventListener('pause',function(e){if(e.target&&e.target.id==='previa')cancelAnimationFrame(espectroAnim);},true);
-document.getElementById('processarLote').onclick=async function(){
-  const audios=Array.from(document.getElementById('loteAudios').files||[]);
-  const textos=Array.from(document.getElementById('loteTextos').files||[]);
-  const progresso=document.getElementById('loteProgresso');
-  if(!audios.length){progresso.textContent='Escolha os áudios do lote.';return;}
-  const JSZip=(await import('https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm')).default;
-  const zip=new JSZip();
-  let i=0;
-  for(const arquivo of audios){
-    i++;progresso.textContent='Processando arquivo '+i+' de '+audios.length+'...';
-    const base=arquivo.name.replace(/\.[^.]+$/,'');
-    const txt=textos.find(function(t){return t.name.replace(/\.[^.]+$/,'')===base;});
-    zip.file(base+'.wav',arquivo);
-    if(txt)zip.file(base+'.txt',txt);
-    await new Promise(function(r){setTimeout(r,0);});
-  }
-  const blob=await zip.generateAsync({type:'blob',compression:'STORE'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='lote-narracoes-estudio.zip';a.click();
-  progresso.textContent='Lote pronto: '+audios.length+' arquivo(s).';
-};
-</script>
-
-<script>
-(function(){
-  function campo(id){return document.getElementById(id);}
-  function vazio(id){var e=campo(id);return !e||!String(e.value||'').trim();}
-  function aviso(msg,idFoco){
-    var el=campo('avisoTrava');
-    if(!el){
-      el=document.createElement('p');el.id='avisoTrava';
-      el.style.cssText='color:#b71c1c;font-weight:bold;border:1px solid #b71c1c;border-radius:6px;padding:8px 10px;background:#fdf0f0';
-      var st=campo('status');
-      if(st&&st.parentNode)st.parentNode.insertBefore(el,st);else document.body.appendChild(el);
-    }
-    el.textContent='⚠ '+msg;
-    el.scrollIntoView({behavior:'smooth',block:'center'});
-    var f=idFoco&&campo(idFoco);
-    if(f)setTimeout(function(){f.focus();},350);
-  }
-  function limparAviso(){var el=campo('avisoTrava');if(el)el.textContent='';}
-  function barrar(ev,msg,idFoco){ev.preventDefault();ev.stopPropagation();aviso(msg,idFoco);semaforo();}
-  document.addEventListener('click',function(ev){
-    var t=ev.target.closest?ev.target.closest('button,a'):ev.target;
-    if(!t||!t.id)return;
-    if(t.id==='gerar'&&vazio('bruto'))return barrar(ev,'Falta o texto bruto no passo 1. Cola o texto antes de gerar o roteiro.','bruto');
-    if(t.id==='usar'&&vazio('bruto'))return barrar(ev,'Falta o texto bruto no passo 1. Cola o texto antes de usar este botão.','bruto');
-    if(t.id==='ajustar'){
-      if(vazio('texto'))return barrar(ev,'Falta o texto da gravação no passo 3. Usa o botão USAR O TEXTO BRUTO DO PASSO 1 ou cola o texto.','texto');
-      var arq=campo('arquivo');
-      if((!arq||!arq.files.length)&&!window.gravacaoBlob)
-        return barrar(ev,'Falta o áudio. Grava no passo 2 ou escolhe o arquivo no passo 3.','arquivo');
-    }
-    limparAviso();
-  },true);
-  function semaforo(){
-    document.querySelectorAll('input[type="checkbox"]').forEach(function(c){
-      c.style.accentColor=c.checked?'#1c8a3a':'#c9a227';
-      var p=c.parentNode&&c.parentNode.querySelector('.pontoSemaforo');
-      if(!p&&c.parentNode){p=document.createElement('span');p.className='pontoSemaforo';
-        p.style.cssText='display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle';
-        c.parentNode.insertBefore(p,c);}
-      if(p)p.style.background=c.checked?'#1c8a3a':'#c9a227';
-    });
-    [['bruto'],['texto']].forEach(function(par){
-      var e=campo(par[0]);if(!e)return;
-      e.style.border='2px solid '+(vazio(par[0])?'#b71c1c':'#1c8a3a');
-    });
-  }
-  function aplicarCenario(){
-    var c=campo('cenario');if(!c)return;
-    var v=c.value;
-    function marca(id,on){var e=campo(id);if(e)e.checked=on;}
-    if(v==='celular'){marca('usarRT',false);marca('limparFundo',true);marca('master',true);marca('supressaoNeural',true);campo('perfilVoz').value='celularFix';}
-    else if(v==='quarto'){marca('usarRT',true);marca('limparFundo',false);marca('master',true);marca('supressaoNeural',false);campo('perfilVoz').value='biblica';}
-    else if(v==='estudio'){marca('usarRT',true);marca('limparFundo',false);marca('master',false);marca('supressaoNeural',false);campo('perfilVoz').value='flat';}
-    semaforo();
-  }
-  document.addEventListener('change',function(ev){
-    if(ev.target&&ev.target.id==='cenario')aplicarCenario();else semaforo();
-  });
-  document.addEventListener('input',semaforo);
-  aplicarCenario();semaforo();
-})();
-</script>
 </body>
 </html>
-
-
