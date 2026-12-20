@@ -105,6 +105,7 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
 <label><input type="checkbox" id="usarRT" checked> Preencher as pausas acrescentadas com o ruído de fundo da própria gravação, em vez de silêncio digital (usa o trecho mais quieto da gravação)</label>
 <label><input type="checkbox" id="encurtar"> Encurtar silêncios maiores que a pausa prevista (desmarcado: respirações e silêncios naturais são mantidos)</label>
 <label><input type="checkbox" id="limparFundo"> Limpar ruído de fundo (baixa o barulho do ambiente nas pausas, sem tocar na voz)</label>
+<label><input type="checkbox" id="usarWhisper"> Usar IA Local (Whisper) para alinhamento exato palavra por palavra (baixa ~240 MB na 1ª vez e roda 100% offline na RAM)</label>
 <label><input type="checkbox" id="master"> Aplicar filtro passa-alta de 80 Hz, compressor suave e normalização de pico em −1 dBFS (altera a dinâmica da voz; não mede volume em LUFS)</label>
 <label><input type="checkbox" id="guardarAoBaixar" checked> Guardar também uma cópia na pasta de arquivos ao baixar</label>
 <label><input type="checkbox" id="limparAposBaixar" checked> Limpar a área de trabalho depois de baixar (texto, gravação e áudio ajustado saem da memória)</label>
@@ -120,7 +121,7 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
 <audio id="previa" controls></audio>
 <p><button type="button" class="p" id="copiarAjustado" title="Texto com o tempo de pausa realmente aplicado no áudio, incluindo seus ajustes manuais">COPIAR TEXTO AJUSTADO</button> <button type="button" class="p" id="copiarColado" title="Texto exatamente como foi colado, sem marcas">COPIAR TEXTO COLADO</button></p>
 <p><label for="nomeArq">Nome do arquivo</label><input type="text" id="nomeArq" placeholder="(automático, a partir do começo do texto)" style="width:100%;box-sizing:border-box;padding:8px;font:inherit"></p>
-<p><button type="button" id="salvarPasta">SALVAR NA PASTA</button> <a id="baixar" href="#" download="narracao-pausas-norma.wav">BAIXAR ÁUDIO AJUSTADO</a></p>
+<p><button type="button" id="salvarPasta">SALVAR NA PASTA</button> <a id="baixar" href="#" download="narracao-pausas-norma.wav">BAIXAR ÁUDIO AJUSTADO</a> <button type="button" id="baixarSrt">BAIXAR LEGENDA (.SRT)</button></p>
 </div>
 </section>
 <section class="caixa" style="margin-top:20px">
@@ -774,5 +775,25 @@ function atualizarLuzes(){
 }
 setInterval(atualizarLuzes,400);atualizarLuzes();
 </script>
+
+<script type="module">
+window.alinharWhisper=async function(buf,texto,progresso){
+  const {pipeline}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3');
+  let device='webgpu';
+  let transcritor;
+  try{transcritor=await pipeline('automatic-speech-recognition','Xenova/whisper-small',{dtype:'q8',device:device,progress_callback:progresso});}
+  catch(e){transcritor=await pipeline('automatic-speech-recognition','Xenova/whisper-small',{dtype:'q8',device:'wasm',progress_callback:progresso});}
+  const oc=new OfflineAudioContext(1,Math.ceil(buf.duration*16000),16000);
+  const src=oc.createBufferSource();src.buffer=buf;src.connect(oc.destination);src.start();
+  const mono=await oc.startRendering();
+  const saida=await transcritor(mono.getChannelData(0),{language:'portuguese',task:'transcribe',chunk_length_s:30,stride_length_s:5,return_timestamps:'word'});
+  return saida.chunks||[];
+};
+window.gerarSrt=function(blocos){
+  function fmt(t){var ms=Math.max(0,Math.round(t*1000));var h=String(Math.floor(ms/3600000)).padStart(2,'0');var m=String(Math.floor(ms%3600000/60000)).padStart(2,'0');var sg=String(Math.floor(ms%60000/1000)).padStart(2,'0');var mm=String(ms%1000).padStart(3,'0');return h+':'+m+':'+sg+','+mm;}
+  return blocos.map(function(b,i){return (i+1)+'\n'+fmt(b.inicio)+' --> '+fmt(b.fim)+'\n'+b.texto+'\n';}).join('\n');
+};
+</script>
 </body>
 </html>
+
