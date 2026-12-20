@@ -104,6 +104,7 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
 <div class="opcoes">
 <label><input type="checkbox" id="usarRT" checked> Preencher as pausas acrescentadas com o ruído de fundo da própria gravação, em vez de silêncio digital (usa o trecho mais quieto da gravação)</label>
 <label><input type="checkbox" id="encurtar"> Encurtar silêncios maiores que a pausa prevista (desmarcado: respirações e silêncios naturais são mantidos)</label>
+<label><input type="checkbox" id="limparFundo"> Limpar ruído de fundo (baixa o barulho do ambiente nas pausas, sem tocar na voz)</label>
 <label><input type="checkbox" id="master"> Aplicar filtro passa-alta de 80 Hz, compressor suave e normalização de pico em −1 dBFS (altera a dinâmica da voz; não mede volume em LUFS)</label>
 <label><input type="checkbox" id="guardarAoBaixar" checked> Guardar também uma cópia na pasta de arquivos ao baixar</label>
 <label><input type="checkbox" id="limparAposBaixar" checked> Limpar a área de trabalho depois de baixar (texto, gravação e áudio ajustado saem da memória)</label>
@@ -314,7 +315,7 @@ async function renderizar(){
     var arr=saida.getChannelData(ch),pos=0,orig=S.canais[ch];
     pecas.forEach(function(p){
       var n=p.fim-p.inicio;
-      for(var i=0;i<n;i++){var g=1;if(i<fade)g=i/fade;if(n-1-i<fade)g=Math.min(g,(n-1-i)/fade);arr[pos+i]=orig[p.inicio+i]*g;}
+      for(var i=0;i<n;i++){var g=1;if(i<fade)g=i/fade;if(n-1-i<fade)g=Math.min(g,(n-1-i)/fade);var amostra=orig[p.inicio+i]; if($('limparFundo').checked&&Math.abs(amostra)<0.015)amostra*=0.15; arr[pos+i]=amostra*g;}
       if(ch===0&&p.cut)p.cut.saida=(pos+n)/taxa;
       var ns=Math.round(p.pausa*taxa);
       if(ns>0&&usaRT&&S.rt)preencherRT(arr,pos+n,ns,S.rt[ch],fd);
@@ -387,6 +388,7 @@ function tabela(){
 $('encurtar').onchange=function(){renderizar();};
 $('usarRT').onchange=function(){renderizar();};
 $('master').onchange=function(){renderizar();};
+$('limparFundo').onchange=function(){renderizar();};
 $('arquivo').onchange=function(){
   gravacaoBlob=null;$('previaGrav').style.display='none';
   var f=this.files[0];if(f)lerInfoArquivo(f,f.name);else infoArq=null;
