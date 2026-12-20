@@ -7664,8 +7664,10 @@ var BASE = window.location.origin + "/pages/pesquisa/sala-modulos/";
       +'<input type="file" id="psNarracaoArquivo" accept="audio/*,video/mp4,.mp4,.mp3,.wav,.m4a"> '
       +'<button type="button" id="psNarracaoAjustar">AJUSTAR PAUSAS PELA NORMA</button>'
       +'<p id="psNarracaoStatus" role="status"></p>'
-      +'<audio id="psNarracaoPrevia" controls style="display:none;width:100%"></audio>';
-    var destino=document.querySelector('main')||document.body;
+      +'<audio id="psNarracaoPrevia" controls style="display:none;width:100%"></audio>'
+      +'<p style="margin:12px 0 0"><a id="psNarracaoBaixar" href="#" download="narracao-pausas-norma.wav" style="display:none">BAIXAR ÁUDIO AJUSTADO</a></p>';
+    var destino=document.querySelector('.es-box[data-passo="2"]');
+    if(!destino)return false;
     destino.appendChild(caixa);
     document.getElementById('psNarracaoAjustar').onclick=async function(){
       var arq=document.getElementById('psNarracaoArquivo').files[0];
@@ -7700,7 +7702,9 @@ var BASE = window.location.origin + "/pages/pesquisa/sala-modulos/";
         var url=URL.createObjectURL(wav);
         var previa=document.getElementById('psNarracaoPrevia');
         previa.src=url; previa.style.display='block';
-        status.textContent='Pronto: '+trechos.length+' trechos de voz, silêncios ajustados pela norma. Ouça a prévia.';
+        var baixar=document.getElementById('psNarracaoBaixar');
+        baixar.href=url; baixar.style.display='inline-block';
+        status.textContent='Pronto: '+trechos.length+' trechos de voz, silêncios ajustados pela norma (respiro 0,5s, pausa de frase 1,5s). Ouça a prévia ou baixe o áudio ajustado.';
       }catch(e){status.textContent='Não consegui ajustar: '+e.message;}
     };
   }
@@ -7715,10 +7719,17 @@ var BASE = window.location.origin + "/pages/pesquisa/sala-modulos/";
     for(var i=0;i<dados.length;i++){var s=Math.max(-1,Math.min(1,dados[i])); v.setInt16(44+i*2,s*32767,true);}
     return new Blob([ab],{type:'audio/wav'});
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',montar); else montar();
+  function tentar(){
+    if(montar()!==false && document.getElementById('psNarracao'))return;
+    var n=0, iv=setInterval(function(){
+      if(document.getElementById('psNarracao') || montar()!==false || ++n>60)clearInterval(iv);
+    },500);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tentar); else tentar();
 })();
 </script>
 <!-- FIM: NARRAÇÃO PRÓPRIA COM PAUSAS DA NORMA -->
+
 
 <!-- ===== INÍCIO: FLUXO TUDO NO SITE (descrição, convite, programar, link) =====
      Corrige o fluxo para não precisar corrigir no canal:
