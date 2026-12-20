@@ -55,12 +55,8 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
 <div class="grade" id="grade"></div>
 <p class="leg">Estes tempos valem para o roteiro e para o ajuste do áudio.</p></details>
 <button type="button" id="gerar">GERAR ROTEIRO COM PAUSAS</button>
-<div id="areaRoteiro" style="display:none">
-<p class="leg">Leia em voz alta. Em cada selo, pare e conte o tempo indicado (cinza = curta, amarelo = média, vermelho = longa).</p>
-<p><button type="button" class="p" id="fmenos">A−</button> <button type="button" class="p" id="fmais">A+</button> <button type="button" class="p" id="copiar" title="Copia o texto com o tempo de cada pausa entre colchetes">COPIAR COM MARCAS</button> <button type="button" class="p" id="copiarLimpo" title="Copia só o texto, sem tempos de pausa">COPIAR SEM MARCAS</button> <button type="button" class="p" id="imprimir">IMPRIMIR</button> <button type="button" class="p" id="usar">USAR ESTE TEXTO NO PASSO 3</button></p>
-<p><button type="button" class="p" id="teleBtn">▶ INICIAR ROLAGEM</button> <label style="display:inline;font-weight:normal;font-size:.85rem">Velocidade: <input type="range" id="velTele" min="1" max="10" value="3" style="width:90px;vertical-align:middle"></label></p>
-<div id="roteiro"></div>
-</div>
+<p class="leg">O roteiro com as pausas aparece no passo 2, junto do gravador, para você ler enquanto grava.</p>
+
 <h2 class="passo">2. Grave a sua voz</h2>
 <p>Leia o roteiro parando de verdade (0,3 s ou mais) em cada selo. Deixe uns 2 segundos de silêncio antes de começar, para a ferramenta captar o ruído da sala.</p>
 <div class="gravador-box">
@@ -68,10 +64,18 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
 <button type="button" id="btnStop" class="stop" disabled>■ PARAR</button>
 <div id="vuMeter" title="Nível do microfone"><div id="vuBar"></div></div>
 <span id="recTempo" style="font-weight:bold;font-family:monospace">00:00</span>
+<label style="font-weight:normal;font-size:.85rem;margin:0"><input type="checkbox" id="rolarAoGravar" checked> Rolar o roteiro sozinho 3 s depois de começar a gravar</label>
 </div>
 <audio id="previaGrav" controls style="display:none"></audio>
+<div id="areaRoteiro" style="display:none">
+<p class="leg">Leia em voz alta. Em cada selo, pare e conte o tempo indicado (cinza = curta, amarelo = média, vermelho = longa).</p>
+<p><button type="button" class="p" id="fmenos">A−</button> <button type="button" class="p" id="fmais">A+</button> <button type="button" class="p" id="copiar" title="Copia o texto com o tempo de cada pausa entre colchetes">COPIAR COM MARCAS</button> <button type="button" class="p" id="copiarLimpo" title="Copia só o texto, sem tempos de pausa">COPIAR SEM MARCAS</button> <button type="button" class="p" id="imprimir">IMPRIMIR</button></p>
+<p><button type="button" class="p" id="teleBtn">▶ INICIAR ROLAGEM</button> <label style="display:inline;font-weight:normal;font-size:.85rem">Velocidade: <input type="range" id="velTele" min="1" max="10" value="3" style="width:90px;vertical-align:middle"></label></p>
+<div id="roteiro"></div>
+</div>
 <p class="leg">Ou grave em outro aplicativo e escolha o arquivo no passo 3 (.wav, .mp3, .m4a).</p>
 <h2 class="passo">3. Ajustar as pausas da gravação</h2>
+<p><button type="button" class="p" id="usar">USAR O TEXTO BRUTO DO PASSO 1</button></p>
 <label for="texto">Texto da gravação</label>
 <textarea id="texto" rows="6" placeholder="O texto lido (use o botão do passo 1 ou cole aqui)..."></textarea>
 <label for="arquivo">Arquivo da gravação</label>
@@ -414,6 +418,7 @@ $('teleBtn').onclick=function(){
 // Gravador
 var mediaRec=null,chunks=[],recTimer=null,recSeg=0,audioStream=null,vuAnim=null,vuCtx=null,gravacaoBlob=null;
 function fimGravacao(){
+  if(teleAnim)pararTele();
   clearInterval(recTimer);cancelAnimationFrame(vuAnim);
   if(audioStream)audioStream.getTracks().forEach(function(t){t.stop();});
   if(vuCtx)vuCtx.close();
@@ -440,6 +445,10 @@ $('btnRec').onclick=async function(){
       $('status').textContent='Gravação concluída ('+recSeg+' s). Confira no player e siga para o passo 3.';
     };
     mediaRec.start();recSeg=0;$('recTempo').textContent='00:00';
+    if($('rolarAoGravar').checked&&$('areaRoteiro').style.display==='block'){
+      $('roteiro').scrollTop=0;
+      setTimeout(function(){if(mediaRec&&mediaRec.state==='recording'&&!teleAnim)$('teleBtn').click();},3000);
+    }
     recTimer=setInterval(function(){recSeg++;$('recTempo').textContent=('0'+Math.floor(recSeg/60)).slice(-2)+':'+('0'+recSeg%60).slice(-2);},1000);
     $('btnRec').disabled=true;$('btnStop').disabled=false;
   }catch(e){$('status').textContent='Não consegui usar o microfone: '+e.message+'. Permita o acesso ou escolha um arquivo.';}
@@ -494,7 +503,8 @@ $('gerar').onclick=function(){
     roteiroTxt+='\n\n';out.appendChild(div);
   });
   out.style.fontSize=tamRot+'rem';
-  $('status').textContent='Roteiro pronto. Leia em voz alta e pare em cada selo.';
+  $('status').textContent='Roteiro pronto. Ele está no passo 2, junto do gravador.';
+  $('areaRoteiro').scrollIntoView({behavior:'smooth',block:'start'});
 };
 $('fmais').onclick=function(){tamRot=Math.min(3,tamRot+0.2);$('roteiro').style.fontSize=tamRot+'rem';};
 $('fmenos').onclick=function(){tamRot=Math.max(0.9,tamRot-0.2);$('roteiro').style.fontSize=tamRot+'rem';};
