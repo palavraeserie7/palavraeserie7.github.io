@@ -7650,6 +7650,7 @@ var BASE = window.location.origin + "/pages/pesquisa/sala-modulos/";
 })();
 </script>
 <!-- ===== FIM: BIBLIOTECA DE FICHAS (Destino do projeto) ===== -->
+
 <!-- INÍCIO: NARRAÇÃO PRÓPRIA COM PAUSAS DA NORMA -->
 <script>
 (function(){
@@ -7661,6 +7662,7 @@ var BASE = window.location.origin + "/pages/pesquisa/sala-modulos/";
     caixa.style.cssText='margin:18px 0;padding:16px;border:1px solid #c9a227;border-radius:12px;background:#fffaf0';
     caixa.innerHTML='<h3 style="margin:0 0 8px">Narração própria</h3>'
       +'<p style="margin:0 0 12px">Suba a sua gravação, MP3, WAV ou MP4. O Estúdio extrai o áudio, ajusta os silêncios pela norma de pausas e deixa ouvir antes de usar.</p>'
+      +'<textarea id="psNarracaoTexto" rows="6" style="width:100%;margin:0 0 12px" placeholder="Cole aqui o texto exatamente como gravou, com pontuação e parágrafos. Onde estiver === entram 5 segundos de transição."></textarea>'
       +'<input type="file" id="psNarracaoArquivo" accept="audio/*,video/mp4,.mp4,.mp3,.wav,.m4a"> '
       +'<button type="button" id="psNarracaoAjustar">AJUSTAR PAUSAS PELA NORMA</button>'
       +'<p id="psNarracaoStatus" role="status"></p>'
@@ -7687,8 +7689,19 @@ var BASE = window.location.origin + "/pages/pesquisa/sala-modulos/";
         }
         if(inicio!==null)trechos.push([inicio,dados.length]);
         if(!trechos.length)throw new Error('Não achei voz na gravação.');
+        var texto=document.getElementById('psNarracaoTexto').value||'';
+        var pausasTexto=[];
+        texto.split(/\n\s*\n/).forEach(function(par,pi,arr){
+          var limpo=par.replace(/\d+:\d+/g,'').replace(/\b(Sr|Dr|cap|Mt|Gn|Jo|Pe)\./g,'$1');
+          var sinais=limpo.match(/\.\.\.|[.!?…]|[,;:—]/g)||[];
+          sinais.forEach(function(sinal){
+            pausasTexto.push(sinal===','?0.5:(sinal==='—'?0.8:(sinal===':'||sinal===';'?1.0:(sinal==='.'?1.5:2.0))));
+          });
+          if(pi<arr.length-1)pausasTexto.push(par.trim()==='==='||arr[pi+1].trim()==='==='?5.0:3.0);
+        });
         var pausas=trechos.map(function(t,k){
           if(k===trechos.length-1)return 0;
+          if(pausasTexto.length)return pausasTexto[Math.min(k,pausasTexto.length-1)];
           var original=(trechos[k+1][0]-t[1])/taxa;
           return original<0.45?0.5:1.5;
         });
@@ -7704,7 +7717,7 @@ var BASE = window.location.origin + "/pages/pesquisa/sala-modulos/";
         previa.src=url; previa.style.display='block';
         var baixar=document.getElementById('psNarracaoBaixar');
         baixar.href=url; baixar.style.display='inline-block';
-        status.textContent='Pronto: '+trechos.length+' trechos de voz, silêncios ajustados pela norma (respiro 0,5s, pausa de frase 1,5s). Ouça a prévia ou baixe o áudio ajustado.';
+        status.textContent='Pronto: '+trechos.length+' trechos de voz, silêncios casados com as pausas do texto pela norma. Ouça a prévia ou baixe o áudio ajustado.';
       }catch(e){status.textContent='Não consegui ajustar: '+e.message;}
     };
   }
