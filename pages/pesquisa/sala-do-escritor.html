@@ -3686,6 +3686,109 @@ a.panel-toggle{text-decoration:none}
 })();
 </script>
 <!-- ===== FIM: ESCOLAS DO HEBRAICO E DO GREGO — FAIXAS DA SALA (V2) ===== -->
+<!-- INÍCIO: FAIXA PRIMOS ESTÚDIO E NARRAÇÃO PRÓPRIA -->
+<script>
+(function(){
+  if(window.__psFaixaPrimos)return; window.__psFaixaPrimos=true;
+  function montar(){
+    var faixas=[].slice.call(document.querySelectorAll('section,div,article'));
+    var alvo=faixas.find(function(el){return /Estúdio de criação/.test(el.textContent||'')&&/ABRIR/.test(el.textContent||'')&&el.children.length<8;});
+    if(!alvo||document.getElementById('psFaixaPrimos'))return false;
+    var nova=document.createElement('div');
+    nova.id='psFaixaPrimos';
+    nova.style.cssText='display:flex;border:1px solid #2b4a73;border-radius:10px;overflow:hidden;background:#0a1d38;color:#eaf2ff;margin:0 0 12px';
+    nova.innerHTML='<div style="flex:1;padding:20px 22px;display:flex;justify-content:space-between;align-items:center;gap:16px"><div><h2 style="margin:0 0 6px;font-size:20px">Estúdio de criação</h2><p style="margin:0;color:#b9cbe4">Escreva uma mensagem espiritual, dê voz, música e imagens, e exporte para as redes.</p></div><button type="button" id="psAbrirEstudio" style="background:transparent;color:#eaf2ff;border:1px solid #46648f;border-radius:8px;padding:10px 18px;letter-spacing:.08em;cursor:pointer">ABRIR</button></div>'
+      +'<div style="flex:1;padding:20px 22px;display:flex;justify-content:space-between;align-items:center;gap:16px;border-left:1px solid #2b4a73"><div><h2 style="margin:0 0 6px;font-size:20px">Narração própria</h2><p style="margin:0;color:#b9cbe4">Grave a sua voz, cole o texto e ajuste as pausas pela norma. Sem gasto de toque.</p></div><button type="button" id="psAbrirNarracao" style="background:transparent;color:#eaf2ff;border:1px solid #46648f;border-radius:8px;padding:10px 18px;letter-spacing:.08em;cursor:pointer">ABRIR</button></div>';
+    alvo.parentNode.insertBefore(nova,alvo);
+    alvo.style.display='none';
+    document.getElementById('psAbrirEstudio').onclick=function(){
+      var botao=alvo.querySelector('button,a');
+      if(botao)botao.click();
+    };
+    document.getElementById('psAbrirNarracao').onclick=function(){
+      var painel=document.getElementById('psNarracaoPainel');
+      if(painel){painel.style.display=painel.style.display==='none'?'block':'none';return;}
+      painel=document.createElement('section');
+      painel.id='psNarracaoPainel';
+      painel.style.cssText='margin:0 0 12px;padding:16px;border:1px solid #c9a227;border-radius:12px;background:#fffaf0;color:#222';
+      painel.innerHTML='<h3 style="margin:0 0 8px">Narração própria</h3>'
+        +'<p style="margin:0 0 12px">Cole o texto como gravou, suba a gravação e ajuste os silêncios pela norma de pausas.</p>'
+        +'<textarea id="psNarracaoTexto" rows="6" style="width:100%;margin:0 0 12px" placeholder="Cole aqui o texto exatamente como gravou. Onde estiver === entram 5 segundos de transição."></textarea>'
+        +'<input type="file" id="psNarracaoArquivo" accept="audio/*,video/mp4,.mp4,.mp3,.wav,.m4a"> '
+        +'<button type="button" id="psNarracaoAjustar">AJUSTAR PAUSAS PELA NORMA</button>'
+        +'<p id="psNarracaoStatus" role="status"></p>'
+        +'<audio id="psNarracaoPrevia" controls style="display:none;width:100%"></audio>'
+        +'<p style="margin:12px 0 0"><a id="psNarracaoBaixar" href="#" download="narracao-pausas-norma.wav" style="display:none">BAIXAR ÁUDIO AJUSTADO</a></p>';
+      nova.parentNode.insertBefore(painel,nova.nextSibling);
+      document.getElementById('psNarracaoAjustar').onclick=ajustar;
+    };
+    return true;
+  }
+  async function ajustar(){
+    var arq=document.getElementById('psNarracaoArquivo').files[0];
+    var status=document.getElementById('psNarracaoStatus');
+    if(!arq){status.textContent='Escolha primeiro o arquivo da sua gravação.';return;}
+    status.textContent='Ouvindo a gravação e ajustando os silêncios...';
+    try{
+      var ac=new (window.AudioContext||window.webkitAudioContext)();
+      var buf=await ac.decodeAudioData(await arq.arrayBuffer());
+      var dados=buf.getChannelData(0), taxa=buf.sampleRate;
+      var janela=Math.round(taxa*0.02), limiar=0.02, trechos=[], inicio=null, silencio=0;
+      for(var i=0;i<dados.length;i+=janela){
+        var soma=0; for(var j=i;j<Math.min(i+janela,dados.length);j++)soma+=Math.abs(dados[j]);
+        if(soma/janela>limiar){if(inicio===null)inicio=i; silencio=0;}
+        else if(inicio!==null){silencio+=janela; if(silencio>taxa*0.25){trechos.push([inicio,i-silencio]); inicio=null; silencio=0;}}
+      }
+      if(inicio!==null)trechos.push([inicio,dados.length]);
+      if(!trechos.length)throw new Error('Não achei voz na gravação.');
+      var texto=document.getElementById('psNarracaoTexto').value||'';
+      var pausasTexto=[];
+      texto.split(/\n\s*\n/).forEach(function(par,pi,arr){
+        if(par.trim()==='===')return;
+        var limpo=par.replace(/\d+:\d+/g,'').replace(/\b(Sr|Dr|cap|Mt|Gn|Jo|Pe)\./g,'$1');
+        var sinais=limpo.match(/\.\.\.|[.!?…]|[,;:—]/g)||[];
+        sinais.forEach(function(sinal,si){
+          var valor=sinal===','?0.5:(sinal==='—'?0.8:(sinal===':'||sinal===';'?1.0:(sinal==='.'?1.5:2.0)));
+          if(si===sinais.length-1&&pi<arr.length-1){
+            var prox=arr[pi+1].trim();
+            valor=Math.max(valor,prox==='==='?5.0:3.0);
+          }
+          pausasTexto.push(valor);
+        });
+        if(!sinais.length&&pi<arr.length-1)pausasTexto.push(arr[pi+1].trim()==='==='?5.0:3.0);
+      });
+      var pausas=trechos.map(function(t,k){
+        if(k===trechos.length-1)return 0;
+        if(pausasTexto.length)return pausasTexto[Math.min(k,pausasTexto.length-1)];
+        return (trechos[k+1][0]-t[1])/taxa<0.45?0.5:1.5;
+      });
+      var total=trechos.reduce(function(s,t){return s+(t[1]-t[0]);},0)+pausas.reduce(function(s,p){return s+Math.round(p*taxa);},0);
+      var saida=ac.createBuffer(1,total,taxa), canal=saida.getChannelData(0), pos=0;
+      trechos.forEach(function(t,k){canal.set(dados.subarray(t[0],t[1]),pos); pos+=t[1]-t[0]+Math.round(pausas[k]*taxa);});
+      var url=URL.createObjectURL(bufferParaWav(saida));
+      var previa=document.getElementById('psNarracaoPrevia');
+      previa.src=url; previa.style.display='block';
+      var baixar=document.getElementById('psNarracaoBaixar');
+      baixar.href=url; baixar.style.display='inline-block';
+      status.textContent='Pronto: '+trechos.length+' trechos de voz, silêncios casados com as pausas do texto pela norma.'
+        +(pausasTexto.length&&pausasTexto.length!==trechos.length-1?' Atenção: '+pausasTexto.length+' pausas no texto e '+(trechos.length-1)+' silêncios na gravação; alguma pode cair deslocada.':'');
+    }catch(e){status.textContent='Não consegui ajustar: '+e.message;}
+  }
+  function bufferParaWav(buf){
+    var dados=buf.getChannelData(0), taxa=buf.sampleRate;
+    var bytes=44+dados.length*2, ab=new ArrayBuffer(bytes), v=new DataView(ab);
+    function txt(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));}
+    txt(0,'RIFF'); v.setUint32(4,bytes-8,true); txt(8,'WAVEfmt '); v.setUint32(16,16,true);
+    v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,taxa,true);
+    v.setUint32(28,taxa*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+    txt(36,'data'); v.setUint32(40,dados.length*2,true);
+    for(var i=0;i<dados.length;i++){var s=Math.max(-1,Math.min(1,dados[i])); v.setInt16(44+i*2,s*32767,true);}
+    return new Blob([ab],{type:'audio/wav'});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',montar); else montar();
+})();
+</script>
+<!-- FIM: FAIXA PRIMOS ESTÚDIO E NARRAÇÃO PRÓPRIA -->
 
 </body>
 
