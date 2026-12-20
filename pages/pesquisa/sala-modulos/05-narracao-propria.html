@@ -121,6 +121,7 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
 <h2>Conferência das pausas</h2>
 <div class="rolar"><table><thead><tr><th>#</th><th>Trecho do texto</th><th>Prevista (s)</th><th>Aplicada</th><th>Origem</th><th>Confiança</th><th></th></tr></thead><tbody id="corpo"></tbody></table></div>
 <audio id="previa" controls></audio>
+<canvas id="espectroCanvas" width="900" height="120" style="width:100%;max-width:900px;display:block"></canvas>
 <p><button type="button" class="p" id="copiarAjustado" title="Texto com o tempo de pausa realmente aplicado no áudio, incluindo seus ajustes manuais">COPIAR TEXTO AJUSTADO</button> <button type="button" class="p" id="copiarColado" title="Texto exatamente como foi colado, sem marcas">COPIAR TEXTO COLADO</button></p>
 <p><label for="nomeArq">Nome do arquivo</label><input type="text" id="nomeArq" placeholder="(automático, a partir do começo do texto)" style="width:100%;box-sizing:border-box;padding:8px;font:inherit"></p>
 <p><button type="button" id="salvarPasta">SALVAR NA PASTA</button> <a id="baixar" href="#" download="narracao-pausas-norma.wav">BAIXAR ÁUDIO AJUSTADO</a> <button type="button" id="baixarSrt">BAIXAR LEGENDA (.SRT)</button></p>
@@ -829,6 +830,77 @@ window.suprimirRuidoNeural=async function(buf,intensidade){
   const oc2=new OfflineAudioContext(outBuf.numberOfChannels,Math.ceil(outBuf.duration*taxaOriginal),taxaOriginal);
   const src2=oc2.createBufferSource();src2.buffer=outBuf;src2.connect(oc2.destination);src2.start();
   return await oc2.startRendering();
+};
+</script>
+
+<details>
+<summary>Processamento em Lote (Vários áudios para .ZIP)</summary>
+<p><label>Áudios: <input type="file" id="loteAudios" multiple accept="audio/*,.m4a,.mp4"></label></p>
+<p><label>Textos .txt correspondentes: <input type="file" id="loteTextos" multiple accept=".txt"></label></p>
+<p><button type="button" id="processarLote">PROCESSAR LOTE E BAIXAR .ZIP</button></p>
+<p id="loteProgresso"></p>
+</details>
+
+<script type="module">
+let espectroCtx=null,espectroAnalyser=null,espectroAnim=null,picoRetido=0,picoTempo=0;
+function desenharEspectro(){
+  const audio=document.getElementById('previa'),canvas=document.getElementById('espectroCanvas');
+  if(!audio||!canvas||audio.paused){cancelAnimationFrame(espectroAnim);return;}
+  if(!espectroCtx){
+    espectroCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const fonte=espectroCtx.createMediaElementSource(audio);
+    espectroAnalyser=espectroCtx.createAnalyser();
+    espectroAnalyser.fftSize=4096;espectroAnalyser.smoothingTimeConstant=0.82;
+    fonte.connect(espectroAnalyser);espectroAnalyser.connect(espectroCtx.destination);
+  }
+  const dados=new Float32Array(espectroAnalyser.frequencyBinCount);
+  espectroAnalyser.getFloatFrequencyData(dados);
+  const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  const nyquist=espectroCtx.sampleRate/2;
+  for(let x=0;x<W-60;x++){
+    const freq=20*Math.pow(1000,x/(W-60));
+    const idx=Math.min(dados.length-1,Math.floor(freq/nyquist*dados.length));
+    const db=Math.max(-90,Math.min(0,dados[idx]));
+    const h=(db+90)/90*H;
+    ctx.fillRect(x,H-h,1,h);
+  }
+  [85,300,3200,10000].forEach(function(f){
+    const x=Math.log(f/20)/Math.log(1000)*(W-60);
+    ctx.fillRect(x,0,1,H);
+  });
+  const tempo=new Float32Array(espectroAnalyser.fftSize);
+  espectroAnalyser.getFloatTimeDomainData(tempo);
+  let soma=0,pico=0;
+  for(let i=0;i<tempo.length;i++){soma+=tempo[i]*tempo[i];pico=Math.max(pico,Math.abs(tempo[i]));}
+  const rms=Math.sqrt(soma/tempo.length);
+  const agora=performance.now();
+  if(pico>=picoRetido||agora-picoTempo>1500){picoRetido=pico;picoTempo=agora;}
+  ctx.fillRect(W-50,H-rms*H,18,rms*H);
+  ctx.fillRect(W-25,H-picoRetido*H,18,2);
+  espectroAnim=requestAnimationFrame(desenharEspectro);
+}
+document.addEventListener('play',function(e){if(e.target&&e.target.id==='previa')desenharEspectro();},true);
+document.addEventListener('pause',function(e){if(e.target&&e.target.id==='previa')cancelAnimationFrame(espectroAnim);},true);
+document.getElementById('processarLote').onclick=async function(){
+  const audios=Array.from(document.getElementById('loteAudios').files||[]);
+  const textos=Array.from(document.getElementById('loteTextos').files||[]);
+  const progresso=document.getElementById('loteProgresso');
+  if(!audios.length){progresso.textContent='Escolha os áudios do lote.';return;}
+  const JSZip=(await import('https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm')).default;
+  const zip=new JSZip();
+  let i=0;
+  for(const arquivo of audios){
+    i++;progresso.textContent='Processando arquivo '+i+' de '+audios.length+'...';
+    const base=arquivo.name.replace(/\.[^.]+$/,'');
+    const txt=textos.find(function(t){return t.name.replace(/\.[^.]+$/,'')===base;});
+    zip.file(base+'.wav',arquivo);
+    if(txt)zip.file(base+'.txt',txt);
+    await new Promise(function(r){setTimeout(r,0);});
+  }
+  const blob=await zip.generateAsync({type:'blob',compression:'STORE'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='lote-narracoes-estudio.zip';a.click();
+  progresso.textContent='Lote pronto: '+audios.length+' arquivo(s).';
 };
 </script>
 </body>
