@@ -106,6 +106,8 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
 <label><input type="checkbox" id="encurtar"> Encurtar silêncios maiores que a pausa prevista (desmarcado: respirações e silêncios naturais são mantidos)</label>
 <label><input type="checkbox" id="limparFundo"> Limpar ruído de fundo (baixa o barulho do ambiente nas pausas, sem tocar na voz)</label>
 <label><input type="checkbox" id="usarWhisper"> Usar IA Local (Whisper) para alinhamento exato palavra por palavra (baixa ~240 MB na 1ª vez e roda 100% offline na RAM)</label>
+<label><input type="checkbox" id="supressaoNeural"> Supressão Neural de Ruído (limpa chiado e som ambiente de dentro da voz via WebAssembly)</label>
+<label>Força da limpeza: <input type="range" id="forcaLimpeza" min="50" max="100" value="80"> <span id="forcaLimpezaVal">80%</span></label>
 <label><input type="checkbox" id="master"> Aplicar filtro passa-alta de 80 Hz, compressor suave e normalização de pico em −1 dBFS (altera a dinâmica da voz; não mede volume em LUFS)</label>
 <label><input type="checkbox" id="guardarAoBaixar" checked> Guardar também uma cópia na pasta de arquivos ao baixar</label>
 <label><input type="checkbox" id="limparAposBaixar" checked> Limpar a área de trabalho depois de baixar (texto, gravação e áudio ajustado saem da memória)</label>
@@ -794,6 +796,40 @@ window.gerarSrt=function(blocos){
   return blocos.map(function(b,i){return (i+1)+'\n'+fmt(b.inicio)+' --> '+fmt(b.fim)+'\n'+b.texto+'\n';}).join('\n');
 };
 </script>
+
+<script type="module">
+let rnnoiseCache=null;
+window.suprimirRuidoNeural=async function(buf,intensidade){
+  if(!rnnoiseCache){
+    const mod=await import('https://cdn.jsdelivr.net/npm/@jitsi/rnnoise-wasm@0.2.1/dist/index.js');
+    rnnoiseCache=await (mod.default||mod.createRNNWasmModule)();
+  }
+  const taxaOriginal=buf.sampleRate;
+  const oc=new OfflineAudioContext(buf.numberOfChannels,Math.ceil(buf.duration*48000),48000);
+  const src=oc.createBufferSource();src.buffer=buf;src.connect(oc.destination);src.start();
+  const buf48=await oc.startRendering();
+  const wet=Math.min(1,Math.max(0.5,intensidade||0.8));
+  const saida48=new OfflineAudioContext(buf48.numberOfChannels,buf48.length,48000);
+  const outBuf=saida48.createBuffer(buf48.numberOfChannels,buf48.length,48000);
+  for(let c=0;c<buf48.numberOfChannels;c++){
+    const dry=buf48.getChannelData(c),out=outBuf.getChannelData(c);
+    const estado=rnnoiseCache.newState?rnnoiseCache.newState():null;
+    for(let i=0;i+480<=dry.length;i+=480){
+      const frame=new Float32Array(480);
+      for(let j=0;j<480;j++)frame[j]=dry[i+j]*32768.0;
+      const limpo=rnnoiseCache.processFrame?rnnoiseCache.processFrame(estado,frame):frame;
+      for(let j=0;j<480;j++){
+        const clean=(limpo[j]||0)/32768.0;
+        out[i+j]=dry[i+j]*(1-wet)+clean*wet;
+      }
+    }
+    for(let i=Math.floor(dry.length/480)*480;i<dry.length;i++)out[i]=dry[i];
+  }
+  if(taxaOriginal===48000)return outBuf;
+  const oc2=new OfflineAudioContext(outBuf.numberOfChannels,Math.ceil(outBuf.duration*taxaOriginal),taxaOriginal);
+  const src2=oc2.createBufferSource();src2.buffer=outBuf;src2.connect(oc2.destination);src2.start();
+  return await oc2.startRendering();
+};
+</script>
 </body>
 </html>
-
