@@ -40,12 +40,32 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
 .pz.p{background:#e8e8e8;color:#444}.pz.m{background:#ffe08a;color:#5a4300}.pz.g{background:#c62828;color:#fff}
 .marca{background:#071426;color:#ffe08a;text-align:center;font:bold .7em sans-serif;border-radius:6px;padding:4px}
 @media print{body *{visibility:hidden}#roteiro,#roteiro *{visibility:visible}#roteiro{position:absolute;left:0;top:0;border:0;max-height:none}}
+.luzes{position:sticky;top:0;z-index:5;background:#071426;display:flex;flex-wrap:wrap;gap:6px 20px;padding:8px 2px;margin:0 0 12px;border-bottom:1px solid #2a3b57;font:.85rem sans-serif}
+.luzes span{display:inline-flex;align-items:center;gap:7px;color:#eaf2ff}
+.luz{display:inline-block;width:12px;height:12px;border-radius:50%;background:#9aa4b2;border:1px solid #7b8594;flex:none}
+.luz.ok{background:#2ecc71;border-color:#2ecc71;box-shadow:0 0 7px #2ecc71}
+.luz.aviso{background:#f1c40f;border-color:#f1c40f;box-shadow:0 0 7px #f1c40f}
+.luz.erro{background:#e74c3c;border-color:#e74c3c;box-shadow:0 0 7px #e74c3c}
+.luz.rec{background:#e74c3c;border-color:#e74c3c;animation:pisca 1s infinite}
+@keyframes pisca{50%{opacity:.25}}
+.oculto{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.btnarq{display:inline-block;background:#c9a227;color:#111;font-weight:bold;border-radius:8px;padding:10px 16px;cursor:pointer;margin:0}
+.oculto:focus-visible+.btnarq{outline:3px solid #1b5fbf;outline-offset:2px}
+.arqlinha{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px}
 </style>
 </head>
 <body>
 <main>
 <h1>Narração própria</h1>
 <p class="sub">Grave a sua voz, cole o texto, ajuste as pausas pela norma e confira cada ponto antes de baixar.</p>
+<div class="luzes" aria-label="Andamento do trabalho">
+<span title="Texto bruto colado no passo 1"><i class="luz" id="l1"></i>1. Texto colado</span>
+<span title="Roteiro com pausas gerado"><i class="luz" id="l2"></i>2. Roteiro gerado</span>
+<span title="Gravação feita ou arquivo de áudio carregado"><i class="luz" id="l3"></i>3. Áudio carregado</span>
+<span title="Texto lido na gravação, usado como guia das pausas"><i class="luz" id="l4"></i>4. Texto da gravação</span>
+<span title="Áudio com as pausas ajustadas"><i class="luz" id="l5"></i>5. Áudio ajustado</span>
+<span title="Cópia guardada na pasta de arquivos"><i class="luz" id="l6"></i>6. Salvo na pasta</span>
+</div>
 <section class="caixa">
 <h2 class="passo">1. Preparar o roteiro de leitura</h2>
 <p>Cole o texto bruto. Marcadores opcionais: linha só com <strong>...</strong> = pausa longa; linha só com <strong>===</strong> = transição.</p>
@@ -78,8 +98,8 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
 <p><button type="button" class="p" id="usar">USAR O TEXTO BRUTO DO PASSO 1</button></p>
 <label for="texto">Texto da gravação</label>
 <textarea id="texto" rows="6" placeholder="O texto lido (use o botão do passo 1 ou cole aqui)..."></textarea>
-<label for="arquivo">Arquivo da gravação</label>
-<input type="file" id="arquivo" accept="audio/*,video/mp4,.mp4,.mp3,.wav,.m4a">
+<label for="arquivo">Arquivo de áudio da gravação (.wav, .mp3, .m4a, .mp4)</label>
+<p class="arqlinha"><input type="file" id="arquivo" class="oculto" accept="audio/*,video/mp4,.mp4,.mp3,.wav,.m4a,.webm"><label for="arquivo" class="btnarq">ESCOLHER ARQUIVO DE ÁUDIO</label> <i class="luz" id="lArq"></i><span id="infoArq" role="status">Nenhum áudio carregado.</span></p>
 <p class="leg">Se mudar os tempos no passo 1, clique em Ajustar de novo (isso apaga os ajustes manuais).</p>
 <div class="opcoes">
 <label><input type="checkbox" id="usarRT" checked> Preencher as pausas acrescentadas com o ruído de fundo da própria gravação, em vez de silêncio digital (usa o trecho mais quieto da gravação)</label>
@@ -122,7 +142,7 @@ function liberarUrl(){if(urlAtual){URL.revokeObjectURL(urlAtual);urlAtual=null;}
 $('ajustar').onclick=async function(){
   var arq=$('arquivo').files[0]||gravacaoBlob, status=$('status');
   if(!arq){status.textContent='Grave a sua voz no passo 2 ou escolha um arquivo.';return;}
-  status.textContent='Ouvindo a gravação e ajustando os silêncios...';
+  status.textContent='Ouvindo a gravação e ajustando os silêncios...';processando=true;
   try{
     var ac=(estado&&estado.ac)||new (window.AudioContext||window.webkitAudioContext)();
     var buf=(estado&&estado.arq===arq)?estado.buf:await ac.decodeAudioData(await arq.arrayBuffer());
@@ -155,7 +175,7 @@ $('ajustar').onclick=async function(){
     $('painel').style.display='block';
     renderizar();
   }catch(e){
-    status.textContent='Não consegui ajustar: '+e.message+(/decode|EncodingError/i.test(e.message+e.name)?' Tente enviar a gravação em .wav, .mp3 ou .m4a.':'');
+    processando=false;status.textContent='Não consegui ajustar: '+e.message+(/decode|EncodingError/i.test(e.message+e.name)?' Tente enviar a gravação em .wav, .mp3 ou .m4a.':'');
   }
 };
 
@@ -304,9 +324,9 @@ async function renderizar(){
   liberarUrl();
   if($('master').checked){try{saida=await masterizar(saida);}catch(e){$('status').textContent='Masterização indisponível neste navegador: '+e.message;}}
   if(rid!==ridGlobal)return;
-  blobAtual=bufferParaWav(saida);duracaoAtual=saida.length/taxa;urlAtual=URL.createObjectURL(blobAtual);
+  salvoPasta=false;blobAtual=bufferParaWav(saida);duracaoAtual=saida.length/taxa;urlAtual=URL.createObjectURL(blobAtual);
   var prev=$('previa');prev.src=urlAtual;$('baixar').href=urlAtual;
-  desenhar();tabela();
+  desenhar();tabela();processando=false;
   var cont={alta:0,media:0,baixa:0,manual:0};S.cortes.forEach(function(c){cont[c.conf]++;});
   var msg='Pronto: '+S.cortes.length+' pausas aplicadas ('+cont.alta+' com confiança alta, '+cont.media+' média, '+cont.baixa+' baixa'+(cont.manual?', '+cont.manual+' manual':'')+').';
   if(usaRT&&!S.rt)msg+=' Não achei um trecho de ruído de fundo limpo; as pausas acrescentadas ficaram em silêncio digital.';
@@ -367,7 +387,11 @@ function tabela(){
 $('encurtar').onchange=function(){renderizar();};
 $('usarRT').onchange=function(){renderizar();};
 $('master').onchange=function(){renderizar();};
-$('arquivo').onchange=function(){gravacaoBlob=null;$('previaGrav').style.display='none';};
+$('arquivo').onchange=function(){
+  gravacaoBlob=null;$('previaGrav').style.display='none';
+  var f=this.files[0];if(f)lerInfoArquivo(f,f.name);else infoArq=null;
+  atualizarLuzes();
+};
 
 function capturarRT(canais,env,janela,len,limiar){
   var n=25; // 25 janelas de 20 ms = 0,5 s
@@ -439,6 +463,7 @@ $('btnRec').onclick=async function(){
     mediaRec.ondataavailable=function(e){if(e.data.size>0)chunks.push(e.data);};
     mediaRec.onstop=function(){
       gravacaoBlob=new Blob(chunks,{type:mediaRec.mimeType||'audio/webm'});
+      lerInfoArquivo(gravacaoBlob,'Gravação feita no navegador');infoArq.fallback=recSeg;
       $('arquivo').value='';
       var pg=$('previaGrav');pg.src=URL.createObjectURL(gravacaoBlob);pg.style.display='block';
       fimGravacao();
@@ -503,6 +528,7 @@ $('gerar').onclick=function(){
     roteiroTxt+='\n\n';out.appendChild(div);
   });
   out.style.fontSize=tamRot+'rem';
+  roteiroDe=texto;
   $('status').textContent='Roteiro pronto. Ele está no passo 2, junto do gravador.';
   $('areaRoteiro').scrollIntoView({behavior:'smooth',block:'start'});
 };
@@ -563,7 +589,7 @@ function autoNome(){
 function nomeEscolhido(){return nomeLimpo($('nomeArq').value)||autoNome();}
 function fmtDur(s){s=Math.round(s);return ('0'+Math.floor(s/60)).slice(-2)+':'+('0'+s%60).slice(-2);}
 function salvarNaPasta(blob,dur,nome){
-  return dbOp('readwrite',function(st){return st.add({nome:nome,data:Date.now(),tamanho:blob.size,duracao:dur,blob:blob});}).then(listarPasta);
+  return dbOp('readwrite',function(st){return st.add({nome:nome,data:Date.now(),tamanho:blob.size,duracao:dur,blob:blob});}).then(function(){salvoPasta=true;return listarPasta();});
 }
 function listarPasta(){
   return dbOp('readonly',function(st){return st.getAll();}).then(function(itens){
@@ -627,6 +653,39 @@ $('baixar').addEventListener('click',function(){
     limparTudo('Download iniciado e área de trabalho limpa. Se o arquivo não aparecer na pasta Downloads, será preciso processar de novo.',true);
   },1500);
 });
+
+// Luzes de andamento
+var infoArq=null,processando=false,salvoPasta=false,roteiroDe='';
+function lerInfoArquivo(f,nome){
+  var info={nome:nome,tam:f.size,dur:null,estado:'lendo'};infoArq=info;
+  var u=URL.createObjectURL(f),a=new Audio();a.preload='metadata';
+  a.onloadedmetadata=function(){info.dur=isFinite(a.duration)?a.duration:(info.fallback||null);info.estado='ok';URL.revokeObjectURL(u);};
+  a.onerror=function(){info.estado='erro';URL.revokeObjectURL(u);};
+  a.src=u;
+}
+function luz(id,cls){$(id).className='luz '+cls;}
+function atualizarLuzes(){
+  var bruto=$('bruto').value,gerado=$('areaRoteiro').style.display==='block';
+  var gravando=!!(mediaRec&&mediaRec.state==='recording');
+  var temArq=!!($('arquivo').files[0]||gravacaoBlob);
+  if(!temArq&&!gravando)infoArq=null;
+  luz('l1',bruto.trim()?'ok':'');
+  luz('l2',!gerado?'':(roteiroDe===bruto?'ok':'aviso'));
+  var est=infoArq?infoArq.estado:'';
+  var arq=!temArq?'':(est==='erro'?'erro':(est==='lendo'?'aviso':'ok'));
+  luz('l3',gravando?'rec':arq);luz('lArq',gravando?'rec':arq);
+  luz('l4',$('texto').value.trim()?'ok':'');
+  luz('l5',processando?'aviso':(estado&&blobAtual?'ok':''));
+  luz('l6',(salvoPasta&&blobAtual)?'ok':'');
+  var t;
+  if(gravando)t='Gravando… '+$('recTempo').textContent;
+  else if(!infoArq)t='Nenhum áudio carregado.';
+  else if(est==='lendo')t='Lendo o arquivo…';
+  else if(est==='erro')t='Não consegui ler este arquivo. Tente .wav, .mp3 ou .m4a.';
+  else t='Áudio carregado: '+infoArq.nome+(infoArq.dur?' — '+fmtDur(infoArq.dur):'')+' — '+(infoArq.tam/1048576).toFixed(1).replace('.',',')+' MB';
+  if($('infoArq').textContent!==t)$('infoArq').textContent=t;
+}
+setInterval(atualizarLuzes,400);atualizarLuzes();
 </script>
 </body>
 </html>
