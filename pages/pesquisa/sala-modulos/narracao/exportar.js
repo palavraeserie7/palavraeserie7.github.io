@@ -1,4 +1,3 @@
-
 /* exportar.js — módulo 14: WAV, legenda SRT, pasta no navegador (IndexedDB), projeto .narr,
    analisador de espectro, lote em ZIP e registro do service worker. */
 
