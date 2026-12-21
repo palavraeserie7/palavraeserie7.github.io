@@ -1,4 +1,3 @@
-
 /* render.js — módulos 8 e 9: reconstrução do áudio com as pausas e conferência visual
    (forma de onda com pontos arrastáveis e tabela de confiança). */
 
@@ -39,6 +38,7 @@ async function renderizar(){
     });
     pecas=sub;
   }
+  var gF=$('limparFundo').checked?ganhoFundo(S):null;
   S.mapaSaida=[];
   var total=pecas.reduce(function(s,p){return s+(p.fim-p.inicio)+Math.round(p.pausa*taxa);},0);
   var saida=S.ac.createBuffer(S.nc,Math.max(1,total),taxa);
@@ -47,7 +47,7 @@ async function renderizar(){
     pecas.forEach(function(p){
       var n=p.fim-p.inicio;
       var fdP=p.excl?Math.round(taxa*0.015):fade;
-      for(var i=0;i<n;i++){var g=1;if(i<fdP)g=Math.sin(0.5*Math.PI*i/fdP);if(n-1-i<fdP)g=Math.min(g,Math.sin(0.5*Math.PI*(n-1-i)/fdP));var amostra=orig[p.inicio+i]; if($('limparFundo').checked&&Math.abs(amostra)<0.03)amostra*=0.05; arr[pos+i]=amostra*g;}
+      for(var i=0;i<n;i++){var g=1;if(i<fdP)g=Math.sin(0.5*Math.PI*i/fdP);if(n-1-i<fdP)g=Math.min(g,Math.sin(0.5*Math.PI*(n-1-i)/fdP));var amostra=orig[p.inicio+i]; if(gF)amostra*=gF[p.inicio+i]; arr[pos+i]=amostra*g;}
       if(ch===0){S.mapaSaida.push({inicio:p.inicio,fim:p.fim,saida:pos,pausa:p.pausa});if(p.cut)p.cut.saida=(pos+n)/taxa;}
       var ns=Math.round(p.pausa*taxa);
       if(ns>0&&usaRT&&S.rt)preencherRT(arr,pos+n,ns,S.rt[ch],fd,$('limparFundo').checked?0.15:1);
@@ -79,6 +79,17 @@ async function renderizar(){
   if(S.comTrilha)msg+=' Trilha de fundo mixada com auto-ducking.';
   if(S.avisos&&S.avisos.length)msg+=' Atenção: '+S.avisos.join(' ');
   $('status').textContent=msg+(($('master').checked&&S.lufsInfo)?S.lufsInfo:'');
+}
+
+/* Limpar ruído de fundo: abaixa só o que está FORA dos trechos de voz (as pausas).
+   CORRIGIDO: antes zerava toda amostra abaixo de 0,03, o que apagava a voz em gravações baixas. */
+function ganhoFundo(S){
+  if(S.ganhoFundo&&S.ganhoFundo.length===S.len)return S.ganhoFundo;
+  var taxa=S.taxa,g=new Float32Array(S.len),alvo=new Uint8Array(S.len),pad=Math.round(taxa*0.08),i;
+  S.trechos.forEach(function(t){var a=Math.max(0,t[0]-pad),b=Math.min(S.len,t[1]+pad);for(i=a;i<b;i++)alvo[i]=1;});
+  var k=1-Math.exp(-1/(taxa*0.01)),atual=0.05;
+  for(i=0;i<S.len;i++){atual+=((alvo[i]?1:0.05)-atual)*k;g[i]=atual;}
+  S.ganhoFundo=g;return g;
 }
 
 function preencherRT(arr,ini,n,rt,fd,ganhoRT){
