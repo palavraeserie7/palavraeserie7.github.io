@@ -1309,6 +1309,9 @@ var proj = montarProjeto(det), dims = TAM[det.formato] || TAM.f916, W = dims[0],
 #e1Biblioteca .e1-info small{font:12px "Segoe UI",Arial,sans-serif;color:var(--ink-soft)}
 #e1Biblioteca .e1-acoes{display:flex;gap:6px;flex-wrap:wrap}
 #e1Biblioteca .e1-vazio{margin:0;font:13.5px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink-soft)}
+#esBibliotecasRodape{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+#esBibliotecasRodape > details{min-width:0}
+@media(max-width:800px){#esBibliotecasRodape{grid-template-columns:1fr}}
 </style>
 <script>
 (function(){
@@ -1345,7 +1348,18 @@ var proj = montarProjeto(det), dims = TAM[det.formato] || TAM.f916, W = dims[0],
       '</select></label>' +
       '<div id="e1Lista" class="e1-lista"></div>' +
     '</div>';
-  $("f2Barra").insertAdjacentElement("afterend", sec);
+  /* As duas bibliotecas ficam juntas no rodapé do passo 2,
+     depois dos controles e da galeria de fundos. */
+  var rodapeBibliotecas = $("esBibliotecasRodape");
+  if(!rodapeBibliotecas){
+    rodapeBibliotecas = document.createElement("div");
+    rodapeBibliotecas.id = "esBibliotecasRodape";
+    var passo2 = painel.querySelector('.es-box[data-passo="2"]');
+    var fimPasso2 = passo2 && (passo2.querySelector("#esMsg2") || passo2.lastElementChild);
+    if(fimPasso2) fimPasso2.insertAdjacentElement("afterend", rodapeBibliotecas);
+    else painel.appendChild(rodapeBibliotecas);
+  }
+  rodapeBibliotecas.appendChild(sec);
  
   function msg(t, erro){ var m = $("e1Msg"); m.textContent = t || ""; m.className = "e1-msg" + (erro ? " erro" : ""); }
  
@@ -5488,8 +5502,12 @@ sm.connect(gn); gn.connect(dest); sm.start(ac0 + tIni);
       '</div>' +
       '<div class="cp-lista" id="cpLista"></div>' +
     '</div>';
-  var ref = $("e1Biblioteca") || $("f2Barra");
-  if(ref) ref.insertAdjacentElement("afterend", sec); else painel.appendChild(sec);
+  var rodapeBibliotecas = $("esBibliotecasRodape");
+  if(rodapeBibliotecas) rodapeBibliotecas.appendChild(sec);
+  else {
+    var ref = $("e1Biblioteca") || $("f2Barra");
+    if(ref) ref.insertAdjacentElement("afterend", sec); else painel.appendChild(sec);
+  }
 
   var Q = function(s){ return sec.querySelector(s); };
   function msg(t, erro){ var m = $("cpMsg"); m.textContent = t || ""; m.className = "cp-msg" + (erro ? " erro" : ""); }
