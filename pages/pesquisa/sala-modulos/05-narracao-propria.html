@@ -146,8 +146,7 @@ button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}
 <label><input type="checkbox" id="guardarAoBaixar" checked> Guardar também uma cópia na pasta de arquivos ao baixar</label>
 <label><input type="checkbox" id="limparAposBaixar" checked> Limpar a área de trabalho depois de baixar (texto, gravação e áudio ajustado saem da memória)</label>
 </div>
-<button type="button" id="ajustar">AJUSTAR PAUSAS PELA NORMA</button> <button type="button" id="tratarAudio" style="background:#1b5fbf;color:#fff">TRATAR ÁUDIO (OPCIONAL)</button> <button type="button" id="descartar" style="background:#8a2f2f;color:#fff">DESCARTAR</button>
-<p class="leg">Ajustar pausas preserva a voz original. O tratamento, a masterização e a trilha só entram quando você clicar em <strong>TRATAR ÁUDIO</strong>.</p>
+<button type="button" id="ajustar">AJUSTAR PAUSAS PELA NORMA</button> <button type="button" id="descartar" style="background:#8a2f2f;color:#fff">DESCARTAR</button>
 <p id="status" role="status"></p>
 <div id="painel" style="display:none"><details open>
 <summary>✂️ Editor de Texto &amp; Cortes (Clique nas palavras erradas ou repetidas para removê-las do áudio)</summary>
@@ -193,7 +192,7 @@ $('ajustar').onclick=async function(){
   try{
     var ac=(estado&&estado.ac)||new (window.AudioContext||window.webkitAudioContext)();
     var bufOriginal=await ac.decodeAudioData(await arq.arrayBuffer());
-    var prep=await window.__prepararFonteTemporal(bufOriginal,status);
+    var prep=await window.__prepararFonte(bufOriginal,status);
     var buf=prep.buf, avisos=prep.avisos;
     var taxa=buf.sampleRate, nc=buf.numberOfChannels, len=buf.length, canais=[], c;
     for(c=0;c<nc;c++)canais.push(buf.getChannelData(c));
@@ -219,7 +218,7 @@ $('ajustar').onclick=async function(){
     var W=cvs.width, picos=[], passo=Math.max(1,Math.floor(len/W/200));
     for(var x=0;x<W;x++){var a=Math.floor(x*len/W),b=Math.floor((x+1)*len/W),mx=0;for(var q=a;q<b;q+=passo){var v=Math.abs(canais[0][q]);if(v>mx)mx=v;}picos.push(mx);}
     var pm=Math.max.apply(null,picos)||1;
-    estado={tokens:analise.tokens,arq:arq,buf:buf,bufOriginal:bufOriginal,bufTemporal:null,bufTratado:null,avisos:avisos,ac:ac,rt:capturarRT(canais,env,janela,len,limiar),taxa:taxa,nc:nc,len:len,canais:canais,trechos:trechos,cortes:cortes,picos:picos,pm:pm,
+    estado={tokens:analise.tokens,arq:arq,buf:buf,bufOriginal:bufOriginal,avisos:avisos,ac:ac,rt:capturarRT(canais,env,janela,len,limiar),taxa:taxa,nc:nc,len:len,canais:canais,trechos:trechos,cortes:cortes,picos:picos,pm:pm,
       extras:trechos.length-1-cortes.filter(function(c){return c.tipo==='existente';}).length};
     $('painel').style.display='block';
     if($('usarWhisper').checked){
@@ -238,8 +237,6 @@ $('ajustar').onclick=async function(){
     processando=false;status.textContent='Não consegui ajustar: '+e.message+(/decode|EncodingError/i.test(e.message+e.name)?' Tente enviar a gravação em .wav, .mp3 ou .m4a.':'');
   }
 };
-
-$('tratarAudio').onclick=tratarAudioAtual;
 
 function analisarTexto(texto,cfg){
   var pausas=[], tamanhos=[], rotulos=[], tokens=[], atual=0;
@@ -408,12 +405,17 @@ async function renderizar(){
     });
   }
   liberarUrl();
+  if($('master').checked){try{saida=await masterizar(saida);}catch(e){S.avisos=S.avisos||[];S.avisos.push('Masterização indisponível neste navegador: '+e.message);}}
   if(rid!==ridGlobal)return;
-  // A renderização temporal nunca aplica filtros, masterização ou trilha.
-  S.bufTemporal=saida;
-  S.bufTratado=null;
-  S.buf=saida;
   S.comTrilha=false;
+  if(window.__obterTrilha&&window.mixarComTrilha){
+    try{
+      var trilhaBuf=await window.__obterTrilha(saida);
+      if(rid!==ridGlobal)return;
+      if(trilhaBuf){saida=await window.mixarComTrilha(saida,trilhaBuf);S.comTrilha=true;}
+    }catch(eT){S.avisos=S.avisos||[];S.avisos.push('Não consegui aplicar a trilha de fundo ('+eT.message+'); o áudio saiu só com a voz.');}
+  }
+  if(rid!==ridGlobal)return;
   salvoPasta=false;blobAtual=bufferParaWav(saida);duracaoAtual=saida.length/taxa;urlAtual=URL.createObjectURL(blobAtual);
   var prev=$('previa');prev.src=urlAtual;$('baixar').href=urlAtual;
   desenhar();tabela();processando=false;
@@ -427,49 +429,6 @@ async function renderizar(){
   if(S.comTrilha)msg+=' Trilha de fundo mixada com auto-ducking.';
   if(S.avisos&&S.avisos.length)msg+=' Atenção: '+S.avisos.join(' ');
   $('status').textContent=msg+(($('master').checked&&S.lufsInfo)?S.lufsInfo:'');
-}
-
-async function tratarAudioAtual(){
-  var S=estado,status=$('status');
-  if(!S||!S.bufTemporal){
-    status.textContent='Ajuste as pausas antes de tratar o áudio.';
-    return;
-  }
-  processando=true;
-  try{
-    status.textContent='Tratando o áudio (opcional)...';
-    var prep=await window.__tratarAudio(S.bufTemporal,status);
-    var saida=prep.buf,avisos=prep.avisos||[];
-    if($('master').checked){
-      try{saida=await masterizar(saida);}
-      catch(e){avisos.push('Masterização indisponível neste navegador: '+e.message);}
-    }
-    S.comTrilha=false;
-    if(window.__obterTrilha&&window.mixarComTrilha){
-      try{
-        var trilhaBuf=await window.__obterTrilha(saida);
-        if(trilhaBuf){saida=await window.mixarComTrilha(saida,trilhaBuf);S.comTrilha=true;}
-      }catch(eT){avisos.push('Não consegui aplicar a trilha de fundo: '+eT.message);}
-    }
-    S.bufTratado=saida;
-    S.buf=saida;
-    S.avisos=(S.avisos||[]).concat(avisos);
-    liberarUrl();
-    blobAtual=bufferParaWav(saida);
-    duracaoAtual=saida.length/S.taxa;
-    urlAtual=URL.createObjectURL(blobAtual);
-    $('previa').src=urlAtual;
-    $('baixar').href=urlAtual;
-    processando=false;
-    var msg='Tratamento aplicado. O áudio temporal original continua preservado no projeto.';
-    if(S.comTrilha)msg+=' Trilha de fundo mixada com auto-ducking.';
-    if(avisos.length)msg+=' Atenção: '+avisos.join(' ');
-    $('status').textContent=msg+(($('master').checked&&S.lufsInfo)?S.lufsInfo:'');
-    atualizarLuzes();
-  }catch(e){
-    processando=false;
-    status.textContent='Não consegui tratar o áudio: '+e.message;
-  }
 }
 
 function desenhar(){
@@ -523,7 +482,7 @@ function tabela(){
 })();
 $('encurtar').onchange=function(){renderizar();};
 $('usarRT').onchange=function(){renderizar();};
-$('master').onchange=function(){ $('status').textContent='Masterização selecionada. Clique em TRATAR ÁUDIO para aplicar.'; };
+$('master').onchange=function(){renderizar();};
 $('limparFundo').onchange=function(){renderizar();};
 $('arquivo').onchange=function(){
   gravacaoBlob=null;$('previaGrav').style.display='none';
@@ -913,7 +872,7 @@ window.bufferParaWav=bufferParaWav;window.lerCfg=lerCfg;
 window.__narrReconstruir=async function(blobAudio,cortesSalvos,palavrasSalvas,trilhaBlob){
   var ac=(estado&&estado.ac)||new (window.AudioContext||window.webkitAudioContext)();
   var bufOriginal=await ac.decodeAudioData(await blobAudio.arrayBuffer());
-  var prep=await window.__prepararFonteTemporal(bufOriginal,null);
+  var prep=await window.__prepararFonte(bufOriginal,null);
   var buf=prep.buf;
   var taxa=buf.sampleRate,nc=buf.numberOfChannels,len=buf.length,canais=[],c;
   for(c=0;c<nc;c++)canais.push(buf.getChannelData(c));
@@ -940,7 +899,7 @@ window.__narrReconstruir=async function(blobAudio,cortesSalvos,palavrasSalvas,tr
   for(var x=0;x<W;x++){var a=Math.floor(x*len/W),b=Math.floor((x+1)*len/W),mx=0;for(var q=a;q<b;q+=passo){var v=Math.abs(canais[0][q]);if(v>mx)mx=v;}picos.push(mx);}
   var pm=Math.max.apply(null,picos)||1;
   gravacaoBlob=blobAudio;
-  estado={tokens:analise.tokens,arq:blobAudio,buf:buf,bufOriginal:bufOriginal,bufTemporal:null,bufTratado:null,avisos:prep.avisos,ac:ac,rt:capturarRT(canais,env,janela,len,limiar),taxa:taxa,nc:nc,len:len,canais:canais,trechos:trechos,cortes:cortes,picos:picos,pm:pm,
+  estado={tokens:analise.tokens,arq:blobAudio,buf:buf,bufOriginal:bufOriginal,avisos:prep.avisos,ac:ac,rt:capturarRT(canais,env,janela,len,limiar),taxa:taxa,nc:nc,len:len,canais:canais,trechos:trechos,cortes:cortes,picos:picos,pm:pm,
     extras:trechos.length-1-cortes.filter(function(c4){return c4.tipo==='existente';}).length};
   lerInfoArquivo(blobAudio,'Áudio do projeto (.narr)');
   $('painel').style.display='block';
@@ -1127,9 +1086,8 @@ document.getElementById('processarLote').onclick=async function(){
     var c=campo('cenario');if(!c)return;
     var v=c.value;
     function marca(id,on){var e=campo(id);if(e)e.checked=on;}
-    // O cenário não ativa tratamento automaticamente. Ele apenas sugere um perfil.
-    if(v==='celular'){marca('usarRT',false);marca('limparFundo',false);marca('master',false);marca('supressaoNeural',false);marca('removerEco',false);campo('perfilVoz').value='celularFix';}
-    else if(v==='quarto'){marca('usarRT',true);marca('limparFundo',false);marca('master',false);marca('supressaoNeural',false);marca('removerEco',false);campo('perfilVoz').value='biblica';}
+    if(v==='celular'){marca('usarRT',false);marca('limparFundo',true);marca('master',true);marca('supressaoNeural',true);marca('removerEco',true);campo('perfilVoz').value='celularFix';}
+    else if(v==='quarto'){marca('usarRT',true);marca('limparFundo',false);marca('master',true);marca('supressaoNeural',false);marca('removerEco',true);campo('perfilVoz').value='biblica';}
     else if(v==='estudio'){marca('usarRT',true);marca('limparFundo',false);marca('master',false);marca('supressaoNeural',false);marca('removerEco',false);campo('perfilVoz').value='flat';}
     semaforo();
   }
@@ -1371,13 +1329,9 @@ window.mixarComTrilha=async function(vozBuf,trilhaBuf){
 </script>
 
 <script>
-/* INTEGRAÇÃO FINAL: tempo separado do tratamento sonoro. */
-window.__prepararFonteTemporal=async function(bufOriginal,statusEl){
-  // A análise de pausas e o Whisper trabalham sempre no áudio original.
-  return {buf:bufOriginal,avisos:[]};
-};
-window.__tratarAudio=async function(bufTemporal,statusEl){
-  var buf=bufTemporal,avisos=[];
+/* INTEGRAÇÃO FINAL: liga os motores ao pipeline (neural -> eco -> cortes/pausas -> master -> trilha) */
+window.__prepararFonte=async function(bufOriginal,statusEl){
+  var buf=bufOriginal,avisos=[];
   var neural=document.getElementById('supressaoNeural');
   if(neural&&neural.checked&&window.suprimirRuidoNeural){
     if(statusEl)statusEl.textContent='Aplicando supressão neural de ruído...';
