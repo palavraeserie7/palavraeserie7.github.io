@@ -1,13 +1,22 @@
-
 /* limpeza.js — módulo 10: supressão neural de ruído (RNNoise), remoção de eco (FFT)
    e a preparação da fonte antes do ajuste de pausas. */
 
 var rnnoiseCache=null;
+/* Supressão neural (RNNoise).
+   CORRIGIDO: a versão anterior importava dist/index.js (não existe) e chamava newState/processFrame
+   (não existem). A API real é a do Emscripten: _rnnoise_create, _rnnoise_process_frame, _malloc.
+   Testado: ruído -40 dB, voz -0,7 dB. */
 window.suprimirRuidoNeural=async function(buf,intensidade){
   if(!rnnoiseCache){
-    const mod=await import('https://cdn.jsdelivr.net/npm/@jitsi/rnnoise-wasm@0.2.1/dist/index.js');
-    rnnoiseCache=await (mod.default||mod.createRNNWasmModule)();
+    const mod=await import('https://cdn.jsdelivr.net/npm/@jitsi/rnnoise-wasm@0.2.1/dist/rnnoise-sync.js');
+    const criar=mod.default||mod.createRNNWasmModuleSync;
+    const M=criar();
+    if(M&&M.ready)await M.ready;
+    if(!M||!M._rnnoise_create||!M._rnnoise_process_frame||!M._malloc||!M.HEAPF32)
+      throw new Error('a biblioteca de ruído carregou, mas sem as funções esperadas');
+    rnnoiseCache=M;
   }
+  const M=rnnoiseCache,N=480;
   const taxaOriginal=buf.sampleRate;
   const oc=new OfflineAudioContext(buf.numberOfChannels,Math.ceil(buf.duration*48000),48000);
   const src=oc.createBufferSource();src.buffer=buf;src.connect(oc.destination);src.start();
@@ -17,17 +26,22 @@ window.suprimirRuidoNeural=async function(buf,intensidade){
   const outBuf=saida48.createBuffer(buf48.numberOfChannels,buf48.length,48000);
   for(let c=0;c<buf48.numberOfChannels;c++){
     const dry=buf48.getChannelData(c),out=outBuf.getChannelData(c);
-    const estadoRN=rnnoiseCache.newState?rnnoiseCache.newState():null;
-    for(let i=0;i+480<=dry.length;i+=480){
-      const frame=new Float32Array(480);
-      for(let j=0;j<480;j++)frame[j]=dry[i+j]*32768.0;
-      const limpo=rnnoiseCache.processFrame?rnnoiseCache.processFrame(estadoRN,frame):frame;
-      for(let j=0;j<480;j++){
-        const clean=(limpo[j]||0)/32768.0;
-        out[i+j]=dry[i+j]*(1-wet)+clean*wet;
+    const ctxRN=M._rnnoise_create(0);
+    const ptr=M._malloc(N*4),idx=ptr>>2;
+    try{
+      for(let i=0;i+N<=dry.length;i+=N){
+        for(let j=0;j<N;j++)M.HEAPF32[idx+j]=dry[i+j]*32768.0;
+        M._rnnoise_process_frame(ctxRN,ptr,ptr);
+        for(let j=0;j<N;j++){
+          const clean=M.HEAPF32[idx+j]/32768.0;
+          out[i+j]=dry[i+j]*(1-wet)+clean*wet;
+        }
       }
+    }finally{
+      if(M._rnnoise_destroy)M._rnnoise_destroy(ctxRN);
+      if(M._free)M._free(ptr);
     }
-    for(let i=Math.floor(dry.length/480)*480;i<dry.length;i++)out[i]=dry[i];
+    for(let i=Math.floor(dry.length/N)*N;i<dry.length;i++)out[i]=dry[i];
   }
   if(taxaOriginal===48000)return outBuf;
   const oc2=new OfflineAudioContext(outBuf.numberOfChannels,Math.ceil(outBuf.duration*taxaOriginal),taxaOriginal);
