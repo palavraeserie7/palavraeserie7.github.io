@@ -9278,6 +9278,77 @@ if(!montar()){var n=0,r=setInterval(function(){if(montar()||++n>40)clearInterval
 </script>
 <!-- ===== FIM: PEDAÇOS POR VOZ ===== -->
 
+<!-- ===== INÍCIO: PEDAÇOS POR VOZ — OPÇÃO "TODOS OS PEDAÇOS" ===== -->
+<style>
+#vtSec .vt-ped-todos{display:flex;align-items:center;gap:8px;padding:6px 4px 8px;margin-bottom:4px;border-bottom:1px solid var(--paper-line);cursor:pointer;font:700 13px "Segoe UI",Arial,sans-serif;color:var(--brass-deep)}
+#vtSec .vt-ped-todos input{flex:none;width:18px;height:18px;margin:0}
+</style>
+<script>
+(function(){
+  if(window.__ppvTodos) return;
+  window.__ppvTodos = true;
+  var $ = function(id){ return document.getElementById(id); };
+
+  function montar(){
+    var dets = document.querySelectorAll("#vtPapeis .vt-ped");
+    if(!dets.length) return false;
+    Array.prototype.forEach.call(dets, function(det){
+      if(det.querySelector(".vt-ped-todos")) return;
+      var nota = det.querySelector(".vt-ped-nota");
+      if(!nota) return;
+      var lab = document.createElement("label");
+      lab.className = "vt-ped-todos";
+      lab.innerHTML = '<input type="checkbox"> <span>Todos os pedaços</span>';
+      nota.insertAdjacentElement("afterend", lab);
+    });
+    return true;
+  }
+  function itensAtivos(det){
+    return Array.prototype.filter.call(det.querySelectorAll(".vt-ped-item input"), function(cb){ return !cb.disabled; });
+  }
+  function atualizar(){
+    if(!montar()) return;
+    Array.prototype.forEach.call(document.querySelectorAll("#vtPapeis .vt-ped"), function(det){
+      var cb = det.querySelector(".vt-ped-todos input");
+      if(!cb) return;
+      var itens = itensAtivos(det);
+      var marcados = itens.filter(function(c){ return c.checked; }).length;
+      cb.disabled = !itens.length;
+      cb.checked = itens.length > 0 && marcados === itens.length;
+      cb.indeterminate = marcados > 0 && marcados < itens.length;
+    });
+  }
+
+  function ligar(){
+    var caixa = $("vtPapeis");
+    if(!caixa || !montar()) return false;
+    if(caixa.dataset.ppvTodosLigado) return true;
+    caixa.dataset.ppvTodosLigado = "1";
+    caixa.addEventListener("change", function(ev){
+      var m = ev.target;
+      if(!m || !m.matches || !m.matches(".vt-ped-todos input")) return;
+      var det = m.closest(".vt-ped"), alvo = m.checked;
+      itensAtivos(det).forEach(function(cb){
+        if(cb.checked !== alvo){
+          cb.checked = alvo;
+          cb.dispatchEvent(new Event("change", {bubbles: true}));
+        }
+      });
+      atualizar();
+    });
+    setInterval(atualizar, 700);
+    atualizar();
+    return true;
+  }
+  if(!ligar()){
+    var tentativas = 0;
+    var relogio = setInterval(function(){
+      if(ligar() || ++tentativas > 60) clearInterval(relogio);
+    }, 500);
+  }
+})();
+</script>
+<!-- ===== FIM: PEDAÇOS POR VOZ — OPÇÃO "TODOS OS PEDAÇOS" ===== -->
 <!-- ===== INÍCIO: PLANO DA VOZ (GRATUITA / PAGA / AUTOMÁTICA) + AVISO "LIGAR O PLANO" =====
      COLE no FIM da página (depois de todos os outros blocos), antes de </body>. Não apague nada.
      Requer o Worker com a função handleVoz nova e o segredo GEMINI_API_KEY_PAGA. -->
