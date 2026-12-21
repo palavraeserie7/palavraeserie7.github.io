@@ -166,6 +166,7 @@ function desenharEspectro(){
     espectroAnalyser.fftSize=4096;espectroAnalyser.smoothingTimeConstant=0.82;
     fonte.connect(espectroAnalyser);espectroAnalyser.connect(espectroCtx.destination);
   }
+  if(espectroCtx.state==='suspended')espectroCtx.resume();
   const dados=new Float32Array(espectroAnalyser.frequencyBinCount);
   espectroAnalyser.getFloatFrequencyData(dados);
   const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
