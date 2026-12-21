@@ -9037,7 +9037,246 @@ if(!montar()){var n=0,r=setInterval(function(){if(montar()||++n>40)clearInterval
 <!-- ===== FIM: FLUXO GUIADO SEMÁFORO (Estúdio de criação) ===== -->
 
 
+<!-- ===== INÍCIO: PEDAÇOS POR VOZ (cada voz escolhe os pedaços dos cortes) ===== -->
+<style>
+#vtSec .vt-ped{position:relative;display:inline-block}
+#vtSec .vt-ped > summary{list-style:none;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;box-sizing:border-box;border:1px solid var(--paper-line);border-radius:6px;background:#fffdf6;color:var(--ink);cursor:pointer;font:700 12px "Segoe UI",Arial,sans-serif;letter-spacing:.8px;text-transform:uppercase;user-select:none}
+#vtSec .vt-ped > summary::-webkit-details-marker{display:none}
+#vtSec .vt-ped > summary::after{content:"▾";font-size:12px}
+#vtSec .vt-ped[open] > summary::after{content:"▴"}
+#vtSec .vt-ped > summary:hover{border-color:var(--brass)}
+#vtSec .vt-ped.tem > summary{background:var(--brass-wash);border-color:var(--brass);color:var(--brass-deep)}
+#vtSec .vt-ped-lista{position:absolute;left:0;top:calc(100% + 4px);z-index:40;width:300px;max-height:340px;overflow:auto;box-sizing:border-box;padding:10px;border:1px solid var(--paper-line);border-radius:8px;background:#fffdf6;box-shadow:0 8px 22px rgba(0,0,0,.2);display:flex;flex-direction:column;gap:2px}
+#vtSec .vt-ped-nota{margin:0 0 6px;font:600 12px/1.4 "Segoe UI",Arial,sans-serif;color:var(--ink-soft)}
+#vtSec .vt-ped-nota.erro{color:#a14747}
+#vtSec .vt-ped-item{display:flex;align-items:flex-start;gap:8px;padding:6px 4px;border-radius:6px;cursor:pointer;font:600 13px "Segoe UI",Arial,sans-serif;color:var(--ink)}
+#vtSec .vt-ped-item:hover{background:var(--brass-wash)}
+#vtSec .vt-ped-item input{flex:none;width:18px;height:18px;margin:1px 0 0}
+#vtSec .vt-ped-item small{display:block;font:400 11.5px/1.35 "Segoe UI",Arial,sans-serif;color:var(--ink-soft);overflow-wrap:anywhere}
+#vtSec .vt-ped-item em{font-style:normal;font-weight:600;color:var(--brass-deep)}
+#vtSec .vt-ped-item.off{opacity:.45;cursor:not-allowed}
+</style>
+<script>
+(function(){
+  if(window.__ppvBloco) return;
+  window.__ppvBloco = true;
+  var $ = function(id){ return document.getElementById(id); };
+  var MAX = 10;
 
+  function normalizar(t){
+    var s = "", m = [], esp = false;
+    for(var i = 0; i < t.length; i++){
+      var c = t.charAt(i);
+      if(/\s/.test(c)){ if(s.length && !esp){ s += " "; m.push(i); esp = true; } }
+      else{ s += c; m.push(i); esp = false; }
+    }
+    return {s: s, m: m};
+  }
+
+  /* ---------- pedaços = cortes marcados na tela 1 (Cortes por pausas visuais) ---------- */
+  var cacheChave = null, cacheInfo = null;
+  function calcular(){
+    var ta = $("esTexto"), box = $("psCortesTexto");
+    var texto = ta ? ta.value : "";
+    var chave = texto + "\u0001" + (box ? box.innerHTML : "");
+    if(chave === cacheChave) return cacheInfo;
+    cacheChave = chave;
+    var info = {lista: [], aviso: "", erro: false, total: 0};
+    if(!texto.trim()){
+      info.aviso = "Escreva ou cole o texto na tela 1 CRIAR."; info.erro = true;
+      return (cacheInfo = info);
+    }
+    var inicios = [0], ok = true;
+    var temCortes = !!(box && box.querySelector(".selo.corte"));
+    if(!temCortes){
+      info.aviso = "Ainda não há cortes marcados: só existe o Pedaço 1 (o texto inteiro). Na tela 1 CRIAR, abra “Cortes por pausas visuais” e marque os cortes ✂.";
+    }else{
+      var ns = normalizar(texto), cursor = 0, pendente = false, nos = box.childNodes;
+      for(var i = 0; i < nos.length; i++){
+        var n = nos[i];
+        if(n.nodeType === 1){
+          if(n.classList.contains("selo") && n.classList.contains("corte")) pendente = true;
+          continue;
+        }
+        if(n.nodeType !== 3) continue;
+        var t = normalizar(n.nodeValue).s.trim();
+        if(!t) continue;
+        var pos = ns.s.indexOf(t, cursor);
+        if(pos < 0){ ok = false; break; }
+        if(pendente){ inicios.push(ns.m[pos]); pendente = false; }
+        cursor = pos + t.length;
+      }
+    }
+    if(!ok){
+      info.aviso = "Os cortes da tela 1 não combinam com o texto atual (o texto mudou depois de marcar). Feche e abra de novo “Cortes por pausas visuais” e confira os cortes.";
+      info.erro = true;
+      return (cacheInfo = info);
+    }
+    for(var k = 0; k < inicios.length; k++){
+      var a = inicios[k], b = k + 1 < inicios.length ? inicios[k + 1] : texto.length;
+      info.lista.push({a: a, b: b, previa: texto.slice(a, a + 80).replace(/\s+/g, " ").trim()});
+    }
+    info.total = info.lista.length;
+    if(info.total > MAX) info.aviso = "O texto tem " + info.total + " pedaços; aqui aparecem os 10 primeiros.";
+    return (cacheInfo = info);
+  }
+
+  /* ---------- de quem é cada pedaço (lido das marcações da seção Vozes por trecho) ---------- */
+  function dono(texto, segs, a, b){
+    var ta = a, tb = b;
+    while(ta < tb && /\s/.test(texto.charAt(ta))) ta++;
+    while(tb > ta && /\s/.test(texto.charAt(tb - 1))) tb--;
+    var total = tb - ta;
+    if(total <= 0) return "";
+    var cob = {};
+    segs.forEach(function(g){
+      var ov = Math.min(g[1], tb) - Math.max(g[0], ta);
+      if(ov > 0) cob[g[2]] = (cob[g[2]] || 0) + ov;
+    });
+    var melhor = "", m = 0;
+    Object.keys(cob).forEach(function(k){ if(cob[k] > m){ m = cob[k]; melhor = k; } });
+    return m >= total * 0.9 ? melhor : "";
+  }
+
+  /* ---------- seleciona o pedaço no texto colorido e usa os botões que já existem ---------- */
+  function selecionar(box, a, b){
+    var w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, null);
+    var pos = 0, n, nI = null, oI = 0, nF = null, oF = 0;
+    while((n = w.nextNode())){
+      var len = n.nodeValue.length;
+      if(nI === null && a < pos + len){ nI = n; oI = a - pos; }
+      if(nI !== null && b <= pos + len){ nF = n; oF = b - pos; break; }
+      pos += len;
+    }
+    if(!nI || !nF) return false;
+    var r = document.createRange();
+    r.setStart(nI, oI); r.setEnd(nF, oF);
+    var s = window.getSelection();
+    s.removeAllRanges(); s.addRange(r);
+    return true;
+  }
+  function aplicarPedaco(papel, k, ligar){
+    var p = calcular().lista[k], ta = $("esTexto"), box = $("vtTexto");
+    if(!p || !box) return false;
+    if(box.textContent !== ta.value) return "espera";
+    if(!selecionar(box, p.a, p.b)) return false;
+    var btn = ligar
+      ? document.querySelector('#vtSec [data-vt="aplicar"][data-p="' + papel + '"]')
+      : document.querySelector('#vtSec [data-vt="tirar"]');
+    if(!btn) return false;
+    btn.click();
+    return true;
+  }
+
+  /* ---------- interface ---------- */
+  function montarUI(){
+    var linhas = document.querySelectorAll("#vtPapeis .vt-papel");
+    if(!linhas.length) return false;
+    if(document.querySelector("#vtPapeis .vt-ped")) return true;
+    Array.prototype.forEach.call(linhas, function(linha){
+      var ouvir = linha.querySelector('[data-vt="ouvir"]');
+      if(!ouvir) return;
+      var det = document.createElement("details");
+      det.className = "vt-ped";
+      det.dataset.papel = ouvir.dataset.p;
+      det.dataset.nome = (linha.querySelector("b") || {}).textContent || ouvir.dataset.p;
+      var h = '<summary>Pedaços</summary><div class="vt-ped-lista"><p class="vt-ped-nota"></p>';
+      for(var k = 0; k < MAX; k++){
+        h += '<label class="vt-ped-item off"><input type="checkbox" data-pd="' + k + '" disabled>' +
+          '<span><span class="n">Pedaço ' + (k + 1) + '</span> <em></em><small></small></span></label>';
+      }
+      det.innerHTML = h + '</div>';
+      ouvir.insertAdjacentElement("afterend", det);
+    });
+    return true;
+  }
+
+  var ultimoEstado = "";
+  function desenhar(info, donos){
+    var dets = document.querySelectorAll("#vtPapeis .vt-ped"), nomes = {};
+    Array.prototype.forEach.call(dets, function(d){ nomes[d.dataset.papel] = d.dataset.nome; });
+    Array.prototype.forEach.call(dets, function(det){
+      var papel = det.dataset.papel, marcados = [];
+      var nota = det.querySelector(".vt-ped-nota");
+      nota.textContent = info.aviso || "Marque os pedaços que esta voz vai falar. O texto abaixo ganha a cor da voz.";
+      nota.className = "vt-ped-nota" + (info.erro ? " erro" : "");
+      var itens = det.querySelectorAll(".vt-ped-item");
+      for(var k = 0; k < MAX; k++){
+        var it = itens[k], cb = it.querySelector("input"), em = it.querySelector("em"), sm = it.querySelector("small");
+        var p = info.lista[k];
+        if(!p){
+          it.classList.add("off"); cb.disabled = true; cb.checked = false;
+          em.textContent = ""; sm.textContent = "não há este corte";
+          continue;
+        }
+        it.classList.remove("off"); cb.disabled = false;
+        cb.checked = donos[k] === papel;
+        if(cb.checked) marcados.push(k + 1);
+        em.textContent = donos[k] && donos[k] !== papel ? "· hoje: " + (nomes[donos[k]] || "outra voz") : "";
+        sm.textContent = p.previa + "…";
+      }
+      det.classList.toggle("tem", marcados.length > 0);
+      det.querySelector("summary").textContent = marcados.length ? "Pedaços: " + marcados.join(", ") : "Pedaços";
+    });
+  }
+  function sincronizar(){
+    if(!montarUI()) return;
+    var info = calcular(), texto = $("esTexto").value, segs = [];
+    try{ segs = JSON.parse(($("vtDados") || {}).value || "[]"); }catch(e){}
+    var donos = [];
+    for(var k = 0; k < MAX; k++){
+      donos.push(info.lista[k] ? dono(texto, segs, info.lista[k].a, info.lista[k].b) : null);
+    }
+    var estado = JSON.stringify([donos, info.lista.map(function(p){ return p.previa; }), info.aviso, info.erro]);
+    if(estado === ultimoEstado) return;
+    ultimoEstado = estado;
+    desenhar(info, donos);
+  }
+
+  function ligar(){
+    if(!montarUI()) return false;
+    var caixa = $("vtPapeis");
+    if(caixa.dataset.ppvLigado) return true;
+    caixa.dataset.ppvLigado = "1";
+    caixa.addEventListener("change", function(ev){
+      var cb = ev.target;
+      if(!cb || !cb.matches || !cb.matches(".vt-ped-item input")) return;
+      var det = cb.closest(".vt-ped");
+      var r = aplicarPedaco(det.dataset.papel, Number(cb.dataset.pd), cb.checked);
+      if(r !== true){
+        cb.checked = !cb.checked;
+        var m = $("vtMsg");
+        if(m){
+          m.textContent = r === "espera"
+            ? "Aguarde um instante e marque de novo (o texto está sendo atualizado)."
+            : "Não consegui marcar este pedaço. Confira se os cortes da tela 1 combinam com o texto.";
+          m.className = "es-msg erro";
+        }
+        return;
+      }
+      ultimoEstado = "";
+      sincronizar();
+    });
+    /* abre uma lista por vez e fecha ao clicar fora */
+    document.addEventListener("click", function(ev){
+      var dentro = ev.target.closest ? ev.target.closest(".vt-ped") : null;
+      Array.prototype.forEach.call(document.querySelectorAll("#vtPapeis .vt-ped[open]"), function(d){
+        if(d !== dentro) d.removeAttribute("open");
+      });
+    });
+    setInterval(sincronizar, 700);
+    sincronizar();
+    return true;
+  }
+  if(!ligar()){
+    var tentativas = 0;
+    var relogio = setInterval(function(){
+      if(ligar() || ++tentativas > 60) clearInterval(relogio);
+    }, 500);
+  }
+})();
+</script>
+<!-- ===== FIM: PEDAÇOS POR VOZ ===== -->
 
 <!-- ===== INÍCIO: PLANO DA VOZ (GRATUITA / PAGA / AUTOMÁTICA) + AVISO "LIGAR O PLANO" =====
      COLE no FIM da página (depois de todos os outros blocos), antes de </body>. Não apague nada.
