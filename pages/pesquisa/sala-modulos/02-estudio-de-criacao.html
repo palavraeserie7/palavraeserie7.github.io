@@ -8132,6 +8132,7 @@ body #f2Escolha{display:none!important}
 <!-- ===== FIM: VOZ ÚNICA (obedecer à escolha) ===== -->
 <!-- ===== INÍCIO: FICHA DE PUBLICAÇÃO — QUESTIONÁRIO SIM OU NÃO =====
      Cola em 02-estudio-de-criacao.html ANTES da linha
+
      "INÍCIO: PLANO DA VOZ (GRATUITA" (termo único no arquivo),
      como os outros blocos. Não apaga nada.
 
@@ -8639,6 +8640,190 @@ body #f2Escolha{display:none!important}
 <!-- ===== FIM: ORDEM DO FINAL DO ESTÚDIO ===== -->
 <!-- ===== INÍCIO: FLUXO GUIADO SEMÁFORO (Estúdio de criação) =====
      Colar em 02-estudio-de-criacao.html ANTES da linha inteira:
+<!-- INÍCIO: CORTES POR PAUSAS VISUAIS -->
+<style>
+#psCortesFaixa{margin:8px 0}
+#psCortesFaixa summary{cursor:pointer;font:700 13px "Segoe UI",Arial,sans-serif}
+#psCortesFaixa .bloco{font:700 13px 'Segoe UI',Arial,sans-serif;margin:8px 0}
+#psCortesTexto{line-height:2.1;font:16px/2.1 Georgia,serif;margin-top:10px}
+#psCortesFaixa .selo{display:inline-block;background:#e8e2d2;color:#555;border-radius:6px;padding:0 7px;margin:0 3px;font-size:.78rem;cursor:pointer;user-select:none}
+#psCortesFaixa .selo:hover{background:#c9a227;color:#fff}
+#psCortesFaixa .selo.corte{background:#8a6d1f;color:#fff;font-weight:bold}
+</style>
+<script>
+(function(){
+function montar(){
+  if(document.getElementById('psCortesFaixa'))return true;
+  var campo=document.getElementById('esTexto');if(!campo)return false;
+  var det=document.createElement('details');det.id='psCortesFaixa';
+  det.innerHTML='<summary>✂ Cortes por pausas visuais (clique no selo onde quer cortar)</summary>'+
+    '<p><small id="psCortesResumo"></small></p><div id="psCortesTexto"></div>'+
+    '<p id="psCortesPedacos"></p><p><button type="button" id="psCortesCopiar">COPIAR OS PEDAÇOS</button> <small id="psCortesCopiado"></small></p>';
+  campo.parentNode.insertBefore(det,campo.nextSibling);
+  det.addEventListener('toggle',function(){if(det.open)gerar();});
+  campo.addEventListener('input',function(){if(det.open)gerar();});
+  document.getElementById('psCortesCopiar').onclick=copiarPedacos;
+  return true;
+}
+
+// Norma de pausas de Adilson (original): vírgula 0,5; travessão 0,8; dois-pontos e
+// ponto e vírgula 1,0; ponto final 1,5; reticências, interrogação e exclamação 2,0;
+// parágrafo 3,0; transição --- 4,0; === 5,0. Não somar: vale a maior.
+var TEMPOS={',':0.5,'—':0.8,'–':0.8,':':1.0,';':1.0,'.':1.5,'?':2.0,'!':2.0};
+var ALVO=90;
+var ENTRADA_TEXTO="Que a graça carregada de paz e renovação invada a sua alma através da Palavra! Seja muito bem-vindo ao canal. Este trabalho é feito com profundo zelo pela formação da sua fé em Cristo, para que as Escrituras consolem o seu coração, santifiquem a sua maneira de viver e edifiquem você na verdade. Abra a sua Bíblia e vamos meditar juntos no que Deus tem para nós hoje.";
+var FECHAMENTO_TEXTO="Que esta mensagem permaneça viva em você, trazendo consolo e santificação para os seus dias. Lembre-se sempre de que este canal é um apoio na sua caminhada, mas o nosso maior objetivo é ver você crescendo em comunhão. Por isso, congregue: esteja firme em uma igreja local onde a verdade seja pregada e onde Jesus Cristo seja adorado e reconhecido como o único Senhor e Salvador. Se esta Palavra edificou a sua vida, compartilhe com quem precisa ser alcançado hoje. Que a graça carregada de paz e renovação continue invadindo a sua alma. Até o próximo vídeo.";
+var tokens=[],cortes={},temEntrada=true,temFechamento=true;
+function fmt(s){s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function palavras(t){return t.split(/\s+/).filter(function(p){return /[\p{L}]/u.test(p);}).length;}
+function velocidade(){var el=document.getElementById('velocidade');return el?parseInt(el.value,10):150;}
+function segundosTexto(t){return palavras(t)/velocidade()*60;}
+var ABREV=/\b(Sr|Sra|Dr|Dra|cap|Mt|Mc|Lc|Jo|Gn|Ex|Sl|Pv|Is|Jr|Pe|Jo|v|vs)$/i;
+function analisar(texto){
+  var lista=[];
+  // separa marcadores de linha === e --- e parágrafos (linha em branco)
+  var paragrafos=texto.split(/\n\s*\n/);
+  paragrafos.forEach(function(par,pi){
+    var linhas=par.split(/\n/);
+    linhas.forEach(function(linha){
+      var limpa=linha.trim();
+      if(limpa==='==='||limpa==='---'){
+        lista.push({texto:'',sinal:limpa,pausa:limpa==='==='?5:4,marcador:true});
+        return;
+      }
+      var re=/([^,—–:;.!?…]+)(\.\.\.|…|[?!]+|[,—–:;.!?])?/g,m;
+      while((m=re.exec(linha))){
+        if(m.index===re.lastIndex)re.lastIndex++;
+        var corpo=m[1],sinal=m[2]||'';
+        if(!corpo.trim()&&!sinal)continue;
+        var pausa=0;
+        if(sinal==='...'||sinal==='…')pausa=2.0;
+        else if(sinal)pausa=Math.max.apply(null,sinal.split('').map(function(c){return TEMPOS[c]||0;}));
+        // exceções da norma
+        var ultimo=corpo.trim().slice(-1),proximo=linha.slice(re.lastIndex).trim().slice(0,1);
+        if(sinal===','&&/\d/.test(ultimo)&&/\d/.test(proximo))pausa=0; // 1,5 decimal
+        if(sinal===':'&&/\d/.test(ultimo)&&/\d/.test(proximo))pausa=0; // João 3:16
+        if(sinal==='.'&&ABREV.test(corpo.trim()))pausa=0; // Sr. Dr. Mt. etc.
+        lista.push({texto:corpo,sinal:sinal,pausa:pausa});
+      }
+    });
+    var proximoPar=(paragrafos[pi+1]||'').trim();
+    if(pi<paragrafos.length-1&&lista.length&&proximoPar!=='==='&&proximoPar!=='---'){
+      var ult=lista[lista.length-1];
+      if(!ult.marcador&&ult.pausa<3){ult.pausa=3;ult.paragrafo=true;}
+    }
+  });
+  return lista;
+}
+function duracaoBloco(texto){ // palavras + pausas da norma, sem transição
+  return analisar(texto).reduce(function(s,t){return s+segundosTexto(t.texto)+t.pausa;},0);
+}
+function temposAcumulados(){
+  var acc=[],atual=temEntrada?duracaoBloco(ENTRADA_TEXTO)+5:0;
+  tokens.forEach(function(t){atual+=segundosTexto(t.texto)+t.pausa;acc.push(atual);});
+  return acc;
+}
+function totalEstimado(){
+  var acc=temposAcumulados();
+  var fim=acc.length?acc[acc.length-1]:0;
+  return fim+(temFechamento?5+duracaoBloco(FECHAMENTO_TEXTO):0);
+}
+function sugerirCortes(){
+  cortes={};
+  var acc=temposAcumulados(),total=totalEstimado();
+  if(total<=ALVO+15)return; // até cerca de 1:45, um pedaço só
+  // pedaços parecidos, nenhum muito acima de 1:30: divide o total pelo
+  // número de pedaços e procura a pausa forte mais perto de cada marca
+  var n=Math.ceil(total/ALVO),inicio=0;
+  for(var k=1;k<n;k++){
+    var alvo=total*k/n,melhor=-1,dist=1e9;
+    tokens.forEach(function(t,i){
+      if(t.pausa<1.0||i===tokens.length-1)return; // corte só em pausa forte
+      if(acc[i]<=inicio+20)return;
+      var d=Math.abs(acc[i]-alvo);
+      if(d<dist){dist=d;melhor=i;}
+    });
+    if(melhor<0)break;
+    cortes[melhor]=true;inicio=acc[melhor];
+  }
+}
+function gerar(){
+  var campo=document.getElementById('esTexto');if(!campo)return;var texto=campo.value.trim();if(!texto){var r=document.getElementById('psCortesResumo');if(r)r.textContent='cola o texto do vídeo primeiro';return;}
+  temEntrada=texto.indexOf('Que a graça carregada de paz')!==0;
+  temFechamento=texto.indexOf('Até o próximo vídeo')<0;
+  tokens=analisar(texto);
+  sugerirCortes();
+  desenhar();
+}
+function desenhar(){
+  var div=document.getElementById('psCortesTexto');if(!div)return;div.innerHTML='';
+  var acc=temposAcumulados();
+  if(temEntrada){
+    var b=document.createElement('div');b.className='bloco';
+    b.textContent='ENTRADA automática · cerca de '+fmt(duracaoBloco(ENTRADA_TEXTO)+5)+' com a transição — entra só no pedaço 1.';
+    div.appendChild(b);
+  }
+  tokens.forEach(function(t,i){
+    if(t.marcador){
+      var mk=document.createElement('div');mk.className='bloco';
+      mk.textContent='Transição '+t.sinal+' · '+t.pausa.toFixed(1).replace('.',',')+' s · '+fmt(acc[i]);
+      div.appendChild(mk);return;
+    }
+    div.appendChild(document.createTextNode(t.texto+t.sinal+' '));
+    if(t.pausa>0){
+      var s=document.createElement('span');
+      s.className='selo'+(cortes[i]?' corte':'');
+      s.title=cortes[i]?'Clique para desfazer este corte':'Clique para cortar aqui';
+      s.textContent=cortes[i]
+        ?'✂ corte em '+fmt(acc[i])
+        :'❚❚ '+t.pausa.toFixed(1).replace('.',',')+' s'+(t.paragrafo?' ¶':'')+' · '+fmt(acc[i]);
+      s.onclick=function(){cortes[i]=!cortes[i];desenhar();};
+      div.appendChild(s);
+      div.appendChild(document.createTextNode(' '));
+    }
+    if(t.paragrafo)div.appendChild(document.createElement('br'));
+  });
+  if(temFechamento){
+    var f=document.createElement('div');f.className='bloco';
+    f.textContent='FECHAMENTO automático · cerca de '+fmt(5+duracaoBloco(FECHAMENTO_TEXTO))+' com a transição — entra só no último pedaço.';
+    div.appendChild(f);
+  }
+  // tempos por pedaço
+  var tempos=[],atual=temEntrada?duracaoBloco(ENTRADA_TEXTO)+5:0;
+  tokens.forEach(function(t,i){
+    atual+=segundosTexto(t.texto)+t.pausa;
+    if(cortes[i]&&i<tokens.length-1){tempos.push(atual);atual=0;}
+  });
+  tempos.push(atual+(temFechamento?5+duracaoBloco(FECHAMENTO_TEXTO):0));
+  document.getElementById('psCortesPedacos').innerHTML='<b>'+tempos.length+' pedaço(s):</b> '+
+    tempos.map(function(s,i){return 'Pedaço '+(i+1)+' cerca de <b>'+fmt(s)+'</b>';}).join(' · ')+
+    ' · total cerca de '+fmt(totalEstimado());
+  document.getElementById('psCortesResumo').textContent='corte sugerido já marcado; clique em outro selo para mudar';
+}
+function textoPedacos(){
+  var partes=[],atual=temEntrada?ENTRADA_TEXTO+'\n\n===\n\n':'';
+  tokens.forEach(function(t,i){
+    atual+=t.marcador?('\n\n'+t.sinal+'\n\n'):(t.texto+t.sinal+' ');
+    if(t.paragrafo)atual+='\n\n';
+    if(cortes[i]&&i<tokens.length-1){partes.push(atual.trim());atual='';}
+  });
+  if(temFechamento)atual+='\n\n===\n\n'+FECHAMENTO_TEXTO;
+  partes.push(atual.trim());
+  return partes.map(function(p,i){return '===== PEDAÇO '+(i+1)+' DE '+partes.length+' =====\n\n'+p;}).join('\n\n');
+}
+
+function copiarPedacos(){
+  if(!tokens.length)gerar();
+  var txt=textoPedacos(),aviso=document.getElementById('psCortesCopiado');
+  function ok(){aviso.textContent='pedaços copiados, entrada no primeiro e fechamento no último.';}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(ok,function(){aviso.textContent='não consegui copiar; selecione o texto e copie à mão.';});
+  }else aviso.textContent='não consegui copiar; selecione o texto e copie à mão.';
+}
+if(!montar()){var n=0,r=setInterval(function(){if(montar()||++n>40)clearInterval(r);},500);}
+})();
+</script>
+<!-- FIM: CORTES POR PAUSAS VISUAIS -->
 
 
    <!-- ===== INÍCIO: FLUXO GUIADO SEMÁFORO (Estúdio de criação) =====
