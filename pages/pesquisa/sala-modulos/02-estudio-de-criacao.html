@@ -4113,6 +4113,16 @@ texto: $("esTexto").value
 #sxRitmo label{display:flex;flex-direction:column;gap:5px;font:700 12px "Segoe UI",Arial,sans-serif;color:var(--ink-soft)}
 #sxRitmo select{box-sizing:border-box;width:100%;padding:10px;border:1px solid var(--paper-line);border-radius:6px;background:#fff;color:var(--ink);font:14px "Segoe UI",Arial,sans-serif}
 #sxRitmo p{margin:0;font:12.5px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink-soft)}
+/* Painel vertical recolhível no lado esquerdo. */
+#sxRitmo{width:100%;padding:0;border:0;background:transparent;display:block;transition:width .2s ease}
+#sxRitmo.sx-fechado{width:52px}
+#sxRitmo details{display:flex;align-items:stretch;width:100%;border:1px solid var(--paper-line);border-radius:8px;background:#fffdf6;overflow:hidden}
+#sxRitmo summary{flex:0 0 52px;width:52px;min-height:172px;box-sizing:border-box;justify-content:center;padding:14px 10px;background:var(--paper-card);border-right:1px solid var(--paper-line);writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;white-space:nowrap}
+#sxRitmo summary::after{margin-top:10px}
+#sxRitmo details[open] .sx-conteudo{display:flex;flex:1;min-width:0;padding:14px;margin:0}
+#sxRitmo details:not([open]) .sx-conteudo{display:none}
+#sxRitmo .sx-grade{width:100%}
+@media(max-width:800px){#sxRitmo.sx-fechado{width:52px}#sxRitmo details[open]{display:block}#sxRitmo details[open] summary{width:100%;min-height:0;writing-mode:horizontal-tb;transform:none;border-right:0;border-bottom:1px solid var(--paper-line)}#sxRitmo details[open] .sx-conteudo{padding:12px}}
 </style>
 <script>
 (function(){
@@ -4153,6 +4163,10 @@ texto: $("esTexto").value
     '<p>A velocidade da fala é a do campo Velocidade, acima. Na música, mudar a velocidade também muda o tom. A sincronia exata só vale no MP4; a prévia do passo 3 usa a voz do navegador.</p></div></details>';
   var ref = $("tfNota") || vel.closest(".at-row") || vel.closest("label");
   ref.insertAdjacentElement("afterend", sec);
+  var ritmoDetalhes = sec.querySelector("details");
+  function actualizarRitmoVertical(){ sec.classList.toggle("sx-fechado", !ritmoDetalhes.open); }
+  ritmoDetalhes.addEventListener("toggle", actualizarRitmoVertical);
+  actualizarRitmoVertical();
 
   /* ---------- 2. música enviada (guarda o arquivo) ---------- */
   var musica = null;
@@ -9514,4 +9528,3 @@ if(!montar()){var n=0,r=setInterval(function(){if(montar()||++n>40)clearInterval
      ⛔ NÃO COLE NADA DEPOIS DESTA LINHA. Este é o último bloco do arquivo.
      Blocos novos entram ANTES de "INÍCIO: PLANO DA VOZ".
      ################################################################################ -->
-
