@@ -8942,6 +8942,77 @@ body #f2Escolha{display:none!important}
 })();
 </script>
 <!-- ===== FIM: PLANO DA VOZ (GRATUITA / PAGA / AUTOMÁTICA) ===== -->
+<!-- INÍCIO: CORTES POR PAUSAS VISUAIS -->
+<style>
+#psCortesFaixa{margin:8px 0}
+#psCortesFaixa summary{cursor:pointer;font:700 13px "Segoe UI",Arial,sans-serif;color:var(--ink-soft,#555)}
+#psCortesTexto{line-height:2.1;font:16px/2.1 Georgia,serif;margin-top:10px}
+.ps-selo{display:inline-block;background:#e8e2d2;color:#555;border-radius:6px;padding:0 7px;margin:0 3px;font-size:.78rem;cursor:pointer;user-select:none}
+.ps-selo:hover{background:#c9a227;color:#fff}
+.ps-selo.ps-corte{background:#8a6d1f;color:#fff;font-weight:bold}
+#psCortesResumo{font:700 13px "Segoe UI",Arial,sans-serif;margin-top:8px}
+</style>
+<script>
+(function(){
+  var TEMPOS={',':0.5,'—':0.8,':':1.0,';':1.0,'.':1.5,'?':2.0,'!':2.0};
+  var ENTRADA_S=20,FECHAMENTO_S=25;
+  var tokens=[],cortes={};
+  function seg(t){return t.trim().split(/\s+/).filter(Boolean).length/150*60;}
+  function fmt(s){return Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');}
+  function montar(){
+    if(document.getElementById('psCortesFaixa'))return true;
+    var campo=document.getElementById('esTexto');
+    if(!campo)return false;
+    var det=document.createElement('details');det.id='psCortesFaixa';
+    det.innerHTML='<summary>✂ Cortes por pausas visuais (clique no selo onde quer cortar)</summary>'+
+      '<div id="psCortesTexto"></div><p id="psCortesResumo"></p>';
+    campo.parentNode.insertBefore(det,campo.nextSibling);
+    det.addEventListener('toggle',function(){if(det.open)gerar();});
+    campo.addEventListener('input',function(){if(det.open)gerar();});
+    return true;
+  }
+  function gerar(){
+    var campo=document.getElementById('esTexto');if(!campo)return;
+    var texto=campo.value.trim();tokens=[];cortes={};
+    var re=/([^,—:;.!?\n]+)([,—:;.!?])?/g,m;
+    while((m=re.exec(texto))){
+      if(m[1].trim())tokens.push({texto:m[1],pausa:m[2]?TEMPOS[m[2]]:0,sinal:m[2]||''});
+      if(m.index===re.lastIndex)re.lastIndex++;
+    }
+    desenhar();
+  }
+  function desenhar(){
+    var div=document.getElementById('psCortesTexto');if(!div)return;
+    div.innerHTML='';var acumulado=ENTRADA_S;
+    tokens.forEach(function(t,i){
+      acumulado+=seg(t.texto)+t.pausa;
+      div.appendChild(document.createTextNode(t.texto+t.sinal+' '));
+      if(t.pausa){
+        var s=document.createElement('span');
+        s.className='ps-selo'+(cortes[i]?' ps-corte':'');
+        s.textContent=cortes[i]?'✂ corte em '+fmt(acumulado):'❚❚ '+t.pausa.toFixed(1).replace('.',',')+' s · '+fmt(acumulado);
+        s.onclick=function(){cortes[i]=!cortes[i];desenhar();};
+        div.appendChild(s);
+      }
+    });
+    var tempos=[],atual=ENTRADA_S;
+    tokens.forEach(function(t,i){atual+=seg(t.texto)+t.pausa;if(cortes[i]){tempos.push(atual);atual=0;}});
+    tempos.push(atual+FECHAMENTO_S);
+    document.getElementById('psCortesResumo').textContent=
+      tempos.length+' pedaço(s): '+tempos.map(function(s,i){return 'Pedaço '+(i+1)+' cerca de '+fmt(s);}).join(' · ');
+    window.psCortesPedacos=function(){
+      var partes=[],atualTxt='';
+      tokens.forEach(function(t,i){atualTxt+=t.texto+t.sinal+' ';if(cortes[i]){partes.push(atualTxt.trim());atualTxt='';}});
+      if(atualTxt.trim())partes.push(atualTxt.trim());
+      return partes;
+    };
+  }
+  if(!montar()){var n=0,r=setInterval(function(){if(montar()||++n>40)clearInterval(r);},500);}
+})();
+</script>
+<!-- FIM: CORTES POR PAUSAS VISUAIS -->
+
+
 <!-- ################################################################################
      ⛔ NÃO COLE NADA DEPOIS DESTA LINHA. Este é o último bloco do arquivo.
      Blocos novos entram ANTES de "INÍCIO: PLANO DA VOZ".
