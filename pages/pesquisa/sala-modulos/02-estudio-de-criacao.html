@@ -9054,14 +9054,15 @@ if(!montar()){var n=0,r=setInterval(function(){if(montar()||++n>40)clearInterval
 #vtSec .vt-ped-item input{flex:none;width:18px;height:18px;margin:1px 0 0}
 #vtSec .vt-ped-item small{display:block;font:400 11.5px/1.35 "Segoe UI",Arial,sans-serif;color:var(--ink-soft);overflow-wrap:anywhere}
 #vtSec .vt-ped-item em{font-style:normal;font-weight:600;color:var(--brass-deep)}
-#vtSec .vt-ped-item.off{opacity:.45;cursor:not-allowed}
+#vtSec .vt-ped-itens:empty{display:none}
+#vtSec .vt-ped-todos{display:flex;align-items:center;gap:8px;padding:6px 4px 8px;margin-bottom:4px;border-bottom:1px solid var(--paper-line);cursor:pointer;font:700 13px "Segoe UI",Arial,sans-serif;color:var(--brass-deep)}
+#vtSec .vt-ped-todos input{flex:none;width:18px;height:18px;margin:0}
 </style>
 <script>
 (function(){
   if(window.__ppvBloco) return;
   window.__ppvBloco = true;
   var $ = function(id){ return document.getElementById(id); };
-  var MAX = 10;
 
   function normalizar(t){
     var s = "", m = [], esp = false;
@@ -9073,7 +9074,7 @@ if(!montar()){var n=0,r=setInterval(function(){if(montar()||++n>40)clearInterval
     return {s: s, m: m};
   }
 
-  /* ---------- pedaços = cortes marcados na tela 1 (Cortes por pausas visuais) ---------- */
+  /* Os pedaços vêm exclusivamente dos cortes definidos na tela 1. */
   var cacheChave = null, cacheInfo = null;
   function calcular(){
     var ta = $("esTexto"), box = $("psCortesTexto");
@@ -9082,12 +9083,16 @@ if(!montar()){var n=0,r=setInterval(function(){if(montar()||++n>40)clearInterval
     if(chave === cacheChave) return cacheInfo;
     cacheChave = chave;
     var info = {lista: [], aviso: "", erro: false, total: 0};
+
     if(!texto.trim()){
-      info.aviso = "Escreva ou cole o texto na tela 1 CRIAR."; info.erro = true;
+      info.aviso = "Escreva ou cole o texto na tela 1 CRIAR.";
+      info.erro = true;
       return (cacheInfo = info);
     }
+
     var inicios = [0], ok = true;
     var temCortes = !!(box && box.querySelector(".selo.corte"));
+
     if(!temCortes){
       info.aviso = "Ainda não há cortes marcados: só existe o Pedaço 1 (o texto inteiro). Na tela 1 CRIAR, abra “Cortes por pausas visuais” e marque os cortes ✂.";
     }else{
@@ -9107,21 +9112,23 @@ if(!montar()){var n=0,r=setInterval(function(){if(montar()||++n>40)clearInterval
         cursor = pos + t.length;
       }
     }
+
     if(!ok){
       info.aviso = "Os cortes da tela 1 não combinam com o texto atual (o texto mudou depois de marcar). Feche e abra de novo “Cortes por pausas visuais” e confira os cortes.";
       info.erro = true;
       return (cacheInfo = info);
     }
+
     for(var k = 0; k < inicios.length; k++){
-      var a = inicios[k], b = k + 1 < inicios.length ? inicios[k + 1] : texto.length;
+      var a = inicios[k];
+      var b = k + 1 < inicios.length ? inicios[k + 1] : texto.length;
       info.lista.push({a: a, b: b, previa: texto.slice(a, a + 80).replace(/\s+/g, " ").trim()});
     }
+
     info.total = info.lista.length;
-    if(info.total > MAX) info.aviso = "O texto tem " + info.total + " pedaços; aqui aparecem os 10 primeiros.";
     return (cacheInfo = info);
   }
 
-  /* ---------- de quem é cada pedaço (lido das marcações da seção Vozes por trecho) ---------- */
   function dono(texto, segs, a, b){
     var ta = a, tb = b;
     while(ta < tb && /\s/.test(texto.charAt(ta))) ta++;
@@ -9134,11 +9141,12 @@ if(!montar()){var n=0,r=setInterval(function(){if(montar()||++n>40)clearInterval
       if(ov > 0) cob[g[2]] = (cob[g[2]] || 0) + ov;
     });
     var melhor = "", m = 0;
-    Object.keys(cob).forEach(function(k){ if(cob[k] > m){ m = cob[k]; melhor = k; } });
+    Object.keys(cob).forEach(function(k){
+      if(cob[k] > m){ m = cob[k]; melhor = k; }
+    });
     return m >= total * 0.9 ? melhor : "";
   }
 
-  /* ---------- seleciona o pedaço no texto colorido e usa os botões que já existem ---------- */
   function selecionar(box, a, b){
     var w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, null);
     var pos = 0, n, nI = null, oI = 0, nF = null, oF = 0;
@@ -9155,11 +9163,19 @@ if(!montar()){var n=0,r=setInterval(function(){if(montar()||++n>40)clearInterval
     s.removeAllRanges(); s.addRange(r);
     return true;
   }
+
   function aplicarPedaco(papel, k, ligar){
-    var p = calcular().lista[k], ta = $("esTexto"), box = $("vtTexto");
+    var info = calcular();
+    var ta = $("esTexto"), box = $("vtTexto");
+
+    /* Nunca permite selecionar um número que não existe. */
+    if(!Number.isInteger(k) || k < 0 || k >= info.lista.length) return false;
+
+    var p = info.lista[k];
     if(!p || !box) return false;
     if(box.textContent !== ta.value) return "espera";
     if(!selecionar(box, p.a, p.b)) return false;
+
     var btn = ligar
       ? document.querySelector('#vtSec [data-vt="aplicar"][data-p="' + papel + '"]')
       : document.querySelector('#vtSec [data-vt="tirar"]');
@@ -9168,11 +9184,11 @@ if(!montar()){var n=0,r=setInterval(function(){if(montar()||++n>40)clearInterval
     return true;
   }
 
-  /* ---------- interface ---------- */
   function montarUI(){
     var linhas = document.querySelectorAll("#vtPapeis .vt-papel");
     if(!linhas.length) return false;
     if(document.querySelector("#vtPapeis .vt-ped")) return true;
+
     Array.prototype.forEach.call(linhas, function(linha){
       var ouvir = linha.querySelector('[data-vt="ouvir"]');
       if(!ouvir) return;
@@ -9180,12 +9196,13 @@ if(!montar()){var n=0,r=setInterval(function(){if(montar()||++n>40)clearInterval
       det.className = "vt-ped";
       det.dataset.papel = ouvir.dataset.p;
       det.dataset.nome = (linha.querySelector("b") || {}).textContent || ouvir.dataset.p;
-      var h = '<summary>Pedaços</summary><div class="vt-ped-lista"><p class="vt-ped-nota"></p>';
-      for(var k = 0; k < MAX; k++){
-        h += '<label class="vt-ped-item off"><input type="checkbox" data-pd="' + k + '" disabled>' +
-          '<span><span class="n">Pedaço ' + (k + 1) + '</span> <em></em><small></small></span></label>';
-      }
-      det.innerHTML = h + '</div>';
+      det.innerHTML =
+        '<summary>Pedaços</summary>' +
+        '<div class="vt-ped-lista">' +
+        '<p class="vt-ped-nota"></p>' +
+        '<label class="vt-ped-todos"><input type="checkbox"> <span>Todos os pedaços</span></label>' +
+        '<div class="vt-ped-itens"></div>' +
+        '</div>';
       ouvir.insertAdjacentElement("afterend", det);
     });
     return true;
@@ -9195,38 +9212,62 @@ if(!montar()){var n=0,r=setInterval(function(){if(montar()||++n>40)clearInterval
   function desenhar(info, donos){
     var dets = document.querySelectorAll("#vtPapeis .vt-ped"), nomes = {};
     Array.prototype.forEach.call(dets, function(d){ nomes[d.dataset.papel] = d.dataset.nome; });
+
     Array.prototype.forEach.call(dets, function(det){
       var papel = det.dataset.papel, marcados = [];
       var nota = det.querySelector(".vt-ped-nota");
+      var area = det.querySelector(".vt-ped-itens");
+      var todos = det.querySelector(".vt-ped-todos input");
+
       nota.textContent = info.aviso || "Marque os pedaços que esta voz vai falar. O texto abaixo ganha a cor da voz.";
       nota.className = "vt-ped-nota" + (info.erro ? " erro" : "");
-      var itens = det.querySelectorAll(".vt-ped-item");
-      for(var k = 0; k < MAX; k++){
-        var it = itens[k], cb = it.querySelector("input"), em = it.querySelector("em"), sm = it.querySelector("small");
-        var p = info.lista[k];
-        if(!p){
-          it.classList.add("off"); cb.disabled = true; cb.checked = false;
-          em.textContent = ""; sm.textContent = "não há este corte";
-          continue;
-        }
-        it.classList.remove("off"); cb.disabled = false;
-        cb.checked = donos[k] === papel;
-        if(cb.checked) marcados.push(k + 1);
-        em.textContent = donos[k] && donos[k] !== papel ? "· hoje: " + (nomes[donos[k]] || "outra voz") : "";
+      area.innerHTML = "";
+
+      /* Cria somente os pedaços que realmente existem. */
+      info.lista.forEach(function(p, k){
+        var donoAtual = donos[k] || "";
+        var label = document.createElement("label");
+        label.className = "vt-ped-item";
+
+        var cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.dataset.pd = k;
+        cb.checked = donoAtual === papel;
+
+        var span = document.createElement("span");
+        var numero = document.createElement("span");
+        numero.className = "n";
+        numero.textContent = "Pedaço " + (k + 1);
+        var em = document.createElement("em");
+        em.textContent = donoAtual && donoAtual !== papel ? "· hoje: " + (nomes[donoAtual] || "outra voz") : "";
+        var sm = document.createElement("small");
         sm.textContent = p.previa + "…";
-      }
+
+        span.appendChild(numero);
+        span.appendChild(document.createTextNode(" "));
+        span.appendChild(em);
+        span.appendChild(sm);
+        label.appendChild(cb);
+        label.appendChild(span);
+        area.appendChild(label);
+
+        if(cb.checked) marcados.push(k + 1);
+      });
+
+      todos.disabled = info.lista.length === 0;
+      todos.checked = info.lista.length > 0 && marcados.length === info.lista.length;
+      todos.indeterminate = marcados.length > 0 && marcados.length < info.lista.length;
       det.classList.toggle("tem", marcados.length > 0);
       det.querySelector("summary").textContent = marcados.length ? "Pedaços: " + marcados.join(", ") : "Pedaços";
     });
   }
+
   function sincronizar(){
     if(!montarUI()) return;
     var info = calcular(), texto = $("esTexto").value, segs = [];
     try{ segs = JSON.parse(($("vtDados") || {}).value || "[]"); }catch(e){}
     var donos = [];
-    for(var k = 0; k < MAX; k++){
-      donos.push(info.lista[k] ? dono(texto, segs, info.lista[k].a, info.lista[k].b) : null);
-    }
+    for(var k = 0; k < info.lista.length; k++) donos.push(dono(texto, segs, info.lista[k].a, info.lista[k].b));
     var estado = JSON.stringify([donos, info.lista.map(function(p){ return p.previa; }), info.aviso, info.erro]);
     if(estado === ultimoEstado) return;
     ultimoEstado = estado;
@@ -9238,6 +9279,7 @@ if(!montar()){var n=0,r=setInterval(function(){if(montar()||++n>40)clearInterval
     var caixa = $("vtPapeis");
     if(caixa.dataset.ppvLigado) return true;
     caixa.dataset.ppvLigado = "1";
+
     caixa.addEventListener("change", function(ev){
       var cb = ev.target;
       if(!cb || !cb.matches || !cb.matches(".vt-ped-item input")) return;
@@ -9257,7 +9299,22 @@ if(!montar()){var n=0,r=setInterval(function(){if(montar()||++n>40)clearInterval
       ultimoEstado = "";
       sincronizar();
     });
-    /* abre uma lista por vez e fecha ao clicar fora */
+
+    caixa.addEventListener("change", function(ev){
+      var todos = ev.target;
+      if(!todos || !todos.matches || !todos.matches(".vt-ped-todos input")) return;
+      var det = todos.closest(".vt-ped");
+      var alvo = todos.checked;
+      Array.prototype.forEach.call(det.querySelectorAll(".vt-ped-item input"), function(cb){
+        if(cb.checked !== alvo){
+          cb.checked = alvo;
+          cb.dispatchEvent(new Event("change", {bubbles:true}));
+        }
+      });
+      ultimoEstado = "";
+      sincronizar();
+    });
+
     document.addEventListener("click", function(ev){
       var dentro = ev.target.closest ? ev.target.closest(".vt-ped") : null;
       Array.prototype.forEach.call(document.querySelectorAll("#vtPapeis .vt-ped[open]"), function(d){
@@ -9268,6 +9325,7 @@ if(!montar()){var n=0,r=setInterval(function(){if(montar()||++n>40)clearInterval
     sincronizar();
     return true;
   }
+
   if(!ligar()){
     var tentativas = 0;
     var relogio = setInterval(function(){
@@ -9277,77 +9335,6 @@ if(!montar()){var n=0,r=setInterval(function(){if(montar()||++n>40)clearInterval
 })();
 </script>
 <!-- ===== FIM: PEDAÇOS POR VOZ ===== -->
-
-<!-- ===== INÍCIO: PEDAÇOS POR VOZ — OPÇÃO "TODOS OS PEDAÇOS" ===== -->
-<style>
-#vtSec .vt-ped-todos{display:flex;align-items:center;gap:8px;padding:6px 4px 8px;margin-bottom:4px;border-bottom:1px solid var(--paper-line);cursor:pointer;font:700 13px "Segoe UI",Arial,sans-serif;color:var(--brass-deep)}
-#vtSec .vt-ped-todos input{flex:none;width:18px;height:18px;margin:0}
-</style>
-<script>
-(function(){
-  if(window.__ppvTodos) return;
-  window.__ppvTodos = true;
-  var $ = function(id){ return document.getElementById(id); };
-
-  function montar(){
-    var dets = document.querySelectorAll("#vtPapeis .vt-ped");
-    if(!dets.length) return false;
-    Array.prototype.forEach.call(dets, function(det){
-      if(det.querySelector(".vt-ped-todos")) return;
-      var nota = det.querySelector(".vt-ped-nota");
-      if(!nota) return;
-      var lab = document.createElement("label");
-      lab.className = "vt-ped-todos";
-      lab.innerHTML = '<input type="checkbox"> <span>Todos os pedaços</span>';
-      nota.insertAdjacentElement("afterend", lab);
-    });
-    return true;
-  }
-  function itensAtivos(det){
-    return Array.prototype.filter.call(det.querySelectorAll(".vt-ped-item input"), function(cb){ return !cb.disabled; });
-  }
-  function atualizar(){
-    if(!montar()) return;
-    Array.prototype.forEach.call(document.querySelectorAll("#vtPapeis .vt-ped"), function(det){
-      var cb = det.querySelector(".vt-ped-todos input");
-      if(!cb) return;
-      var itens = itensAtivos(det);
-      var marcados = itens.filter(function(c){ return c.checked; }).length;
-      cb.disabled = !itens.length;
-      cb.checked = itens.length > 0 && marcados === itens.length;
-      cb.indeterminate = marcados > 0 && marcados < itens.length;
-    });
-  }
-
-  function ligar(){
-    var caixa = $("vtPapeis");
-    if(!caixa || !montar()) return false;
-    if(caixa.dataset.ppvTodosLigado) return true;
-    caixa.dataset.ppvTodosLigado = "1";
-    caixa.addEventListener("change", function(ev){
-      var m = ev.target;
-      if(!m || !m.matches || !m.matches(".vt-ped-todos input")) return;
-      var det = m.closest(".vt-ped"), alvo = m.checked;
-      itensAtivos(det).forEach(function(cb){
-        if(cb.checked !== alvo){
-          cb.checked = alvo;
-          cb.dispatchEvent(new Event("change", {bubbles: true}));
-        }
-      });
-      atualizar();
-    });
-    setInterval(atualizar, 700);
-    atualizar();
-    return true;
-  }
-  if(!ligar()){
-    var tentativas = 0;
-    var relogio = setInterval(function(){
-      if(ligar() || ++tentativas > 60) clearInterval(relogio);
-    }, 500);
-  }
-})();
-</script>
 <!-- ===== FIM: PEDAÇOS POR VOZ — OPÇÃO "TODOS OS PEDAÇOS" ===== -->
 <!-- ===== INÍCIO: PLANO DA VOZ (GRATUITA / PAGA / AUTOMÁTICA) + AVISO "LIGAR O PLANO" =====
      COLE no FIM da página (depois de todos os outros blocos), antes de </body>. Não apague nada.
