@@ -1311,9 +1311,13 @@ var proj = montarProjeto(det), dims = TAM[det.formato] || TAM.f916, W = dims[0],
 #e1Biblioteca .e1-info small{font:12px "Segoe UI",Arial,sans-serif;color:var(--ink-soft)}
 #e1Biblioteca .e1-acoes{display:flex;gap:6px;flex-wrap:wrap}
 #e1Biblioteca .e1-vazio{margin:0;font:13.5px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink-soft)}
-#esBibliotecasRodape{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+#esBibliotecasRodape{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
 #esBibliotecasRodape > details{min-width:0}
 @media(max-width:800px){#esBibliotecasRodape{grid-template-columns:1fr}}
+/* Deixa apenas as bibliotecas e o download no rodapé do passo 2. */
+#esFluxoProjeto,#svFluxo{display:none!important}
+#esRodapeAcoes{grid-column:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0}
+#esRodapeAcoes #esFluxoStatus{margin:0;flex:1 1 240px}
 </style>
 <script>
 (function(){
@@ -1362,6 +1366,18 @@ var proj = montarProjeto(det), dims = TAM[det.formato] || TAM.f916, W = dims[0],
     else painel.appendChild(rodapeBibliotecas);
   }
   rodapeBibliotecas.appendChild(sec);
+
+  /* Mantém somente o download junto das duas bibliotecas no rodapé. */
+  var fluxoDownload = $("esFluxoBaixar"), fluxoStatus = $("esFluxoStatus");
+  if(fluxoDownload){
+    var rodapeAcoes = document.createElement("div");
+    rodapeAcoes.id = "esRodapeAcoes";
+    rodapeAcoes.appendChild(fluxoDownload);
+    if(fluxoStatus) rodapeAcoes.appendChild(fluxoStatus);
+    rodapeBibliotecas.insertBefore(rodapeAcoes, sec);
+  }
+  var fluxoBox = $("esFluxoProjeto");
+  if(fluxoBox) fluxoBox.remove();
  
   function msg(t, erro){ var m = $("e1Msg"); m.textContent = t || ""; m.className = "e1-msg" + (erro ? " erro" : ""); }
  
