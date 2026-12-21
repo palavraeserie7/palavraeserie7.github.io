@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Narração própria — Palavra e Série</title>
+<style>
+html{font-size:clamp(16px,0.9vw + 5px,22px)}
+body{margin:0;background:#071426;color:#eaf2ff;font-family:Georgia,serif;padding:clamp(12px,2vw,32px)}
+main{max-width:min(1500px,100%);margin:0 auto}
+h1{margin:0 0 8px}h2{font-size:1.05rem;margin:18px 0 8px}.sub{color:#b9cbe4;margin:0 0 22px}
+.caixa{background:#fffaf0;color:#222;border:1px solid #c9a227;border-radius:12px;padding:20px}
+label{display:block;font-weight:bold;margin:0 0 6px}
+textarea{width:100%;box-sizing:border-box;margin:0 0 14px;padding:12px;font:inherit}
+input[type=file]{margin:0 0 14px;max-width:100%}
+button{background:#c9a227;border:0;border-radius:8px;padding:10px 16px;font-weight:bold;cursor:pointer}
+button.p{padding:5px 10px;font-size:.85rem}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #1b5fbf;outline-offset:2px}
+audio{width:100%;margin-top:14px}
+a{color:#7c5f26;font-weight:bold}
+details{margin:0 0 14px}summary{cursor:pointer;font-weight:bold}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.grade label{font-weight:normal;font-size:.9rem}
+.grade input{width:64px}
+canvas{width:100%;height:110px;background:#fff;border:1px solid #c9a227;touch-action:none;cursor:ew-resize}
+.rolar{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border-bottom:1px solid #e3d6a8;padding:6px 8px;text-align:left}
+td input{width:62px}
+.alta{color:#1c6b2a;font-weight:bold}.media{color:#8a6100;font-weight:bold}.baixa{color:#a12020;font-weight:bold}.manual{color:#1b5fbf;font-weight:bold}
+.leg{font-size:.85rem;color:#555}
+h2.passo{font-size:1.15rem;margin:22px 0 8px;border-top:1px solid #e3d6a8;padding-top:14px}h2.passo:first-of-type{border:0;padding:0;margin-top:0}
+#roteiro{background:#fff;border:1px solid #c9a227;border-radius:8px;padding:16px 20px;font-size:1.5rem;line-height:2.3;max-height:55vh;overflow-y:auto}
+.gravador-box{background:#f7f0dc;border:1px solid #c9a227;border-radius:8px;padding:12px;margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+button.rec{background:#c62828;color:#fff}button.stop{background:#222;color:#fff}button:disabled{opacity:.5;cursor:not-allowed}
+#vuMeter{width:140px;height:14px;background:#ddd;border-radius:7px;overflow:hidden;border:1px solid #bbb}#vuBar{height:100%;width:0;background:#1c8a3a}
+.opcoes{background:#eef4fb;border:1px solid #b8d0eb;border-radius:8px;padding:10px 14px;margin:0 0 14px}.opcoes label{font-weight:normal;margin:4px 0}
+#roteiro p{margin:0 0 .9em}
+.pz{display:inline-block;font:bold .62em sans-serif;border-radius:6px;padding:1px 7px;margin:0 6px;vertical-align:middle;line-height:1.5}
+.pz.p{background:#e8e8e8;color:#444}.pz.m{background:#ffe08a;color:#5a4300}.pz.g{background:#c62828;color:#fff}
+.marca{background:#071426;color:#ffe08a;text-align:center;font:bold .7em sans-serif;border-radius:6px;padding:4px}
+@media print{body *{visibility:hidden}#roteiro,#roteiro *{visibility:visible}#roteiro{position:absolute;left:0;top:0;border:0;max-height:none}}
+.luzes{position:sticky;top:0;z-index:5;background:#071426;display:flex;flex-wrap:wrap;gap:6px 20px;padding:8px 2px;margin:0 0 12px;border-bottom:1px solid #2a3b57;font:.85rem sans-serif}
+.luzes span{display:inline-flex;align-items:center;gap:7px;color:#eaf2ff}
+.luz{display:inline-block;width:12px;height:12px;border-radius:50%;background:#9aa4b2;border:1px solid #7b8594;flex:none}
+.luz.ok{background:#2ecc71;border-color:#2ecc71;box-shadow:0 0 7px #2ecc71}
+.luz.aviso{background:#f1c40f;border-color:#f1c40f;box-shadow:0 0 7px #f1c40f}
+.luz.erro{background:#e74c3c;border-color:#e74c3c;box-shadow:0 0 7px #e74c3c}
+.luz.rec{background:#e74c3c;border-color:#e74c3c;animation:pisca 1s infinite}
+@keyframes pisca{50%{opacity:.25}}
+.oculto{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.btnarq{display:inline-block;background:#c9a227;color:#111;font-weight:bold;border-radius:8px;padding:10px 16px;cursor:pointer;margin:0}
+.oculto:focus-visible+.btnarq{outline:3px solid #1b5fbf;outline-offset:2px}
+.arqlinha{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px}
+</style>
+</head>
+<body>
+<main>
+
+<div style="margin:8px 0">
+<button type="button" id="abrirProjeto">📂 ABRIR PROJETO (.NARR)</button>
+<input type="file" id="arquivoProjeto" accept=".narr" style="display:none">
+<span id="statusOffline">⚪ Offline preparando…</span>
+</div>
+<h1>Narração própria</h1>
+<p class="sub">Grave a sua voz, cole o texto, ajuste as pausas pela norma e confira cada ponto antes de baixar.</p>
+<div class="luzes" aria-label="Andamento do trabalho">
+<span title="Texto bruto colado no passo 1"><i class="luz" id="l1"></i>1. Texto colado</span>
+<span title="Roteiro com pausas gerado"><i class="luz" id="l2"></i>2. Roteiro gerado</span>
+<span title="Gravação feita ou arquivo de áudio carregado"><i class="luz" id="l3"></i>3. Áudio carregado</span>
+<span title="Texto lido na gravação, usado como guia das pausas"><i class="luz" id="l4"></i>4. Texto da gravação</span>
+<span title="Áudio com as pausas ajustadas"><i class="luz" id="l5"></i>5. Áudio ajustado</span>
+<span title="Cópia guardada na pasta de arquivos"><i class="luz" id="l6"></i>6. Salvo na pasta</span>
+</div>
+<section class="caixa">
+<h2 class="passo">1. Preparar o roteiro de leitura</h2>
+<p>Cole o texto bruto. Marcadores opcionais: linha só com <strong>...</strong> = pausa longa; linha só com <strong>===</strong> = transição.</p>
+<label for="bruto">Texto bruto</label>
+<textarea id="bruto" rows="8" placeholder="Cole aqui o texto que você vai ler..."></textarea>
+<details><summary>Tempos das pausas (segundos)</summary>
+<div class="grade" id="grade"></div>
+<p class="leg">Estes tempos valem para o roteiro e para o ajuste do áudio.</p></details>
+<button type="button" id="gerar">GERAR ROTEIRO COM PAUSAS</button>
+<p class="leg">O roteiro com as pausas aparece no passo 2, junto do gravador, para você ler enquanto grava.</p>
+
+<h2 class="passo">2. Grave a sua voz</h2>
+<p>Leia o roteiro parando de verdade (0,3 s ou mais) em cada selo. Deixe uns 2 segundos de silêncio antes de começar, para a ferramenta captar o ruído da sala.</p>
+<div class="gravador-box">
+<button type="button" id="btnRec" class="rec">● GRAVAR NO NAVEGADOR</button>
+<button type="button" id="btnStop" class="stop" disabled>■ PARAR</button>
+<div id="vuMeter" title="Nível do microfone"><div id="vuBar"></div></div>
+<span id="recTempo" style="font-weight:bold;font-family:monospace">00:00</span>
+<label style="font-weight:normal;font-size:.85rem;margin:0"><input type="checkbox" id="rolarAoGravar" checked> Rolar o roteiro sozinho 3 s depois de começar a gravar</label>
+</div>
+<audio id="previaGrav" controls style="display:none"></audio>
+<div id="areaRoteiro" style="display:none">
+<p class="leg">Leia em voz alta. Em cada selo, pare e conte o tempo indicado (cinza = curta, amarelo = média, vermelho = longa).</p>
+<p><button type="button" class="p" id="fmenos">A−</button> <button type="button" class="p" id="fmais">A+</button> <button type="button" class="p" id="copiar" title="Copia o texto com o tempo de cada pausa entre colchetes">COPIAR COM MARCAS</button> <button type="button" class="p" id="copiarLimpo" title="Copia só o texto, sem tempos de pausa">COPIAR SEM MARCAS</button> <button type="button" class="p" id="imprimir">IMPRIMIR</button></p>
+<p><button type="button" class="p" id="teleBtn">▶ INICIAR ROLAGEM</button> <label style="display:inline;font-weight:normal;font-size:.85rem">Velocidade: <input type="range" id="velTele" min="1" max="10" value="3" style="width:90px;vertical-align:middle"></label></p>
+<div id="roteiro"></div>
+</div>
+<p class="leg">Ou grave em outro aplicativo e escolha o arquivo no passo 3 (.wav, .mp3, .m4a).</p>
+<h2 class="passo">3. Ajustar as pausas da gravação</h2>
+<p><button type="button" class="p" id="usar">USAR O TEXTO BRUTO DO PASSO 1</button></p>
+<label for="texto">Texto da gravação</label>
+<textarea id="texto" rows="6" placeholder="O texto lido (use o botão do passo 1 ou cole aqui)..."></textarea>
+<label for="arquivo">Arquivo de áudio da gravação (.wav, .mp3, .m4a, .mp4)</label>
+<p class="arqlinha"><input type="file" id="arquivo" class="oculto" accept="audio/*,video/mp4,.mp4,.mp3,.wav,.m4a,.webm"><label for="arquivo" class="btnarq">ESCOLHER ARQUIVO DE ÁUDIO</label> <i class="luz" id="lArq"></i><span id="infoArq" role="status">Nenhum áudio carregado.</span></p>
+<p class="leg">Se mudar os tempos no passo 1, clique em Ajustar de novo (isso apaga os ajustes manuais).</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:0 0 12px">
+  <div>
+    <label for="cenario">Cenário da gravação (Ambiente)</label>
+    <select id="cenario" style="width:100%;padding:8px;font:inherit;border:1px solid #c9a227;border-radius:6px">
+      <option value="celular" selected>1. Celular / Ambiente aberto</option>
+      <option value="quarto">2. Quarto fechado / Silencioso</option>
+      <option value="estudio">3. Microfone profissional / Estúdio</option>
+    </select>
+  </div>
+  <div>
+    <label for="perfilVoz">Perfil de Equalização (Timbre)</label>
+    <select id="perfilVoz" style="width:100%;padding:8px;font:inherit;border:1px solid #c9a227;border-radius:6px">
+      <option value="biblica">Locução Bíblica / Reflexiva (Aveludada)</option>
+      <option value="doc">Documentário / História (Presença Forte)</option>
+      <option value="celularFix" selected>Correção de Celular (Tira som abafado)</option>
+      <option value="flat">Natural / Plano (Apenas corte 85 Hz)</option>
+    </select>
+  </div>
+</div>
+
+<div>
+<p><strong>🎵 Trilha Sonora de Fundo (Auto-Ducking inteligente — abaixa a música sozinho quando você fala)</strong></p>
+<p><input type="file" id="trilhaArq" accept="audio/*"> <button type="button" id="removerTrilha">✕ Remover trilha</button></p>
+<label>Volume da música na fala: <input type="range" id="volFala" min="5" max="35" value="15"> <span id="volFalaVal">15%</span></label>
+<label>Volume nas pausas longas: <input type="range" id="volPausa" min="30" max="90" value="55"> <span id="volPausaVal">55%</span></label>
+</div>
+<div class="opcoes">
+<label><input type="checkbox" id="usarRT" checked> Preencher as pausas acrescentadas com o ruído de fundo da própria gravação, em vez de silêncio digital (usa o trecho mais quieto da gravação)</label>
+<label><input type="checkbox" id="encurtar"> Encurtar silêncios maiores que a pausa prevista (desmarcado: respirações e silêncios naturais são mantidos)</label>
+<label><input type="checkbox" id="limparFundo"> Limpar ruído de fundo (baixa o barulho do ambiente nas pausas, sem tocar na voz)</label>
+<label><input type="checkbox" id="usarWhisper"> Usar IA Local (Whisper) para alinhamento exato palavra por palavra (baixa ~240 MB na 1ª vez e roda 100% offline na RAM)</label>
+<label><input type="checkbox" id="supressaoNeural"> Supressão Neural de Ruído (limpa chiado e som ambiente de dentro da voz via WebAssembly)</label>
+<label>Força da limpeza: <input type="range" id="forcaLimpeza" min="50" max="100" value="95"> <span id="forcaLimpezaVal">95%</span></label>
+<label><input type="checkbox" id="removerEco"> Remover eco de sala (De-Reverb espectral — deixa a voz seca como em cabine fechada)</label>
+<label>Redução de eco: <input type="range" id="forcaEco" min="20" max="80" value="45"> <span id="forcaEcoVal">45%</span></label>
+<label><input type="checkbox" id="master"> Cadeia Broadcast: EQ de 5 bandas + De-Esser + dupla compressão + padrão YouTube (-14 LUFS)</label>
+<label><input type="checkbox" id="guardarAoBaixar" checked> Guardar também uma cópia na pasta de arquivos ao baixar</label>
+<label><input type="checkbox" id="limparAposBaixar" checked> Limpar a área de trabalho depois de baixar (texto, gravação e áudio ajustado saem da memória)</label>
+</div>
+<button type="button" id="ajustar">AJUSTAR PAUSAS PELA NORMA</button> <button type="button" id="descartar" style="background:#8a2f2f;color:#fff">DESCARTAR</button>
+<p id="status" role="status"></p>
+<div id="painel" style="display:none"><details open>
+<summary>✂️ Editor de Texto &amp; Cortes (Clique nas palavras erradas ou repetidas para removê-las do áudio)</summary>
+<p id="avisoEditorPalavras">Ative "Usar IA Local (Whisper)" no Passo 3 para habilitar o corte clicando nas palavras.</p>
+<div id="editorPalavras"></div>
+<p><button type="button" id="restaurarPalavras">↩ RESTAURAR TODAS AS PALAVRAS</button></p>
+</details>
+<style>.palavra-token{cursor:pointer;padding:2px 3px;border-radius:3px}.palavra-token:hover{background:#fff3c4}.palavra-token.cortada{text-decoration:line-through;background:#ffd6d6;color:#900}</style>
+<h2>Forma de onda da gravação original</h2>
+<canvas id="onda" width="900" height="110" aria-label="Forma de onda com os pontos de pausa"></canvas>
+<p class="leg">Cada barra é um ponto de pausa: verde = confiança alta, amarelo = média, vermelho = baixa, azul = ajustado por você. Arraste uma barra para mover o ponto de corte.</p>
+<h2>Conferência das pausas</h2>
+<div class="rolar"><table><thead><tr><th>#</th><th>Trecho do texto</th><th>Prevista (s)</th><th>Aplicada</th><th>Origem</th><th>Confiança</th><th></th></tr></thead><tbody id="corpo"></tbody></table></div>
+<audio id="previa" controls></audio>
+<canvas id="espectroCanvas" width="900" height="120" style="width:100%;max-width:900px;display:block"></canvas>
+<p><button type="button" class="p" id="copiarAjustado" title="Texto com o tempo de pausa realmente aplicado no áudio, incluindo seus ajustes manuais">COPIAR TEXTO AJUSTADO</button> <button type="button" class="p" id="copiarColado" title="Texto exatamente como foi colado, sem marcas">COPIAR TEXTO COLADO</button></p>
+<p><label for="nomeArq">Nome do arquivo</label><input type="text" id="nomeArq" placeholder="(automático, a partir do começo do texto)" style="width:100%;box-sizing:border-box;padding:8px;font:inherit"></p>
+<p><button type="button" id="salvarPasta">SALVAR NA PASTA</button> <button type="button" id="salvarProjeto">💾 SALVAR PROJETO NO HD (.NARR)</button> <a id="baixar" href="#" download="narracao-pausas-norma.wav">BAIXAR ÁUDIO AJUSTADO</a> <button type="button" id="baixarSrt">BAIXAR LEGENDA (.SRT)</button></p>
+</div>
+</section>
+<section class="caixa" style="margin-top:20px">
+<h2 class="passo">Pasta de arquivos (salvos neste navegador)</h2>
+<p class="leg" id="pastaInfo">Os áudios ficam guardados só neste navegador e neste computador. Limpar os dados de navegação apaga a pasta; por isso baixe os que forem importantes.</p>
+<audio id="previaPasta" controls style="display:none"></audio>
+<p class="leg" id="pastaNome"></p>
+<div class="rolar"><table><thead><tr><th>Nome</th><th>Data</th><th>Duração</th><th>Tamanho</th><th></th></tr></thead><tbody id="pastaCorpo"></tbody></table></div>
+</section>
+</main>
+<details>
+<summary>Processamento em Lote (Vários áudios para .ZIP)</summary>
+<p><label>Áudios: <input type="file" id="loteAudios" multiple accept="audio/*,.m4a,.mp4"></label></p>
+<p><label>Textos .txt correspondentes: <input type="file" id="loteTextos" multiple accept=".txt"></label></p>
+<p><button type="button" id="processarLote">PROCESSAR LOTE E BAIXAR .ZIP</button></p>
+<p id="loteProgresso"></p>
+</details>
+<script src="texto.js"></script>
+<script src="limpeza.js"></script>
+<script src="master.js"></script>
+<script src="whisper.js"></script>
+<script src="trilha.js"></script>
+<script src="render.js"></script>
+<script src="analise.js"></script>
+<script src="exportar.js"></script>
+<script src="interface.js"></script>
+</body>
+</html>
