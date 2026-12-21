@@ -8835,6 +8835,53 @@ if(!montar()){var n=0,r=setInterval(function(){if(montar()||++n>40)clearInterval
 })();
 </script>
 <!-- FIM: CORTES POR PAUSAS VISUAIS -->
+<!-- INÍCIO: REFLEXO DOS CORTES NA TELA 2 -->
+<style>
+#psReflexoFaixa{margin:8px 0}
+#psReflexoFaixa summary{cursor:pointer;font:700 13px "Segoe UI",Arial,sans-serif}
+.ps-rf-linha{display:flex;gap:10px;align-items:center;margin:8px 0;flex-wrap:wrap;font:14px "Segoe UI",Arial,sans-serif}
+.ps-rf-linha select{padding:8px}
+</style>
+<script>
+(function(){
+  function montar(){
+    if(document.getElementById('psReflexoFaixa'))return true;
+    var sec=document.getElementById('vtSec');if(!sec)return false;
+    var det=document.createElement('details');det.id='psReflexoFaixa';
+    det.innerHTML='<summary>Voz de cada corte</summary><div id="psReflexoLista"></div>';
+    sec.appendChild(det);
+    det.addEventListener('toggle',function(){if(det.open)desenhar();});
+    return true;
+  }
+  function vozes(){
+    var sel=document.querySelector('#vtPapeis select');
+    var lista=['Repetir a voz profissional'];
+    if(sel)Array.prototype.forEach.call(sel.options,function(o){lista.push(o.textContent);});
+    return lista;
+  }
+  function desenhar(){
+    var lista=document.getElementById('psReflexoLista');if(!lista)return;
+    var pedacos=(window.psCortesPedacos?window.psCortesPedacos():[])||[];
+    if(!pedacos.length){
+      lista.innerHTML='<p><small>Sem cortes marcados na tela 1: um pedaço só, com a voz profissional. Marca os cortes nos selos para escolheres a voz de cada pedaço.</small></p>';
+      return;
+    }
+    lista.innerHTML='';
+    pedacos.forEach(function(p,i){
+      var d=document.createElement('div');d.className='ps-rf-linha';
+      d.innerHTML='<b>Pedaço '+(i+1)+'</b><small>'+String(p).slice(0,60)+'…</small>';
+      var sel=document.createElement('select');sel.dataset.pedaco=i;
+      vozes().forEach(function(v){var o=document.createElement('option');o.textContent=v;sel.appendChild(o);});
+      d.appendChild(sel);lista.appendChild(d);
+    });
+    window.psVozPorCorte=function(){
+      return Array.prototype.map.call(lista.querySelectorAll('select'),function(s){return s.value;});
+    };
+  }
+  if(!montar()){var n=0,r=setInterval(function(){if(montar()||++n>40)clearInterval(r);},500);}
+})();
+</script>
+<!-- FIM: REFLEXO DOS CORTES NA TELA 2 -->
 
 
    <!-- ===== INÍCIO: FLUXO GUIADO SEMÁFORO (Estúdio de criação) =====
