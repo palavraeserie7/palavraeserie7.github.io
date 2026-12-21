@@ -8861,7 +8861,11 @@ if(!montar()){var n=0,r=setInterval(function(){if(montar()||++n>40)clearInterval
   }
   function desenhar(){
     var lista=document.getElementById('psReflexoLista');if(!lista)return;
-    var pedacos=(window.psCortesPedacos?window.psCortesPedacos():[])||[];
+    var el=document.getElementById('psCortesPedacos');
+    var txt=el?el.textContent:'';
+    var m=txt.match(/(\d+) pedaço/);
+    var n=m?parseInt(m[1],10):0;
+    var pedacos=[];for(var k=0;k<n;k++)pedacos.push('Pedaço '+(k+1));
     if(!pedacos.length){
       lista.innerHTML='<p><small>Sem cortes marcados na tela 1: um pedaço só, com a voz profissional. Marca os cortes nos selos para escolheres a voz de cada pedaço.</small></p>';
       return;
@@ -8869,7 +8873,7 @@ if(!montar()){var n=0,r=setInterval(function(){if(montar()||++n>40)clearInterval
     lista.innerHTML='';
     pedacos.forEach(function(p,i){
       var d=document.createElement('div');d.className='ps-rf-linha';
-      d.innerHTML='<b>Pedaço '+(i+1)+'</b><small>'+String(p).slice(0,60)+'…</small>';
+      d.innerHTML='<b>Pedaço '+(i+1)+'</b>';
       var sel=document.createElement('select');sel.dataset.pedaco=i;
       vozes().forEach(function(v){var o=document.createElement('option');o.textContent=v;sel.appendChild(o);});
       d.appendChild(sel);lista.appendChild(d);
@@ -8882,6 +8886,7 @@ if(!montar()){var n=0,r=setInterval(function(){if(montar()||++n>40)clearInterval
 })();
 </script>
 <!-- FIM: REFLEXO DOS CORTES NA TELA 2 -->
+
 
 
    <!-- ===== INÍCIO: FLUXO GUIADO SEMÁFORO (Estúdio de criação) =====
