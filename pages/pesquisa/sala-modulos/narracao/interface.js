@@ -1,4 +1,3 @@
-
 /* interface.js — módulos 3, 4 e 5: roteiro e teleprompter, gravador, entrada de áudio,
    luzes de andamento e travas de aviso. Carregar POR ÚLTIMO. */
 
