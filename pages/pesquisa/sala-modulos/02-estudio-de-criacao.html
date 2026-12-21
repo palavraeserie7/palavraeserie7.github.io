@@ -3127,6 +3127,12 @@ texto: $("esTexto").value
  <!-- ===== INÍCIO: LISTA DE REDES — TRABALHO DO MOMENTO ===== -->
 <style>
 #rdTrabalho{border:1px solid var(--paper-line);border-radius:8px;background:#fffdf6;padding:14px;display:flex;flex-direction:column;gap:12px}
+#rdTrabalho details,#sxRitmo details{width:100%}
+#rdTrabalho summary,#sxRitmo summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 17px Georgia,"Times New Roman",serif;color:var(--ink)}
+#rdTrabalho summary::-webkit-details-marker,#sxRitmo summary::-webkit-details-marker{display:none}
+#rdTrabalho summary::after,#sxRitmo summary::after{content:"▾";font:700 15px "Segoe UI",Arial,sans-serif;color:var(--brass-deep)}
+#rdTrabalho details:not([open]) summary::after,#sxRitmo details:not([open]) summary::after{content:"▸"}
+#rdTrabalho .rd-conteudo,#sxRitmo .sx-conteudo{display:flex;flex-direction:column;gap:12px;margin-top:12px}
 #rdTrabalho h4{margin:0;font:600 17px Georgia,serif;color:var(--ink)}
 #rdTrabalho .rd-grupo{display:flex;flex-direction:column;gap:6px}
 #rdTrabalho .rd-grupo > span{font:700 12px "Segoe UI",Arial,sans-serif;color:var(--ink-soft)}
@@ -3153,12 +3159,13 @@ texto: $("esTexto").value
 
   var sec = document.createElement("section");
   sec.id = "rdTrabalho";
-  sec.innerHTML = '<h4>Para qual rede é o trabalho de agora?</h4>' +
+  sec.innerHTML = '<details open><summary>Para qual rede é o trabalho de agora?</summary>' +
+    '<div class="rd-conteudo">' +
     GRUPOS.map(function(g){
       return '<div class="rd-grupo"><span>' + g.t + '</span><div class="rd-lista">' +
         g.r.map(function(r){ return '<button type="button" class="rd-btn" data-f="' + g.f + '" data-d="' + r[2] + '" data-n="' + r[1] + '" aria-pressed="false">' + r[1] + '</button>'; }).join("") +
       '</div></div>';
-    }).join("") + '<p class="rd-atual" id="rdAtual"></p>';
+    }).join("") + '<p class="rd-atual" id="rdAtual"></p></div></details>';
   fl.parentElement.insertAdjacentElement("beforebegin", sec);
   fl.style.display = "none";           /* o campo antigo continua existindo, só fica escondido */
 
@@ -4066,6 +4073,8 @@ texto: $("esTexto").value
  <!-- ===== INÍCIO: SINCRONIA DA FALA + RITMO (VOZ, IMAGEM E MÚSICA) ===== -->
 <style>
 #sxRitmo{border:1px solid var(--paper-line);border-radius:8px;background:#fffdf6;color:var(--ink);padding:14px;display:flex;flex-direction:column;gap:12px;margin:10px 0}
+#sxRitmo details{width:100%}
+#sxRitmo details[open] .sx-conteudo{display:flex}
 #sxRitmo h4{margin:0;font:600 17px Georgia,"Times New Roman",serif}
 #sxRitmo .sx-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 #sxRitmo label{display:flex;flex-direction:column;gap:5px;font:700 12px "Segoe UI",Arial,sans-serif;color:var(--ink-soft)}
@@ -4086,8 +4095,8 @@ texto: $("esTexto").value
   var sec = document.createElement("section");
   sec.id = "sxRitmo";
   sec.innerHTML =
-    '<h4>Sincronia e ritmo do vídeo</h4>' +
-    '<div class="sx-grade">' +
+    '<details open><summary>Sincronia e ritmo do vídeo</summary>' +
+    '<div class="sx-conteudo"><div class="sx-grade">' +
       '<label>Sincronizar fala e legenda<select id="sxSinc">' +
        '<option value="precisa">Precisa: uma voz por legenda (exige plano pago)</option>' +
      '<option value="rapida" selected>Rápida: poucos pedidos de voz (recomendada)</option></select></label>' +
@@ -4108,7 +4117,7 @@ texto: $("esTexto").value
         '<option value="1" selected>1× (original)</option>' +
         '<option value="1.1">1,1×</option><option value="1.25">1,25× (mais rápida)</option></select></label>' +
     '</div>' +
-    '<p>A velocidade da fala é a do campo Velocidade, acima. Na música, mudar a velocidade também muda o tom. A sincronia exata só vale no MP4; a prévia do passo 3 usa a voz do navegador.</p>';
+    '<p>A velocidade da fala é a do campo Velocidade, acima. Na música, mudar a velocidade também muda o tom. A sincronia exata só vale no MP4; a prévia do passo 3 usa a voz do navegador.</p></div></details>';
   var ref = $("tfNota") || vel.closest(".at-row") || vel.closest("label");
   ref.insertAdjacentElement("afterend", sec);
 
