@@ -1,4 +1,3 @@
-
 /* analise.js — módulos 6 e 7: detector de silêncios, alinhador de pausas e botão AJUSTAR. */
 
 $('ajustar').onclick=async function(){
