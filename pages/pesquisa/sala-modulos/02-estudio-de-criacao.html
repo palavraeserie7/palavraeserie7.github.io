@@ -8640,7 +8640,8 @@ body #f2Escolha{display:none!important}
 <!-- ===== FIM: ORDEM DO FINAL DO ESTÚDIO ===== -->
 <!-- ===== INÍCIO: FLUXO GUIADO SEMÁFORO (Estúdio de criação) =====
      Colar em 02-estudio-de-criacao.html ANTES da linha inteira:
-<!-- INÍCIO: CORTES POR PAUSAS VISUAIS -->
+
+<!-- INÍCIO: CORTES POR PAUSAS VISUAIS v4 (substitui o bloco v3 inteiro; entrada/fechamento reais do Estúdio e velocidade do campo esVel) -->
 <style>
 #psCortesFaixa{margin:8px 0}
 #psCortesFaixa summary{cursor:pointer;font:700 13px "Segoe UI",Arial,sans-serif}
@@ -8663,6 +8664,8 @@ function montar(){
   det.addEventListener('toggle',function(){if(det.open)gerar();});
   campo.addEventListener('input',function(){if(det.open)gerar();});
   document.getElementById('psCortesCopiar').onclick=copiarPedacos;
+  var vel=document.getElementById('esVel');
+  if(vel)vel.addEventListener('change',function(){if(det.open)gerar();});
   return true;
 }
 
@@ -8671,12 +8674,12 @@ function montar(){
 // parágrafo 3,0; transição --- 4,0; === 5,0. Não somar: vale a maior.
 var TEMPOS={',':0.5,'—':0.8,'–':0.8,':':1.0,';':1.0,'.':1.5,'?':2.0,'!':2.0};
 var ALVO=90;
-var ENTRADA_TEXTO="Que a graça carregada de paz e renovação invada a sua alma através da Palavra! Seja muito bem-vindo ao canal. Este trabalho é feito com profundo zelo pela formação da sua fé em Cristo, para que as Escrituras consolem o seu coração, santifiquem a sua maneira de viver e edifiquem você na verdade. Abra a sua Bíblia e vamos meditar juntos no que Deus tem para nós hoje.";
-var FECHAMENTO_TEXTO="Que esta mensagem permaneça viva em você, trazendo consolo e santificação para os seus dias. Lembre-se sempre de que este canal é um apoio na sua caminhada, mas o nosso maior objetivo é ver você crescendo em comunhão. Por isso, congregue: esteja firme em uma igreja local onde a verdade seja pregada e onde Jesus Cristo seja adorado e reconhecido como o único Senhor e Salvador. Se esta Palavra edificou a sua vida, compartilhe com quem precisa ser alcançado hoje. Que a graça carregada de paz e renovação continue invadindo a sua alma. Até o próximo vídeo.";
+var ENTRADA_TEXTO="Que a graça de Deus encha o seu coração de paz e renove a sua alma através da Sua Palavra.\n\nSeja muito bem-vindo ao canal.\n\nOuvir as Escrituras com respeito e reverência é uma forma preciosa de cultivar a comunhão com Deus e fortalecer a vida espiritual.\n\nO áudio também nos permite levar a Palavra para diferentes momentos da nossa rotina. Seja durante uma viagem de ônibus, com os fones de ouvido, ou em momentos de tranquilidade.\n\nPor isso, acalme o seu coração, deixe por alguns instantes as preocupações de lado e prepare-se para ouvir.\n\nVamos juntos meditar na Palavra de Deus.";
+var FECHAMENTO_TEXTO="Que esta Palavra permaneça viva em seu coração, trazendo paz, direção e santificação ao longo do seu dia.\n\nCultivar o hábito diário de ouvir as Escrituras é um passo precioso de zelo e constância diante de Deus. Volte sempre que precisar de um momento de recolhimento e edificação.\n\nLembre-se também de que este canal é um apoio para o seu devocional pessoal, mas a vida cristã floresce na comunhão. Por isso, congregue. Esteja firme em uma igreja local onde a verdade das Escrituras seja pregada com fidelidade, e onde Jesus Cristo seja adorado como o único Senhor e Salvador.\n\nSe desejar aprofundar ainda mais o que ouviu hoje, acesse o questionário de reflexão na descrição deste vídeo. E se esta leitura edificou a sua vida, compartilhe com alguém que também precisa dessa Palavra.\n\nQue a graça e a paz de Deus continuem guardando a sua alma. Até o próximo encontro.";
 var tokens=[],cortes={},temEntrada=true,temFechamento=true;
 function fmt(s){s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function palavras(t){return t.split(/\s+/).filter(function(p){return /[\p{L}]/u.test(p);}).length;}
-function velocidade(){var el=document.getElementById('velocidade');return el?parseInt(el.value,10):150;}
+function velocidade(){var el=document.getElementById('esVel');var v=el?parseFloat(el.value):1;return 130*(v>0?v:1);}
 function segundosTexto(t){return palavras(t)/velocidade()*60;}
 var ABREV=/\b(Sr|Sra|Dr|Dra|cap|Mt|Mc|Lc|Jo|Gn|Ex|Sl|Pv|Is|Jr|Pe|Jo|v|vs)$/i;
 function analisar(texto){
@@ -8749,8 +8752,16 @@ function sugerirCortes(){
 }
 function gerar(){
   var campo=document.getElementById('esTexto');if(!campo)return;var texto=campo.value.trim();if(!texto){var r=document.getElementById('psCortesResumo');if(r)r.textContent='cola o texto do vídeo primeiro';return;}
-  temEntrada=texto.indexOf('Que a graça carregada de paz')!==0;
-  temFechamento=texto.indexOf('Até o próximo vídeo')<0;
+  // Entrada e fechamento já são automáticos no Estúdio: se já estiverem
+  // no texto, tira da análise para não contar nem copiar duas vezes;
+  // eles entram uma vez só, a entrada no pedaço 1 e o fechamento no último.
+  var fimEntrada='Vamos juntos meditar na Palavra de Deus.';
+  if(texto.indexOf('Que a graça de Deus encha')===0&&texto.indexOf(fimEntrada)>0)
+    texto=texto.slice(texto.indexOf(fimEntrada)+fimEntrada.length).trim();
+  var iniFechamento='Que esta Palavra permaneça viva em seu coração';
+  if(texto.indexOf(iniFechamento)>0&&texto.indexOf('Até o próximo encontro')>texto.indexOf(iniFechamento))
+    texto=texto.slice(0,texto.indexOf(iniFechamento)).trim();
+  temEntrada=true;temFechamento=true;
   tokens=analisar(texto);
   sugerirCortes();
   desenhar();
