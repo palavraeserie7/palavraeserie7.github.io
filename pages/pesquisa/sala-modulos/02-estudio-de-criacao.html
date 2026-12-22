@@ -9685,21 +9685,31 @@ if(btBaixar){ btBaixar.href = urlPed; btBaixar.hidden = false; }
 
 <!-- ===== INÍCIO: DUAS COLUNAS NO PASSO 2 ===== -->
 <style>
-#dcDuas{display:grid;grid-template-columns:740px minmax(0,1fr);gap:18px;align-items:start}
-#dcEsq{display:flex;flex-direction:column;gap:14px;min-width:0}
-#dcDir{display:flex;flex-direction:column;min-width:0}
+#dcDuas{display:grid;grid-template-columns:740px minmax(0,1fr);gap:18px;align-items:stretch;min-height:0}
+#dcEsq{display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0}
+#dcDir{display:flex;flex-direction:column;min-width:0;min-height:0}
 #dcEsq #vtSec{display:flex!important;flex-direction:column!important}
-#dcDir #vtTexto{flex:none;height:min(85vh,920px);overflow:auto;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;border:1px solid var(--paper-line);border-radius:8px;background:#fff;color:var(--ink);font:17px/1.8 Georgia,"Times New Roman",serif;user-select:text;cursor:text}
+#dcDir #vtTexto{flex:1 1 0;flex-basis:0px;min-height:400px;max-height:none;overflow:auto;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;border:1px solid var(--paper-line);border-radius:8px;background:#fff;color:var(--ink);font:17px/1.8 Georgia,"Times New Roman",serif;user-select:text;cursor:text}
+#esBibliotecasRodape{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;width:100%;margin:0;box-sizing:border-box}
+#esBibliotecasRodape:empty{display:none}
+#esBibliotecasRodape>#esRodapeAcoes{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;min-width:0}
+#esBibliotecasRodape>#e1Biblioteca,#esBibliotecasRodape>#cpBiblioteca{margin:0;min-width:0}
 @media(max-width:1150px){
   #dcDuas{grid-template-columns:minmax(0,1fr)}
   #dcDir #vtTexto{flex:none;height:400px}
 }
+@media(max-width:800px){
+  #esBibliotecasRodape{grid-template-columns:minmax(0,1fr)}
+}
 </style>
 <script>
 (function(){
+  function caixaPasso2(){
+    return document.querySelector('#esPainel .es-box[data-passo="2"]');
+  }
   function montar(){
     if(document.getElementById("dcDuas")) return true;
-    var caixa = document.querySelector('#esPainel .es-box[data-passo="2"]');
+    var caixa = caixaPasso2();
     var texto = document.getElementById("vtTexto");
     if(!caixa || !texto) return false;
 
@@ -9714,13 +9724,62 @@ if(btBaixar){ btBaixar.href = urlPed; btBaixar.hidden = false; }
     caixa.appendChild(duas);
     return true;
   }
-  if(!montar()){
+  /* O rodapé das bibliotecas tem três filhos: BAIXAR RASCUNHO
+     (#esRodapeAcoes), Meus projetos (#e1Biblioteca) e Conteúdo
+     pronto (#cpBiblioteca). Ele fica logo abaixo das duas colunas,
+     com o download numa linha própria e as duas bibliotecas lado a
+     lado ocupando toda a largura. Se o rodapé (ou uma biblioteca)
+     nascer depois, é trazido para cá; a vigilância para sozinha
+     quando as duas bibliotecas estão dentro, ou após 20 segundos. */
+  function arrumarRodape(){
+    var caixa = caixaPasso2();
+    var duas = document.getElementById("dcDuas");
+    if(!caixa || !duas) return false;
+    var rodape = document.getElementById("esBibliotecasRodape");
+    if(!rodape){
+      rodape = document.createElement("div");
+      rodape.id = "esBibliotecasRodape";
+    }
+    if(rodape.parentNode !== caixa || rodape.previousElementSibling !== duas){
+      caixa.insertBefore(rodape, duas.nextSibling);
+    }
+    var ordem = ["esRodapeAcoes", "e1Biblioteca", "cpBiblioteca"]
+      .map(function(id){ return document.getElementById(id); })
+      .filter(function(el){ return !!el; });
+    var atuais = Array.prototype.filter.call(rodape.children, function(el){
+      return ordem.indexOf(el) !== -1;
+    });
+    var certo = atuais.length === ordem.length &&
+      atuais.every(function(el, i){ return el === ordem[i]; });
+    if(!certo) ordem.forEach(function(el){ rodape.appendChild(el); });
+    return !!(document.getElementById("e1Biblioteca") &&
+              document.getElementById("cpBiblioteca"));
+  }
+  function vigiarRodape(){
+    if(arrumarRodape()) return;
+    var caixa = caixaPasso2();
+    if(!caixa || !window.MutationObserver) return;
+    var obs = new MutationObserver(function(){
+      if(arrumarRodape()) obs.disconnect();
+    });
+    obs.observe(caixa, {childList: true, subtree: true});
+    setTimeout(function(){ obs.disconnect(); }, 20000);
+  }
+  function tentar(){
+    if(!montar()) return false;
+    vigiarRodape();
+    return true;
+  }
+  if(!tentar()){
     var n = 0;
-    var t = setInterval(function(){ if(montar() || ++n > 40) clearInterval(t); }, 500);
+    var t = setInterval(function(){
+      if(tentar() || ++n > 40) clearInterval(t);
+    }, 500);
   }
 })();
 </script>
 <!-- ===== FIM: DUAS COLUNAS NO PASSO 2 ===== -->
+
 <!-- ===== INÍCIO: PLANO DA VOZ (GRATUITA / PAGA / AUTOMÁTICA) + AVISO "LIGAR O PLANO" =====
      COLE no FIM da página (depois de todos os outros blocos), antes de </body>. Não apague nada.
      Requer o Worker com a função handleVoz nova e o segredo GEMINI_API_KEY_PAGA. -->
