@@ -8770,7 +8770,7 @@ var TEMPOS={',':0.5,'—':0.8,'–':0.8,':':1.0,';':1.0,'.':1.5,'?':2.0,'!':2.0}
 var ALVO=90;
 var ENTRADA_TEXTO="Que a graça de Deus encha o seu coração de paz e renove a sua alma através da Sua Palavra.\n\nSeja muito bem-vindo ao canal.\n\nOuvir as Escrituras com respeito e reverência é uma forma preciosa de cultivar a comunhão com Deus e fortalecer a vida espiritual.\n\nO áudio também nos permite levar a Palavra para diferentes momentos da nossa rotina. Seja durante uma viagem de ônibus, com os fones de ouvido, ou em momentos de tranquilidade.\n\nPor isso, acalme o seu coração, deixe por alguns instantes as preocupações de lado e prepare-se para ouvir.\n\nVamos juntos meditar na Palavra de Deus.";
 var FECHAMENTO_TEXTO="Que esta Palavra permaneça viva em seu coração, trazendo paz, direção e santificação ao longo do seu dia.\n\nCultivar o hábito diário de ouvir as Escrituras é um passo precioso de zelo e constância diante de Deus. Volte sempre que precisar de um momento de recolhimento e edificação.\n\nLembre-se também de que este canal é um apoio para o seu devocional pessoal, mas a vida cristã floresce na comunhão. Por isso, congregue. Esteja firme em uma igreja local onde a verdade das Escrituras seja pregada com fidelidade, e onde Jesus Cristo seja adorado como o único Senhor e Salvador.\n\nSe desejar aprofundar ainda mais o que ouviu hoje, acesse o questionário de reflexão na descrição deste vídeo. E se esta leitura edificou a sua vida, compartilhe com alguém que também precisa dessa Palavra.\n\nQue a graça e a paz de Deus continuem guardando a sua alma. Até o próximo encontro.";
-var tokens=[],cortes={},temEntrada=true,temFechamento=true;
+var tokens=[],cortes={},temEntrada=true,temFechamento=true,ultimoTextoCortes=null;
 function fmt(s){s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function palavras(t){return t.split(/\s+/).filter(function(p){return /[\p{L}]/u.test(p);}).length;}
 function velocidade(){var el=document.getElementById('esVel');var v=el?parseFloat(el.value):1;return 130*(v>0?v:1);}
@@ -8856,8 +8856,8 @@ function gerar(){
   if(texto.indexOf(iniFechamento)>0&&texto.indexOf('Até o próximo encontro')>texto.indexOf(iniFechamento))
     texto=texto.slice(0,texto.indexOf(iniFechamento)).trim();
   temEntrada=true;temFechamento=true;
-  tokens=analisar(texto);
-  sugerirCortes();
+ tokens=analisar(texto);
+if(texto!==ultimoTextoCortes){ultimoTextoCortes=texto;sugerirCortes();}
   desenhar();
 }
 function desenhar(){
