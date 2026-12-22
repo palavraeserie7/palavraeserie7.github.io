@@ -9444,7 +9444,251 @@ for(var kPed = 0; kPed < totalPed; kPed++){
 </script>
 <!-- ===== FIM: PEDAÇOS POR VOZ ===== -->
 <!-- ===== FIM: PEDAÇOS POR VOZ — OPÇÃO "TODOS OS PEDAÇOS" ===== -->
-(essa linha ocorre uma vez só no arquivo; não coles em nenhum outro arquivo) Desenho de Adilson (2026-12-22): o vídeo completo fica só na janela "Prévia de todos os pedaços juntos" (esTela). Ao exportar MP4 com cortes marcados na tela 1, cada pedaço é gerado SEPARADO pelo motor de exportação que já existe, com a voz escolhida nos botões PEDAÇOS (vtDados), entra na sua janela recolhível (psJanela1..8, que só abre quando o pedaço entra) e no fim a emenda volta para a janela completa e para o botão BAIXAR ARQUIVO. Vinheta só no pedaço 1, entrada só no pedaço 1, fechamento e encerramento só no último. Sem cortes marcados (1 pedaço só), a exportação segue como antes, sem este bloco mexer. Não toca na Matriz nem no Worker: só usa o evento estudio:exportar e a rota de voz que o Estúdio já usa. Para desligar, apaga este bloco. -->
+<!-- ===== INÍCIO: GERADOR DE CORTES COM EMENDA (pedaços nascem da prévia completa) =====
+     Cola em 02-estudio-de-criacao.html DEPOIS da linha:
+     <!-- ===== FIM: PEDAÇOS POR VOZ — OPÇÃO "TODOS OS PEDAÇOS" ===== -->
+     (essa linha ocorre uma vez só no arquivo; não coles em nenhum outro arquivo)
+
+     Desenho de Adilson (2026-12-22): o vídeo completo fica só na janela
+     "Prévia de todos os pedaços juntos" (esTela). Ao exportar MP4 com cortes
+     marcados na tela 1, cada pedaço é gerado SEPARADO pelo motor de
+     exportação que já existe, com a voz escolhida nos botões PEDAÇOS
+     (vtDados), entra na sua janela recolhível (psJanela1..8, que só abre
+     quando o pedaço entra) e no fim a emenda volta para a janela completa
+     e para o botão BAIXAR ARQUIVO.
+     Vinheta só no pedaço 1, entrada só no pedaço 1, fechamento e
+     encerramento só no último. Sem cortes marcados (1 pedaço só), a
+     exportação segue como antes, sem este bloco mexer.
+     Não toca na Matriz nem no Worker: só usa o evento estudio:exportar
+     e a rota de voz que o Estúdio já usa. Para desligar, apaga este bloco. -->
+<script>
+(function(){
+  if(window.__psGeradorCortes) return;
+  window.__psGeradorCortes = true;
+  var $ = function(id){ return document.getElementById(id); };
+
+  /*PURE-INICIO*/
+  function psNormalizar(t){
+    var s = "", m = [], esp = false;
+    for(var i = 0; i < t.length; i++){
+      var c = t.charAt(i);
+      if(/\s/.test(c)){ if(s.length && !esp){ s += " "; m.push(i); esp = true; } }
+      else{ s += c; m.push(i); esp = false; }
+    }
+    return {s: s, m: m};
+  }
+  /* fronteiras dos pedaços a partir dos nós da faixa de cortes da tela 1 */
+  function psFronteiras(texto, nos){
+    var inicios = [0], ns = psNormalizar(texto), cursor = 0, pendente = false;
+    for(var i = 0; i < nos.length; i++){
+      var n = nos[i];
+      if(n.nodeType === 1){
+        if(n.classList && n.classList.contains("selo") && n.classList.contains("corte")) pendente = true;
+        continue;
+      }
+      if(n.nodeType !== 3) continue;
+      var t = psNormalizar(n.nodeValue).s.trim();
+      if(!t) continue;
+      var pos = ns.s.indexOf(t, cursor);
+      if(pos < 0) return null;
+      if(pendente){ inicios.push(ns.m[pos]); pendente = false; }
+      cursor = pos + t.length;
+    }
+    var lista = [];
+    for(var k = 0; k < inicios.length; k++){
+      lista.push({a: inicios[k], b: k + 1 < inicios.length ? inicios[k + 1] : texto.length});
+    }
+    return lista;
+  }
+  /* dono do pedaço nos vtDados [a,b,papel,s]: só vale com 90% de cobertura */
+  function psDono(texto, segs, a, b){
+    var ta = a, tb = b;
+    while(ta < tb && /\s/.test(texto.charAt(ta))) ta++;
+    while(tb > ta && /\s/.test(texto.charAt(tb - 1))) tb--;
+    var total = tb - ta;
+    if(total <= 0) return "";
+    var cob = {};
+    segs.forEach(function(g){
+      var ov = Math.min(g[1], tb) - Math.max(g[0], ta);
+      if(ov > 0) cob[g[2]] = (cob[g[2]] || 0) + ov;
+    });
+    var melhor = "", m = 0;
+    Object.keys(cob).forEach(function(k){ if(cob[k] > m){ m = cob[k]; melhor = k; } });
+    return m >= total * 0.9 ? melhor : "";
+  }
+  /* entrada só no primeiro, fechamento só no último, sem duplicar */
+  function psMontarPedacos(texto, lista, entrada, fechamento){
+    var temEntrada = texto.indexOf("Que a graça de Deus encha") === 0;
+    var temFechamento = texto.indexOf("Até o próximo encontro") > -1 &&
+      texto.indexOf("Até o próximo encontro") > texto.length - 400;
+    return lista.map(function(p, k){
+      var t = texto.slice(p.a, p.b).trim();
+      if(k === 0 && !temEntrada) t = entrada + "\n\n" + t;
+      if(k === lista.length - 1 && !temFechamento) t = t + "\n\n" + fechamento;
+      return t;
+    });
+  }
+  /*PURE-FIM*/
+
+  var ENTRADA = "Que a graça de Deus encha o seu coração de paz e renove a sua alma através da Sua Palavra.\n\nSeja muito bem-vindo ao canal.\n\nOuvir as Escrituras com respeito e reverência é uma forma preciosa de cultivar a comunhão com Deus e fortalecer a vida espiritual.\n\nO áudio também nos permite levar a Palavra para diferentes momentos da nossa rotina. Seja durante uma viagem de ônibus, com os fones de ouvido, ou em momentos de tranquilidade.\n\nPor isso, acalme o seu coração, deixe por alguns instantes as preocupações de lado e prepare-se para ouvir.\n\nVamos juntos meditar na Palavra de Deus.";
+  var FECHAMENTO = "Que esta Palavra permaneça viva em seu coração, trazendo paz, direção e santificação ao longo do seu dia.\n\nCultivar o hábito diário de ouvir as Escrituras é um passo precioso de zelo e constância diante de Deus. Volte sempre que precisar de um momento de recolhimento e edificação.\n\nLembre-se também de que este canal é um apoio para o seu devocional pessoal, mas a vida cristã floresce na comunhão. Por isso, congregue. Esteja firme em uma igreja local onde a verdade das Escrituras seja pregada com fidelidade, e onde Jesus Cristo seja adorado como o único Senhor e Salvador.\n\nSe desejar aprofundar ainda mais o que ouviu hoje, acesse o questionário de reflexão na descrição deste vídeo. E se esta leitura edificou a sua vida, compartilhe com alguém que também precisa dessa Palavra.\n\nQue a graça e a paz de Deus continuem guardando a sua alma. Até o próximo encontro.";
+
+  function aviso(t, erro){
+    var m = $("esMsg4");
+    if(m){ m.textContent = t || ""; m.className = "es-msg" + (erro ? " erro" : ""); }
+  }
+  function esperar(ms){ return new Promise(function(ok){ setTimeout(ok, ms); }); }
+
+  /* espera o motor entregar o arquivo deste pedaço (link BAIXAR muda) */
+  async function esperarEntrega(hrefAntes, limiteMs){
+    var ini = Date.now();
+    while(Date.now() - ini < limiteMs){
+      var a = $("f1Baixar");
+      if(a && a.href && a.href !== hrefAntes && a.href.indexOf("blob:") === 0){
+        var r = await fetch(a.href);
+        return await r.blob();
+      }
+      await esperar(500);
+    }
+    throw new Error("o pedaço demorou demais para ficar pronto");
+  }
+
+  /* emenda: toca os pedaços em sequência gravando um arquivo só */
+  async function emendar(blobs){
+    var urls = blobs.map(function(b){ return URL.createObjectURL(b); });
+    var v = document.createElement("video");
+    v.playsInline = true;
+    var ac = new (window.AudioContext || window.webkitAudioContext)();
+    if(ac.state === "suspended") await ac.resume();
+    var dest = ac.createMediaStreamDestination();
+    var fonte = ac.createMediaElementSource(v);
+    fonte.connect(dest);
+    v.src = urls[0];
+    await new Promise(function(ok, erro){ v.onloadedmetadata = ok; v.onerror = erro; });
+    var cv = document.createElement("canvas");
+    cv.width = v.videoWidth || 1920; cv.height = v.videoHeight || 1080;
+    var g = cv.getContext("2d");
+    var tipos = ["video/mp4;codecs=avc1,mp4a.40.2", "video/webm;codecs=vp9,opus", "video/webm"];
+    var mime = tipos.filter(function(t){ return window.MediaRecorder && MediaRecorder.isTypeSupported(t); })[0];
+    if(!mime) throw new Error("este navegador não grava vídeo para a emenda");
+    var fluxo = new MediaStream(cv.captureStream(30).getVideoTracks().concat(dest.stream.getAudioTracks()));
+    var rec = new MediaRecorder(fluxo, {mimeType: mime, videoBitsPerSecond: 8000000}), partes = [];
+    rec.ondataavailable = function(e){ if(e.data.size) partes.push(e.data); };
+    var fim = new Promise(function(ok){ rec.onstop = ok; });
+    var desenhando = true;
+    (function quadro(){
+      if(!desenhando) return;
+      g.drawImage(v, 0, 0, cv.width, cv.height);
+      requestAnimationFrame(quadro);
+    })();
+    rec.start(500);
+    for(var i = 0; i < urls.length; i++){
+      aviso("Emendando os pedaços… " + (i + 1) + " de " + urls.length + ". Mantenha esta aba aberta e visível.");
+      if(i > 0){
+        v.src = urls[i];
+        await new Promise(function(ok, erro){ v.onloadedmetadata = ok; v.onerror = erro; });
+      }
+      await v.play();
+      await new Promise(function(ok){ v.onended = ok; });
+    }
+    desenhando = false;
+    rec.stop(); await fim; ac.close();
+    urls.forEach(function(u){ URL.revokeObjectURL(u); });
+    return {blob: new Blob(partes, {type: mime.split(";")[0]}), ext: mime.indexOf("mp4") > -1 ? "mp4" : "webm"};
+  }
+
+  function mostrarCompleto(url){
+    var tela = $("esTela");
+    if(!tela) return;
+    var v = $("psVideoCompleto");
+    if(!v){
+      v = document.createElement("video");
+      v.id = "psVideoCompleto";
+      v.controls = true;
+      v.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:2";
+      tela.appendChild(v);
+    }
+    v.src = url;
+  }
+
+  var gerando = false;
+  async function gerarCortes(det, lista){
+    var texto = $("esTexto").value;
+    var segs = [];
+    try{ segs = JSON.parse(($("vtDados") || {}).value || "[]"); }catch(e){}
+    var textos = psMontarPedacos(texto, lista, ENTRADA, FECHAMENTO);
+    var blobs = [];
+    var idUsar = $("idUsar"), idAntes = idUsar ? idUsar.checked : false;
+    var dados = $("vtDados"), dadosAntes = dados ? dados.value : "";
+    try{
+      /* vtDados limpo durante a geração: a voz de cada pedaço vai no
+         próprio pedido (det.voz), sem o interceptador de trechos dividir */
+      if(dados){ dados.value = "[]"; dados.dispatchEvent(new Event("input", {bubbles: true})); }
+      await esperar(800);
+      for(var k = 0; k < lista.length; k++){
+        var dono = psDono(texto, segs, lista[k].a, lista[k].b);
+        var voz = dono && $("vtV" + dono) ? $("vtV" + dono).value : det.voz;
+        if(idUsar) idUsar.checked = k === 0 ? idAntes : false;
+        var sub = Object.assign({}, det, {
+          texto: textos[k],
+          voz: voz,
+          titulo: k === 0 ? det.titulo : "",
+          encerramento: k === lista.length - 1 ? det.encerramento : null,
+          fechoAplicado: true,
+          psCorte: true,
+          tratado: false
+        });
+        aviso("Gerando o Pedaço " + (k + 1) + " de " + lista.length + "… mantenha esta aba aberta e visível.");
+        var hrefAntes = $("f1Baixar") ? $("f1Baixar").href : "";
+        document.dispatchEvent(new CustomEvent("estudio:exportar", {detail: sub}));
+        if(!sub.tratado) throw new Error("o motor de exportação não respondeu no Pedaço " + (k + 1));
+        var blob = await esperarEntrega(hrefAntes, 30 * 60 * 1000);
+        blobs.push(blob);
+        var jan = $("psJanela" + (k + 1)), detJan = $("psJanelaDet" + (k + 1));
+        if(jan) jan.src = URL.createObjectURL(blob);
+        if(detJan) detJan.open = true;
+      }
+    }finally{
+      if(idUsar) idUsar.checked = idAntes;
+      if(dados){ dados.value = dadosAntes; dados.dispatchEvent(new Event("input", {bubbles: true})); }
+    }
+    var final = await emendar(blobs);
+    var url = URL.createObjectURL(final.blob);
+    mostrarCompleto(url);
+    var a = $("f1Baixar");
+    if(a){ a.href = url; a.download = "palavra-e-serie." + final.ext; a.hidden = false; a.style.display = "inline-block"; }
+    var fv = $("f1Video");
+    if(fv){ fv.hidden = false; fv.src = url; }
+    aviso("Vídeo completo pronto: " + lista.length + " pedaços gerados e emendados. Confira as emendas na janela Prévia de todos os pedaços juntos antes de publicar.");
+  }
+
+  /* capture na janela: roda depois de playlist, vinheta e normas
+     (registrados antes no arquivo) e antes do motor de exportação */
+  window.addEventListener("estudio:exportar", function(ev){
+    var d = ev.detail;
+    if(!d || d.tipoArquivo !== "mp4" || d.psCorte || gerando) return;
+    var box = $("psCortesTexto"), ta = $("esTexto");
+    if(!box || !ta || !box.querySelector(".selo.corte")) return;
+    var lista = psFronteiras(ta.value, box.childNodes);
+    if(!lista || lista.length < 2) return;
+    if(lista.length > 8){
+      ev.stopImmediatePropagation();
+      d.tratado = true;
+      aviso("Há " + lista.length + " pedaços e só existem 8 janelas. Tire cortes até ficar no máximo 8 pedaços.", true);
+      return;
+    }
+    ev.stopImmediatePropagation();
+    d.tratado = true;
+    gerando = true;
+    gerarCortes(d, lista).catch(function(e){
+      console.error(e);
+      aviso("Não consegui gerar os cortes: " + (e.message || "falhou") + ". Os pedaços já prontos ficaram nas janelas.", true);
+    }).then(function(){ gerando = false; });
+  }, true);
+})();
+</script>
+<!-- ===== FIM: GERADOR DE CORTES COM EMENDA ===== -->
+
 <!-- ===== INÍCIO: DUAS COLUNAS NO PASSO 2 ===== -->
 <style>
 #dcDuas{display:grid;grid-template-columns:740px minmax(0,1fr);gap:18px;align-items:stretch}
