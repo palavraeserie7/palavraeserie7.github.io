@@ -391,6 +391,8 @@
       <button type="button" class="ilha-btn" id="btnMoverEsq" title="Mover o clipe selecionado para antes">◀ Mover</button>
       <button type="button" class="ilha-btn" id="btnMoverDir" title="Mover o clipe selecionado para depois">Mover ▶</button>
       <button type="button" class="ilha-btn" id="btnApagar" title="Apagar o clipe selecionado (Delete)">Apagar clipe</button>
+      <button type="button" class="ilha-btn" id="btnSepararAudio" title="Separar o áudio do clipe de vídeo selecionado para a faixa Narração (Ctrl+Alt+L)">Separar Áudio do Vídeo</button>
+      <button type="button" class="ilha-btn" id="btnMulticam" title="Alinhar 2 a 4 vídeos da bandeja pelo som; teclas 1–4 trocam a câmara a partir da agulha">Sincronizar Multicâmera</button>
       <button type="button" class="ilha-btn" id="btnZoomMenos" title="Afastar a linha do tempo">Zoom −</button>
       <button type="button" class="ilha-btn" id="btnZoomMais" title="Aproximar a linha do tempo">Zoom +</button>
       <span class="ilha-tl-dica">
@@ -412,12 +414,13 @@
   <!-- Carregamento ordenado dos módulos -->
   <!-- ?v= fura o cache do navegador: sem isto, um JS antigo guardado
        continua a correr mesmo depois de subir o ficheiro novo. -->
-  <script src="chassi.js?v=20261223-projeto"></script>
+  <script src="chassi.js?v=20261223-desvincular"></script>
   <script src="ondas.js?v=20261222-visual-pro"></script>
   <script src="timeline.js?v=20261222-visual-pro"></script>
-  <script src="reprodutor.js?v=20261222-monitor-contido"></script>
-  <script src="motor-render.js?v=20261222-visual-pro"></script>
-  <script src="projeto-manager.js?v=20261223-projeto"></script>
+  <script src="reprodutor.js?v=20261223-desvincular"></script>
+  <script src="motor-render.js?v=20261223-desvincular"></script>
+  <script src="projeto-manager.js?v=20261223-desvincular"></script>
+  <script src="desvincular-e-multicam.js?v=20261223-desvincular"></script>
 
   <!-- Controlador da Bandeja e Atalhos -->
   <script>
@@ -742,6 +745,56 @@
           propConteudo.appendChild(controleAudio("Ganho", clipe.ganhoDb || 0, -24, 12, 1, " dB", aplicar("ganhoDb")));
           propConteudo.appendChild(controleAudio("Fade de entrada", clipe.fadeInMs || 0, 0, 3000, 50, " ms", aplicar("fadeInMs")));
           propConteudo.appendChild(controleAudio("Fade de saída", clipe.fadeOutMs || 0, 0, 3000, 50, " ms", aplicar("fadeOutMs")));
+          if (clipe.indiceCamera != null && estado.timeline.multicam) {
+            propConteudo.appendChild(linhaProp("Câmara",
+              String(clipe.indiceCamera + 1) + " de " +
+              estado.timeline.multicam.cameras.length +
+              " (teclas 1–4 trocam a partir da agulha)"));
+          }
+          if (clipe.audioDesvinculado && window.IlhaDesvincularMulticam) {
+            var parVideo = null, parAudio = null;
+            if (faixaSel === "video") {
+              parVideo = clipe;
+              parAudio = estado.timeline.faixaNarracao.find(function (c) {
+                return c.idGrupoVinculo && c.idGrupoVinculo === clipe.idGrupoVinculo;
+              }) || null;
+            } else if (clipe.clipeVideoVinculadoId) {
+              parAudio = clipe;
+              parVideo = estado.timeline.faixaVideo.find(function (c) {
+                return c.idClip === clipe.clipeVideoVinculadoId;
+              }) || null;
+            }
+            var des = window.IlhaDesvincularMulticam.dessincronia(parVideo, parAudio);
+            if (des) {
+              propConteudo.appendChild(linhaProp("Sincronia A/V",
+                des.dessincronizado
+                  ? (des.frames > 0 ? "áudio atrasado " : "áudio adiantado ") +
+                    Math.abs(des.frames) + " quadro(s) (" +
+                    Math.abs(des.segundos).toFixed(2) + "s)"
+                  : "colados, sem deslocamento"));
+            } else {
+              propConteudo.appendChild(linhaProp("Sincronia A/V",
+                faixaSel === "video" ? "imagem muda, áudio na Narração" : "áudio separado da imagem"));
+            }
+            if (faixaSel !== "video") {
+              var caixaDeslocar = document.createElement("div");
+              caixaDeslocar.className = "ilha-prop-audio";
+              var rotDeslocar = document.createElement("span");
+              rotDeslocar.textContent = "Deslocar áudio (J/L-Cut)";
+              caixaDeslocar.appendChild(rotDeslocar);
+              var umQuadro = Math.round(chassi.TICKS_POR_SEGUNDO /
+                                        (estado.config.fps || 30));
+              [["◀ 1 quadro", -umQuadro], ["1 quadro ▶", umQuadro]].forEach(function (def) {
+                var b = document.createElement("button");
+                b.type = "button"; b.className = "ilha-btn"; b.textContent = def[0];
+                b.addEventListener("click", function () {
+                  chassi.deslocarClipe(faixaSel, clipe.idClip, def[1]);
+                });
+                caixaDeslocar.appendChild(b);
+              });
+              propConteudo.appendChild(caixaDeslocar);
+            }
+          }
           var nota = document.createElement("p"); nota.className = "ilha-prop-nota";
           nota.textContent = "Arraste as bordas do clipe para aparar; a lâmina [C] corta onde clicar.";
           propConteudo.appendChild(nota);
@@ -819,6 +872,51 @@
       document.getElementById("btnApagar").addEventListener("click", function () {
         aviso(timeline.apagarSelecionado() ? "Clipe apagado." : "Selecione um clipe para apagar.");
       });
+      // ===== Separar áudio / Multicâmera =====
+      function separarAudioSelecionado() {
+        var s = timeline.clipeSelecionado();
+        if (!s || s.faixa !== "video") {
+          aviso("Clique primeiro num clipe da faixa Vídeo para separar o áudio dele.");
+          return;
+        }
+        if (s.clipe.audioDesvinculado) {
+          aviso("O áudio deste clipe já está separado na faixa Narração.");
+          return;
+        }
+        var r = window.IlhaDesvincularMulticam &&
+                window.IlhaDesvincularMulticam.desvincular(s.clipe.idClip);
+        aviso(r
+          ? "Áudio separado: imagem muda na faixa Vídeo, som na Narração. Desloque o áudio nas Propriedades para J/L-Cut."
+          : "Não consegui separar o áudio deste clipe.");
+      }
+      document.getElementById("btnSepararAudio").addEventListener("click", separarAudioSelecionado);
+      document.getElementById("btnMulticam").addEventListener("click", async function () {
+        var estado = chassi.obterEstado();
+        var ids = Object.values(estado.arquivos)
+          .filter(function (a) { return a.tipo === "video"; })
+          .map(function (a) { return a.id; }).slice(0, 4);
+        if (ids.length < 2) {
+          aviso("Carregue pelo menos 2 vídeos na bandeja (câmaras do mesmo momento) e clique outra vez.");
+          return;
+        }
+        if (!window.confirm("Sincronizar " + ids.length + " câmaras pelo som? " +
+            "Isto substitui as faixas Vídeo e Narração pelo trecho comum alinhado " +
+            "(Desfazer volta).")) return;
+        status("A ouvir as câmaras para alinhar pelo som…");
+        try {
+          var r = await window.IlhaDesvincularMulticam.sincronizar(ids);
+          var partes = r.cameras.map(function (c, i) {
+            return "Câmara " + (i + 1) + " " + c.nome +
+              (i ? " (" + (c.offsetSegundos >= 0 ? "+" : "") +
+                   c.offsetSegundos.toFixed(2) + "s)" : "");
+          });
+          aviso("Multicâmera sincronizada: " + partes.join(" · ") +
+                ". Reproduza e carregue 1–" + ids.length + " para trocar de câmara na agulha.");
+        } catch (e) {
+          aviso(e && e.message ? e.message : "Não consegui sincronizar as câmaras.");
+        }
+      });
+
       document.getElementById("btnZoomMenos").addEventListener("click", function () { timeline.zoom(0.7); });
       document.getElementById("btnZoomMais").addEventListener("click", function () { timeline.zoom(1.4); });
       document.getElementById("ilhaTlPistas").addEventListener("wheel", function (e) {
@@ -887,7 +985,16 @@
         if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" ||
             (alvo && alvo.isContentEditable)) return;
         var tecla = (e.key || "").toLowerCase();
-        if ((e.ctrlKey || e.metaKey) && tecla === "z") {
+        if (e.ctrlKey && e.altKey && tecla === "l") {
+          e.preventDefault(); separarAudioSelecionado();
+        } else if (!e.ctrlKey && !e.metaKey && !e.altKey &&
+                   tecla >= "1" && tecla <= "4" &&
+                   chassi.obterEstado().timeline.multicam) {
+          // Corte multicâmera ao vivo: vale também durante a reprodução.
+          if (window.IlhaDesvincularMulticam.cortarCamera(parseInt(tecla, 10))) {
+            status("Câmara " + tecla + " a partir da agulha.");
+          }
+        } else if ((e.ctrlKey || e.metaKey) && tecla === "z") {
           e.preventDefault();
           if (e.shiftKey) chassi.refazer(); else chassi.desfazer();
         } else if ((e.ctrlKey || e.metaKey) && tecla === "y") {
