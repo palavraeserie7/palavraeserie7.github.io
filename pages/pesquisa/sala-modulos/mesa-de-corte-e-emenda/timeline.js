@@ -43,6 +43,7 @@
   ];
 
   var selecionado = null;      // {faixa, idClip}
+  var legendaSelecionadaId = null; // bloco da faixa Legendas
   var laminaAtiva = false;
   var arrasto = null;          // trim em curso
   var esfregandoAgulha = false;
@@ -70,7 +71,15 @@
         fim = Math.max(fim, c.timelineStartTicks + c.durationTicks);
       });
     });
+    (estado().timeline.legendas || []).forEach(function (b) {
+      fim = Math.max(fim, b.fimTicks);
+    });
     return fim;
+  }
+  function legendaSelecionada() {
+    if (!legendaSelecionadaId) return null;
+    return (estado().timeline.legendas || []).find(function (b) {
+      return b.id === legendaSelecionadaId; }) || null;
   }
   function clipeSelecionado() {
     if (!selecionado) return null;
@@ -206,7 +215,11 @@
   // ---- Render ----
   function assinatura() {
     var t = estado().timeline;
-    var partes = [pixelsPorSegundo(), selecionado ? selecionado.idClip : "", laminaAtiva ? 1 : 0];
+    var partes = [pixelsPorSegundo(), selecionado ? selecionado.idClip : "",
+      laminaAtiva ? 1 : 0, legendaSelecionadaId || ""];
+    (t.legendas || []).forEach(function (b) {
+      partes.push(["leg", b.id, b.inicioTicks, b.fimTicks, b.texto].join(":"));
+    });
     FAIXAS.forEach(function (f) {
       t[f.chave].forEach(function (c) {
         var arq = estado().arquivos[c.idArquivo];
@@ -393,6 +406,7 @@
           var prop = Math.max(0, Math.min(1, (ev.clientX - r.left) / Math.max(1, r.width)));
           var tickAlvo = clipe.timelineStartTicks + Math.round(clipe.durationTicks * prop);
           selecionado = { faixa: f.nome, idClip: clipe.idClip };
+          legendaSelecionadaId = null;
           if (laminaAtiva || ev.altKey) {
             if (chassi.cortarClipe(f.nome, clipe.idClip, tickAlvo)) normalizarFaixaAudio(f.nome);
           } else {
@@ -406,6 +420,50 @@
       });
       container.appendChild(trilho);
     });
+
+    // Faixa Legendas (ia-studio): blocos de texto no tempo, clicáveis
+    // para selecionar/editar nas Propriedades. Só aparece com blocos.
+    var blocosLegenda = t.legendas || [];
+    if (blocosLegenda.length) {
+      var trilhoLeg = document.createElement("div");
+      trilhoLeg.className = "ilha-faixa ilha-faixa-trilho ilha-faixa-legendas";
+      trilhoLeg.id = "trilhoLegendas";
+      trilhoLeg.style.width = "100%";
+      trilhoLeg.style.minHeight = "52px";
+      trilhoLeg.style.flex = "0 0 52px";
+      var rotLeg = document.createElement("span");
+      rotLeg.className = "ilha-rotulo";
+      rotLeg.textContent = "Legendas";
+      trilhoLeg.appendChild(rotLeg);
+      trilhoLeg.addEventListener("pointerdown", function (ev) {
+        if (ev.target !== trilhoLeg) return;
+        var r = trilhoLeg.getBoundingClientRect();
+        chassi.moverAgulha(pxParaTicks(Math.max(0, ev.clientX - r.left)), "usuario");
+      });
+      blocosLegenda.forEach(function (bloco) {
+        var el = document.createElement("div");
+        el.className = "ilha-clipe legenda" +
+          (legendaSelecionadaId === bloco.id ? " sel" : "");
+        el.dataset.idLegenda = bloco.id;
+        el.style.left = ticksParaPx(bloco.inicioTicks) + "px";
+        el.style.width = Math.max(8, ticksParaPx(bloco.fimTicks - bloco.inicioTicks)) + "px";
+        el.style.background = "#7a5a1e";
+        el.title = bloco.texto;
+        var tituloLeg = document.createElement("span");
+        tituloLeg.textContent = bloco.texto;
+        el.appendChild(tituloLeg);
+        el.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          legendaSelecionadaId = bloco.id;
+          selecionado = null;
+          chassi.moverAgulha(bloco.inicioTicks, "usuario");
+          render(container, true);
+          container.dispatchEvent(new CustomEvent("ilha:selecao", { bubbles: true }));
+        });
+        trilhoLeg.appendChild(el);
+      });
+      container.appendChild(trilhoLeg);
+    }
 
     var agulha = document.createElement("div");
     agulha.className = "ilha-agulha ilha-agulha-linha";
@@ -446,6 +504,11 @@
     return ok;
   }
   function apagarSelecionado() {
+    var leg = legendaSelecionada();
+    if (leg) {
+      legendaSelecionadaId = null;
+      return chassi.removerLegenda ? chassi.removerLegenda(leg.id) : false;
+    }
     var s = clipeSelecionado(); if (!s) return false;
     chassi.removerClipe(s.faixa, s.clipe.idClip);
     selecionado = null;
@@ -488,6 +551,7 @@
   window.IlhaTimeline = {
     render: render,
     clipeSelecionado: clipeSelecionado,
+    legendaSelecionada: legendaSelecionada,
     cortarNaAgulha: cortarNaAgulha,
     apararSelecionado: apararSelecionado,
     moverSelecionado: moverSelecionado,
