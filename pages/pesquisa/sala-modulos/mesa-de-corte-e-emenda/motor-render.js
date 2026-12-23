@@ -146,6 +146,21 @@
     });
   }
 
+  var imagensCache = {};
+  function imagemDeUrl(url) {
+    if (!imagensCache[url]) {
+      var im = new Image(); im.src = url; imagensCache[url] = im;
+    }
+    return imagensCache[url];
+  }
+  function carregarImagem(url) {
+    var im = imagemDeUrl(url);
+    if (im.complete && im.naturalWidth) return Promise.resolve(im);
+    return new Promise(function (resolve, reject) {
+      im.onload = function () { resolve(im); };
+      im.onerror = function () { reject(new Error("Não consegui ler a imagem da capa para exportar.")); };
+    });
+  }
   function desenharLegendaPlano(g, plano, tempoSeg, largura, altura) {
     if (!window.IlhaIA || !plano.legendas || !plano.legendas.length) return;
     var atual = window.IlhaIA.legendaEm(plano.legendas, tempoSeg);
@@ -238,8 +253,12 @@
       });
 
       // Pré-carrega e posiciona tudo ANTES de gravar: sem frestas na emenda.
-      await prepararElemento(players[0].el, plano.video[0].url, plano.video[0].inSeg);
-      if (plano.video[1]) prepararElemento(players[1].el, plano.video[1].url, plano.video[1].inSeg).catch(function () {});
+      for (var iv = 0; iv < plano.video.length; iv++) {
+        if (plano.video[iv].tipo === "imagem") await carregarImagem(plano.video[iv].url);
+      }
+      if (plano.video[0].tipo !== "imagem")
+        await prepararElemento(players[0].el, plano.video[0].url, plano.video[0].inSeg);
+      if (plano.video[1] && plano.video[1].tipo !== "imagem") prepararElemento(players[1].el, plano.video[1].url, plano.video[1].inSeg).catch(function () {});
       for (var i = 0; i < audios.length; i++) {
         await prepararElemento(audios[i].el, audios[i].clipe.url, audios[i].clipe.inSeg);
       }
@@ -258,15 +277,20 @@
             var pAnt = players[ant.player];
             if (pAnt.el.paused) pAnt.el.play().catch(function () {});
             trans = { tipo: info.tipo, progresso: info.progresso,
-                      midiaAnterior: pAnt.el };
+                      midiaAnterior: ant.tipo === "imagem" ? imagemDeUrl(ant.url) : pAnt.el };
           }
         }
-        if (window.IlhaEfeitos && el) {
-          window.IlhaEfeitos.desenhar(g, el, clipe.cor, trans,
+        var imgClipe = clipe && clipe.tipo === "imagem" ? imagemDeUrl(clipe.url) : null;
+        if (window.IlhaEfeitos && (el || imgClipe)) {
+          window.IlhaEfeitos.desenhar(g, imgClipe || el, clipe.cor, trans,
                                       canvas.width, canvas.height);
         } else {
           g.fillStyle = "#000"; g.fillRect(0, 0, canvas.width, canvas.height);
-          if (el && el.readyState >= 2 && el.videoWidth) {
+          if (imgClipe && imgClipe.naturalWidth) {
+            var escI = Math.min(canvas.width / imgClipe.naturalWidth, canvas.height / imgClipe.naturalHeight);
+            var wI = Math.round(imgClipe.naturalWidth * escI), hI = Math.round(imgClipe.naturalHeight * escI);
+            g.drawImage(imgClipe, Math.round((canvas.width - wI) / 2), Math.round((canvas.height - hI) / 2), wI, hI);
+          } else if (el && el.readyState >= 2 && el.videoWidth) {
             var escala = Math.min(canvas.width / el.videoWidth, canvas.height / el.videoHeight);
             var w = Math.round(el.videoWidth * escala), h = Math.round(el.videoHeight * escala);
             g.drawImage(el, Math.round((canvas.width - w) / 2), Math.round((canvas.height - h) / 2), w, h);
@@ -319,14 +343,16 @@
             indiceAtual = idx;
             if (idx >= 0) {
               var c = plano.video[idx], p = players[c.player];
-              var alvo = c.inSeg + Math.max(0, decorrido - c.inicioSeg);
-              if (p.el.src !== c.url) { p.el.src = c.url; }
-              if (Math.abs(p.el.currentTime - alvo) > 0.25) { try { p.el.currentTime = alvo; } catch (e) {} }
-              p.el.play().catch(function () {});
+              if (c.tipo !== "imagem") {
+                var alvo = c.inSeg + Math.max(0, decorrido - c.inicioSeg);
+                if (p.el.src !== c.url) { p.el.src = c.url; }
+                if (Math.abs(p.el.currentTime - alvo) > 0.25) { try { p.el.currentTime = alvo; } catch (e) {} }
+                p.el.play().catch(function () {});
+              }
               var prox = plano.video[idx + 1];
               // Com transição, o player do próximo é o do anterior a
               // mostrar a cauda: pré-carregar só depois de ela acabar.
-              if (prox && !temTrans) prepararElemento(players[prox.player].el, prox.url, prox.inSeg).catch(function () {});
+              if (prox && !temTrans && prox.tipo !== "imagem") prepararElemento(players[prox.player].el, prox.url, prox.inSeg).catch(function () {});
               if (aoProgresso) aoProgresso(idx + 1, plano.video.length, { fracao: decorrido / plano.totalSeg, decorridoSeg: decorrido, totalSeg: plano.totalSeg, modo: "tempo-real" });
             }
           }
@@ -338,7 +364,7 @@
             if (pAnt2.el !== players[plano.video[idx].player].el && !pAnt2.el.paused) {
               pAnt2.el.pause();
               var prox2 = plano.video[idx + 1];
-              if (prox2) prepararElemento(players[prox2.player].el, prox2.url, prox2.inSeg).catch(function () {});
+              if (prox2 && prox2.tipo !== "imagem") prepararElemento(players[prox2.player].el, prox2.url, prox2.inSeg).catch(function () {});
             }
           }
 
@@ -558,7 +584,7 @@
     var OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!OfflineCtx) throw new Error("Sem OfflineAudioContext.");
     var clipes = plano.video.concat(plano.narracao, plano.musica)
-      .filter(function (c) { return c.ganho > 0; });
+      .filter(function (c) { return c.ganho > 0 && c.tipo !== "imagem"; });
     var buffers = {};
     var ctxDecode = new OfflineCtx(2, sampleRate, sampleRate);
     for (var i = 0; i < clipes.length; i++) {
@@ -576,7 +602,7 @@
     limiter.release.value = 0.05;
     limiter.connect(ctx.destination);
     plano.video.forEach(function (c) {
-      if (!(c.ganho > 0) || !buffers[c.url]) return;
+      if (c.tipo === "imagem" || !(c.ganho > 0) || !buffers[c.url]) return;
       var fonte = ctx.createBufferSource(); fonte.buffer = buffers[c.url];
       var ganho = ctx.createGain();
       aplicarGanho(ganho.gain, c, plano.ducking, plano.crossfadeMs, 0);
@@ -710,6 +736,7 @@
       });
       plano.video.forEach(function (c, idx) { c.player = idx % 2; });
       async function prepararPlayer(p, clipe, tempoFonte) {
+        if (clipe.tipo === "imagem") { await carregarImagem(clipe.url); return; }
         if (p.url !== clipe.url) {
           p.url = clipe.url; p.tempoDesenhado = -1;
           await prepararElemento(p.el, clipe.url, tempoFonte);
@@ -742,13 +769,19 @@
             var tempoAnt = ant.inSeg + (t - ant.inicioSeg);
             if (isFinite(pAnt.el.duration)) tempoAnt = Math.min(tempoAnt, Math.max(0, pAnt.el.duration - 0.01));
             await prepararPlayer(pAnt, ant, tempoAnt);
-            trans = { tipo: info.tipo, progresso: info.progresso, midiaAnterior: pAnt.el };
+            trans = { tipo: info.tipo, progresso: info.progresso,
+                      midiaAnterior: ant.tipo === "imagem" ? imagemDeUrl(ant.url) : pAnt.el };
           }
+          var imgRap = clipe.tipo === "imagem" ? imagemDeUrl(clipe.url) : null;
           if (window.IlhaEfeitos) {
-            window.IlhaEfeitos.desenhar(g, p.el, clipe.cor, trans, canvas.width, canvas.height);
+            window.IlhaEfeitos.desenhar(g, imgRap || p.el, clipe.cor, trans, canvas.width, canvas.height);
           } else {
             g.fillStyle = "#000"; g.fillRect(0, 0, canvas.width, canvas.height);
-            if (p.el.videoWidth) {
+            if (imgRap && imgRap.naturalWidth) {
+              var escR = Math.min(canvas.width / imgRap.naturalWidth, canvas.height / imgRap.naturalHeight);
+              var wR = Math.round(imgRap.naturalWidth * escR), hR = Math.round(imgRap.naturalHeight * escR);
+              g.drawImage(imgRap, Math.round((canvas.width - wR) / 2), Math.round((canvas.height - hR) / 2), wR, hR);
+            } else if (p.el.videoWidth) {
               var escala = Math.min(canvas.width / p.el.videoWidth, canvas.height / p.el.videoHeight);
               var w = Math.round(p.el.videoWidth * escala), h = Math.round(p.el.videoHeight * escala);
               g.drawImage(p.el, Math.round((canvas.width - w) / 2), Math.round((canvas.height - h) / 2), w, h);
