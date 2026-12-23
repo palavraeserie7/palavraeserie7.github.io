@@ -1,15 +1,594 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ilha de Edição — Mesa de Corte e Emenda</title>
+  <!--
+    Página refinada a partir do desenho entregue (visual papel/latão mantido).
+    O controlador vinha cortado e vários IDs não batiam com os módulos
+    refinados; reconciliação feita aqui, sem tocar nos JS:
+      - a timeline desenha régua + 3 trilhos + agulha dentro de #linha
+        (IlhaTimeline.render); os trilhos fixos #trilhoVideo etc. do desenho
+        original duplicariam e ficariam vazios, por isso saíram do HTML —
+        os IDs continuam a existir, criados pelo timeline.js;
+      - o monitor é o canvas que o reprodutor cria (id ilhaCanvasMonitor)
+        ao ligar em #previa; um <canvas> fixo com o mesmo id duplicaria o
+        id e ficaria preto, por isso aqui só vai o video #previa;
+      - #toolLamina já existe, então o timeline não injeta outro botão;
+        o clique chama IlhaTimeline.definirLamina e sincroniza a Seleção;
+      - EXPORTAR chama IlhaMotorRender.exportar(progresso) e recebe
+        {blob,url,extensao} — MP4 se o navegador gravar MP4, senão WebM,
+        dito no status em vez de prometer MP4 sempre.
+  -->
+  <style>
+    :root {
+      --paper-bg: #f6f1e7;
+      --paper-card: #fcf9f2;
+      --paper-line: #d8cfc0;
+      --ink: #241f18;
+      --ink-soft: #645a4d;
+      --brass: #9c7432;
+      --brass-wash: #efe5d1;
+      --video-clip: #2d5a7b;
+      --audio-clip: #3c6e47;
+    }
+    * { box-sizing: border-box; }
+    body.ilha-app {
+      margin: 0; height: 100dvh; overflow: hidden; display: grid;
+      grid-template-rows: 48px minmax(0, 1.15fr) minmax(0, 0.85fr);
+      background: var(--paper-bg); color: var(--ink);
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+    .ilha-btn {
+      padding: 6px 11px; border: 1px solid var(--paper-line); border-radius: 5px;
+      background: #fffdf6; color: var(--ink);
+      font: 600 12px "Segoe UI", Arial, sans-serif; cursor: pointer; white-space: nowrap;
+    }
+    .ilha-btn:hover:not(:disabled) { background: var(--brass-wash); border-color: var(--brass); }
+    .ilha-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .ilha-btn.gold { background: var(--brass); border-color: var(--brass); color: #fffdf6; }
+    .ilha-btn.ativo { background: var(--ink); border-color: var(--ink); color: #fffdf6; }
+    #toolLamina.ativo {
+      background: var(--ink) !important; border-color: #c0392b !important; color: #fffdf6;
+    }
+    .ilha-topo {
+      height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 14px;
+      background: var(--paper-card); border-bottom: 1px solid var(--paper-line);
+      overflow-x: auto;
+    }
+    .ilha-titulo {
+      font: 600 17px Georgia, "Times New Roman", serif;
+      margin-right: 12px; white-space: nowrap;
+    }
+    .ilha-spacer { flex: 1; }
+    #ilhaStatusGlobal {
+      font-size: 12px; color: var(--ink-soft); white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; max-width: 42vw;
+    }
+    #ilhaBaixar {
+      display: none; padding: 6px 11px; border: 1px solid var(--brass);
+      border-radius: 5px; background: #1d3a24; color: #fffdf6;
+      font: 700 12px "Segoe UI", Arial, sans-serif;
+      text-decoration: none; white-space: nowrap;
+    }
+    .ilha-palco {
+      display: grid; grid-template-columns: 340px minmax(0, 1fr);
+      min-height: 0; border-bottom: 1px solid var(--paper-line);
+    }
+    .ilha-bandeja {
+      display: flex; flex-direction: column; min-height: 0; padding: 12px;
+      background: var(--paper-card); border-right: 1px solid var(--paper-line); gap: 10px;
+    }
+    .ilha-dropzone {
+      border: 2px dashed var(--paper-line); border-radius: 7px;
+      padding: 14px 10px; text-align: center; font-size: 12.5px;
+      color: var(--ink-soft); background: #fffdf6; cursor: pointer;
+    }
+    .ilha-dropzone.dragover {
+      border-color: var(--brass); background: var(--brass-wash); color: var(--ink);
+    }
+    .ilha-lista-midia {
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column;
+      gap: 6px; min-height: 0;
+    }
+    .ilha-bandeja-vazia {
+      font-size: 12px; color: var(--ink-soft); text-align: center; padding: 10px 4px;
+    }
+    .ilha-item-midia {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 7px 8px; border: 1px solid var(--paper-line);
+      border-radius: 6px; background: #fff; font-size: 12px;
+    }
+    .ilha-item-midia .nome {
+      flex: 1 1 100%; overflow: hidden; text-overflow: ellipsis;
+      white-space: nowrap; font-weight: 600;
+    }
+    .ilha-item-midia .meta { flex: 1 1 100%; color: var(--ink-soft); font-size: 11.5px; }
+    .ilha-item-midia .ilha-btn { padding: 4px 8px; font-size: 11.5px; }
+    .ilha-monitor {
+      display: flex; flex-direction: column; min-height: 0; padding: 12px;
+      gap: 8px; align-items: center; justify-content: center;
+      background: #231f1a; color: #f6f1e7;
+    }
+    .ilha-canvas-wrap {
+      flex: 1; min-height: 0; width: 100%; display: flex;
+      align-items: center; justify-content: center; position: relative;
+    }
+    .ilha-monitor-vazio {
+      position: absolute; color: #a99e8a; font-size: 13px;
+      text-align: center; padding: 0 20px; pointer-events: none;
+    }
+    /* O canvas do monitor é criado pelo reprodutor com estilo inline
+       (largura e 16/9 fixos); aqui ele volta a respeitar o formato
+       escolhido (16:9, 9:16 ou 1:1) sem distorcer. */
+    #ilhaCanvasMonitor {
+      width: auto !important; height: auto !important;
+      max-width: 100%; max-height: 100%; aspect-ratio: auto !important;
+      background: #000; border: 1px solid #4a4033 !important;
+      border-radius: 4px !important;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.5); position: relative;
+    }
+    #previa { display: none; }
+    .ilha-controles-monitor {
+      display: flex; align-items: center; gap: 10px; font-size: 12.5px;
+    }
+    .ilha-timecode {
+      font-family: Consolas, monospace; font-size: 14px; padding: 4px 8px;
+      background: #14110e; border-radius: 4px; color: #e6c68a;
+    }
+    .ilha-timeline {
+      min-height: 0; display: flex; flex-direction: column; background: var(--paper-card);
+    }
+    .ilha-tl-barra {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+      padding: 6px 12px; border-bottom: 1px solid var(--paper-line); background: #f2ece0;
+    }
+    .ilha-tl-dica { font-size: 12px; color: var(--ink-soft); }
+    .ilha-tl-pistas { flex: 1; overflow: auto; padding: 10px 12px; min-height: 0; }
+    /* Estrutura que o timeline.js desenha dentro de #linha:
+       régua, 3 trilhos (.ilha-faixa) e a agulha. */
+    #linha { position: relative; min-width: 100%; padding-top: 22px; }
+    .ilha-regua {
+      position: absolute; top: 0; left: 0; height: 18px; cursor: pointer;
+      border-bottom: 1px solid var(--paper-line);
+    }
+    .ilha-regua span {
+      position: absolute; font: 11px Consolas, monospace; color: var(--ink-soft);
+      transform: translateX(2px); white-space: nowrap;
+    }
+    .ilha-faixa {
+      position: relative; height: 60px; border: 1px solid var(--paper-line);
+      border-radius: 6px; background: #fffdf6; overflow: hidden; margin-bottom: 8px;
+    }
+    .ilha-rotulo {
+      position: absolute; left: 8px; top: 3px; z-index: 2; font-size: 11px;
+      font-weight: 700; color: var(--ink-soft); pointer-events: none;
+    }
+    #linha .ilha-faixa:nth-child(2) .ilha-rotulo::before { content: "🎬 "; }
+    #linha .ilha-faixa:nth-child(2) .ilha-rotulo::after { content: " (V1)"; }
+    #linha .ilha-faixa:nth-child(3) .ilha-rotulo::before { content: "🎙 "; }
+    #linha .ilha-faixa:nth-child(3) .ilha-rotulo::after { content: " (A1)"; }
+    #linha .ilha-faixa:nth-child(4) .ilha-rotulo::before { content: "♫ "; }
+    #linha .ilha-faixa:nth-child(4) .ilha-rotulo::after { content: " (A2)"; }
+    .ilha-clipe {
+      position: absolute; top: 20px; height: 36px; display: flex;
+      align-items: center; gap: 6px; padding: 0 8px; border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.35); color: #fff; font-size: 11.5px;
+      cursor: pointer; user-select: none; overflow: hidden;
+    }
+    .ilha-clipe.video { background: var(--video-clip); }
+    .ilha-clipe.audio { background: var(--audio-clip); }
+    .ilha-clipe.sel { outline: 2px solid var(--brass); outline-offset: -1px; }
+    .ilha-clipe > span {
+      position: relative; z-index: 1; overflow: hidden; text-overflow: ellipsis;
+      white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,0.8); pointer-events: none;
+    }
+    .ilha-clipe button {
+      border: 0; background: rgba(0,0,0,0.35); color: #fff; border-radius: 3px;
+      cursor: pointer; font-size: 11px; padding: 2px 5px;
+    }
+    .ilha-agulha {
+      position: absolute; top: 18px; bottom: 0; width: 2px; background: #c0392b;
+      box-shadow: 0 0 6px rgba(0,0,0,0.35); pointer-events: none; z-index: 6;
+    }
+    @media (max-width: 900px) {
+      body.ilha-app {
+        height: auto; min-height: 100dvh; overflow: auto;
+        grid-template-rows: auto auto auto;
+      }
+      .ilha-palco { grid-template-columns: 1fr; }
+      .ilha-bandeja { border-right: 0; border-bottom: 1px solid var(--paper-line); }
+      .ilha-lista-midia { max-height: 220px; }
+      .ilha-monitor { min-height: 320px; }
+      .ilha-tl-pistas { max-height: 46dvh; }
+      #ilhaStatusGlobal { max-width: 30vw; }
+    }
+  </style>
+</head>
+<body class="ilha-app">
 
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mesa de Corte e Emenda — Palavra e Série</title>
-<style>body{font-family:Segoe UI,Arial;background:#f7f1e3;color:#222;margin:20px}h1{color:#5b4712}.janela{max-width:760px;margin:0 auto 16px;background:#fff;border:1px solid #d8c690;border-radius:10px;padding:14px}video{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px}button,.btn{background:#8a6d1f;color:#fff;border:0;border-radius:6px;padding:10px 16px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;margin:6px 6px 0 0}details{max-width:760px;margin:0 auto 12px;background:#fff;border:1px solid #d8c690;border-radius:10px;padding:12px}summary{font-weight:700;cursor:pointer}canvas.onda{width:100%;height:48px;display:block;margin-top:8px;background:#10283f;border-radius:6px}</style></head>
-<body><h1>Mesa de Corte e Emenda</h1>
-<p>Carrega os pedaços gerados, ouve cada emenda, refaz um pedaço trocando o arquivo dele e emenda tudo num vídeo só.</p>
-<div class="janela"><h2>Prévia de todos os pedaços juntos</h2><video id="completo" controls></video>
-<div><button id="emendar">EMENDAR TUDO</button><a class="btn" id="baixarCompleto" download="video-emendado.mp4" hidden>BAIXAR COMPLETO</a><span id="estado"></span></div></div>
-<div id="pedacos"></div>
-<script src="chassi.js"></script>
-<script src="timeline.js"></script>
-<script src="ondas.js"></script>
-<script src="reprodutor.js"></script>
-<script src="motor-render.js"></script>
-</body></html>
+  <header class="ilha-topo">
+    <span class="ilha-titulo">Ilha de Edição</span>
+    <button type="button" class="ilha-btn" id="btnUndo" title="Desfazer (Ctrl+Z)" disabled>↶ Desfazer</button>
+    <button type="button" class="ilha-btn" id="btnRedo" title="Refazer (Ctrl+Y)" disabled>↷ Refazer</button>
+    <select id="selProporcao" class="ilha-btn" title="Formato de saída">
+      <option value="1920x1080">16:9 YouTube (1080p)</option>
+      <option value="1080x1920">9:16 Reels / Shorts</option>
+      <option value="1080x1080">1:1 Quadrado</option>
+    </select>
+    <span class="ilha-spacer"></span>
+    <span id="ilhaStatusGlobal" role="status">Pronto para receber arquivos</span>
+    <a id="ilhaBaixar" href="#" download>⬇ BAIXAR VÍDEO EMENDADO</a>
+    <button type="button" class="ilha-btn" id="btnCancelarExport" hidden>Cancelar</button>
+    <button type="button" class="ilha-btn gold" id="btnExportarMp4">EXPORTAR MP4</button>
+  </header>
+
+  <main class="ilha-palco">
+    <aside class="ilha-bandeja">
+      <div class="ilha-dropzone" id="ilhaDropzone" title="Clique para selecionar arquivos">
+        <strong>Arraste seus vídeos e áudios aqui</strong><br>
+        ou clique para selecionar (ou cole com Ctrl+V)
+        <input type="file" id="ilhaFileInput" accept="video/*,audio/*" multiple hidden>
+      </div>
+      <div class="ilha-lista-midia" id="ilhaListaMidia"></div>
+    </aside>
+
+    <section class="ilha-monitor">
+      <div class="ilha-canvas-wrap" id="ilhaCanvasWrap">
+        <span class="ilha-monitor-vazio" id="ilhaMonitorVazio">
+          Carregue um vídeo na bandeja e ponha na faixa 🎬 Vídeo (＋ Vídeo)
+        </span>
+        <video id="previa" playsinline></video>
+      </div>
+      <div class="ilha-controles-monitor">
+        <span class="ilha-timecode" id="ilhaTimecode">00:00:00:00</span>
+        <button type="button" class="ilha-btn" id="btnPrevFrame" title="Voltar 1 quadro (←)">◀|</button>
+        <button type="button" class="ilha-btn gold" id="btnPlayPause">▶ REPRODUZIR</button>
+        <button type="button" class="ilha-btn" id="btnNextFrame" title="Avançar 1 quadro (→)">|▶</button>
+        <button type="button" class="ilha-btn" id="btnParar" title="Parar e voltar ao início">⏹</button>
+      </div>
+    </section>
+  </main>
+
+  <section class="ilha-timeline">
+    <div class="ilha-tl-barra">
+      <button type="button" class="ilha-btn ativo" id="toolSelecao" title="Seleção [V]">↖ Seleção [V]</button>
+      <button type="button" class="ilha-btn" id="toolLamina" title="Lâmina de Corte [C] — clique num clipe para cortar ali (Alt+clique também corta)">✂ Lâmina [C]</button>
+      <button type="button" class="ilha-btn" id="cortar" title="Cortar os clipes sob a agulha">✂ Cortar na agulha</button>
+      <button type="button" class="ilha-btn" id="btnMoverEsq" title="Mover o clipe selecionado para antes">◀ Mover</button>
+      <button type="button" class="ilha-btn" id="btnMoverDir" title="Mover o clipe selecionado para depois">Mover ▶</button>
+      <button type="button" class="ilha-btn" id="btnApagar" title="Apagar o clipe selecionado (Delete)">Apagar clipe</button>
+      <button type="button" class="ilha-btn" id="btnZoomMenos" title="Afastar a linha do tempo">Zoom −</button>
+      <button type="button" class="ilha-btn" id="btnZoomMais" title="Aproximar a linha do tempo">Zoom +</button>
+      <span class="ilha-tl-dica">
+        <strong>Ctrl + roda do mouse</strong> dá zoom na onda sonora • Arraste as bordas dos blocos para aparar.
+      </span>
+    </div>
+    <div class="ilha-tl-pistas" id="ilhaTlPistas">
+      <div id="linha"></div>
+    </div>
+  </section>
+
+  <!-- Carregamento ordenado dos módulos -->
+  <script src="chassi.js"></script>
+  <script src="ondas.js"></script>
+  <script src="timeline.js"></script>
+  <script src="reprodutor.js"></script>
+  <script src="motor-render.js"></script>
+
+  <!-- Controlador da Bandeja e Atalhos -->
+  <script>
+    (function () {
+      "use strict";
+      var chassi = window.IlhaChassi;
+      var statusEl = document.getElementById("ilhaStatusGlobal");
+      function status(texto) { if (statusEl) statusEl.textContent = texto; }
+      if (!chassi || !window.IlhaTimeline || !window.IlhaReprodutor || !window.IlhaMotorRender) {
+        status("Um dos ficheiros da ilha não carregou (chassi/ondas/timeline/reprodutor/motor-render). Recarregue a página.");
+        return;
+      }
+      var timeline = window.IlhaTimeline;
+      var reprodutor = window.IlhaReprodutor;
+      var motor = window.IlhaMotorRender;
+      var ondas = window.IlhaOndas || null;
+
+      var dropzone = document.getElementById("ilhaDropzone");
+      var fileInput = document.getElementById("ilhaFileInput");
+      var listaMidia = document.getElementById("ilhaListaMidia");
+      var linha = document.getElementById("linha");
+      var timecodeEl = document.getElementById("ilhaTimecode");
+      var btnPlay = document.getElementById("btnPlayPause");
+      var btnUndo = document.getElementById("btnUndo");
+      var btnRedo = document.getElementById("btnRedo");
+      var btnExportar = document.getElementById("btnExportarMp4");
+      var btnCancelar = document.getElementById("btnCancelarExport");
+      var linkBaixar = document.getElementById("ilhaBaixar");
+      var monitorVazio = document.getElementById("ilhaMonitorVazio");
+
+      // Alguns ficheiros chegam sem tipo e o chassi recusa; adivinha
+      // pela extensão sem mexer no chassi dele.
+      var TIPOS = {
+        mp4: "video/mp4", m4v: "video/mp4", mov: "video/quicktime",
+        webm: "video/webm", mkv: "video/x-matroska",
+        mp3: "audio/mpeg", wav: "audio/wav", m4a: "audio/mp4",
+        ogg: "audio/ogg", opus: "audio/ogg", flac: "audio/flac", aac: "audio/aac"
+      };
+      function comTipo(file) {
+        if (file.type && (file.type.indexOf("video/") === 0 || file.type.indexOf("audio/") === 0)) return file;
+        var ext = (file.name.split(".").pop() || "").toLowerCase();
+        if (!TIPOS[ext]) return file;
+        try { return new File([file], file.name, { type: TIPOS[ext] }); }
+        catch (e) { return file; }
+      }
+
+      var importando = false;
+      async function importarArquivos(files) {
+        var lista = Array.prototype.slice.call(files || []);
+        if (!lista.length || importando) return;
+        importando = true;
+        var ok = 0, falhas = [];
+        for (var i = 0; i < lista.length; i++) {
+          status("A carregar " + lista[i].name + "…");
+          try {
+            var reg = await chassi.adicionarMidia(comTipo(lista[i]));
+            if (reg) { ok++; if (ondas) ondas.analisar(reg.id); }
+            else falhas.push(lista[i].name);
+          } catch (e) { falhas.push(lista[i].name); }
+        }
+        importando = false;
+        if (ok && !falhas.length) {
+          status(ok === 1 ? "Arquivo na bandeja. Ponha-o numa faixa com ＋ Vídeo, ＋ Narração ou ＋ Música."
+                          : ok + " arquivos na bandeja. Ponha cada um numa faixa.");
+        } else if (ok) {
+          status(ok + " na bandeja; não entraram: " + falhas.join(", "));
+        } else {
+          status("Não consegui ler: " + falhas.join(", ") + ". Use vídeo ou áudio que o navegador abra.");
+        }
+      }
+
+      dropzone.addEventListener("click", function () { fileInput.click(); });
+      fileInput.addEventListener("change", function (e) {
+        importarArquivos(e.target.files);
+        e.target.value = "";
+      });
+      ["dragenter", "dragover"].forEach(function (nome) {
+        dropzone.addEventListener(nome, function (e) {
+          e.preventDefault(); dropzone.classList.add("dragover");
+        });
+      });
+      ["dragleave", "drop"].forEach(function (nome) {
+        dropzone.addEventListener(nome, function (e) {
+          e.preventDefault(); dropzone.classList.remove("dragover");
+        });
+      });
+      dropzone.addEventListener("drop", function (e) {
+        if (e.dataTransfer) importarArquivos(e.dataTransfer.files);
+      });
+      window.addEventListener("dragover", function (e) { e.preventDefault(); });
+      window.addEventListener("drop", function (e) { e.preventDefault(); });
+      window.addEventListener("paste", function (e) {
+        if (e.clipboardData && e.clipboardData.files.length) {
+          importarArquivos(e.clipboardData.files);
+        }
+      });
+
+      function arquivoEmUso(idArquivo) {
+        var t = chassi.obterEstado().timeline;
+        return [t.faixaVideo, t.faixaNarracao, t.faixaMusica].some(function (lista) {
+          return lista.some(function (c) { return c.idArquivo === idArquivo; });
+        });
+      }
+
+      function desenharBandeja() {
+        var arquivos = Object.values(chassi.obterEstado().arquivos);
+        listaMidia.innerHTML = "";
+        if (!arquivos.length) {
+          var vazio = document.createElement("div");
+          vazio.className = "ilha-bandeja-vazia";
+          vazio.textContent = "A bandeja está vazia. Arraste um vídeo ou áudio para cima.";
+          listaMidia.appendChild(vazio);
+          return;
+        }
+        arquivos.forEach(function (arq) {
+          var item = document.createElement("div");
+          item.className = "ilha-item-midia";
+          var nome = document.createElement("span");
+          nome.className = "nome"; nome.textContent = arq.nome; nome.title = arq.nome;
+          item.appendChild(nome);
+          var meta = document.createElement("span");
+          meta.className = "meta";
+          meta.textContent = (arq.tipo === "video" ? "🎬 Vídeo" : "🎙 Áudio") +
+            " · " + chassi.formatarTimecode(arq.duracaoTicks);
+          item.appendChild(meta);
+          [["video", "＋ Vídeo"], ["narracao", "＋ Narração"], ["musica", "＋ Música"]]
+            .forEach(function (par) {
+              if (par[0] === "video" && arq.tipo !== "video") return;
+              var bt = document.createElement("button");
+              bt.type = "button"; bt.className = "ilha-btn"; bt.textContent = par[1];
+              bt.title = "Pôr " + arq.nome + " na faixa " + par[1].slice(2);
+              bt.addEventListener("click", function () {
+                chassi.inserirNaFaixa(par[0], arq.id);
+                status(arq.nome + " entrou na faixa " + par[1].slice(2) + ".");
+              });
+              item.appendChild(bt);
+            });
+          var descartar = document.createElement("button");
+          descartar.type = "button"; descartar.className = "ilha-btn";
+          descartar.textContent = "Descartar";
+          descartar.title = "Tirar da bandeja e libertar a memória";
+          descartar.addEventListener("click", function () {
+            if (arquivoEmUso(arq.id)) {
+              status(arq.nome + " está em uso na linha do tempo. Apague os clipes dele antes de descartar.");
+              return;
+            }
+            chassi.removerMidia(arq.id);
+            status(arq.nome + " saiu da bandeja.");
+          });
+          item.appendChild(descartar);
+          listaMidia.appendChild(item);
+        });
+      }
+
+      reprodutor.ligar(document.getElementById("previa"));
+      function sincronizarBotaoPlay() {
+        btnPlay.textContent = reprodutor.tocando() ? "⏸ PAUSAR" : "▶ REPRODUZIR";
+      }
+      btnPlay.addEventListener("click", function () {
+        if (reprodutor.tocando()) reprodutor.pausar(); else reprodutor.tocar();
+        sincronizarBotaoPlay();
+      });
+      document.getElementById("btnPrevFrame").addEventListener("click", function () {
+        reprodutor.quadroAnterior(); sincronizarBotaoPlay();
+      });
+      document.getElementById("btnNextFrame").addEventListener("click", function () {
+        reprodutor.quadroSeguinte(); sincronizarBotaoPlay();
+      });
+      document.getElementById("btnParar").addEventListener("click", function () {
+        reprodutor.parar(); sincronizarBotaoPlay();
+      });
+
+      document.getElementById("selProporcao").addEventListener("change", function (e) {
+        var partes = e.target.value.split("x");
+        chassi.definirFormato(parseInt(partes[0], 10), parseInt(partes[1], 10));
+        status("Formato de saída: " + e.target.options[e.target.selectedIndex].text + ".");
+      });
+
+      var toolSelecao = document.getElementById("toolSelecao");
+      var toolLamina = document.getElementById("toolLamina");
+      function sincronizarFerramentas() {
+        var lamina = timeline.laminaAtiva();
+        toolLamina.classList.toggle("ativo", lamina);
+        toolSelecao.classList.toggle("ativo", !lamina);
+      }
+      toolSelecao.addEventListener("click", function () {
+        timeline.definirLamina(false); sincronizarFerramentas();
+      });
+      toolLamina.addEventListener("click", function () {
+        timeline.definirLamina(!timeline.laminaAtiva()); sincronizarFerramentas();
+      });
+      document.getElementById("cortar").addEventListener("click", function () {
+        status(timeline.cortarNaAgulha()
+          ? "Corte feito na agulha."
+          : "Ponha a agulha dentro de um clipe para cortar.");
+      });
+      document.getElementById("btnMoverEsq").addEventListener("click", function () {
+        if (!timeline.moverSelecionado(-1)) status("Selecione um clipe que possa andar para antes.");
+      });
+      document.getElementById("btnMoverDir").addEventListener("click", function () {
+        if (!timeline.moverSelecionado(1)) status("Selecione um clipe que possa andar para depois.");
+      });
+      document.getElementById("btnApagar").addEventListener("click", function () {
+        status(timeline.apagarSelecionado() ? "Clipe apagado." : "Selecione um clipe para apagar.");
+      });
+      document.getElementById("btnZoomMenos").addEventListener("click", function () { timeline.zoom(0.7); });
+      document.getElementById("btnZoomMais").addEventListener("click", function () { timeline.zoom(1.4); });
+      document.getElementById("ilhaTlPistas").addEventListener("wheel", function (e) {
+        if (!e.ctrlKey && !e.metaKey) return;
+        e.preventDefault();
+        timeline.zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2);
+      }, { passive: false });
+
+      function sincronizarHistorico() {
+        var h = chassi.obterEstado().historico;
+        btnUndo.disabled = !h.undo.length;
+        btnRedo.disabled = !h.redo.length;
+      }
+      btnUndo.addEventListener("click", function () { chassi.desfazer(); });
+      btnRedo.addEventListener("click", function () { chassi.refazer(); });
+
+      var urlAnterior = null;
+      btnCancelar.addEventListener("click", function () {
+        motor.cancelar(); status("A cancelar a exportação…");
+      });
+      btnExportar.addEventListener("click", async function () {
+        if (motor.exportando()) return;
+        reprodutor.pausar(); sincronizarBotaoPlay();
+        btnExportar.disabled = true;
+        btnCancelar.hidden = false;
+        linkBaixar.style.display = "none";
+        status("A preparar a emenda…");
+        try {
+          var r = await motor.exportar(function (n, total, info) {
+            var pct = info && isFinite(info.fracao) ? Math.round(info.fracao * 100) : null;
+            status("Emendando clipe " + n + " de " + total +
+              (pct !== null ? " (" + pct + "%)" : "") +
+              " — grava em tempo real, mantenha esta página visível.");
+          });
+          if (urlAnterior) URL.revokeObjectURL(urlAnterior);
+          urlAnterior = r.url;
+          linkBaixar.href = r.url;
+          linkBaixar.download = "ilha-de-edicao-" + Date.now() + "." + r.extensao;
+          linkBaixar.style.display = "inline-block";
+          status(r.extensao === "mp4"
+            ? "Emenda pronta em MP4. Clique em BAIXAR VÍDEO EMENDADO."
+            : "Emenda pronta em WebM (este navegador não grava MP4). Clique em BAIXAR VÍDEO EMENDADO.");
+        } catch (e) {
+          status(e && e.message ? e.message : "A exportação falhou. Tente outra vez com a página visível.");
+        } finally {
+          btnExportar.disabled = false;
+          btnCancelar.hidden = true;
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        var alvo = e.target;
+        var tag = alvo && alvo.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" ||
+            (alvo && alvo.isContentEditable)) return;
+        var tecla = (e.key || "").toLowerCase();
+        if ((e.ctrlKey || e.metaKey) && tecla === "z") {
+          e.preventDefault();
+          if (e.shiftKey) chassi.refazer(); else chassi.desfazer();
+        } else if ((e.ctrlKey || e.metaKey) && tecla === "y") {
+          e.preventDefault(); chassi.refazer();
+        } else if (e.ctrlKey || e.metaKey || e.altKey) {
+          return;
+        } else if (tecla === "v") {
+          timeline.definirLamina(false); sincronizarFerramentas();
+        } else if (tecla === "c") {
+          setTimeout(sincronizarFerramentas, 0);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault(); reprodutor.quadroAnterior(); sincronizarBotaoPlay();
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault(); reprodutor.quadroSeguinte(); sincronizarBotaoPlay();
+        } else if (e.key === "Home") {
+          e.preventDefault(); reprodutor.parar(); sincronizarBotaoPlay();
+        } else if (e.code === "Space") {
+          setTimeout(sincronizarBotaoPlay, 0);
+        }
+      });
+
+      function redesenhar() {
+        timeline.render(linha);
+        sincronizarHistorico();
+        var temVideo = chassi.obterEstado().timeline.faixaVideo.length > 0;
+        if (monitorVazio) monitorVazio.style.display = temVideo ? "none" : "";
+      }
+      chassi.bus.addEventListener("midia:adicionada", desenharBandeja);
+      chassi.bus.addEventListener("midia:removida", desenharBandeja);
+      chassi.bus.addEventListener("ondas:prontas", redesenhar);
+      chassi.bus.addEventListener("timeline:alterada", redesenhar);
+      chassi.bus.addEventListener("agulha:movida", function (e) {
+        timecodeEl.textContent = chassi.formatarTimecode(e.detail.ticks);
+        timeline.render(linha);
+        sincronizarBotaoPlay();
+      });
+      linha.addEventListener("ilha:selecao", function () {
+        var s = timeline.clipeSelecionado();
+        if (s) {
+          var arq = chassi.obterEstado().arquivos[s.clipe.idArquivo];
+          status("Selecionado: " + (arq ? arq.nome : "trecho") +
+            " · " + chassi.formatarTimecode(s.clipe.durationTicks) +
+            ". Arraste as bordas para aparar.");
+        }
+      });
+
+      desenharBandeja();
+      redesenhar();
+      sincronizarFerramentas();
+      sincronizarBotaoPlay();
+    })();
+  </script>
+</body>
+</html>
