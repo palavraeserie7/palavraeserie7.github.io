@@ -306,6 +306,31 @@
       return true;
     },
 
+    // Ajuste de áudio do clipe (ganho/fades): campos que o reprodutor
+    // e o motor de exportação já leem; aqui ganham escrita com
+    // histórico, para o painel de propriedades não mexer no estado
+    // por fora do chassi.
+    ajustarAudioClipe: function (nomeFaixa, idClip, ajustes) {
+      const lista = obterListaFaixa(nomeFaixa);
+      if (!lista || !ajustes) return false;
+      const clipe = lista.find(function (c) { return c.idClip === idClip; });
+      if (!clipe) return false;
+      function limitar(v, min, max) {
+        v = Number(v);
+        return isFinite(v) ? Math.max(min, Math.min(max, v)) : null;
+      }
+      const ganho = "ganhoDb" in ajustes ? limitar(ajustes.ganhoDb, -24, 12) : null;
+      const fadeIn = "fadeInMs" in ajustes ? limitar(ajustes.fadeInMs, 0, 5000) : null;
+      const fadeOut = "fadeOutMs" in ajustes ? limitar(ajustes.fadeOutMs, 0, 5000) : null;
+      if (ganho === null && fadeIn === null && fadeOut === null) return false;
+      salvarHistorico();
+      if (ganho !== null) clipe.ganhoDb = ganho;
+      if (fadeIn !== null) clipe.fadeInMs = Math.round(fadeIn);
+      if (fadeOut !== null) clipe.fadeOutMs = Math.round(fadeOut);
+      emitir("timeline:alterada", { motivo: "audio", faixa: nomeFaixa });
+      return true;
+    },
+
     removerClipe: function (nomeFaixa, idClip) {
       const lista = obterListaFaixa(nomeFaixa);
       if (!lista) return;
