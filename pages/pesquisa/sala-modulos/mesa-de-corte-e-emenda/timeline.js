@@ -217,11 +217,24 @@
     return partes.join("|");
   }
 
+  // Largura útil da área das pistas: a timeline ocupa sempre toda a
+  // largura visível (antes, vazia, parava nos 600px e sobrava vazio à
+  // direita); só passa disso quando o conteúdo, no zoom atual, é maior,
+  // e aí a área rola na horizontal com régua, trilhos e agulha juntos.
+  function larguraDisponivel(container) {
+    var pai = container.parentElement;
+    if (!pai || !pai.clientWidth) return container.clientWidth || 600;
+    var cs = window.getComputedStyle ? window.getComputedStyle(pai) : null;
+    var pad = cs ? (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) : 0;
+    return Math.max(0, pai.clientWidth - pad);
+  }
+
   function render(container, forcar) {
     if (!container) return;
     garantirBotaoLamina();
     var t = estado().timeline;
-    var sig = assinatura();
+    var disponivel = larguraDisponivel(container);
+    var sig = assinatura() + "|w" + disponivel;
     // Só a agulha mexeu (reprodução/esfrega): desloca a linha e pronto.
     if (!forcar && ultimoRender && ultimoRender.container === container &&
         ultimoRender.assinatura === sig && ultimoRender.agulhaEl) {
@@ -230,7 +243,8 @@
     }
 
     var pps = pixelsPorSegundo();
-    var largura = Math.max(600, Math.ceil(ticksParaPx(duracaoTotalTicks())) + 80);
+    var largura = Math.max(disponivel, Math.ceil(ticksParaPx(duracaoTotalTicks())) + 80);
+    container.style.width = largura + "px";
     container.innerHTML = "";
 
     // Régua com passo adaptativo ao zoom.
@@ -420,6 +434,18 @@
     if (alvo && (alvo.tagName === "INPUT" || alvo.tagName === "TEXTAREA")) return;
     if (e.key === "Delete") apagarSelecionado();
     if (e.key.toLowerCase() === "c" && !e.ctrlKey && !e.metaKey) definirLamina(!laminaAtiva);
+  });
+
+  // Janela redimensionada: redesenha para a timeline voltar a ocupar
+  // toda a largura (a assinatura inclui a largura, por isso não fica
+  // presa ao tamanho anterior).
+  var resizeTimer = null;
+  window.addEventListener("resize", function () {
+    if (!ultimoRender) return;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      if (ultimoRender) render(ultimoRender.container);
+    }, 120);
   });
 
   garantirBotaoLamina();
