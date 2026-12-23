@@ -217,21 +217,45 @@
     return partes.join("|");
   }
 
-  // Largura útil da área das pistas: a timeline ocupa sempre toda a
-  // largura visível (antes, vazia, parava nos 600px e sobrava vazio à
-  // direita); só passa disso quando o conteúdo, no zoom atual, é maior,
-  // e aí a área rola na horizontal com régua, trilhos e agulha juntos.
+  // Largura útil da área das pistas. Quem manda na largura visível é o
+  // CSS, não esta medida: o contentor tem min-width:100% e régua/trilhos
+  // têm width:100%, por isso ocupam sempre toda a largura da área das
+  // pistas mesmo se esta medida vier curta ou zero no instante do
+  // render (layout ainda a assentar, painel a abrir, cache antigo).
+  // A medida só serve para saber quando o conteúdo, no zoom atual, é
+  // maior que a área visível e a área tem de rolar na horizontal.
+  // Sem fallback fixo: o antigo "|| 600" prendia as faixas em 600px.
   function larguraDisponivel(container) {
     var pai = container.parentElement;
-    if (!pai || !pai.clientWidth) return container.clientWidth || 600;
+    if (!pai) return 0;
+    var larguraPai = pai.clientWidth ||
+      (pai.getBoundingClientRect ? pai.getBoundingClientRect().width : 0);
+    if (!larguraPai) return 0;
     var cs = window.getComputedStyle ? window.getComputedStyle(pai) : null;
     var pad = cs ? (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) : 0;
-    return Math.max(0, pai.clientWidth - pad);
+    return Math.max(0, larguraPai - pad);
+  }
+
+  // Se a área das pistas mudar de largura depois do render (janela
+  // redimensionada, painel que abre, layout que assenta, barra de
+  // rolagem que aparece), redesenha com a medida nova. O ResizeObserver
+  // apanha o que o resize da janela não apanha.
+  var observadorPai = null, paiObservado = null;
+  function observarPai(container) {
+    var pai = container.parentElement;
+    if (!pai || pai === paiObservado || typeof ResizeObserver === "undefined") return;
+    if (observadorPai) observadorPai.disconnect();
+    paiObservado = pai;
+    observadorPai = new ResizeObserver(function () {
+      if (ultimoRender) render(ultimoRender.container);
+    });
+    observadorPai.observe(pai);
   }
 
   function render(container, forcar) {
     if (!container) return;
     garantirBotaoLamina();
+    observarPai(container);
     var t = estado().timeline;
     var disponivel = larguraDisponivel(container);
     var sig = assinatura() + "|w" + disponivel;
@@ -244,13 +268,19 @@
 
     var pps = pixelsPorSegundo();
     var largura = Math.max(disponivel, Math.ceil(ticksParaPx(duracaoTotalTicks())) + 80);
+    // min-width:100% é a trava: mesmo que "largura" venha curta (medida
+    // do pai a zero/curta no render), o contentor estica até à largura
+    // toda da área das pistas; régua e trilhos a 100% acompanham. Só
+    // quando o conteúdo é maior que a área é que a largura em px manda
+    // e a área rola na horizontal.
     container.style.width = largura + "px";
+    container.style.minWidth = "100%";
     container.innerHTML = "";
 
     // Régua com passo adaptativo ao zoom.
     var regua = document.createElement("div");
     regua.className = "ilha-regua";
-    regua.style.width = largura + "px";
+    regua.style.width = "100%";
     var passos = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600];
     var passo = passos.find(function (p) { return p * pps >= 64; }) || 600;
     var totalSeg = Math.ceil(chassi.ticksParaSegundos(duracaoTotalTicks()));
@@ -271,7 +301,7 @@
       var trilho = document.createElement("div");
       trilho.className = "ilha-faixa ilha-faixa-trilho";
       trilho.id = f.idTrilho;
-      trilho.style.width = largura + "px";
+      trilho.style.width = "100%";
       var rot = document.createElement("span");
       rot.className = "ilha-rotulo";
       rot.textContent = f.rotulo;
@@ -439,6 +469,11 @@
   // Janela redimensionada: redesenha para a timeline voltar a ocupar
   // toda a largura (a assinatura inclui a largura, por isso não fica
   // presa ao tamanho anterior).
+  // Layout assentado depois do primeiro render: redesenha uma vez com
+  // a largura real da área das pistas.
+  window.addEventListener("load", function () {
+    if (ultimoRender) render(ultimoRender.container);
+  });
   var resizeTimer = null;
   window.addEventListener("resize", function () {
     if (!ultimoRender) return;
