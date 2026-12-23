@@ -24,8 +24,12 @@
   //  - Clipe cujo arquivo foi descartado trava com aviso claro em vez de
   //    ser saltado em silêncio e dessincronizar o resto.
   //
-  // Nota honesta: grava em tempo real — exportar leva o tempo do vídeo.
-  // MP4 se o navegador suportar gravar MP4, senão WebM.
+  // Render rápido (WebCodecs, quadro a quadro fora do tempo real) com
+  // muxer MP4 próprio — sem dependência externa: o import dela vinha
+  // incompleto ("https://jsdelivr.net") e um CDN quebrado travaria a
+  // exportação. Se WebCodecs/AAC/H.264 não estiverem disponíveis ou
+  // falharem, cai para o caminho provado canvas + MediaRecorder em
+  // tempo real, avisando no progresso (modo:"tempo-real").
 
   var TICKS = 254016000000;
   var exportando = false;
@@ -44,7 +48,7 @@
 
   // ---- Plano da exportação (puro: dá para testar sem navegador) ----
   // Fotografa a timeline: editar durante a exportação não corrompe a emenda.
-  function planejar(estadoArg) {
+  function planejar(estadoArg, perfil) {
     var est = estadoArg || (chassi() && chassi().obterEstado());
     if (!est) throw new Error("O chassi.js não carregou; recarregue a página.");
     var cfg = est.config || {};
@@ -88,7 +92,10 @@
       .map(function (c) { return { inicioSeg: c.inicioSeg, fimSeg: c.fimSeg }; });
 
     return {
-      largura: cfg.largura || 1920, altura: cfg.altura || 1080, fps: cfg.fps || 30,
+      largura: (perfil && perfil.largura) || cfg.largura || 1920,
+      altura: (perfil && perfil.altura) || cfg.altura || 1080,
+      fps: (perfil && perfil.fps) || cfg.fps || 30,
+      bitrate: perfil && perfil.bitrate,
       crossfadeMs: crossfadeMs, totalSeg: totalSeg,
       video: video, narracao: narracao, musica: musica, ducking: ducking
     };
@@ -177,15 +184,12 @@
     });
   }
 
-  async function exportar(aoProgresso) {
-    if (exportando) throw new Error("Já há uma exportação a correr.");
-    var plano = planejar(); // valida tudo antes de gravar um segundo sequer
+  async function exportarTempoReal(aoProgresso, perfil) {
+    var plano = planejar(null, perfil); // valida tudo antes de gravar um segundo sequer
     if (!window.MediaRecorder) throw new Error("Este navegador não grava vídeo (MediaRecorder). Use o Chrome ou o Edge atualizados.");
     var AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) throw new Error("Este navegador não mistura áudio (WebAudio). Use o Chrome ou o Edge atualizados.");
 
-    exportando = true;
-    cancelarPedido = false;
     var ctxAudio = null, gravador = null, fluxo = null, raf = null, relogio = null;
     var elementos = [];
     try {
@@ -265,7 +269,7 @@
       fluxo = canvas.captureStream(plano.fps);
       destino.stream.getAudioTracks().forEach(function (tr) { fluxo.addTrack(tr); });
       var mime = tipoSuportado();
-      var bitsVideo = Math.round(Math.min(16000000, Math.max(4000000, plano.largura * plano.altura * plano.fps * 0.2)));
+      var bitsVideo = plano.bitrate || Math.round(Math.min(16000000, Math.max(4000000, plano.largura * plano.altura * plano.fps * 0.2)));
       var opcoes = { videoBitsPerSecond: bitsVideo, audioBitsPerSecond: 192000 };
       if (mime) opcoes.mimeType = mime;
       gravador = new MediaRecorder(fluxo, opcoes);
@@ -313,7 +317,7 @@
               // Com transição, o player do próximo é o do anterior a
               // mostrar a cauda: pré-carregar só depois de ela acabar.
               if (prox && !temTrans) prepararElemento(players[prox.player].el, prox.url, prox.inSeg).catch(function () {});
-              if (aoProgresso) aoProgresso(idx + 1, plano.video.length, { fracao: decorrido / plano.totalSeg, decorridoSeg: decorrido, totalSeg: plano.totalSeg });
+              if (aoProgresso) aoProgresso(idx + 1, plano.video.length, { fracao: decorrido / plano.totalSeg, decorridoSeg: decorrido, totalSeg: plano.totalSeg, modo: "tempo-real" });
             }
           }
           desenhar(idx, decorrido);
@@ -343,7 +347,7 @@
           if (aoProgresso && decorrido - ultimoProgresso >= 0.25) {
             ultimoProgresso = decorrido;
             aoProgresso(Math.max(1, indiceAtual + 1), plano.video.length,
-              { fracao: Math.min(1, decorrido / plano.totalSeg), decorridoSeg: decorrido, totalSeg: plano.totalSeg });
+              { fracao: Math.min(1, decorrido / plano.totalSeg), decorridoSeg: decorrido, totalSeg: plano.totalSeg, modo: "tempo-real" });
           }
           if (decorrido >= plano.totalSeg + 0.15) { resolve(); return; }
           raf = requestAnimationFrame(passo);
@@ -362,7 +366,7 @@
       return {
         blob: blob, url: URL.createObjectURL(blob),
         extensao: tipoFinal.indexOf("mp4") > -1 ? "mp4" : "webm",
-        duracaoSeg: plano.totalSeg
+        duracaoSeg: plano.totalSeg, modo: "tempo-real"
       };
     } finally {
       if (raf) cancelAnimationFrame(raf);
@@ -372,6 +376,424 @@
       });
       if (fluxo) fluxo.getTracks().forEach(function (tr) { try { tr.stop(); } catch (e) {} });
       if (ctxAudio) ctxAudio.close().catch(function () {});
+    }
+  }
+
+  // ---- Perfis de qualidade (broadcast/YouTube) ----
+  var PERFIS = {
+    "720p": { rotulo: "HD 720p (30 fps)", largura: 1280, altura: 720, fps: 30, bitrate: 6000000, codecs: ["avc1.4d001f", "avc1.42001f"] },
+    "1080p": { rotulo: "Full HD 1080p (60 fps)", largura: 1920, altura: 1080, fps: 60, bitrate: 15000000, codecs: ["avc1.64002a", "avc1.4d002a", "avc1.42002a"] },
+    "4k": { rotulo: "Ultra HD 4K (60 fps)", largura: 3840, altura: 2160, fps: 60, bitrate: 40000000, codecs: ["avc1.640033", "avc1.640032"] },
+    "vertical": { rotulo: "Vertical 9:16 (1080×1920)", largura: 1080, altura: 1920, fps: 60, bitrate: 14000000, codecs: ["avc1.64002a", "avc1.4d002a"] }
+  };
+
+  // ---- Muxer MP4 próprio (faststart: moov antes do mdat) ----
+  // Um chunk por faixa; amostras H.264 (avcC do decoderConfig) + AAC
+  // (esds). Sem biblioteca externa para não depender de CDN.
+  function u32(v) { var b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, v >>> 0); return b; }
+  function u16(v) { var b = new Uint8Array(2); new DataView(b.buffer).setUint16(0, v & 0xffff); return b; }
+  function u8(v) { return new Uint8Array([v & 0xff]); }
+  function texto(s) { var b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+  function juntar(partes) {
+    var total = 0; partes.forEach(function (p) { total += p.length; });
+    var saida = new Uint8Array(total), pos = 0;
+    partes.forEach(function (p) { saida.set(p, pos); pos += p.length; });
+    return saida;
+  }
+  function caixa(tipo) {
+    var corpo = juntar(Array.prototype.slice.call(arguments, 1));
+    return juntar([u32(corpo.length + 8), texto(tipo), corpo]);
+  }
+  function caixaFull(tipo, versao, flags) {
+    var resto = Array.prototype.slice.call(arguments, 3);
+    return caixa.apply(null, [tipo, u8(versao),
+      new Uint8Array([(flags >> 16) & 255, (flags >> 8) & 255, flags & 255])].concat(resto));
+  }
+  var MATRIZ = juntar([u32(0x00010000), u32(0), u32(0), u32(0), u32(0x00010000), u32(0), u32(0), u32(0), u32(0x40000000)]);
+
+  function stts(amostras, escala) {
+    var entradas = [];
+    amostras.forEach(function (a) {
+      var d = Math.max(1, Math.round((a.duracaoUs || 0) * escala / 1000000));
+      var ult = entradas[entradas.length - 1];
+      if (ult && ult[1] === d) ult[0]++; else entradas.push([1, d]);
+    });
+    var partes = [u32(entradas.length)];
+    entradas.forEach(function (e) { partes.push(u32(e[0]), u32(e[1])); });
+    return caixaFull("stts", 0, 0, juntar(partes));
+  }
+  function duracaoEscala(amostras, escala) {
+    var total = 0;
+    amostras.forEach(function (a) { total += Math.max(1, Math.round((a.duracaoUs || 0) * escala / 1000000)); });
+    return total;
+  }
+  function tabelaAmostras(amostras, escala, offsetChunk, stsd, comSync) {
+    var partes = [stsd, stts(amostras, escala)];
+    if (comSync) {
+      var chaves = [];
+      amostras.forEach(function (a, i) { if (a.chave) chaves.push(i + 1); });
+      if (chaves.length && chaves.length < amostras.length) {
+        var sp = [u32(chaves.length)];
+        chaves.forEach(function (k) { sp.push(u32(k)); });
+        partes.push(caixaFull("stss", 0, 0, juntar(sp)));
+      }
+    }
+    // ctts: quadros B fora de ordem (CTS != DTS) ficam corretos.
+    var dts = 0, deslocamentos = [], temDeslocamento = false;
+    amostras.forEach(function (a) {
+      var cts = Math.round((a.timestampUs || 0) * escala / 1000000);
+      var off = cts - dts;
+      if (off !== 0 && a.timestampUs != null) temDeslocamento = true;
+      deslocamentos.push(off);
+      dts += Math.max(1, Math.round((a.duracaoUs || 0) * escala / 1000000));
+    });
+    if (temDeslocamento) {
+      var entradasC = [];
+      deslocamentos.forEach(function (off) {
+        var ult = entradasC[entradasC.length - 1];
+        if (ult && ult[1] === off) ult[0]++; else entradasC.push([1, off]);
+      });
+      var cp = [u32(entradasC.length)];
+      entradasC.forEach(function (e) { cp.push(u32(e[0]), u32(e[1])); });
+      partes.push(caixaFull("ctts", 1, 0, juntar(cp)));
+    }
+    partes.push(caixaFull("stsc", 0, 0, juntar([u32(1), u32(1), u32(amostras.length), u32(1)])));
+    var sz = [u32(0), u32(amostras.length)];
+    amostras.forEach(function (a) { sz.push(u32(a.dados.length)); });
+    partes.push(caixaFull("stsz", 0, 0, juntar(sz)));
+    partes.push(caixaFull("co64", 0, 0, juntar([u32(1),
+      u32(Math.floor(offsetChunk / 4294967296)), u32(offsetChunk % 4294967296)])));
+    return caixa("stbl", juntar(partes));
+  }
+  function faixa(id, escala, amostras, offsetChunk, largura, altura, stsd, ehVideo, duracaoFilme) {
+    var dur = duracaoEscala(amostras, escala);
+    var tkhd = caixaFull("tkhd", 0, 3, juntar([
+      u32(0), u32(0), u32(id), u32(0), u32(duracaoFilme),
+      u32(0), u32(0), u16(0), u16(0), u16(ehVideo ? 0 : 0x0100), u16(0),
+      MATRIZ, u32(largura << 16), u32(altura << 16)]));
+    var mdhd = caixaFull("mdhd", 0, 0, juntar([u32(0), u32(0), u32(escala), u32(dur), u16(0x55c4), u16(0)]));
+    var hdlr = caixaFull("hdlr", 0, 0, juntar([u32(0),
+      texto(ehVideo ? "vide" : "soun"), u32(0), u32(0), u32(0),
+      texto(ehVideo ? "VideoHandler\0" : "SoundHandler\0")]));
+    var cabeca = ehVideo
+      ? caixaFull("vmhd", 0, 1, juntar([u16(0), u16(0), u16(0), u16(0)]))
+      : caixaFull("smhd", 0, 0, juntar([u16(0), u16(0)]));
+    var dinf = caixa("dinf", caixaFull("dref", 0, 0, juntar([u32(1),
+      caixaFull("url ", 0, 1)])));
+    var minf = caixa("minf", cabeca, dinf,
+      tabelaAmostras(amostras, escala, offsetChunk, stsd, ehVideo));
+    return caixa("trak", tkhd, caixa("mdia", mdhd, hdlr, minf));
+  }
+  function stsdVideo(largura, altura, avcC) {
+    var entrada = caixa("avc1", juntar([
+      new Uint8Array(6), u16(1), u16(0), u16(0), u32(0), u32(0), u32(0),
+      u16(largura), u16(altura), u32(0x00480000), u32(0x00480000),
+      u32(0), u16(1), new Uint8Array(32), u16(0x0018), u16(0xffff)]),
+      caixa("avcC", avcC));
+    return caixaFull("stsd", 0, 0, juntar([u32(1), entrada]));
+  }
+  function descritor(tag, corpo) {
+    // Comprimento em formato expandível MPEG-4 (7 bits por byte).
+    var len = corpo.length, bytes = [];
+    var pilha = [len & 0x7f]; len >>= 7;
+    while (len) { pilha.unshift(0x80 | (len & 0x7f)); len >>= 7; }
+    bytes = pilha;
+    return juntar([u8(tag), new Uint8Array(bytes), corpo]);
+  }
+  function stsdAudio(canais, sampleRate, asc) {
+    var decSpecific = descritor(0x05, asc);
+    var decConfig = descritor(0x04, juntar([
+      u8(0x40), u8(0x15), new Uint8Array([0, 0, 0]),
+      u32(256000), u32(256000), decSpecific]));
+    var sl = descritor(0x06, u8(0x02));
+    var es = descritor(0x03, juntar([u16(2), u8(0), decConfig, sl]));
+    var entrada = caixa("mp4a", juntar([
+      new Uint8Array(6), u16(1), u32(0), u32(0),
+      u16(canais), u16(16), u16(0), u16(0), u32(sampleRate << 16)]),
+      caixaFull("esds", 0, 0, es));
+    return caixaFull("stsd", 0, 0, juntar([u32(1), entrada]));
+  }
+  function montarMp4(video, audio, largura, altura, fps, sampleRate) {
+    // video/audio: {amostras:[{dados,chave,duracaoUs}], config:Uint8Array}
+    var escalaV = 90000, escalaA = sampleRate;
+    var durFilme = Math.round(duracaoEscala(video.amostras, escalaV) * 1000 / escalaV);
+    var ftyp = caixa("ftyp", texto("isom"), u32(512),
+      texto("isom"), texto("iso2"), texto("avc1"), texto("mp41"));
+    function moov(offV, offA) {
+      var mvhd = caixaFull("mvhd", 0, 0, juntar([
+        u32(0), u32(0), u32(1000), u32(durFilme), u32(0x00010000),
+        u16(0x0100), u16(0), u32(0), u32(0), MATRIZ,
+        u32(0), u32(0), u32(0), u32(0), u32(0), u32(0), u32(3)]));
+      return caixa("moov", mvhd,
+        faixa(1, escalaV, video.amostras, offV, largura, altura,
+          stsdVideo(largura, altura, video.config), true, durFilme),
+        faixa(2, escalaA, audio.amostras, offA, 0, 0,
+          stsdAudio(2, sampleRate, audio.config), false, durFilme));
+    }
+    var tamanhoMoov = moov(0, 0).length;
+    var bytesVideo = 0, bytesAudio = 0;
+    video.amostras.forEach(function (a) { bytesVideo += a.dados.length; });
+    audio.amostras.forEach(function (a) { bytesAudio += a.dados.length; });
+    var offV = ftyp.length + tamanhoMoov + 8;
+    var offA = offV + bytesVideo;
+    var cabecaMdat = juntar([u32(bytesVideo + bytesAudio + 8), texto("mdat")]);
+    var partes = [ftyp, moov(offV, offA), cabecaMdat];
+    video.amostras.forEach(function (a) { partes.push(a.dados); });
+    audio.amostras.forEach(function (a) { partes.push(a.dados); });
+    return new Blob(partes, { type: "video/mp4" });
+  }
+
+  // ---- Áudio offline: decodifica cada ficheiro uma vez e mistura ----
+  async function misturarAudioOffline(plano, sampleRate) {
+    var OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!OfflineCtx) throw new Error("Sem OfflineAudioContext.");
+    var clipes = plano.video.concat(plano.narracao, plano.musica)
+      .filter(function (c) { return c.ganho > 0; });
+    var buffers = {};
+    var ctxDecode = new OfflineCtx(2, sampleRate, sampleRate);
+    for (var i = 0; i < clipes.length; i++) {
+      var url = clipes[i].url;
+      if (buffers[url]) continue;
+      var resp = await fetch(url);
+      var bruto = await resp.arrayBuffer();
+      buffers[url] = await ctxDecode.decodeAudioData(bruto);
+    }
+    var total = Math.max(1, Math.ceil(plano.totalSeg * sampleRate));
+    var ctx = new OfflineCtx(2, total, sampleRate);
+    var limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -1; limiter.knee.value = 0;
+    limiter.ratio.value = 20; limiter.attack.value = 0.001;
+    limiter.release.value = 0.05;
+    limiter.connect(ctx.destination);
+    plano.video.forEach(function (c) {
+      if (!(c.ganho > 0) || !buffers[c.url]) return;
+      var fonte = ctx.createBufferSource(); fonte.buffer = buffers[c.url];
+      var ganho = ctx.createGain();
+      aplicarGanho(ganho.gain, c, plano.ducking, plano.crossfadeMs, 0);
+      fonte.connect(ganho); ganho.connect(limiter);
+      fonte.start(c.inicioSeg, c.inSeg, c.durSeg);
+    });
+    plano.narracao.concat(plano.musica).forEach(function (c) {
+      if (!(c.ganho > 0) || !buffers[c.url]) return;
+      var fonte = ctx.createBufferSource(); fonte.buffer = buffers[c.url];
+      var ganho = ctx.createGain();
+      aplicarGanho(ganho.gain, c, null, plano.crossfadeMs, 0);
+      fonte.connect(ganho); ganho.connect(limiter);
+      fonte.start(c.inicioSeg, c.inSeg, c.durSeg);
+    });
+    return ctx.startRendering();
+  }
+
+  function buscarQuadro(el, tempo) {
+    return new Promise(function (resolve, reject) {
+      if (Math.abs(el.currentTime - tempo) < 0.004 && el.readyState >= 2) { resolve(); return; }
+      var limite = setTimeout(function () { fim(new Error("Seek demorou demais no render rápido.")); }, 4000);
+      function fim(erro) {
+        clearTimeout(limite);
+        el.removeEventListener("seeked", aoSeek);
+        el.removeEventListener("error", aoErro);
+        erro ? reject(erro) : resolve();
+      }
+      function aoSeek() { fim(null); }
+      function aoErro() { fim(new Error("Falha a ler quadro no render rápido.")); }
+      el.addEventListener("seeked", aoSeek);
+      el.addEventListener("error", aoErro);
+      try { el.currentTime = tempo; } catch (e) { fim(e); }
+    });
+  }
+
+  async function exportarRapido(aoProgresso, perfil) {
+    if (!window.VideoEncoder || !window.AudioEncoder || !window.VideoFrame || !window.AudioData) {
+      throw new Error("WebCodecs indisponível neste navegador.");
+    }
+    var plano = planejar(null, perfil);
+    var sampleRate = 48000;
+    var codecVideo = null;
+    for (var i = 0; i < perfil.codecs.length; i++) {
+      var sup = await VideoEncoder.isConfigSupported({
+        codec: perfil.codecs[i], width: perfil.largura, height: perfil.altura,
+        bitrate: perfil.bitrate, framerate: perfil.fps,
+        hardwareAcceleration: "prefer-hardware", latencyMode: "quality"
+      }).catch(function () { return null; });
+      if (sup && sup.supported) { codecVideo = perfil.codecs[i]; break; }
+    }
+    if (!codecVideo) throw new Error("H.264 " + perfil.rotulo + " não suportado pela GPU/navegador.");
+    var supAudio = await AudioEncoder.isConfigSupported({
+      codec: "mp4a.40.2", numberOfChannels: 2, sampleRate: sampleRate, bitrate: 256000
+    }).catch(function () { return null; });
+    if (!supAudio || !supAudio.supported) throw new Error("AAC não suportado neste navegador.");
+
+    function progresso(fracao, fase) {
+      if (aoProgresso) aoProgresso(1, plano.video.length, {
+        fracao: fracao, decorridoSeg: fracao * plano.totalSeg,
+        totalSeg: plano.totalSeg, modo: "rapido", fase: fase });
+    }
+    progresso(0.01, "A misturar o áudio…");
+    var audioMaster = await misturarAudioOffline(plano, sampleRate);
+    if (cancelarPedido) throw new Error("Exportação cancelada.");
+
+    var amostrasV = [], amostrasA = [], configV = null, configA = null, erroEnc = null;
+    var encV = new VideoEncoder({
+      output: function (chunk, meta) {
+        if (meta && meta.decoderConfig && meta.decoderConfig.description && !configV) {
+          configV = new Uint8Array(meta.decoderConfig.description);
+        }
+        var dados = new Uint8Array(chunk.byteLength);
+        chunk.copyTo(dados);
+        amostrasV.push({ dados: dados, chave: chunk.type === "key",
+          timestampUs: chunk.timestamp,
+          duracaoUs: chunk.duration || Math.round(1000000 / perfil.fps) });
+      },
+      error: function (e) { erroEnc = e; }
+    });
+    encV.configure({ codec: codecVideo, width: perfil.largura, height: perfil.altura,
+      bitrate: perfil.bitrate, framerate: perfil.fps,
+      hardwareAcceleration: "prefer-hardware", latencyMode: "quality" });
+    var encA = new AudioEncoder({
+      output: function (chunk, meta) {
+        if (meta && meta.decoderConfig && meta.decoderConfig.description && !configA) {
+          configA = new Uint8Array(meta.decoderConfig.description);
+        }
+        var dados = new Uint8Array(chunk.byteLength);
+        chunk.copyTo(dados);
+        amostrasA.push({ dados: dados, chave: true, timestampUs: chunk.timestamp,
+          duracaoUs: chunk.duration || Math.round(1024 * 1000000 / sampleRate) });
+      },
+      error: function (e) { erroEnc = e; }
+    });
+    encA.configure({ codec: "mp4a.40.2", numberOfChannels: 2,
+      sampleRate: sampleRate, bitrate: 256000 });
+
+    var elementos = [];
+    try {
+      // Áudio em blocos de 1024 amostras planares.
+      var esquerda = audioMaster.getChannelData(0);
+      var direita = audioMaster.numberOfChannels > 1 ? audioMaster.getChannelData(1) : esquerda;
+      for (var pos = 0; pos < audioMaster.length; pos += 1024) {
+        if (cancelarPedido) throw new Error("Exportação cancelada.");
+        if (erroEnc) throw erroEnc;
+        var n = Math.min(1024, audioMaster.length - pos);
+        var planar = new Float32Array(n * 2);
+        planar.set(esquerda.subarray(pos, pos + n), 0);
+        planar.set(direita.subarray(pos, pos + n), n);
+        var dadoAudio = new AudioData({
+          format: "f32-planar", sampleRate: sampleRate,
+          numberOfFrames: n, numberOfChannels: 2,
+          timestamp: Math.round(pos * 1000000 / sampleRate), data: planar });
+        encA.encode(dadoAudio);
+        dadoAudio.close();
+        while (encA.encodeQueueSize > 32) await esperar(2);
+      }
+      await encA.flush();
+      if (erroEnc) throw erroEnc;
+      if (!amostrasA.length || !configA) throw new Error("Codificação AAC não devolveu amostras.");
+
+      // Vídeo quadro a quadro: seek exato, cor/transição, encode.
+      var canvas = document.createElement("canvas");
+      canvas.width = perfil.largura; canvas.height = perfil.altura;
+      var g = canvas.getContext("2d", { alpha: false });
+      var players = [0, 1].map(function () {
+        var v = document.createElement("video");
+        v.muted = true; v.playsInline = true; v.preload = "auto";
+        elementos.push(v);
+        return { el: v, url: null, tempoDesenhado: -1 };
+      });
+      plano.video.forEach(function (c, idx) { c.player = idx % 2; });
+      async function prepararPlayer(p, clipe, tempoFonte) {
+        if (p.url !== clipe.url) {
+          p.url = clipe.url; p.tempoDesenhado = -1;
+          await prepararElemento(p.el, clipe.url, tempoFonte);
+        } else {
+          await buscarQuadro(p.el, tempoFonte);
+        }
+      }
+      var totalQuadros = Math.max(1, Math.ceil(plano.totalSeg * perfil.fps));
+      var durQuadroUs = Math.round(1000000 / perfil.fps);
+      for (var q = 0; q < totalQuadros; q++) {
+        if (cancelarPedido) throw new Error("Exportação cancelada.");
+        if (erroEnc) throw erroEnc;
+        var t = q / perfil.fps;
+        var idx = -1;
+        for (var j = 0; j < plano.video.length; j++) {
+          if (t >= plano.video[j].inicioSeg && t < plano.video[j].fimSeg) { idx = j; break; }
+        }
+        if (idx < 0) {
+          g.fillStyle = "#000"; g.fillRect(0, 0, canvas.width, canvas.height);
+        } else {
+          var clipe = plano.video[idx];
+          var p = players[clipe.player];
+          var tempoFonte = clipe.inSeg + (t - clipe.inicioSeg);
+          var trans = null, info = window.IlhaEfeitos
+            ? window.IlhaEfeitos.transicaoEm(plano.video, idx, t) : null;
+          await prepararPlayer(p, clipe, tempoFonte);
+          if (info) {
+            var ant = plano.video[info.indiceAnterior];
+            var pAnt = players[ant.player];
+            var tempoAnt = ant.inSeg + (t - ant.inicioSeg);
+            if (isFinite(pAnt.el.duration)) tempoAnt = Math.min(tempoAnt, Math.max(0, pAnt.el.duration - 0.01));
+            await prepararPlayer(pAnt, ant, tempoAnt);
+            trans = { tipo: info.tipo, progresso: info.progresso, midiaAnterior: pAnt.el };
+          }
+          if (window.IlhaEfeitos) {
+            window.IlhaEfeitos.desenhar(g, p.el, clipe.cor, trans, canvas.width, canvas.height);
+          } else {
+            g.fillStyle = "#000"; g.fillRect(0, 0, canvas.width, canvas.height);
+            if (p.el.videoWidth) {
+              var escala = Math.min(canvas.width / p.el.videoWidth, canvas.height / p.el.videoHeight);
+              var w = Math.round(p.el.videoWidth * escala), h = Math.round(p.el.videoHeight * escala);
+              g.drawImage(p.el, Math.round((canvas.width - w) / 2), Math.round((canvas.height - h) / 2), w, h);
+            }
+          }
+        }
+        while (encV.encodeQueueSize > 12) await esperar(2);
+        var quadro = new VideoFrame(canvas, {
+          timestamp: Math.round(t * 1000000), duration: durQuadroUs });
+        encV.encode(quadro, { keyFrame: q % (perfil.fps * 2) === 0 });
+        quadro.close();
+        if (q % 15 === 0 || q === totalQuadros - 1) {
+          progresso(0.05 + 0.93 * (q + 1) / totalQuadros,
+            "Render rápido: quadro " + (q + 1) + " de " + totalQuadros);
+          await esperar(0); // deixa a página respirar e o Cancelar responder
+        }
+      }
+      await encV.flush();
+      if (erroEnc) throw erroEnc;
+      if (!amostrasV.length || !configV) throw new Error("Codificação H.264 não devolveu amostras.");
+      progresso(0.99, "A empacotar o MP4…");
+      var blob = montarMp4(
+        { amostras: amostrasV, config: configV },
+        { amostras: amostrasA, config: configA },
+        perfil.largura, perfil.altura, perfil.fps, sampleRate);
+      if (!blob.size) throw new Error("MP4 do render rápido saiu vazio.");
+      return { blob: blob, url: URL.createObjectURL(blob), extensao: "mp4",
+        duracaoSeg: plano.totalSeg, modo: "rapido", qualidade: perfil.rotulo };
+    } finally {
+      try { encV.close(); } catch (e) {}
+      try { encA.close(); } catch (e) {}
+      elementos.forEach(function (el) {
+        try { el.pause(); el.removeAttribute("src"); el.load(); } catch (e) {}
+      });
+    }
+  }
+
+  async function exportar(aoProgresso, opcoes) {
+    if (exportando) throw new Error("Já há uma exportação a correr.");
+    var perfil = PERFIS[(opcoes && opcoes.qualidade) || "1080p"] || PERFIS["1080p"];
+    planejar(null, perfil); // valida antes de qualquer caminho
+    exportando = true;
+    cancelarPedido = false;
+    try {
+      try {
+        return await exportarRapido(aoProgresso, perfil);
+      } catch (e) {
+        if (cancelarPedido || (e && /cancelada/i.test(e.message || ""))) throw e;
+        // Fallback honesto: avisa e grava pelo caminho provado.
+        if (aoProgresso) aoProgresso(1, 1, { fracao: 0, modo: "tempo-real",
+          fase: "Render rápido indisponível (" + (e && e.message ? e.message : e) +
+            ") — a gravar em tempo real, mantenha a página visível." });
+        return await exportarTempoReal(aoProgresso, perfil);
+      }
+    } finally {
       exportando = false;
       cancelarPedido = false;
     }
@@ -382,6 +804,8 @@
     cancelar: function () { if (exportando) cancelarPedido = true; },
     exportando: function () { return exportando; },
     planejar: planejar,
-    _eventosGanho: eventosGanho
+    perfis: PERFIS,
+    _eventosGanho: eventosGanho,
+    _montarMp4: montarMp4
   };
 })();
