@@ -105,6 +105,15 @@
       flex: 1; overflow-y: auto; display: flex; flex-direction: column;
       gap: 6px; min-height: 0;
     }
+    /* Pôr todos de uma vez: largura toda da bandeja, texto pode quebrar
+       em duas linhas em vez de apertar a coluna. */
+    .ilha-btn-todos {
+      width: 100%; white-space: normal; text-align: center; line-height: 1.35;
+      padding: 8px 10px; font-size: 12.5px;
+    }
+    /* Enquanto exporta, o botão fica desligado mas NÃO esmaecido:
+       é nele que se lê a percentagem. */
+    #btnExportarMp4:disabled { opacity: 1; cursor: wait; }
     .ilha-bandeja-vazia {
       font-size: 12px; color: var(--ink-soft); text-align: center; padding: 10px 4px;
     }
@@ -343,6 +352,7 @@
         ou clique para selecionar (ou cole com Ctrl+V)
         <input type="file" id="ilhaFileInput" accept="video/*,audio/*" multiple hidden>
       </div>
+      <button type="button" class="ilha-btn gold ilha-btn-todos" id="btnTodosVideos" hidden>＋ Pôr todos os vídeos na faixa, na ordem da bandeja</button>
       <div class="ilha-lista-midia" id="ilhaListaMidia"></div>
     </aside>
 
@@ -424,6 +434,7 @@
       var dropzone = document.getElementById("ilhaDropzone");
       var fileInput = document.getElementById("ilhaFileInput");
       var listaMidia = document.getElementById("ilhaListaMidia");
+      var btnTodosVideos = document.getElementById("btnTodosVideos");
       var linha = document.getElementById("linha");
       var timecodeEl = document.getElementById("ilhaTimecode");
       var btnPlay = document.getElementById("btnPlayPause");
@@ -488,9 +499,22 @@
         catch (e) { return file; }
       }
 
+      // Lote escolhido de uma vez entra na ordem natural do nome
+      // (pedaco-2 antes de pedaco-10), seja qual for a ordem em que o
+      // seletor entregou os ficheiros — sem isto a bandeja podia ficar
+      // de baixo para cima (4, 3, 2, 1). Um ficheiro só não muda.
+      function ordenarPorNomeNatural(lista) {
+        if (lista.length < 2) return lista;
+        return lista.slice().sort(function (a, b) {
+          return String(a.name || "").localeCompare(
+            String(b.name || ""), "pt-BR",
+            { numeric: true, sensitivity: "base" });
+        });
+      }
+
       var importando = false;
       async function importarArquivos(files) {
-        var lista = Array.prototype.slice.call(files || []);
+        var lista = ordenarPorNomeNatural(Array.prototype.slice.call(files || []));
         if (!lista.length || importando) return;
         importando = true;
         var ok = 0, falhas = [];
@@ -546,7 +570,43 @@
         });
       }
 
+      // Vídeos da bandeja que ainda não estão na faixa de vídeo, na
+      // ordem da bandeja. Quem já está na faixa (mesmo cortado em
+      // vários clipes) não entra outra vez.
+      function videosPendentes() {
+        var estado = chassi.obterEstado();
+        var naFaixa = {};
+        estado.timeline.faixaVideo.forEach(function (clipe) {
+          naFaixa[clipe.idArquivo] = true;
+        });
+        return Object.values(estado.arquivos).filter(function (arq) {
+          return arq.tipo === "video" && !naFaixa[arq.id];
+        });
+      }
+      function atualizarBotaoTodos() {
+        if (btnTodosVideos) btnTodosVideos.hidden = videosPendentes().length < 2;
+      }
+      function porTodosVideosNaFaixa() {
+        var pendentes = videosPendentes();
+        var antes = chassi.obterEstado().timeline.faixaVideo.length;
+        pendentes.forEach(function (arq) {
+          chassi.inserirNaFaixa("video", arq.id);
+        });
+        var entraram = chassi.obterEstado().timeline.faixaVideo.length - antes;
+        atualizarBotaoTodos();
+        if (entraram === pendentes.length && entraram) {
+          aviso(entraram + " vídeos entraram na faixa Vídeo, na ordem da bandeja.");
+        } else if (entraram) {
+          aviso(entraram + " de " + pendentes.length +
+            " vídeos entraram na faixa Vídeo. Os que ficaram na bandeja não entraram.");
+        }
+      }
+      if (btnTodosVideos) {
+        btnTodosVideos.addEventListener("click", porTodosVideosNaFaixa);
+      }
+
       function desenharBandeja() {
+        atualizarBotaoTodos();
         var arquivos = Object.values(chassi.obterEstado().arquivos);
         listaMidia.innerHTML = "";
         if (!arquivos.length) {
@@ -771,6 +831,14 @@
       btnRedo.addEventListener("click", function () { chassi.refazer(); });
 
       var urlAnterior = null;
+      // A percentagem real do motor, escrita no próprio botão — o texto
+      // pequeno do topo continua como estava. Sem percentagem ainda,
+      // só "EXPORTANDO…": nada de número inventado.
+      function mostrarProgressoExportacao(pct) {
+        btnExportar.textContent = pct === null
+          ? "EXPORTANDO…"
+          : "EXPORTANDO… " + pct + "%";
+      }
       btnCancelar.addEventListener("click", function () {
         motor.cancelar(); status("A cancelar a exportação…");
       });
@@ -778,12 +846,15 @@
         if (motor.exportando()) return;
         reprodutor.pausar(); sincronizarBotaoPlay();
         btnExportar.disabled = true;
+        mostrarProgressoExportacao(null);
         btnCancelar.hidden = false;
         linkBaixar.style.display = "none";
         status("A preparar a emenda…");
         try {
           var r = await motor.exportar(function (n, total, info) {
-            var pct = info && isFinite(info.fracao) ? Math.round(info.fracao * 100) : null;
+            var pct = info && isFinite(info.fracao)
+              ? Math.min(100, Math.max(0, Math.round(info.fracao * 100))) : null;
+            mostrarProgressoExportacao(pct);
             status("Emendando clipe " + n + " de " + total +
               (pct !== null ? " (" + pct + "%)" : "") +
               " — grava em tempo real, mantenha esta página visível.");
@@ -800,6 +871,7 @@
           status(e && e.message ? e.message : "A exportação falhou. Tente outra vez com a página visível.");
         } finally {
           btnExportar.disabled = false;
+          btnExportar.textContent = "EXPORTAR MP4";
           btnCancelar.hidden = true;
         }
       });
@@ -833,6 +905,7 @@
       });
 
       function redesenhar() {
+        atualizarBotaoTodos();
         timeline.render(linha);
         sincronizarHistorico();
         var t = chassi.obterEstado().timeline;
