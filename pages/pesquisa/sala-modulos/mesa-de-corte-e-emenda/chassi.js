@@ -204,7 +204,10 @@
         durationTicks: arq.duracaoTicks,
         ganhoDb: 0,
         fadeInMs: 20,
-        fadeOutMs: 20
+        fadeOutMs: 20,
+        cor: nomeFaixa === "video" ? { exposicao: 0, contraste: 1, saturacao: 1,
+          temperatura: 0, sombras: 0, realces: 0, vinheta: 0 } : undefined,
+        transicaoEntrada: null
       };
 
       if (nomeFaixa === "video") {
@@ -247,6 +250,7 @@
       });
 
       const parte2 = Object.assign({}, alvo, {
+        transicaoEntrada: null, // corte a meio não é entrada de clipe
         idClip: gerarId("clip"),
         sourceInTicks: pontoCorteSource,
         timelineStartTicks: tickCorte,
@@ -331,6 +335,45 @@
       return true;
     },
 
+    // Correção de cor do clipe de vídeo (efeitos-webgl.js lê no
+    // monitor e na exportação). limites iguais aos do shader.
+    ajustarCorClipe: function (idClip, ajustes) {
+      const clipe = estado.timeline.faixaVideo.find(function (c) {
+        return c.idClip === idClip; });
+      if (!clipe || !ajustes) return false;
+      const lim = { exposicao: [-2, 2], contraste: [0, 2], saturacao: [0, 2],
+        temperatura: [-1, 1], sombras: [-1, 1], realces: [-1, 1], vinheta: [0, 1] };
+      const cor = Object.assign({ exposicao: 0, contraste: 1, saturacao: 1,
+        temperatura: 0, sombras: 0, realces: 0, vinheta: 0 }, clipe.cor || {});
+      let mudou = false;
+      Object.keys(lim).forEach(function (k) {
+        if (k in ajustes && isFinite(Number(ajustes[k]))) {
+          cor[k] = Math.max(lim[k][0], Math.min(lim[k][1], Number(ajustes[k])));
+          mudou = true;
+        }
+      });
+      if (!mudou) return false;
+      salvarHistorico();
+      clipe.cor = cor;
+      emitir("timeline:alterada", { motivo: "cor", faixa: "video" });
+      return true;
+    },
+
+    // Transição de entrada entre este clipe e o anterior (crossfade,
+    // wipe_direita, zoom_in, dip_black; null remove). Duração 0,1–5 s.
+    definirTransicao: function (idClip, tipo, duracaoSeg) {
+      const lista = estado.timeline.faixaVideo;
+      const idx = lista.findIndex(function (c) { return c.idClip === idClip; });
+      if (idx <= 0) return false; // primeiro clipe não tem anterior
+      const tipos = ["crossfade", "wipe_direita", "zoom_in", "dip_black"];
+      salvarHistorico();
+      lista[idx].transicaoEntrada = tipos.indexOf(tipo) === -1 ? null
+        : { tipo: tipo,
+            duracaoSeg: Math.max(0.1, Math.min(5, Number(duracaoSeg) || 0.5)) };
+      emitir("timeline:alterada", { motivo: "transicao", faixa: "video" });
+      return true;
+    },
+
     removerClipe: function (nomeFaixa, idClip) {
       const lista = obterListaFaixa(nomeFaixa);
       if (!lista) return;
@@ -379,7 +422,9 @@
             audioDesvinculado: Boolean(c.audioDesvinculado),
             idGrupoVinculo: c.idGrupoVinculo || undefined,
             clipeVideoVinculadoId: c.clipeVideoVinculadoId || undefined,
-            indiceCamera: c.indiceCamera == null ? undefined : Number(c.indiceCamera)
+            indiceCamera: c.indiceCamera == null ? undefined : Number(c.indiceCamera),
+            cor: c.cor || undefined,
+            transicaoEntrada: c.transicaoEntrada || null
           });
         }
       }
