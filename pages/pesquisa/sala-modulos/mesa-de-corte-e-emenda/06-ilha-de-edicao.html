@@ -344,6 +344,12 @@
     <button type="button" class="ilha-btn" id="btnAbrirProjeto" title="Abrir um projeto .mesa.json salvo">ABRIR PROJETO</button>
     <button type="button" class="ilha-btn" id="btnSalvarProjeto" title="Salvar os cortes num ficheiro .mesa.json para continuar depois">SALVAR PROJETO</button>
     <button type="button" class="ilha-btn" id="btnRecuperarBackup" title="Recuperar o backup automático deste navegador" hidden>RECUPERAR BACKUP</button>
+    <select id="selQualidade" class="ilha-btn" title="Qualidade da exportação (render rápido fora do tempo real)">
+      <option value="720p">720p HD (leve)</option>
+      <option value="1080p" selected>1080p Full HD</option>
+      <option value="4k">4K Ultra HD</option>
+      <option value="vertical">Vertical 9:16</option>
+    </select>
     <button type="button" class="ilha-btn gold" id="btnExportarMp4">EXPORTAR MP4</button>
   </header>
 
@@ -418,7 +424,7 @@
   <script src="ondas.js?v=20261222-visual-pro"></script>
   <script src="timeline.js?v=20261222-visual-pro"></script>
   <script src="reprodutor.js?v=20261223-efeitos"></script>
-  <script src="motor-render.js?v=20261223-efeitos"></script>
+  <script src="motor-render.js?v=20261223-render-rapido"></script>
   <script src="projeto-manager.js?v=20261223-efeitos"></script>
   <script src="desvincular-e-multicam.js?v=20261223-efeitos"></script>
   <script src="efeitos-webgl.js?v=20261223-efeitos"></script>
@@ -1026,21 +1032,25 @@
         linkBaixar.style.display = "none";
         status("A preparar a emenda…");
         try {
+          var selQualidade = document.getElementById("selQualidade");
           var r = await motor.exportar(function (n, total, info) {
             var pct = info && isFinite(info.fracao)
               ? Math.min(100, Math.max(0, Math.round(info.fracao * 100))) : null;
             mostrarProgressoExportacao(pct);
+            if (info && info.fase) { status(info.fase + (pct !== null ? " (" + pct + "%)" : "")); return; }
             status("Emendando clipe " + n + " de " + total +
               (pct !== null ? " (" + pct + "%)" : "") +
-              " — grava em tempo real, mantenha esta página visível.");
-          });
+              (info && info.modo === "rapido"
+                ? " — render rápido fora do tempo real."
+                : " — grava em tempo real, mantenha esta página visível."));
+          }, { qualidade: selQualidade ? selQualidade.value : "1080p" });
           if (urlAnterior) URL.revokeObjectURL(urlAnterior);
           urlAnterior = r.url;
           linkBaixar.href = r.url;
           linkBaixar.download = "ilha-de-edicao-" + Date.now() + "." + r.extensao;
           linkBaixar.style.display = "inline-block";
           aviso(r.extensao === "mp4"
-            ? "Emenda pronta em MP4. Clique em BAIXAR VÍDEO EMENDADO."
+            ? "Emenda pronta em MP4" + (r.modo === "rapido" ? " (render rápido" + (r.qualidade ? ", " + r.qualidade : "") + ")" : " (tempo real)") + ". Clique em BAIXAR VÍDEO EMENDADO."
             : "Emenda pronta em WebM (este navegador não grava MP4). Clique em BAIXAR VÍDEO EMENDADO.");
         } catch (e) {
           status(e && e.message ? e.message : "A exportação falhou. Tente outra vez com a página visível.");
