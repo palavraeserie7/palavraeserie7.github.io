@@ -341,6 +341,9 @@
     <span id="ilhaStatusGlobal" role="status">Pronto para receber arquivos</span>
     <a id="ilhaBaixar" href="#" download>⬇ BAIXAR VÍDEO EMENDADO</a>
     <button type="button" class="ilha-btn" id="btnCancelarExport" hidden>Cancelar</button>
+    <button type="button" class="ilha-btn" id="btnAbrirProjeto" title="Abrir um projeto .mesa.json salvo">ABRIR PROJETO</button>
+    <button type="button" class="ilha-btn" id="btnSalvarProjeto" title="Salvar os cortes num ficheiro .mesa.json para continuar depois">SALVAR PROJETO</button>
+    <button type="button" class="ilha-btn" id="btnRecuperarBackup" title="Recuperar o backup automático deste navegador" hidden>RECUPERAR BACKUP</button>
     <button type="button" class="ilha-btn gold" id="btnExportarMp4">EXPORTAR MP4</button>
   </header>
 
@@ -409,11 +412,12 @@
   <!-- Carregamento ordenado dos módulos -->
   <!-- ?v= fura o cache do navegador: sem isto, um JS antigo guardado
        continua a correr mesmo depois de subir o ficheiro novo. -->
-  <script src="chassi.js?v=20261222-visual-pro"></script>
+  <script src="chassi.js?v=20261223-projeto"></script>
   <script src="ondas.js?v=20261222-visual-pro"></script>
   <script src="timeline.js?v=20261222-visual-pro"></script>
   <script src="reprodutor.js?v=20261222-monitor-contido"></script>
   <script src="motor-render.js?v=20261222-visual-pro"></script>
+  <script src="projeto-manager.js?v=20261223-projeto"></script>
 
   <!-- Controlador da Bandeja e Atalhos -->
   <script>
@@ -527,6 +531,7 @@
           } catch (e) { falhas.push(lista[i].name); }
         }
         importando = false;
+        if (ok && projetoPendente) tentarRestaurarPendente();
         if (ok && !falhas.length) {
           status(ok === 1 ? "Arquivo na bandeja. Ponha-o numa faixa com ＋ Vídeo, ＋ Narração ou ＋ Música."
                           : ok + " arquivos na bandeja. Ponha cada um numa faixa.");
@@ -902,6 +907,73 @@
         } else if (e.code === "Space") {
           setTimeout(sincronizarBotaoPlay, 0);
         }
+      });
+
+      // ===== Projeto: salvar / abrir / backup automático =====
+      var projetoPendente = null;
+      function aplicarProjeto(projeto) {
+        var r = chassi.restaurarProjeto(projeto);
+        if (r.ok) {
+          projetoPendente = null;
+          var sel = document.getElementById("selProporcao");
+          var valor = chassi.obterEstado().config.largura + "x" +
+                      chassi.obterEstado().config.altura;
+          if (sel && Array.prototype.some.call(sel.options, function (o) { return o.value === valor; })) {
+            sel.value = valor;
+          }
+          aviso("Projeto aberto: clipes de volta na faixa, com os cortes guardados.");
+          return true;
+        }
+        projetoPendente = projeto;
+        aviso("Faltam estes ficheiros na bandeja: " + r.faltantes.join(", ") +
+              ". Carregue-os e o projeto monta-se sozinho.");
+        fileInput.click();
+        return false;
+      }
+      function tentarRestaurarPendente() {
+        if (!projetoPendente) return;
+        if (!window.IlhaProjeto.faltantes(projetoPendente, chassi.obterEstado()).length) {
+          aplicarProjeto(projetoPendente);
+        } else {
+          status("Ainda faltam: " +
+            window.IlhaProjeto.faltantes(projetoPendente, chassi.obterEstado()).join(", "));
+        }
+      }
+      document.getElementById("btnSalvarProjeto").addEventListener("click", async function () {
+        var t = chassi.obterEstado().timeline;
+        if (!t.faixaVideo.length && !t.faixaNarracao.length && !t.faixaMusica.length) {
+          aviso("Ponha clipes na faixa antes de salvar o projeto."); return;
+        }
+        try {
+          var r = await window.IlhaProjeto.salvarProjeto(chassi.obterEstado(), "Projeto_Mesa");
+          if (r.sucesso) aviso("Projeto salvo em " + r.nomeArquivo + ". Os vídeos não vão dentro: guarde-os junto.");
+        } catch (e) { aviso("Não consegui salvar o projeto."); }
+      });
+      document.getElementById("btnAbrirProjeto").addEventListener("click", async function () {
+        try {
+          var projeto = await window.IlhaProjeto.abrirProjeto();
+          if (projeto) aplicarProjeto(projeto);
+        } catch (e) { aviso(e && e.message ? e.message : "Não consegui abrir esse projeto."); }
+      });
+      var btnBackup = document.getElementById("btnRecuperarBackup");
+      window.IlhaProjeto.recuperarAutoBackup().then(function (backup) {
+        if (!backup) return;
+        var temClipes = ["video", "narracao", "musica"].some(function (f) {
+          return backup.faixas && backup.faixas[f] && backup.faixas[f].length;
+        });
+        if (!temClipes) return;
+        btnBackup.hidden = false;
+        btnBackup.addEventListener("click", function () { aplicarProjeto(backup); });
+      });
+      // Backup automático silencioso a cada mudança, com espera curta
+      // para não gravar a cada arrasto.
+      var timerBackup = null;
+      chassi.bus.addEventListener("timeline:alterada", function () {
+        clearTimeout(timerBackup);
+        timerBackup = setTimeout(function () {
+          window.IlhaProjeto.salvarAutoBackup(
+            window.IlhaProjeto.serializar(chassi.obterEstado(), "Projeto_Mesa"));
+        }, 800);
       });
 
       function redesenhar() {
