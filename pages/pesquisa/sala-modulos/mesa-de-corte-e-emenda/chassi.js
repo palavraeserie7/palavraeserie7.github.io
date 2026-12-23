@@ -345,6 +345,56 @@
       emitir("timeline:alterada", { motivo: "apagar", faixa: nomeFaixa });
     },
 
+    // Restaurar projeto salvo: clipes ligam pelo nome aos ficheiros
+    // já na bandeja. Valida tudo antes de tocar na timeline; com
+    // histórico, para Desfazer voltar ao que estava.
+    restaurarProjeto: function (projeto) {
+      if (!projeto || !projeto.faixas) return { ok: false, faltantes: [] };
+      var porNome = {};
+      Object.values(estado.arquivos).forEach(function (a) {
+        if (!porNome[a.nome]) porNome[a.nome] = a;
+      });
+      var faltantes = {}, novas = {};
+      var nomes = { video: "faixaVideo", narracao: "faixaNarracao", musica: "faixaMusica" };
+      for (var nomeFaixa in nomes) {
+        novas[nomes[nomeFaixa]] = [];
+        var lista = projeto.faixas[nomeFaixa] || [];
+        for (var i = 0; i < lista.length; i++) {
+          var c = lista[i], arq = porNome[c.nomeArquivo];
+          if (!arq) { faltantes[c.nomeArquivo] = true; continue; }
+          var minFrame = Math.round(TICKS_POR_SEGUNDO / estado.config.fps);
+          var dentro = Math.max(0, Math.min(arq.duracaoTicks - minFrame,
+            quantizarParaFrame(Number(c.sourceInTicks) || 0)));
+          var fora = Math.max(dentro + minFrame, Math.min(arq.duracaoTicks,
+            quantizarParaFrame(Number(c.sourceOutTicks) || arq.duracaoTicks)));
+          novas[nomes[nomeFaixa]].push({
+            idClip: gerarId("clip"), idArquivo: arq.id,
+            sourceInTicks: dentro, sourceOutTicks: fora,
+            timelineStartTicks: Math.max(0, Number(c.timelineStartTicks) || 0),
+            durationTicks: fora - dentro,
+            ganhoDb: Math.max(-24, Math.min(12, Number(c.ganhoDb) || 0)),
+            fadeInMs: Math.max(0, Math.min(5000, Number(c.fadeInMs) || 0)),
+            fadeOutMs: Math.max(0, Math.min(5000, Number(c.fadeOutMs) || 0))
+          });
+        }
+      }
+      if (Object.keys(faltantes).length) {
+        return { ok: false, faltantes: Object.keys(faltantes) };
+      }
+      salvarHistorico();
+      estado.timeline.faixaVideo = novas.faixaVideo;
+      estado.timeline.faixaNarracao = novas.faixaNarracao;
+      estado.timeline.faixaMusica = novas.faixaMusica;
+      recalcularMagnetismo();
+      if (projeto.metadados && projeto.metadados.largura && projeto.metadados.altura) {
+        estado.config.largura = projeto.metadados.largura;
+        estado.config.altura = projeto.metadados.altura;
+        emitir("config:alterada", { largura: estado.config.largura, altura: estado.config.altura });
+      }
+      emitir("timeline:alterada", { motivo: "projeto" });
+      return { ok: true, faltantes: [] };
+    },
+
     moverAgulha: function (ticks, origem) {
       estado.timeline.agulhaTicks = Math.max(0, Math.round(ticks));
       emitir("agulha:movida", {
