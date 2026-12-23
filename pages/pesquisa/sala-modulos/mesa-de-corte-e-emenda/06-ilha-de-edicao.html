@@ -414,13 +414,14 @@
   <!-- Carregamento ordenado dos módulos -->
   <!-- ?v= fura o cache do navegador: sem isto, um JS antigo guardado
        continua a correr mesmo depois de subir o ficheiro novo. -->
-  <script src="chassi.js?v=20261223-desvincular"></script>
+  <script src="chassi.js?v=20261223-efeitos"></script>
   <script src="ondas.js?v=20261222-visual-pro"></script>
   <script src="timeline.js?v=20261222-visual-pro"></script>
-  <script src="reprodutor.js?v=20261223-desvincular"></script>
-  <script src="motor-render.js?v=20261223-desvincular"></script>
-  <script src="projeto-manager.js?v=20261223-desvincular"></script>
-  <script src="desvincular-e-multicam.js?v=20261223-desvincular"></script>
+  <script src="reprodutor.js?v=20261223-efeitos"></script>
+  <script src="motor-render.js?v=20261223-efeitos"></script>
+  <script src="projeto-manager.js?v=20261223-efeitos"></script>
+  <script src="desvincular-e-multicam.js?v=20261223-efeitos"></script>
+  <script src="efeitos-webgl.js?v=20261223-efeitos"></script>
 
   <!-- Controlador da Bandeja e Atalhos -->
   <script>
@@ -745,6 +746,77 @@
           propConteudo.appendChild(controleAudio("Ganho", clipe.ganhoDb || 0, -24, 12, 1, " dB", aplicar("ganhoDb")));
           propConteudo.appendChild(controleAudio("Fade de entrada", clipe.fadeInMs || 0, 0, 3000, 50, " ms", aplicar("fadeInMs")));
           propConteudo.appendChild(controleAudio("Fade de saída", clipe.fadeOutMs || 0, 0, 3000, 50, " ms", aplicar("fadeOutMs")));
+          if (faixaSel === "video") {
+            var corAtual = Object.assign({ exposicao: 0, contraste: 1, saturacao: 1,
+              temperatura: 0, sombras: 0, realces: 0, vinheta: 0 }, clipe.cor || {});
+            function aplicarCor(campo) {
+              return function (valor) {
+                var ajuste = {}; ajuste[campo] = valor;
+                if (chassi.ajustarCorClipe) chassi.ajustarCorClipe(clipe.idClip, ajuste);
+                aviso("Cor do clipe ajustada. Vale no monitor e na exportação.");
+              };
+            }
+            var tituloCor = document.createElement("p"); tituloCor.className = "ilha-prop-nota";
+            tituloCor.textContent = "Correção de cor" +
+              (window.IlhaEfeitos && !window.IlhaEfeitos.webgl2Disponivel()
+                ? " (sem WebGL2 neste navegador: aproximação 2D)" : " (GPU)");
+            propConteudo.appendChild(tituloCor);
+            [["Exposição", "exposicao", -2, 2, 0.05, " EV"],
+             ["Contraste", "contraste", 0, 2, 0.05, ""],
+             ["Saturação", "saturacao", 0, 2, 0.05, ""],
+             ["Temperatura", "temperatura", -1, 1, 0.05, ""],
+             ["Sombras", "sombras", -1, 1, 0.05, ""],
+             ["Realces", "realces", -1, 1, 0.05, ""],
+             ["Vinheta", "vinheta", 0, 1, 0.05, ""]].forEach(function (def) {
+              propConteudo.appendChild(controleAudio(def[0], corAtual[def[1]],
+                def[2], def[3], def[4], def[5], aplicarCor(def[1])));
+            });
+            var btnCorReset = document.createElement("button");
+            btnCorReset.type = "button"; btnCorReset.className = "ilha-btn";
+            btnCorReset.textContent = "Repor cor original";
+            btnCorReset.addEventListener("click", function () {
+              if (chassi.ajustarCorClipe) chassi.ajustarCorClipe(clipe.idClip,
+                { exposicao: 0, contraste: 1, saturacao: 1, temperatura: 0,
+                  sombras: 0, realces: 0, vinheta: 0 });
+            });
+            propConteudo.appendChild(btnCorReset);
+            var idxVideo = estado.timeline.faixaVideo.findIndex(function (c) {
+              return c.idClip === clipe.idClip; });
+            if (idxVideo > 0) {
+              var caixaTrans = document.createElement("div");
+              caixaTrans.className = "ilha-prop-audio";
+              var rotTrans = document.createElement("span");
+              rotTrans.textContent = "Transição de entrada (do clipe anterior)";
+              caixaTrans.appendChild(rotTrans);
+              var selTrans = document.createElement("select");
+              selTrans.setAttribute("aria-label", "Tipo de transição");
+              [["", "Sem transição"], ["crossfade", "Crossfade (dissolver)"],
+               ["wipe_direita", "Wipe para a direita"], ["zoom_in", "Zoom de entrada"],
+               ["dip_black", "Mergulho no preto"]].forEach(function (def) {
+                var op = document.createElement("option");
+                op.value = def[0]; op.textContent = def[1];
+                selTrans.appendChild(op);
+              });
+              selTrans.value = clipe.transicaoEntrada ? clipe.transicaoEntrada.tipo : "";
+              caixaTrans.appendChild(selTrans);
+              propConteudo.appendChild(caixaTrans);
+              propConteudo.appendChild(controleAudio("Duração da transição",
+                clipe.transicaoEntrada ? clipe.transicaoEntrada.duracaoSeg : 0.5,
+                0.1, 3, 0.1, " s", function (valor) {
+                  if (selTrans.value && chassi.definirTransicao) {
+                    chassi.definirTransicao(clipe.idClip, selTrans.value, valor);
+                    aviso("Transição ajustada. Vale no monitor e na exportação.");
+                  }
+                }));
+              selTrans.addEventListener("change", function () {
+                if (!chassi.definirTransicao) return;
+                var dur = clipe.transicaoEntrada ? clipe.transicaoEntrada.duracaoSeg : 0.5;
+                chassi.definirTransicao(clipe.idClip, selTrans.value || null, dur);
+                aviso(selTrans.value ? "Transição posta. Reproduz a emenda para ver."
+                                     : "Transição removida.");
+              });
+            }
+          }
           if (clipe.indiceCamera != null && estado.timeline.multicam) {
             propConteudo.appendChild(linhaProp("Câmara",
               String(clipe.indiceCamera + 1) + " de " +
