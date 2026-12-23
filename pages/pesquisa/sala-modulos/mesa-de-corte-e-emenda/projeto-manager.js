@@ -41,7 +41,9 @@
           audioDesvinculado: Boolean(c.audioDesvinculado),
           idGrupoVinculo: c.idGrupoVinculo || null,
           clipeVideoVinculadoId: c.clipeVideoVinculadoId || null,
-          indiceCamera: c.indiceCamera == null ? null : c.indiceCamera
+          indiceCamera: c.indiceCamera == null ? null : c.indiceCamera,
+          cor: c.cor || null,
+          transicaoEntrada: c.transicaoEntrada || null
         };
       });
     });
