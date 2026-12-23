@@ -693,6 +693,28 @@
               });
               acoes.appendChild(bt);
             });
+          var baixar = document.createElement("button");
+          baixar.type = "button"; baixar.className = "ilha-btn";
+          baixar.textContent = "⬇ Baixar";
+          baixar.title = "Guardar " + arq.nome + " no computador";
+          baixar.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            if (!arq.blob && !arq.url) {
+              aviso("Não há ficheiro para baixar em " + arq.nome + ".");
+              return;
+            }
+            var temporario = !arq.url;
+            var href = arq.url || URL.createObjectURL(arq.blob);
+            var a = document.createElement("a");
+            a.href = href;
+            a.download = arq.nome || "ficheiro";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            if (temporario) setTimeout(function () { URL.revokeObjectURL(href); }, 4000);
+            aviso("A baixar " + arq.nome + " para o computador.");
+          });
+          acoes.appendChild(baixar);
           var descartar = document.createElement("button");
           descartar.type = "button"; descartar.className = "ilha-btn";
           descartar.textContent = "Descartar";
