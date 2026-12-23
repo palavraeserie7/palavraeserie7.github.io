@@ -67,6 +67,8 @@
           inSeg: seg(c.sourceInTicks), outSeg: seg(c.sourceOutTicks),
           durSeg: durSeg, fimSeg: seg(c.timelineStartTicks) + durSeg,
           ganho: c.mutado ? 0 : ganhoLinear(c.ganhoDb),
+          cor: c.cor || null,
+          transicaoEntrada: c.transicaoEntrada || null,
           fadeInMs: Math.max(c.fadeInMs || 0, crossfadeMs),
           fadeOutMs: Math.max(c.fadeOutMs || 0, crossfadeMs)
         };
@@ -230,15 +232,35 @@
       }
       if (cancelarPedido) throw new Error("Exportação cancelada.");
 
-      function desenhar(videoEl) {
+      function desenhar(idx, decorrido) {
+        var clipe = idx >= 0 ? plano.video[idx] : null;
+        var el = clipe ? players[clipe.player].el : null;
+        var trans = null;
+        if (clipe && window.IlhaEfeitos) {
+          var info = window.IlhaEfeitos.transicaoEm(plano.video, idx, decorrido || 0);
+          if (info) {
+            // Anterior ainda está no outro player (ping-pong): mantém-se
+            // a tocar a cauda dele durante a transição.
+            var ant = plano.video[info.indiceAnterior];
+            var pAnt = players[ant.player];
+            if (pAnt.el.paused) pAnt.el.play().catch(function () {});
+            trans = { tipo: info.tipo, progresso: info.progresso,
+                      midiaAnterior: pAnt.el };
+          }
+        }
+        if (window.IlhaEfeitos && el) {
+          window.IlhaEfeitos.desenhar(g, el, clipe.cor, trans,
+                                      canvas.width, canvas.height);
+          return;
+        }
         g.fillStyle = "#000"; g.fillRect(0, 0, canvas.width, canvas.height);
-        if (videoEl && videoEl.readyState >= 2 && videoEl.videoWidth) {
-          var escala = Math.min(canvas.width / videoEl.videoWidth, canvas.height / videoEl.videoHeight);
-          var w = Math.round(videoEl.videoWidth * escala), h = Math.round(videoEl.videoHeight * escala);
-          g.drawImage(videoEl, Math.round((canvas.width - w) / 2), Math.round((canvas.height - h) / 2), w, h);
+        if (el && el.readyState >= 2 && el.videoWidth) {
+          var escala = Math.min(canvas.width / el.videoWidth, canvas.height / el.videoHeight);
+          var w = Math.round(el.videoWidth * escala), h = Math.round(el.videoHeight * escala);
+          g.drawImage(el, Math.round((canvas.width - w) / 2), Math.round((canvas.height - h) / 2), w, h);
         }
       }
-      desenhar(players[0].el); // primeiro quadro já no canvas ao arrancar
+      desenhar(0, 0); // primeiro quadro já no canvas ao arrancar
 
       fluxo = canvas.captureStream(plano.fps);
       destino.stream.getAudioTracks().forEach(function (tr) { fluxo.addTrack(tr); });
@@ -277,7 +299,9 @@
             if (decorrido >= plano.video[i].inicioSeg && decorrido < plano.video[i].fimSeg) { idx = i; break; }
           }
           if (idx !== indiceAtual) {
-            if (indiceAtual >= 0) players[plano.video[indiceAtual].player].el.pause();
+            var temTrans = idx > 0 && window.IlhaEfeitos &&
+              window.IlhaEfeitos.transicaoEm(plano.video, idx, decorrido);
+            if (indiceAtual >= 0 && !temTrans) players[plano.video[indiceAtual].player].el.pause();
             indiceAtual = idx;
             if (idx >= 0) {
               var c = plano.video[idx], p = players[c.player];
@@ -286,11 +310,23 @@
               if (Math.abs(p.el.currentTime - alvo) > 0.25) { try { p.el.currentTime = alvo; } catch (e) {} }
               p.el.play().catch(function () {});
               var prox = plano.video[idx + 1];
-              if (prox) prepararElemento(players[prox.player].el, prox.url, prox.inSeg).catch(function () {});
+              // Com transição, o player do próximo é o do anterior a
+              // mostrar a cauda: pré-carregar só depois de ela acabar.
+              if (prox && !temTrans) prepararElemento(players[prox.player].el, prox.url, prox.inSeg).catch(function () {});
               if (aoProgresso) aoProgresso(idx + 1, plano.video.length, { fracao: decorrido / plano.totalSeg, decorridoSeg: decorrido, totalSeg: plano.totalSeg });
             }
           }
-          desenhar(idx >= 0 ? players[plano.video[idx].player].el : null);
+          desenhar(idx, decorrido);
+          // Fim da transição: pausa o anterior que ficou a tocar a cauda.
+          if (idx > 0 && window.IlhaEfeitos &&
+              !window.IlhaEfeitos.transicaoEm(plano.video, idx, decorrido)) {
+            var pAnt2 = players[plano.video[idx - 1].player];
+            if (pAnt2.el !== players[plano.video[idx].player].el && !pAnt2.el.paused) {
+              pAnt2.el.pause();
+              var prox2 = plano.video[idx + 1];
+              if (prox2) prepararElemento(players[prox2.player].el, prox2.url, prox2.inSeg).catch(function () {});
+            }
+          }
 
           audios.forEach(function (item) {
             if (!item.comecou && decorrido >= item.clipe.inicioSeg) {
