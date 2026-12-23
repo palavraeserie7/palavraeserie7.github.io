@@ -163,6 +163,13 @@
     }
   }
 
+  // Vídeo ou imagem (capa da bandeja): dimensões e prontidão.
+  function largMidia(el) { return el ? (el.videoWidth || el.naturalWidth || 0) : 0; }
+  function altMidia(el) { return el ? (el.videoHeight || el.naturalHeight || 0) : 0; }
+  function midiaPronta(el) {
+    return Boolean(el && largMidia(el) &&
+      (el.naturalWidth ? el.complete : el.readyState >= 2));
+  }
   function retanguloFit(largura, altura, vw, vh) {
     var escala = Math.min(largura / vw, altura / vh);
     var w = Math.max(2, Math.round(vw * escala));
@@ -174,7 +181,7 @@
   function desenharGL(el, cor, trans, largura, altura) {
     if (canvasGL.width !== largura) canvasGL.width = largura;
     if (canvasGL.height !== altura) canvasGL.height = altura;
-    var r = retanguloFit(largura, altura, el.videoWidth, el.videoHeight);
+    var r = retanguloFit(largura, altura, largMidia(el), altMidia(el));
     gl.viewport(0, 0, largura, altura);
     gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     // viewport só no retângulo do vídeo (aspect fit); y do GL é invertido
@@ -185,8 +192,7 @@
     gl.bindTexture(gl.TEXTURE_2D, texAtual);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, el);
     gl.uniform1i(locais.u_atual, 0);
-    var temTrans = Boolean(trans && trans.midiaAnterior &&
-      trans.midiaAnterior.readyState >= 2 && trans.midiaAnterior.videoWidth);
+    var temTrans = Boolean(trans && midiaPronta(trans.midiaAnterior));
     gl.uniform1i(locais.u_temTrans, temTrans ? 1 : 0);
     if (temTrans) {
       gl.activeTexture(gl.TEXTURE1);
@@ -226,9 +232,8 @@
     ctx.restore();
   }
   function desenhar2D(ctx, el, cor, trans, largura, altura) {
-    var r = retanguloFit(largura, altura, el.videoWidth, el.videoHeight);
-    var ant = trans && trans.midiaAnterior &&
-      trans.midiaAnterior.readyState >= 2 && trans.midiaAnterior.videoWidth
+    var r = retanguloFit(largura, altura, largMidia(el), altMidia(el));
+    var ant = trans && midiaPronta(trans.midiaAnterior)
       ? trans.midiaAnterior : null;
     if (!ant) {
       pintar2D(ctx, el, cor, r, 1);
@@ -275,7 +280,7 @@
   function desenhar(ctx, el, corBruta, trans, largura, altura) {
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, largura, altura);
-    if (!el || el.readyState < 2 || !el.videoWidth) return null;
+    if (!midiaPronta(el)) return null;
     var cor = normalizarCor(corBruta);
     if (iniciarGL()) {
       try {
