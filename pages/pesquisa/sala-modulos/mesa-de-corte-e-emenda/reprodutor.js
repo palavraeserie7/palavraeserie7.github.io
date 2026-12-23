@@ -144,6 +144,9 @@
   // Pré-aquece o próximo clipe no jogador reserva (pausado, já no sourceIn).
   function prepararReserva(par, proximo) {
     if (!proximo) { par.reserva.idClip = null; return; }
+    // Reserva ocupada com a cauda do anterior numa transição: não apagar.
+    if (par === video && par.reserva.idClip &&
+        String(par.reserva.idClip).indexOf(":trans") > -1) return;
     if (par.reserva.idClip === proximo.idClip) return;
     var arq = estado().arquivos[proximo.idArquivo];
     if (!arq) { par.reserva.idClip = null; return; }
@@ -200,9 +203,45 @@
     monitor.height = Math.max(2, Math.round(cfg.altura * escala));
   }
 
+  var tickAtual = 0;
   function desenharMonitor() {
     if (!ctx || !monitor) return;
     var el = video.ativo.el;
+    var lista = estado().timeline.faixaVideo;
+    var busca = buscarClipeNoTick(lista, tickAtual);
+    var clipe = busca ? busca.clipe : null;
+    var trans = null;
+    if (clipe && window.IlhaEfeitos) {
+      var mapeados = lista.map(function (c) {
+        return { inicioSeg: seg(c.timelineStartTicks),
+                 fimSeg: seg(c.timelineStartTicks + c.durationTicks),
+                 inSeg: seg(c.sourceInTicks), outSeg: seg(c.sourceOutTicks),
+                 transicaoEntrada: c.transicaoEntrada || null };
+      });
+      var info = window.IlhaEfeitos.transicaoEm(mapeados, busca.indice, seg(tickAtual));
+      if (info) {
+        // O clipe anterior toca na reserva durante a transição.
+        var ant = lista[info.indiceAnterior];
+        var arqAnt = estado().arquivos[ant.idArquivo];
+        if (arqAnt && video.reserva.idClip !== ant.idClip + ":trans") {
+          carregar(video.reserva, arqAnt, ant.idClip + ":trans", info.anteriorSeg);
+          if (reproduzindo) tocarJogador(video.reserva);
+        } else if (!reproduzindo) {
+          buscar(video.reserva, info.anteriorSeg);
+        }
+        trans = { tipo: info.tipo, progresso: info.progresso,
+                  midiaAnterior: video.reserva.el };
+      } else if (video.reserva.idClip &&
+                 String(video.reserva.idClip).indexOf(":trans") > -1) {
+        video.reserva.el.pause();
+        video.reserva.idClip = null; // liberta a reserva p/ pré-aquecer
+      }
+    }
+    if (window.IlhaEfeitos && video.ativo.idClip) {
+      window.IlhaEfeitos.desenhar(ctx, el, clipe ? clipe.cor : null, trans,
+                                  monitor.width, monitor.height);
+      return;
+    }
     ctx.fillStyle = "#000000";
     ctx.fillRect(0, 0, monitor.width, monitor.height);
     if (!video.ativo.idClip || el.readyState < 2 || !el.videoWidth) return;
@@ -214,6 +253,7 @@
   }
 
   function sincronizarQuadro(tick, emReproducao) {
+    tickAtual = tick;
     var t = estado().timeline;
     var temNarracao = sincronizarPar(audios.narracao, t.faixaNarracao, tick, emReproducao,
       function (jogador, clipe) { jogador.el.volume = volumeDoClipe(clipe, tick); });
