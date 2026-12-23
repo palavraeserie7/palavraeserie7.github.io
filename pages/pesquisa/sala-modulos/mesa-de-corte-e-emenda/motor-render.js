@@ -1,4 +1,3 @@
-
 (function () {
   "use strict";
 
@@ -67,7 +66,7 @@
           inicioSeg: seg(c.timelineStartTicks),
           inSeg: seg(c.sourceInTicks), outSeg: seg(c.sourceOutTicks),
           durSeg: durSeg, fimSeg: seg(c.timelineStartTicks) + durSeg,
-          ganho: ganhoLinear(c.ganhoDb),
+          ganho: c.mutado ? 0 : ganhoLinear(c.ganhoDb),
           fadeInMs: Math.max(c.fadeInMs || 0, crossfadeMs),
           fadeOutMs: Math.max(c.fadeOutMs || 0, crossfadeMs)
         };
@@ -83,7 +82,8 @@
     video.concat(narracao, musica).forEach(function (c) { totalSeg = Math.max(totalSeg, c.fimSeg); });
 
     // Intervalos em que a narração silencia o som original do vídeo.
-    var ducking = narracao.map(function (c) { return { inicioSeg: c.inicioSeg, fimSeg: c.fimSeg }; });
+    var ducking = narracao.filter(function (c) { return c.ganho > 0; })
+      .map(function (c) { return { inicioSeg: c.inicioSeg, fimSeg: c.fimSeg }; });
 
     return {
       largura: cfg.largura || 1920, altura: cfg.altura || 1080, fps: cfg.fps || 30,
