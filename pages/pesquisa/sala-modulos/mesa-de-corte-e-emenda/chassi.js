@@ -1,15 +1,315 @@
-
-/* Mesa de Corte e Emenda — chassi: estado e janelas dos pedaços */
-window.Mesa = { blobs: {}, urls: {}, total: 8 };
 (function () {
-  var caixa = document.getElementById('pedacos');
-  for (var i = 1; i <= Mesa.total; i++) {
-    var d = document.createElement('details');
-    d.id = 'det' + i;
-    d.innerHTML = '<summary>Pedaço ' + i + ' <a class="btn" id="baixar' + i + '" download="pedaco-' + i + '.mp4" hidden>BAIXAR</a></summary>' +
-      '<video id="jan' + i + '" controls></video><canvas class="onda" id="onda' + i + '" width="720" height="48"></canvas>' +
-      '<div><label>Carregar / refazer este pedaço: <input type="file" accept="video/*" id="arq' + i + '"></label>' +
-      '<button id="emenda' + i + '">OUVIR EMENDA COM O SEGUINTE</button></div>';
-    caixa.appendChild(d);
+  "use strict";
+
+  // Padrão Adobe Premiere Pro: divisível exatamente por 23.976, 24, 25, 29.97, 30, 50, 59.94 e 60 fps
+  const TICKS_POR_SEGUNDO = 254016000000;
+  const bus = new EventTarget();
+
+  function emitir(nome, detail) {
+    bus.dispatchEvent(new CustomEvent(nome, { detail: detail || {} }));
   }
+
+  const estado = {
+    config: {
+      fps: 30,
+      ticksPorSegundo: TICKS_POR_SEGUNDO,
+      largura: 1920,
+      altura: 1080,
+      crossfadeAudioMs: 25
+    },
+    arquivos: {},
+    timeline: {
+      agulhaTicks: 0,
+      zoomPxPorSegundo: 40,
+      faixaVideo: [],
+      faixaNarracao: [],
+      faixaMusica: []
+    },
+    historico: { undo: [], redo: [] }
+  };
+
+  let contadorId = 1;
+  function gerarId(prefixo) {
+    return prefixo + "_" + Date.now().toString(36) + "_" + (contadorId++);
+  }
+
+  // Quantiza qualquer valor de tick para o limite exato de 1 quadro (evita quadros partidos)
+  function quantizarParaFrame(ticks) {
+    const ticksPorFrame = Math.round(TICKS_POR_SEGUNDO / estado.config.fps);
+    return Math.round(ticks / ticksPorFrame) * ticksPorFrame;
+  }
+
+  function obterListaFaixa(nomeFaixa) {
+    if (nomeFaixa === "video") return estado.timeline.faixaVideo;
+    if (nomeFaixa === "narracao") return estado.timeline.faixaNarracao;
+    if (nomeFaixa === "musica") return estado.timeline.faixaMusica;
+    return null;
+  }
+
+  function salvarHistorico() {
+    const snapshot = JSON.stringify(estado.timeline);
+    estado.historico.undo.push(snapshot);
+    if (estado.historico.undo.length > 50) estado.historico.undo.shift();
+    estado.historico.redo = [];
+  }
+
+  // Motor Magnético (estilo Final Cut Pro): garante continuidade absoluta sem frestas
+  function recalcularMagnetismo() {
+    let cursorTicks = 0;
+    estado.timeline.faixaVideo.forEach(function (clipe) {
+      clipe.timelineStartTicks = cursorTicks;
+      clipe.durationTicks = Math.max(0, clipe.sourceOutTicks - clipe.sourceInTicks);
+      cursorTicks += clipe.durationTicks;
+    });
+  }
+
+  function lerDuracaoMidia(url, isVideo) {
+    return new Promise(function (resolve, reject) {
+      const el = document.createElement(isVideo ? "video" : "audio");
+      el.preload = "metadata";
+      el.onloadedmetadata = function () {
+        const seg = isFinite(el.duration) ? el.duration : 0;
+        resolve(quantizarParaFrame(seg * TICKS_POR_SEGUNDO));
+      };
+      el.onerror = function () {
+        reject(new Error("Falha ao ler metadados de mídia."));
+      };
+      el.src = url;
+    });
+  }
+
+  const Chassi = {
+    TICKS_POR_SEGUNDO: TICKS_POR_SEGUNDO,
+    bus: bus,
+
+    obterEstado: function () {
+      return estado;
+    },
+
+    segundosParaTicks: function (seg) {
+      return quantizarParaFrame(seg * TICKS_POR_SEGUNDO);
+    },
+
+    ticksParaSegundos: function (ticks) {
+      return ticks / TICKS_POR_SEGUNDO;
+    },
+
+    formatarTimecode: function (ticks) {
+      const totalSeg = Math.max(0, ticks / TICKS_POR_SEGUNDO);
+      const fps = estado.config.fps;
+      const h = Math.floor(totalSeg / 3600);
+      const m = Math.floor((totalSeg % 3600) / 60);
+      const s = Math.floor(totalSeg % 60);
+      const f = Math.round((totalSeg - Math.floor(totalSeg)) * fps) % fps;
+      const pad = function (n) { return String(n).padStart(2, "0"); };
+      return pad(h) + ":" + pad(m) + ":" + pad(s) + ":" + pad(f);
+    },
+
+    definirFormato: function (largura, altura) {
+      estado.config.largura = largura;
+      estado.config.altura = altura;
+      emitir("config:alterada", { largura: largura, altura: altura });
+    },
+
+    adicionarMidia: async function (file) {
+      const isVideo = file.type.startsWith("video/");
+      const isAudio = file.type.startsWith("audio/");
+      if (!isVideo && !isAudio) return null;
+
+      const idArquivo = gerarId("arq");
+      const url = URL.createObjectURL(file);
+      const duracaoTicks = await lerDuracaoMidia(url, isVideo);
+
+      const registro = {
+        id: idArquivo,
+        nome: file.name,
+        tipo: isVideo ? "video" : "audio",
+        blob: file,
+        url: url,
+        duracaoTicks: duracaoTicks,
+        picosOnda: null
+      };
+
+      estado.arquivos[idArquivo] = registro;
+      emitir("midia:adicionada", {
+        idArquivo: idArquivo,
+        nome: registro.nome,
+        tipo: registro.tipo,
+        duracaoTicks: duracaoTicks
+      });
+      return registro;
+    },
+
+    // Libera Blob da RAM quando um arquivo é descartado da bandeja
+    removerMidia: function (idArquivo) {
+      const arq = estado.arquivos[idArquivo];
+      if (!arq) return;
+      URL.revokeObjectURL(arq.url);
+      delete estado.arquivos[idArquivo];
+      emitir("midia:removida", { idArquivo: idArquivo });
+    },
+
+    registrarOndas: function (idArquivo, picosFloat32) {
+      if (estado.arquivos[idArquivo]) {
+        estado.arquivos[idArquivo].picosOnda = picosFloat32;
+        emitir("ondas:prontas", { idArquivo: idArquivo, picos: picosFloat32 });
+      }
+    },
+
+    inserirNaFaixa: function (nomeFaixa, idArquivo) {
+      const arq = estado.arquivos[idArquivo];
+      const lista = obterListaFaixa(nomeFaixa);
+      if (!arq || !lista || arq.duracaoTicks <= 0) return;
+
+      salvarHistorico();
+
+      const novoClipe = {
+        idClip: gerarId("clip"),
+        idArquivo: idArquivo,
+        sourceInTicks: 0,
+        sourceOutTicks: arq.duracaoTicks,
+        timelineStartTicks: 0,
+        durationTicks: arq.duracaoTicks,
+        ganhoDb: 0,
+        fadeInMs: 20,
+        fadeOutMs: 20
+      };
+
+      if (nomeFaixa === "video") {
+        lista.push(novoClipe);
+        recalcularMagnetismo();
+      } else {
+        const ultimo = lista[lista.length - 1];
+        novoClipe.timelineStartTicks = ultimo ? (ultimo.timelineStartTicks + ultimo.durationTicks) : 0;
+        lista.push(novoClipe);
+      }
+
+      emitir("timeline:alterada", { motivo: "inserir", faixa: nomeFaixa });
+    },
+
+    // Lâmina (Razor): divide um clipe exatamente na fronteira de um quadro
+    cortarClipe: function (nomeFaixa, idClip, tickCorteBruto) {
+      const lista = obterListaFaixa(nomeFaixa);
+      if (!lista) return false;
+
+      const idx = lista.findIndex(function (c) { return c.idClip === idClip; });
+      if (idx === -1) return false;
+
+      const alvo = lista[idx];
+      const tickCorte = quantizarParaFrame(tickCorteBruto);
+      const fimAlvo = alvo.timelineStartTicks + alvo.durationTicks;
+      const ticksMinimos = Math.round(TICKS_POR_SEGUNDO / estado.config.fps); // Mínimo 1 frame
+
+      if (tickCorte <= alvo.timelineStartTicks + ticksMinimos || tickCorte >= fimAlvo - ticksMinimos) {
+        return false;
+      }
+
+      salvarHistorico();
+
+      const deslocamento = tickCorte - alvo.timelineStartTicks;
+      const pontoCorteSource = alvo.sourceInTicks + deslocamento;
+
+      const parte1 = Object.assign({}, alvo, {
+        sourceOutTicks: pontoCorteSource,
+        durationTicks: deslocamento
+      });
+
+      const parte2 = Object.assign({}, alvo, {
+        idClip: gerarId("clip"),
+        sourceInTicks: pontoCorteSource,
+        timelineStartTicks: tickCorte,
+        durationTicks: alvo.sourceOutTicks - pontoCorteSource
+      });
+
+      lista.splice(idx, 1, parte1, parte2);
+      if (nomeFaixa === "video") recalcularMagnetismo();
+
+      emitir("timeline:alterada", { motivo: "corte", faixa: nomeFaixa });
+      return true;
+    },
+
+    // Aparar (Trim): encurta ou estende início/fim respeitando os limites do arquivo original
+    apararClipe: function (nomeFaixa, idClip, novoSourceInBruto, novoSourceOutBruto) {
+      const lista = obterListaFaixa(nomeFaixa);
+      if (!lista) return false;
+
+      const clipe = lista.find(function (c) { return c.idClip === idClip; });
+      if (!clipe) return false;
+
+      const arq = estado.arquivos[clipe.idArquivo];
+      if (!arq) return false;
+
+      const minFrame = Math.round(TICKS_POR_SEGUNDO / estado.config.fps);
+      const novoIn = Math.max(0, quantizarParaFrame(novoSourceInBruto));
+      const novoOut = Math.min(arq.duracaoTicks, quantizarParaFrame(novoSourceOutBruto));
+
+      if (novoOut - novoIn < minFrame) return false;
+
+      salvarHistorico();
+      clipe.sourceInTicks = novoIn;
+      clipe.sourceOutTicks = novoOut;
+      clipe.durationTicks = novoOut - novoIn;
+
+      if (nomeFaixa === "video") recalcularMagnetismo();
+      emitir("timeline:alterada", { motivo: "aparar", faixa: nomeFaixa });
+      return true;
+    },
+
+    // Reordenar (Swap): troca a posição de um pedaço na sequência magnética
+    moverClipe: function (nomeFaixa, idClip, novoIndice) {
+      const lista = obterListaFaixa(nomeFaixa);
+      if (!lista) return false;
+
+      const idxAtual = lista.findIndex(function (c) { return c.idClip === idClip; });
+      if (idxAtual === -1 || novoIndice < 0 || novoIndice >= lista.length || idxAtual === novoIndice) {
+        return false;
+      }
+
+      salvarHistorico();
+      const [item] = lista.splice(idxAtual, 1);
+      lista.splice(novoIndice, 0, item);
+
+      if (nomeFaixa === "video") recalcularMagnetismo();
+      emitir("timeline:alterada", { motivo: "mover", faixa: nomeFaixa });
+      return true;
+    },
+
+    removerClipe: function (nomeFaixa, idClip) {
+      const lista = obterListaFaixa(nomeFaixa);
+      if (!lista) return;
+
+      const idx = lista.findIndex(function (c) { return c.idClip === idClip; });
+      if (idx === -1) return;
+
+      salvarHistorico();
+      lista.splice(idx, 1);
+      if (nomeFaixa === "video") recalcularMagnetismo();
+
+      emitir("timeline:alterada", { motivo: "apagar", faixa: nomeFaixa });
+    },
+
+    moverAgulha: function (ticks, origem) {
+      estado.timeline.agulhaTicks = Math.max(0, Math.round(ticks));
+      emitir("agulha:movida", {
+        ticks: estado.timeline.agulhaTicks,
+        origem: origem || "usuario"
+      });
+    },
+
+    desfazer: function () {
+      if (estado.historico.undo.length === 0) return;
+      estado.historico.redo.push(JSON.stringify(estado.timeline));
+      estado.timeline = JSON.parse(estado.historico.undo.pop());
+      emitir("timeline:alterada", { motivo: "undo" });
+    },
+
+    refazer: function () {
+      if (estado.historico.redo.length === 0) return;
+      estado.historico.undo.push(JSON.stringify(estado.timeline));
+      estado.timeline = JSON.parse(estado.historico.redo.pop());
+      emitir("timeline:alterada", { motivo: "redo" });
+    }
+  };
+
+  window.IlhaChassi = Chassi;
 })();
