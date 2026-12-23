@@ -374,7 +374,12 @@
             durationTicks: fora - dentro,
             ganhoDb: Math.max(-24, Math.min(12, Number(c.ganhoDb) || 0)),
             fadeInMs: Math.max(0, Math.min(5000, Number(c.fadeInMs) || 0)),
-            fadeOutMs: Math.max(0, Math.min(5000, Number(c.fadeOutMs) || 0))
+            fadeOutMs: Math.max(0, Math.min(5000, Number(c.fadeOutMs) || 0)),
+            mutado: Boolean(c.mutado),
+            audioDesvinculado: Boolean(c.audioDesvinculado),
+            idGrupoVinculo: c.idGrupoVinculo || undefined,
+            clipeVideoVinculadoId: c.clipeVideoVinculadoId || undefined,
+            indiceCamera: c.indiceCamera == null ? undefined : Number(c.indiceCamera)
           });
         }
       }
@@ -385,6 +390,23 @@
       estado.timeline.faixaVideo = novas.faixaVideo;
       estado.timeline.faixaNarracao = novas.faixaNarracao;
       estado.timeline.faixaMusica = novas.faixaMusica;
+      // Grupo multicâmera guardado: religa pelo nome; se alguma câmara
+      // não estiver na bandeja, o grupo não volta (os clipes voltam).
+      estado.timeline.multicam = null;
+      if (projeto.multicam && Array.isArray(projeto.multicam.cameras)) {
+        var cams = [];
+        for (var j = 0; j < projeto.multicam.cameras.length; j++) {
+          var pc = projeto.multicam.cameras[j], pa = porNome[pc.nomeArquivo];
+          if (!pa) { cams = null; break; }
+          cams.push({ idArquivo: pa.id, offsetTicks: Number(pc.offsetTicks) || 0 });
+        }
+        if (cams && cams.length >= 2) {
+          estado.timeline.multicam = {
+            cameras: cams,
+            inicioTicks: Number(projeto.multicam.inicioTicks) || 0
+          };
+        }
+      }
       recalcularMagnetismo();
       if (projeto.metadados && projeto.metadados.largura && projeto.metadados.altura) {
         estado.config.largura = projeto.metadados.largura;
@@ -393,6 +415,150 @@
       }
       emitir("timeline:alterada", { motivo: "projeto" });
       return { ok: true, faltantes: [] };
+    },
+
+    // Separar áudio do vídeo (desvinculação não-destrutiva): o clipe de
+    // vídeo fica só imagem (mutado) e nasce um clipe de áudio gémeo na
+    // Narração, mesmo trecho e mesma posição, para J/L-Cuts. O reprodutor
+    // e a exportação respeitam "mutado", por isso não há som duplicado
+    // mesmo se o áudio for deslocado para longe da imagem.
+    desvincularAudio: function (idClip) {
+      const lista = estado.timeline.faixaVideo;
+      const clipe = lista.find(function (c) { return c.idClip === idClip; });
+      if (!clipe || clipe.audioDesvinculado) return null;
+      salvarHistorico();
+      const grupo = gerarId("sync_av");
+      clipe.audioDesvinculado = true;
+      clipe.mutado = true;
+      clipe.idGrupoVinculo = grupo;
+      const audio = {
+        idClip: gerarId("clip"),
+        idArquivo: clipe.idArquivo,
+        sourceInTicks: clipe.sourceInTicks,
+        sourceOutTicks: clipe.sourceOutTicks,
+        timelineStartTicks: clipe.timelineStartTicks,
+        durationTicks: clipe.durationTicks,
+        ganhoDb: clipe.ganhoDb || 0,
+        fadeInMs: clipe.fadeInMs == null ? 20 : clipe.fadeInMs,
+        fadeOutMs: clipe.fadeOutMs == null ? 20 : clipe.fadeOutMs,
+        audioDesvinculado: true,
+        idGrupoVinculo: grupo,
+        clipeVideoVinculadoId: clipe.idClip
+      };
+      const narracao = estado.timeline.faixaNarracao;
+      let pos = narracao.findIndex(function (c) {
+        return c.timelineStartTicks > audio.timelineStartTicks;
+      });
+      if (pos === -1) pos = narracao.length;
+      narracao.splice(pos, 0, audio);
+      emitir("timeline:alterada", { motivo: "desvincular", faixa: "narracao" });
+      return { clipeVideo: clipe, clipeAudio: audio, idGrupoVinculo: grupo };
+    },
+
+    // Deslocar um clipe de áudio/música na linha do tempo (J/L-Cut):
+    // a faixa de vídeo é magnética e não aceita deslocamento solto.
+    deslocarClipe: function (nomeFaixa, idClip, deltaTicks) {
+      if (nomeFaixa === "video") return false;
+      const lista = obterListaFaixa(nomeFaixa);
+      if (!lista) return false;
+      const clipe = lista.find(function (c) { return c.idClip === idClip; });
+      if (!clipe || !deltaTicks) return false;
+      salvarHistorico();
+      clipe.timelineStartTicks = Math.max(0,
+        quantizarParaFrame(clipe.timelineStartTicks + deltaTicks));
+      lista.sort(function (a, b) { return a.timelineStartTicks - b.timelineStartTicks; });
+      emitir("timeline:alterada", { motivo: "deslocar", faixa: nomeFaixa });
+      return true;
+    },
+
+    // Multicâmera na arquitetura real da Mesa (uma faixa de vídeo
+    // magnética): as câmaras já vêm alinhadas pelo som (offsetTicks:
+    // tempoNaMestre = tempoNaCamara + offset). Monta o trecho comum a
+    // todas com a câmara 1 na imagem e o áudio dela na Narração;
+    // as teclas 1–4 trocam o ângulo a partir da agulha. Substitui as
+    // faixas Vídeo e Narração (Desfazer volta).
+    sincronizarMulticam: function (cameras) {
+      if (!cameras || cameras.length < 2) return false;
+      let t0 = -Infinity, t1 = Infinity;
+      for (const cam of cameras) {
+        const arq = estado.arquivos[cam.idArquivo];
+        if (!arq) return false;
+        t0 = Math.max(t0, cam.offsetTicks);
+        t1 = Math.min(t1, cam.offsetTicks + arq.duracaoTicks);
+      }
+      const minFrame = Math.round(TICKS_POR_SEGUNDO / estado.config.fps);
+      if (t1 - t0 < minFrame) return false;
+      salvarHistorico();
+      const mestre = cameras[0];
+      estado.timeline.multicam = {
+        cameras: cameras.map(function (c) {
+          return { idArquivo: c.idArquivo, offsetTicks: c.offsetTicks };
+        }),
+        inicioTicks: t0
+      };
+      estado.timeline.faixaVideo = [{
+        idClip: gerarId("clip"), idArquivo: mestre.idArquivo,
+        sourceInTicks: t0 - mestre.offsetTicks,
+        sourceOutTicks: t1 - mestre.offsetTicks,
+        timelineStartTicks: 0, durationTicks: t1 - t0,
+        ganhoDb: 0, fadeInMs: 20, fadeOutMs: 20,
+        mutado: true, indiceCamera: 0
+      }];
+      estado.timeline.faixaNarracao = [{
+        idClip: gerarId("clip"), idArquivo: mestre.idArquivo,
+        sourceInTicks: t0 - mestre.offsetTicks,
+        sourceOutTicks: t1 - mestre.offsetTicks,
+        timelineStartTicks: 0, durationTicks: t1 - t0,
+        ganhoDb: 0, fadeInMs: 20, fadeOutMs: 20,
+        audioDesvinculado: true
+      }];
+      recalcularMagnetismo();
+      estado.timeline.agulhaTicks = 0;
+      emitir("timeline:alterada", { motivo: "multicam" });
+      return true;
+    },
+
+    // Corte multicâmera ao vivo: da agulha para a frente, o trecho passa
+    // a mostrar a câmara escolhida (1–4), sem tocar no áudio. Na
+    // fronteira de um trecho, troca o trecho inteiro sem cortar.
+    cortarMulticam: function (numeroCamera) {
+      const mc = estado.timeline.multicam;
+      const indice = numeroCamera - 1;
+      if (!mc || indice < 0 || indice >= mc.cameras.length) return false;
+      const lista = estado.timeline.faixaVideo;
+      const agulha = estado.timeline.agulhaTicks;
+      const idx = lista.findIndex(function (c) {
+        return agulha >= c.timelineStartTicks &&
+               agulha < c.timelineStartTicks + c.durationTicks;
+      });
+      if (idx === -1) return false;
+      const minFrame = Math.round(TICKS_POR_SEGUNDO / estado.config.fps);
+      const alvo = lista[idx];
+      const cam = mc.cameras[indice];
+      function aplicar(clipe) {
+        clipe.idArquivo = cam.idArquivo;
+        clipe.sourceInTicks = mc.inicioTicks + clipe.timelineStartTicks - cam.offsetTicks;
+        clipe.sourceOutTicks = clipe.sourceInTicks + clipe.durationTicks;
+        clipe.indiceCamera = indice;
+        clipe.mutado = true;
+      }
+      if (agulha <= alvo.timelineStartTicks + minFrame) {
+        if (alvo.indiceCamera === indice) return false;
+        salvarHistorico();
+        aplicar(alvo);
+      } else if (agulha >= alvo.timelineStartTicks + alvo.durationTicks - minFrame) {
+        const proximo = lista[idx + 1];
+        if (!proximo || proximo.indiceCamera === indice) return false;
+        salvarHistorico();
+        aplicar(proximo);
+      } else {
+        if (!this.cortarClipe("video", alvo.idClip, agulha)) return false;
+        // cortarClipe já guardou histórico; a troca de ângulo entra no
+        // mesmo passo de Desfazer.
+        aplicar(lista[idx + 1]);
+      }
+      emitir("timeline:alterada", { motivo: "multicam-corte" });
+      return true;
     },
 
     moverAgulha: function (ticks, origem) {
