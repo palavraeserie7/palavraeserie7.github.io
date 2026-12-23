@@ -149,6 +149,14 @@
     /* Estrutura que o timeline.js desenha dentro de #linha:
        régua, 3 trilhos (.ilha-faixa) e a agulha. */
     #linha { position: relative; width: 100%; min-width: 100%; box-sizing: border-box; padding-top: 22px; }
+    /* Largura das faixas mandada pelo CSS, não pela medida em JS:
+       régua e trilhos ocupam sempre 100% do #linha (que por sua vez
+       tem min-width:100% da área das pistas). O !important vence a
+       largura em px que um timeline.js antigo em cache ainda ponha
+       inline (era o que prendia as faixas em ~600px). Quando o
+       conteúdo é maior que a tela, o #linha cresce em px e os 100%
+       acompanham, com rolagem horizontal na área das pistas. */
+    #linha .ilha-regua, #linha .ilha-faixa { width: 100% !important; box-sizing: border-box; }
     .ilha-regua {
       position: absolute; top: 0; left: 0; height: 18px; cursor: pointer;
       border-bottom: 1px solid var(--paper-line);
@@ -271,11 +279,13 @@
   </section>
 
   <!-- Carregamento ordenado dos módulos -->
-  <script src="chassi.js"></script>
-  <script src="ondas.js"></script>
-  <script src="timeline.js"></script>
-  <script src="reprodutor.js"></script>
-  <script src="motor-render.js"></script>
+  <!-- ?v= fura o cache do navegador: sem isto, um JS antigo guardado
+       continua a correr mesmo depois de subir o ficheiro novo. -->
+  <script src="chassi.js?v=20261222-largura"></script>
+  <script src="ondas.js?v=20261222-largura"></script>
+  <script src="timeline.js?v=20261222-largura"></script>
+  <script src="reprodutor.js?v=20261222-largura"></script>
+  <script src="motor-render.js?v=20261222-largura"></script>
 
   <!-- Controlador da Bandeja e Atalhos -->
   <script>
