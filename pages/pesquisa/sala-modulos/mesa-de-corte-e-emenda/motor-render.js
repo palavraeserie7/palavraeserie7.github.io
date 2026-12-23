@@ -97,6 +97,9 @@
       fps: (perfil && perfil.fps) || cfg.fps || 30,
       bitrate: perfil && perfil.bitrate,
       crossfadeMs: crossfadeMs, totalSeg: totalSeg,
+      legendas: (t.legendas || []).map(function (b) {
+        return { inicio: seg(b.inicioTicks), fim: seg(b.fimTicks), texto: b.texto };
+      }),
       video: video, narracao: narracao, musica: musica, ducking: ducking
     };
   }
@@ -141,6 +144,12 @@
       if (i === 0) param.setValueAtTime(ev[1], quando);
       else param.linearRampToValueAtTime(ev[1], quando);
     });
+  }
+
+  function desenharLegendaPlano(g, plano, tempoSeg, largura, altura) {
+    if (!window.IlhaIA || !plano.legendas || !plano.legendas.length) return;
+    var atual = window.IlhaIA.legendaEm(plano.legendas, tempoSeg);
+    if (atual) window.IlhaIA.desenharLegenda(g, atual.texto, largura, altura);
   }
 
   function tipoSuportado() {
@@ -255,14 +264,15 @@
         if (window.IlhaEfeitos && el) {
           window.IlhaEfeitos.desenhar(g, el, clipe.cor, trans,
                                       canvas.width, canvas.height);
-          return;
+        } else {
+          g.fillStyle = "#000"; g.fillRect(0, 0, canvas.width, canvas.height);
+          if (el && el.readyState >= 2 && el.videoWidth) {
+            var escala = Math.min(canvas.width / el.videoWidth, canvas.height / el.videoHeight);
+            var w = Math.round(el.videoWidth * escala), h = Math.round(el.videoHeight * escala);
+            g.drawImage(el, Math.round((canvas.width - w) / 2), Math.round((canvas.height - h) / 2), w, h);
+          }
         }
-        g.fillStyle = "#000"; g.fillRect(0, 0, canvas.width, canvas.height);
-        if (el && el.readyState >= 2 && el.videoWidth) {
-          var escala = Math.min(canvas.width / el.videoWidth, canvas.height / el.videoHeight);
-          var w = Math.round(el.videoWidth * escala), h = Math.round(el.videoHeight * escala);
-          g.drawImage(el, Math.round((canvas.width - w) / 2), Math.round((canvas.height - h) / 2), w, h);
-        }
+        desenharLegendaPlano(g, plano, decorrido || 0, canvas.width, canvas.height);
       }
       desenhar(0, 0); // primeiro quadro já no canvas ao arrancar
 
@@ -745,6 +755,7 @@
             }
           }
         }
+        desenharLegendaPlano(g, plano, t, canvas.width, canvas.height);
         while (encV.encodeQueueSize > 12) await esperar(2);
         var quadro = new VideoFrame(canvas, {
           timestamp: Math.round(t * 1000000), duration: durQuadroUs });
