@@ -247,7 +247,7 @@
       border: 1px solid var(--paper-line);
       border-radius: 6px; background: #fffdf6; overflow: hidden; margin-bottom: 8px;
     }
-    #linha .ilha-faixa:nth-child(4) { margin-bottom: 0; }
+    #linha .ilha-faixa:last-of-type { margin-bottom: 0; }
     .ilha-rotulo {
       position: absolute; left: 8px; top: 3px; z-index: 2; font-size: 11px;
       font-weight: 700; color: var(--ink-soft); pointer-events: none;
@@ -258,6 +258,7 @@
     #linha .ilha-faixa:nth-child(3) .ilha-rotulo::after { content: " (A1)"; }
     #linha .ilha-faixa:nth-child(4) .ilha-rotulo::before { content: "♫ "; }
     #linha .ilha-faixa:nth-child(4) .ilha-rotulo::after { content: " (A2)"; }
+    #linha .ilha-faixa-legendas .ilha-rotulo::before { content: "💬 "; }
     .ilha-clipe {
       /* O clipe (e a onda dentro dele, inset:0) acompanha a altura
          maior da faixa: onda mais legível e bordas mais fáceis de
@@ -398,6 +399,9 @@
       <button type="button" class="ilha-btn" id="btnMoverDir" title="Mover o clipe selecionado para depois">Mover ▶</button>
       <button type="button" class="ilha-btn" id="btnApagar" title="Apagar o clipe selecionado (Delete)">Apagar clipe</button>
       <button type="button" class="ilha-btn" id="btnSepararAudio" title="Separar o áudio do clipe de vídeo selecionado para a faixa Narração (Ctrl+Alt+L)">Separar Áudio do Vídeo</button>
+      <button type="button" class="ilha-btn" id="btnLegendasIA" title="Transcrever a fala com Whisper local (baixa o modelo na primeira vez) e pôr blocos na faixa Legendas">Gerar Legendas (IA)</button>
+      <button type="button" class="ilha-btn" id="btnBaixarSrt" title="Baixar as legendas em ficheiro .srt" hidden>Baixar SRT</button>
+      <button type="button" class="ilha-btn" id="btnSepararVoz" title="Separar voz e instrumental do clipe selecionado com MDX-Net local (baixa 66,7 MB na primeira vez)">Separar Voz / Instrumental</button>
       <button type="button" class="ilha-btn" id="btnMulticam" title="Alinhar 2 a 4 vídeos da bandeja pelo som; teclas 1–4 trocam a câmara a partir da agulha">Sincronizar Multicâmera</button>
       <button type="button" class="ilha-btn" id="btnZoomMenos" title="Afastar a linha do tempo">Zoom −</button>
       <button type="button" class="ilha-btn" id="btnZoomMais" title="Aproximar a linha do tempo">Zoom +</button>
@@ -420,14 +424,15 @@
   <!-- Carregamento ordenado dos módulos -->
   <!-- ?v= fura o cache do navegador: sem isto, um JS antigo guardado
        continua a correr mesmo depois de subir o ficheiro novo. -->
-  <script src="chassi.js?v=20261223-efeitos"></script>
+  <script src="chassi.js?v=20261223-ia"></script>
   <script src="ondas.js?v=20261222-visual-pro"></script>
-  <script src="timeline.js?v=20261222-visual-pro"></script>
-  <script src="reprodutor.js?v=20261223-efeitos"></script>
-  <script src="motor-render.js?v=20261223-render-rapido"></script>
-  <script src="projeto-manager.js?v=20261223-efeitos"></script>
+  <script src="timeline.js?v=20261223-ia"></script>
+  <script src="reprodutor.js?v=20261223-ia"></script>
+  <script src="motor-render.js?v=20261223-ia"></script>
+  <script src="projeto-manager.js?v=20261223-ia"></script>
   <script src="desvincular-e-multicam.js?v=20261223-efeitos"></script>
   <script src="efeitos-webgl.js?v=20261223-efeitos"></script>
+  <script src="ia-studio.js?v=20261223-ia"></script>
 
   <!-- Controlador da Bandeja e Atalhos -->
   <script>
@@ -723,6 +728,36 @@
         if (!propConteudo) return;
         propConteudo.innerHTML = "";
         var estado = chassi.obterEstado();
+        var legSel = timeline.legendaSelecionada ? timeline.legendaSelecionada() : null;
+        if (legSel) {
+          var nomeLeg = document.createElement("div");
+          nomeLeg.className = "ilha-prop-nome";
+          nomeLeg.textContent = "Legenda";
+          propConteudo.appendChild(nomeLeg);
+          propConteudo.appendChild(linhaProp("Tempo",
+            chassi.formatarTimecode(legSel.inicioTicks) + " → " +
+            chassi.formatarTimecode(legSel.fimTicks)));
+          var area = document.createElement("textarea");
+          area.value = legSel.texto;
+          area.rows = 3;
+          area.style.cssText = "width:100%;font:inherit;padding:6px;border:1px solid var(--paper-line);border-radius:5px;background:#fffdf6";
+          area.setAttribute("aria-label", "Texto da legenda");
+          propConteudo.appendChild(area);
+          var btnGuardarLeg = document.createElement("button");
+          btnGuardarLeg.type = "button"; btnGuardarLeg.className = "ilha-btn gold";
+          btnGuardarLeg.textContent = "Guardar texto";
+          btnGuardarLeg.addEventListener("click", function () {
+            chassi.editarLegenda(legSel.id, area.value);
+            aviso(area.value.trim()
+              ? "Legenda corrigida. Vale no monitor, na exportação e no SRT."
+              : "Legenda apagada (texto vazio).");
+          });
+          propConteudo.appendChild(btnGuardarLeg);
+          var notaLeg = document.createElement("p"); notaLeg.className = "ilha-prop-nota";
+          notaLeg.textContent = "A legenda automática erra nomes e pontuação: confira e corrija aqui. Apagar o bloco: tecla Delete com ele selecionado.";
+          propConteudo.appendChild(notaLeg);
+          return;
+        }
         var sel = timeline.clipeSelecionado();
         var clipe = null, faixaSel = null;
         if (sel) {
@@ -995,6 +1030,103 @@
         }
       });
 
+      // ===== IA: legendas Whisper + separar voz/instrumental =====
+      var iaOcupada = false;
+      function trechosParaLegendar() {
+        var estado = chassi.obterEstado();
+        var s = timeline.clipeSelecionado();
+        function mapear(lista) {
+          return lista.map(function (c) {
+            return { arq: estado.arquivos[c.idArquivo],
+              inSeg: chassi.ticksParaSegundos(c.sourceInTicks),
+              outSeg: chassi.ticksParaSegundos(c.sourceOutTicks),
+              inicioTimelineSeg: chassi.ticksParaSegundos(c.timelineStartTicks) };
+          }).filter(function (t) { return t.arq; });
+        }
+        if (s && (s.faixa === "narracao" || s.faixa === "video")) {
+          return mapear([s.clipe]);
+        }
+        if (estado.timeline.faixaNarracao.length) {
+          return mapear(estado.timeline.faixaNarracao);
+        }
+        return mapear(estado.timeline.faixaVideo.filter(function (c) {
+          return !c.mutado; }));
+      }
+      document.getElementById("btnLegendasIA").addEventListener("click", async function () {
+        if (iaOcupada) return;
+        if (!window.IlhaIA) { aviso("O ia-studio.js não carregou. Recarregue a página."); return; }
+        var trechos = trechosParaLegendar();
+        if (!trechos.length) {
+          aviso("Ponha um clipe na faixa Vídeo ou Narração antes de gerar legendas.");
+          return;
+        }
+        iaOcupada = true;
+        try {
+          var blocos = await window.IlhaIA.gerarLegendas(trechos, function (f, fase) {
+            status(fase + " (" + Math.round(f * 100) + "%)");
+          });
+          chassi.definirLegendas(blocos);
+          aviso(blocos.length + " legendas na faixa Legendas. Confira o texto nas Propriedades; já saem no monitor, na exportação e no SRT.");
+        } catch (e) {
+          aviso(e && e.message ? e.message : "Não consegui gerar as legendas.");
+        } finally { iaOcupada = false; }
+      });
+      document.getElementById("btnBaixarSrt").addEventListener("click", function () {
+        var blocos = (chassi.obterEstado().timeline.legendas || []).map(function (b) {
+          return { inicio: chassi.ticksParaSegundos(b.inicioTicks),
+                   fim: chassi.ticksParaSegundos(b.fimTicks), texto: b.texto };
+        });
+        if (!blocos.length || !window.IlhaIA) return;
+        var url = URL.createObjectURL(new Blob(
+          [window.IlhaIA.exportarSRT(blocos)], { type: "text/plain;charset=utf-8" }));
+        var a = document.createElement("a");
+        a.href = url; a.download = "legendas.srt"; a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      });
+      document.getElementById("btnSepararVoz").addEventListener("click", async function () {
+        if (iaOcupada) return;
+        if (!window.IlhaIA) { aviso("O ia-studio.js não carregou. Recarregue a página."); return; }
+        var estado = chassi.obterEstado();
+        var s = timeline.clipeSelecionado();
+        var arq = null, inSeg = 0, outSeg = 0;
+        if (s) {
+          arq = estado.arquivos[s.clipe.idArquivo];
+          inSeg = chassi.ticksParaSegundos(s.clipe.sourceInTicks);
+          outSeg = chassi.ticksParaSegundos(s.clipe.sourceOutTicks);
+        } else if (midiaSelecionadaId) {
+          arq = estado.arquivos[midiaSelecionadaId];
+          outSeg = arq ? chassi.ticksParaSegundos(arq.duracaoTicks) : 0;
+        }
+        if (!arq) {
+          aviso("Clique num clipe (ou num ficheiro da bandeja) com voz e instrumental juntos.");
+          return;
+        }
+        if (!window.confirm("Separar voz e instrumental de " + arq.nome +
+            "? Na primeira vez baixa o modelo (66,7 MB) e a separação pode " +
+            "levar minutos. Nada sai do seu computador.")) return;
+        iaOcupada = true;
+        try {
+          var r = await window.IlhaIA.separarVozInstrumental(
+            arq, inSeg, outSeg, function (f, fase) {
+              status(fase + " (" + Math.round(f * 100) + "%)");
+            });
+          var base = arq.nome.replace(/\.[^.]+$/, "");
+          var fVoz = new File([window.IlhaIA.wavBytes(
+            r.voz.esquerdo, r.voz.direito, r.sampleRate)],
+            base + " (voz).wav", { type: "audio/wav" });
+          var fInst = new File([window.IlhaIA.wavBytes(
+            r.instrumental.esquerdo, r.instrumental.direito, r.sampleRate)],
+            base + " (instrumental).wav", { type: "audio/wav" });
+          var regVoz = await chassi.adicionarMidia(fVoz);
+          var regInst = await chassi.adicionarMidia(fInst);
+          if (regVoz) chassi.inserirNaFaixa("narracao", regVoz.id);
+          if (regInst) chassi.inserirNaFaixa("musica", regInst.id);
+          aviso("Voz na faixa Narração e instrumental na Música. Não é perfeito: pode restar um pouco de um no outro.");
+        } catch (e) {
+          aviso(e && e.message ? e.message : "Não consegui separar voz e instrumental.");
+        } finally { iaOcupada = false; }
+      });
+
       document.getElementById("btnZoomMenos").addEventListener("click", function () { timeline.zoom(0.7); });
       document.getElementById("btnZoomMais").addEventListener("click", function () { timeline.zoom(1.4); });
       document.getElementById("ilhaTlPistas").addEventListener("wheel", function (e) {
@@ -1172,6 +1304,8 @@
         var t = chassi.obterEstado().timeline;
         if (monitorVazio) monitorVazio.style.display = t.faixaVideo.length ? "none" : "";
         atualizarPropriedades();
+        var btnSrt = document.getElementById("btnBaixarSrt");
+        if (btnSrt) btnSrt.hidden = !(t.legendas && t.legendas.length);
         if (timelineVazia) {
           var vazia = !t.faixaVideo.length && !t.faixaNarracao.length && !t.faixaMusica.length;
           timelineVazia.style.display = vazia ? "" : "none";
