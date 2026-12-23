@@ -111,6 +111,7 @@
 
   // Ganho do clipe com fades de entrada/saída (0..1).
   function volumeDoClipe(clipe, tick) {
+    if (clipe.mutado) return 0; // áudio separado/multicâmera: imagem sem som
     var v = Math.min(1, Math.pow(10, (clipe.ganhoDb || 0) / 20));
     var dentroMs = seg(tick - clipe.timelineStartTicks) * 1000;
     var restamMs = seg(clipe.timelineStartTicks + clipe.durationTicks - tick) * 1000;
