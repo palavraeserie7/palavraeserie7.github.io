@@ -344,6 +344,7 @@
     <button type="button" class="ilha-btn" id="btnCancelarExport" hidden>Cancelar</button>
     <button type="button" class="ilha-btn" id="btnAbrirProjeto" title="Abrir um projeto .mesa.json salvo">ABRIR PROJETO</button>
     <button type="button" class="ilha-btn" id="btnSalvarProjeto" title="Salvar os cortes num ficheiro .mesa.json para continuar depois">SALVAR PROJETO</button>
+    <button type="button" class="ilha-btn" id="btnEstudioArtes" title="Criar capa ou gravura e enviar para a bandeja">Estúdio de Capas &amp; Gravuras</button>
     <button type="button" class="ilha-btn" id="btnRecuperarBackup" title="Recuperar o backup automático deste navegador" hidden>RECUPERAR BACKUP</button>
     <select id="selQualidade" class="ilha-btn" title="Qualidade da exportação (render rápido fora do tempo real)">
       <option value="720p">720p HD (leve)</option>
@@ -433,6 +434,7 @@
   <script src="desvincular-e-multicam.js?v=20261223-efeitos"></script>
   <script src="efeitos-webgl.js?v=20261223-efeitos"></script>
   <script src="ia-studio.js?v=20261223-ia"></script>
+  <script src="estudio-artes.js?v=20261223-artes"></script>
 
   <!-- Controlador da Bandeja e Atalhos -->
   <script>
@@ -480,6 +482,16 @@
       function sondarMidia(arq) {
         if (!arq || infoMidia[arq.id]) return;
         infoMidia[arq.id] = {};
+        if (arq.tipo === "imagem") {
+          infoMidia[arq.id].miniatura = arq.url;
+          var im = new Image();
+          im.onload = function () {
+            infoMidia[arq.id].resolucao = im.naturalWidth + "×" + im.naturalHeight;
+            desenharBandeja(); atualizarPropriedades();
+          };
+          im.src = arq.url;
+          return;
+        }
         if (arq.tipo !== "video") return;
         var v = document.createElement("video");
         v.muted = true; v.preload = "metadata"; v.src = arq.url;
@@ -578,6 +590,7 @@
       window.addEventListener("dragover", function (e) { e.preventDefault(); });
       window.addEventListener("drop", function (e) { e.preventDefault(); });
       window.addEventListener("paste", function (e) {
+        if (window.__ilhaArtesAberto && window.__ilhaArtesAberto()) return;
         if (e.clipboardData && e.clipboardData.files.length) {
           importarArquivos(e.clipboardData.files);
         }
@@ -651,7 +664,7 @@
           } else {
             var icone = document.createElement("span");
             icone.className = "ilha-thumb";
-            icone.textContent = arq.tipo === "video" ? "🎬" : "♫";
+            icone.textContent = arq.tipo === "video" ? "🎬" : (arq.tipo === "imagem" ? "🖼" : "♫");
             item.appendChild(icone);
           }
           var nome = document.createElement("span");
@@ -659,7 +672,7 @@
           item.appendChild(nome);
           var meta = document.createElement("span");
           meta.className = "meta";
-          meta.textContent = (arq.tipo === "video" ? "🎬 Vídeo" : "🎙 Áudio") +
+          meta.textContent = (arq.tipo === "video" ? "🎬 Vídeo" : (arq.tipo === "imagem" ? "🖼 Imagem (5s)" : "🎙 Áudio")) +
             " · " + chassi.formatarTimecode(arq.duracaoTicks) +
             (info.resolucao ? " · " + info.resolucao : "") +
             (arq.blob && arq.blob.size ? " · " + (arq.blob.size / 1048576).toFixed(1) + " MB" : "");
@@ -667,7 +680,8 @@
           var acoes = document.createElement("span"); acoes.className = "acoes";
           [["video", "＋ Vídeo"], ["narracao", "＋ Narração"], ["musica", "＋ Música"]]
             .forEach(function (par) {
-              if (par[0] === "video" && arq.tipo !== "video") return;
+              if (par[0] === "video" && arq.tipo !== "video" && arq.tipo !== "imagem") return;
+              if (par[0] !== "video" && arq.tipo === "imagem") return;
               var bt = document.createElement("button");
               bt.type = "button"; bt.className = "ilha-btn"; bt.textContent = par[1];
               bt.title = "Pôr " + arq.nome + " na faixa " + par[1].slice(2);
@@ -1259,6 +1273,20 @@
           status("Ainda faltam: " +
             window.IlhaProjeto.faltantes(projetoPendente, chassi.obterEstado()).join(", "));
         }
+      }
+      // Estúdio de Capas & Gravuras: arte pronta entra na bandeja
+      // como imagem (clipe parado de 5 s na faixa Vídeo).
+      if (window.IlhaEstudioArtes) {
+        var estudioArtes = window.IlhaEstudioArtes.criar(function (blob, nome) {
+          var ficheiro;
+          try { ficheiro = new File([blob], nome, { type: "image/png" }); }
+          catch (e) { ficheiro = blob; ficheiro.name = nome; }
+          importarArquivos([ficheiro]);
+        });
+        window.__ilhaArtesAberto = estudioArtes.estaAberto;
+        document.getElementById("btnEstudioArtes").addEventListener("click", function () {
+          estudioArtes.abrirModal();
+        });
       }
       document.getElementById("btnSalvarProjeto").addEventListener("click", async function () {
         var t = chassi.obterEstado().timeline;
