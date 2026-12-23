@@ -204,6 +204,23 @@
   }
 
   var tickAtual = 0;
+  var imagensCache = {};
+  function imagemDe(arq) {
+    if (!arq) return null;
+    if (!imagensCache[arq.id]) {
+      var im = new Image();
+      im.onload = function () { desenharMonitor(); };
+      im.src = arq.url;
+      imagensCache[arq.id] = im;
+    }
+    return imagensCache[arq.id];
+  }
+  function midiaDoClipe(clipe) {
+    if (!clipe) return null;
+    var arq = estado().arquivos[clipe.idArquivo];
+    if (arq && arq.tipo === "imagem") return imagemDe(arq);
+    return null;
+  }
   function desenharMonitor() {
     if (!ctx || !monitor) return;
     var el = video.ativo.el;
@@ -230,20 +247,27 @@
           buscar(video.reserva, info.anteriorSeg);
         }
         trans = { tipo: info.tipo, progresso: info.progresso,
-                  midiaAnterior: video.reserva.el };
+                  midiaAnterior: midiaDoClipe(ant) || video.reserva.el };
       } else if (video.reserva.idClip &&
                  String(video.reserva.idClip).indexOf(":trans") > -1) {
         video.reserva.el.pause();
         video.reserva.idClip = null; // liberta a reserva p/ pré-aquecer
       }
     }
-    if (window.IlhaEfeitos && video.ativo.idClip) {
-      window.IlhaEfeitos.desenhar(ctx, el, clipe ? clipe.cor : null, trans,
+    var imgAtual = midiaDoClipe(clipe);
+    if (window.IlhaEfeitos && (video.ativo.idClip || imgAtual)) {
+      window.IlhaEfeitos.desenhar(ctx, imgAtual || el, clipe ? clipe.cor : null, trans,
                                   monitor.width, monitor.height);
     } else {
       ctx.fillStyle = "#000000";
       ctx.fillRect(0, 0, monitor.width, monitor.height);
-      if (video.ativo.idClip && el.readyState >= 2 && el.videoWidth) {
+      if (imgAtual && imgAtual.naturalWidth) {
+        var escI = Math.min(monitor.width / imgAtual.naturalWidth, monitor.height / imgAtual.naturalHeight);
+        var largI = Math.round(imgAtual.naturalWidth * escI);
+        var altI = Math.round(imgAtual.naturalHeight * escI);
+        ctx.drawImage(imgAtual, Math.round((monitor.width - largI) / 2),
+                      Math.round((monitor.height - altI) / 2), largI, altI);
+      } else if (video.ativo.idClip && el.readyState >= 2 && el.videoWidth) {
         var escala = Math.min(monitor.width / el.videoWidth, monitor.height / el.videoHeight);
         var larg = Math.round(el.videoWidth * escala);
         var alt = Math.round(el.videoHeight * escala);
@@ -273,7 +297,11 @@
       function (jogador, clipe) { jogador.el.volume = volumeDoClipe(clipe, tick); });
     // Narração ativa silencia o som original do vídeo (não embolar vozes);
     // sem narração, o vídeo soa com o ganho do clipe, junto da música.
-    sincronizarPar(video, t.faixaVideo, tick, emReproducao,
+    var buscaV = buscarClipeNoTick(t.faixaVideo, tick);
+    var arqV = buscaV ? estado().arquivos[buscaV.clipe.idArquivo] : null;
+    if (arqV && arqV.tipo === "imagem") {
+      video.ativo.el.pause(); video.ativo.idClip = null;
+    } else sincronizarPar(video, t.faixaVideo, tick, emReproducao,
       function (jogador, clipe) {
         jogador.el.muted = temNarracao;
         jogador.el.volume = volumeDoClipe(clipe, tick);
