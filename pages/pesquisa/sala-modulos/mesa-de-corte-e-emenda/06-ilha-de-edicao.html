@@ -36,7 +36,9 @@
     * { box-sizing: border-box; }
     body.ilha-app {
       margin: 0; height: 100dvh; overflow: hidden; display: grid;
-      grid-template-rows: 48px minmax(0, 1.15fr) minmax(0, 0.85fr);
+      /* Timeline com peso quase igual ao palco: as faixas e a onda
+         precisam de altura de trabalho, não de sobra branca embaixo. */
+      grid-template-rows: auto minmax(0, 1.02fr) minmax(280px, 0.98fr);
       background: var(--paper-bg); color: var(--ink);
       font-family: "Segoe UI", Arial, sans-serif;
     }
@@ -53,19 +55,23 @@
       background: var(--ink) !important; border-color: #c0392b !important; color: #fffdf6;
     }
     .ilha-topo {
-      height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 14px;
+      min-height: 48px; display: flex; align-items: center; flex-wrap: nowrap;
+      gap: 8px; padding: 6px 14px; min-width: 0; overflow: hidden;
       background: var(--paper-card); border-bottom: 1px solid var(--paper-line);
-      overflow-x: auto;
     }
     .ilha-titulo {
       font: 600 17px Georgia, "Times New Roman", serif;
-      margin-right: 12px; white-space: nowrap;
+      margin-right: 12px; white-space: nowrap; flex: none;
     }
-    .ilha-spacer { flex: 1; }
+    .ilha-topo .ilha-btn { flex: none; }
+    #selProporcao { flex: 0 1 190px; min-width: 0; }
+    .ilha-spacer { flex: 1 1 12px; min-width: 0; }
     #ilhaStatusGlobal {
       font-size: 12px; color: var(--ink-soft); white-space: nowrap;
-      overflow: hidden; text-overflow: ellipsis; max-width: 42vw;
+      overflow: hidden; text-overflow: ellipsis; flex: 1 1 auto; min-width: 0;
+      text-align: right;
     }
+    #btnExportarMp4, #btnCancelarExport, #ilhaBaixar { flex: none; }
     #ilhaBaixar {
       display: none; padding: 6px 11px; border: 1px solid var(--brass);
       border-radius: 5px; background: #1d3a24; color: #fffdf6;
@@ -74,10 +80,10 @@
     }
     .ilha-palco {
       display: grid; grid-template-columns: 340px minmax(0, 1fr);
-      min-height: 0; border-bottom: 1px solid var(--paper-line);
+      min-height: 0; min-width: 0; border-bottom: 1px solid var(--paper-line);
     }
     .ilha-bandeja {
-      display: flex; flex-direction: column; min-height: 0; padding: 12px;
+      display: flex; flex-direction: column; min-height: 0; min-width: 0; padding: 12px;
       background: var(--paper-card); border-right: 1px solid var(--paper-line); gap: 10px;
     }
     .ilha-dropzone {
@@ -107,18 +113,25 @@
     .ilha-item-midia .meta { flex: 1 1 100%; color: var(--ink-soft); font-size: 11.5px; }
     .ilha-item-midia .ilha-btn { padding: 4px 8px; font-size: 11.5px; }
     .ilha-monitor {
-      display: flex; flex-direction: column; min-height: 0; padding: 12px;
+      display: flex; flex-direction: column; min-height: 0; min-width: 0; padding: 12px;
       gap: 8px; align-items: center; justify-content: center;
       background: #231f1a; color: #f6f1e7;
     }
     .ilha-canvas-wrap {
-      flex: 1; min-height: 0; width: 100%; display: flex;
+      flex: 1; min-height: 0; min-width: 0; width: 100%; display: flex;
       align-items: center; justify-content: center; position: relative;
+      overflow: hidden;
     }
+    /* Estado vazio por cima do canvas preto (antes ficava atrás dele
+       e o monitor parecia só um retângulo preto sem explicação). */
     .ilha-monitor-vazio {
-      position: absolute; color: #a99e8a; font-size: 13px;
-      text-align: center; padding: 0 20px; pointer-events: none;
+      position: absolute; z-index: 2; color: #e8dcc2; font-size: 14px;
+      line-height: 1.55; text-align: center; padding: 14px 20px;
+      pointer-events: none; max-width: min(520px, 86%);
+      background: rgba(20, 17, 14, 0.82); border: 1px dashed #8a7a5c;
+      border-radius: 8px;
     }
+    .ilha-monitor-vazio strong { color: #fffdf6; }
     /* O canvas do monitor é criado pelo reprodutor com estilo inline
        (largura e 16/9 fixos); aqui ele volta a respeitar o formato
        escolhido (16:9, 9:16 ou 1:1) sem distorcer. */
@@ -130,12 +143,30 @@
       box-shadow: 0 4px 18px rgba(0,0,0,0.5); position: relative;
     }
     #previa { display: none; }
+    /* Transporte agrupado numa barra própria, com contraste. */
     .ilha-controles-monitor {
-      display: flex; align-items: center; gap: 10px; font-size: 12.5px;
+      display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+      gap: 8px; font-size: 12.5px; padding: 7px 10px; max-width: 100%;
+      background: rgba(252, 249, 242, 0.08); border: 1px solid #4a4033;
+      border-radius: 8px;
     }
+    .ilha-controles-monitor .ilha-btn {
+      min-height: 34px; min-width: 42px; background: #f6f1e7;
+      border-color: #8a7a5c; color: var(--ink);
+    }
+    .ilha-controles-monitor .ilha-btn.gold {
+      background: var(--brass); border-color: #c9a45c; color: #fffdf6;
+      min-width: 132px;
+    }
+    .ilha-controles-monitor .ilha-btn:hover:not(:disabled) { background: #fffdf6; }
+    .ilha-controles-monitor .ilha-btn.gold:hover:not(:disabled) { background: #b0823a; }
     .ilha-timecode {
-      font-family: Consolas, monospace; font-size: 14px; padding: 4px 8px;
-      background: #14110e; border-radius: 4px; color: #e6c68a;
+      font-family: Consolas, monospace; font-size: 15px; font-weight: 700;
+      padding: 6px 10px; min-height: 34px; display: inline-flex; align-items: center;
+      background: #14110e; border: 1px solid #4a4033; border-radius: 5px; color: #e6c68a;
+    }
+    .ilha-btn:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 2px solid var(--brass); outline-offset: 2px;
     }
     .ilha-timeline {
       min-height: 0; display: flex; flex-direction: column; background: var(--paper-card);
@@ -144,11 +175,31 @@
       display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
       padding: 6px 12px; border-bottom: 1px solid var(--paper-line); background: #f2ece0;
     }
-    .ilha-tl-dica { font-size: 12px; color: var(--ink-soft); }
-    .ilha-tl-pistas { flex: 1; overflow: auto; padding: 10px 12px; min-height: 0; }
+    .ilha-tl-dica { font-size: 12px; color: var(--ink-soft); flex: 1 1 280px; }
+    .ilha-tl-pistas {
+      flex: 1; overflow: auto; padding: 10px 12px; min-height: 0;
+      position: relative; display: flex;
+    }
+    /* Orientação quando ainda não há clipe nenhum (some ao primeiro
+       clipe entrar; não bloqueia clique nas faixas). */
+    .ilha-timeline-vazia {
+      position: absolute; z-index: 7; left: 50%; top: 56%;
+      transform: translate(-50%, -50%); pointer-events: none;
+      max-width: min(640px, 88%); text-align: center;
+      font-size: 13px; line-height: 1.55; color: var(--ink-soft);
+      background: rgba(252, 249, 242, 0.92); border: 1px dashed var(--brass);
+      border-radius: 8px; padding: 10px 16px;
+    }
+    .ilha-timeline-vazia strong { color: var(--ink); }
     /* Estrutura que o timeline.js desenha dentro de #linha:
-       régua, 3 trilhos (.ilha-faixa) e a agulha. */
-    #linha { position: relative; width: 100%; min-width: 100%; box-sizing: border-box; padding-top: 22px; }
+       régua, 3 trilhos (.ilha-faixa) e a agulha. As faixas dividem
+       entre si toda a altura do painel (flex), em vez de 60px fixos
+       com área branca ociosa abaixo da Música. */
+    #linha {
+      position: relative; width: 100%; min-width: 100%; box-sizing: border-box;
+      padding-top: 22px; flex: 1 0 auto; min-height: 100%;
+      display: flex; flex-direction: column;
+    }
     /* Largura das faixas mandada pelo CSS, não pela medida em JS:
        régua e trilhos ocupam sempre 100% do #linha (que por sua vez
        tem min-width:100% da área das pistas). O !important vence a
@@ -166,9 +217,11 @@
       transform: translateX(2px); white-space: nowrap;
     }
     .ilha-faixa {
-      position: relative; height: 60px; border: 1px solid var(--paper-line);
+      position: relative; flex: 1 1 0; min-height: 76px;
+      border: 1px solid var(--paper-line);
       border-radius: 6px; background: #fffdf6; overflow: hidden; margin-bottom: 8px;
     }
+    #linha .ilha-faixa:nth-child(4) { margin-bottom: 0; }
     .ilha-rotulo {
       position: absolute; left: 8px; top: 3px; z-index: 2; font-size: 11px;
       font-weight: 700; color: var(--ink-soft); pointer-events: none;
@@ -180,8 +233,11 @@
     #linha .ilha-faixa:nth-child(4) .ilha-rotulo::before { content: "♫ "; }
     #linha .ilha-faixa:nth-child(4) .ilha-rotulo::after { content: " (A2)"; }
     .ilha-clipe {
-      position: absolute; top: 20px; height: 36px; display: flex;
-      align-items: center; gap: 6px; padding: 0 8px; border-radius: 4px;
+      /* O clipe (e a onda dentro dele, inset:0) acompanha a altura
+         maior da faixa: onda mais legível e bordas mais fáceis de
+         agarrar para aparar. */
+      position: absolute; top: 24px; bottom: 6px; display: flex;
+      align-items: flex-start; gap: 6px; padding: 3px 8px; border-radius: 4px;
       border: 1px solid rgba(255,255,255,0.35); color: #fff; font-size: 11.5px;
       cursor: pointer; user-select: none; overflow: hidden;
     }
@@ -205,12 +261,17 @@
         height: auto; min-height: 100dvh; overflow: auto;
         grid-template-rows: auto auto auto;
       }
+      /* Topo quebra em duas linhas em vez de empurrar o EXPORTAR
+         para fora da tela. */
+      .ilha-topo { flex-wrap: wrap; }
+      .ilha-spacer { display: none; }
+      #ilhaStatusGlobal { flex: 1 1 100%; order: 10; text-align: left; }
       .ilha-palco { grid-template-columns: 1fr; }
       .ilha-bandeja { border-right: 0; border-bottom: 1px solid var(--paper-line); }
       .ilha-lista-midia { max-height: 220px; }
       .ilha-monitor { min-height: 320px; }
-      .ilha-tl-pistas { max-height: 46dvh; }
-      #ilhaStatusGlobal { max-width: 30vw; }
+      .ilha-timeline { min-height: 340px; }
+      .ilha-tl-pistas { max-height: 52dvh; }
     }
   </style>
 </head>
@@ -245,16 +306,19 @@
     <section class="ilha-monitor">
       <div class="ilha-canvas-wrap" id="ilhaCanvasWrap">
         <span class="ilha-monitor-vazio" id="ilhaMonitorVazio">
-          Carregue um vídeo na bandeja e ponha na faixa 🎬 Vídeo (＋ Vídeo)
+          <strong>Monitor vazio — é assim mesmo no começo.</strong><br>
+          1) Arraste um vídeo para a bandeja à esquerda.<br>
+          2) Clique em <strong>＋ Vídeo</strong> para pôr na faixa 🎬 Vídeo.<br>
+          3) A imagem aparece aqui e a onda sonora na linha do tempo.
         </span>
         <video id="previa" playsinline></video>
       </div>
-      <div class="ilha-controles-monitor">
-        <span class="ilha-timecode" id="ilhaTimecode">00:00:00:00</span>
-        <button type="button" class="ilha-btn" id="btnPrevFrame" title="Voltar 1 quadro (←)">◀|</button>
+      <div class="ilha-controles-monitor" role="group" aria-label="Transporte">
+        <span class="ilha-timecode" id="ilhaTimecode" title="Tempo da agulha (hora:minuto:segundo:quadro)">00:00:00:00</span>
+        <button type="button" class="ilha-btn" id="btnPrevFrame" title="Voltar 1 quadro (←)" aria-label="Voltar 1 quadro">◀|</button>
         <button type="button" class="ilha-btn gold" id="btnPlayPause">▶ REPRODUZIR</button>
-        <button type="button" class="ilha-btn" id="btnNextFrame" title="Avançar 1 quadro (→)">|▶</button>
-        <button type="button" class="ilha-btn" id="btnParar" title="Parar e voltar ao início">⏹</button>
+        <button type="button" class="ilha-btn" id="btnNextFrame" title="Avançar 1 quadro (→)" aria-label="Avançar 1 quadro">|▶</button>
+        <button type="button" class="ilha-btn" id="btnParar" title="Parar e voltar ao início" aria-label="Parar e voltar ao início">⏹</button>
       </div>
     </section>
   </main>
@@ -275,17 +339,23 @@
     </div>
     <div class="ilha-tl-pistas" id="ilhaTlPistas">
       <div id="linha"></div>
+      <div class="ilha-timeline-vazia" id="ilhaTimelineVazia">
+        <strong>Linha do tempo vazia.</strong>
+        Ponha um arquivo da bandeja numa faixa
+        (<strong>＋ Vídeo</strong>, <strong>＋ Narração</strong> ou <strong>＋ Música</strong>)
+        e o clipe aparece aqui, com a onda sonora para cortar no ponto certo.
+      </div>
     </div>
   </section>
 
   <!-- Carregamento ordenado dos módulos -->
   <!-- ?v= fura o cache do navegador: sem isto, um JS antigo guardado
        continua a correr mesmo depois de subir o ficheiro novo. -->
-  <script src="chassi.js?v=20261222-largura"></script>
-  <script src="ondas.js?v=20261222-largura"></script>
-  <script src="timeline.js?v=20261222-largura"></script>
-  <script src="reprodutor.js?v=20261222-largura"></script>
-  <script src="motor-render.js?v=20261222-largura"></script>
+  <script src="chassi.js?v=20261222-ui"></script>
+  <script src="ondas.js?v=20261222-ui"></script>
+  <script src="timeline.js?v=20261222-ui"></script>
+  <script src="reprodutor.js?v=20261222-ui"></script>
+  <script src="motor-render.js?v=20261222-ui"></script>
 
   <!-- Controlador da Bandeja e Atalhos -->
   <script>
@@ -315,6 +385,7 @@
       var btnCancelar = document.getElementById("btnCancelarExport");
       var linkBaixar = document.getElementById("ilhaBaixar");
       var monitorVazio = document.getElementById("ilhaMonitorVazio");
+      var timelineVazia = document.getElementById("ilhaTimelineVazia");
 
       // Alguns ficheiros chegam sem tipo e o chassi recusa; adivinha
       // pela extensão sem mexer no chassi dele.
@@ -572,8 +643,12 @@
       function redesenhar() {
         timeline.render(linha);
         sincronizarHistorico();
-        var temVideo = chassi.obterEstado().timeline.faixaVideo.length > 0;
-        if (monitorVazio) monitorVazio.style.display = temVideo ? "none" : "";
+        var t = chassi.obterEstado().timeline;
+        if (monitorVazio) monitorVazio.style.display = t.faixaVideo.length ? "none" : "";
+        if (timelineVazia) {
+          var vazia = !t.faixaVideo.length && !t.faixaNarracao.length && !t.faixaMusica.length;
+          timelineVazia.style.display = vazia ? "" : "none";
+        }
       }
       chassi.bus.addEventListener("midia:adicionada", desenharBandeja);
       chassi.bus.addEventListener("midia:removida", desenharBandeja);
