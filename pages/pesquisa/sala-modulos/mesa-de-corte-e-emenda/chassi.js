@@ -23,7 +23,8 @@
       zoomPxPorSegundo: 40,
       faixaVideo: [],
       faixaNarracao: [],
-      faixaMusica: []
+      faixaMusica: [],
+      legendas: [] // blocos {id, inicioTicks, fimTicks, texto} (ia-studio)
     },
     historico: { undo: [], redo: [] }
   };
@@ -452,6 +453,16 @@
           };
         }
       }
+      estado.timeline.legendas = Array.isArray(projeto.legendas)
+        ? projeto.legendas.filter(function (b) {
+            return b && b.texto && isFinite(b.inicioTicks) && isFinite(b.fimTicks);
+          }).map(function (b) {
+            return { id: gerarId("leg"),
+                     inicioTicks: Math.max(0, Number(b.inicioTicks)),
+                     fimTicks: Math.max(Number(b.inicioTicks) + 1, Number(b.fimTicks)),
+                     texto: String(b.texto) };
+          })
+        : [];
       recalcularMagnetismo();
       if (projeto.metadados && projeto.metadados.largura && projeto.metadados.altura) {
         estado.config.largura = projeto.metadados.largura;
@@ -603,6 +614,53 @@
         aplicar(lista[idx + 1]);
       }
       emitir("timeline:alterada", { motivo: "multicam-corte" });
+      return true;
+    },
+
+    // Legendas (ia-studio.js gera; aqui ficam com histórico, para
+    // Desfazer voltar e o projeto guardar junto).
+    definirLegendas: function (blocosSeg) {
+      if (!Array.isArray(blocosSeg)) return false;
+      salvarHistorico();
+      estado.timeline.legendas = blocosSeg
+        .filter(function (b) { return b && b.texto && isFinite(b.inicio) && isFinite(b.fim); })
+        .map(function (b) {
+          var ini = Math.max(0, quantizarParaFrame(b.inicio * TICKS_POR_SEGUNDO));
+          var fim = Math.max(ini + Math.round(TICKS_POR_SEGUNDO / estado.config.fps),
+            quantizarParaFrame(b.fim * TICKS_POR_SEGUNDO));
+          return { id: gerarId("leg"), inicioTicks: ini, fimTicks: fim,
+                   texto: String(b.texto).trim() };
+        })
+        .sort(function (a, b) { return a.inicioTicks - b.inicioTicks; });
+      emitir("timeline:alterada", { motivo: "legendas" });
+      return true;
+    },
+
+    editarLegenda: function (id, texto) {
+      var bloco = (estado.timeline.legendas || []).find(function (b) {
+        return b.id === id; });
+      if (!bloco) return false;
+      salvarHistorico();
+      bloco.texto = String(texto || "").trim();
+      if (!bloco.texto) {
+        estado.timeline.legendas = estado.timeline.legendas.filter(function (b) {
+          return b.id !== id; });
+      }
+      emitir("timeline:alterada", { motivo: "legendas" });
+      return true;
+    },
+
+    removerLegenda: function (id) {
+      var antes = (estado.timeline.legendas || []).length;
+      if (!antes) return false;
+      salvarHistorico();
+      estado.timeline.legendas = estado.timeline.legendas.filter(function (b) {
+        return b.id !== id; });
+      if (estado.timeline.legendas.length === antes) {
+        estado.historico.undo.pop();
+        return false;
+      }
+      emitir("timeline:alterada", { motivo: "legendas" });
       return true;
     },
 
