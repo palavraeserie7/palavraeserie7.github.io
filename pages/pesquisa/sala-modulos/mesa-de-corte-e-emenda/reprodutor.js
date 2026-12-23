@@ -302,8 +302,9 @@
     monitor = document.createElement("canvas");
     monitor.id = "ilhaCanvasMonitor";
     monitor.style.cssText =
-      "width:min(960px,100%);aspect-ratio:16/9;background:#000;" +
-      "border:1px solid #2a4a68;border-radius:10px;display:block";
+      "display:block;flex:0 1 auto;min-width:0;min-height:0;" +
+      "width:auto;height:auto;max-width:100%;max-height:100%;" +
+      "background:#000;border:1px solid #2a4a68;border-radius:10px";
     try { ctx = monitor.getContext("2d", { alpha: false }); } catch (e) { ctx = null; }
     dimensionarMonitor();
     if (elPrevia && elPrevia.parentNode) {
