@@ -79,7 +79,7 @@
       text-decoration: none; white-space: nowrap;
     }
     .ilha-palco {
-      display: grid; grid-template-columns: 340px minmax(0, 1fr);
+      display: grid; grid-template-columns: 300px minmax(0, 1fr) 264px;
       min-height: 0; min-width: 0; border-bottom: 1px solid var(--paper-line);
     }
     .ilha-bandeja {
@@ -256,6 +256,31 @@
       position: absolute; top: 18px; bottom: 0; width: 2px; background: #c0392b;
       box-shadow: 0 0 6px rgba(0,0,0,0.35); pointer-events: none; z-index: 6;
     }
+
+    /* === Evolução visual profissional (etapas 2-5): bandeja com
+       miniaturas, painel de propriedades e feedback, sem tocar nos
+       contratos dos módulos. === */
+    .ilha-painel-titulo{font:700 12px "Segoe UI",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+    .ilha-item-midia{display:grid;grid-template-columns:72px minmax(0,1fr);cursor:pointer}
+    .ilha-item-midia.sel{border-color:var(--brass);box-shadow:0 0 0 2px var(--brass-wash)}
+    .ilha-thumb{grid-row:span 2;width:72px;height:52px;object-fit:cover;border-radius:4px;background:#231f1a;display:flex;align-items:center;justify-content:center;color:#e6c68a;font-size:22px}
+    .ilha-item-midia .nome,.ilha-item-midia .meta{grid-column:2}
+    .ilha-item-midia .acoes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+    .ilha-propriedades{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;padding:12px;background:var(--paper-card);border-left:1px solid var(--paper-line);font-size:12.5px}
+    .ilha-prop-vazio{color:var(--ink-soft);line-height:1.55}
+    .ilha-prop-nome{font-weight:700;overflow-wrap:anywhere;line-height:1.4}
+    .ilha-prop-linha{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--paper-line);padding-bottom:5px}
+    .ilha-prop-linha span:first-child{color:var(--ink-soft)}
+    .ilha-prop-linha span:last-child{font-family:Consolas,monospace;text-align:right}
+    .ilha-prop-controle{display:flex;flex-direction:column;gap:4px}
+    .ilha-prop-controle label{display:flex;justify-content:space-between;color:var(--ink-soft)}
+    .ilha-prop-controle output{font-family:Consolas,monospace;color:var(--ink)}
+    .ilha-prop-controle input[type=range]{width:100%;accent-color:var(--brass)}
+    .ilha-prop-nota{color:var(--ink-soft);line-height:1.5}
+    .ilha-toast{position:fixed;z-index:50;left:50%;bottom:18px;transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:.22s;background:#241f18;color:#fffdf6;border:1px solid var(--brass);border-radius:7px;padding:9px 14px;font-size:12.5px;box-shadow:0 6px 22px rgba(0,0,0,.35);max-width:min(560px,90vw);text-align:center}
+    .ilha-toast.mostra{opacity:1;transform:translate(-50%,0)}
+    .ilha-clipe.sel{outline:3px solid #e6c68a;outline-offset:-2px;box-shadow:0 0 0 1px rgba(0,0,0,.55),0 3px 10px rgba(0,0,0,.35)}
+    @media (max-width:1180px){.ilha-palco{grid-template-columns:260px minmax(0,1fr) 228px}}
     @media (max-width: 900px) {
       body.ilha-app {
         height: auto; min-height: 100dvh; overflow: auto;
@@ -267,7 +292,7 @@
       .ilha-spacer { display: none; }
       #ilhaStatusGlobal { flex: 1 1 100%; order: 10; text-align: left; }
       .ilha-palco { grid-template-columns: 1fr; }
-      .ilha-bandeja { border-right: 0; border-bottom: 1px solid var(--paper-line); }
+      .ilha-propriedades{border-left:0;border-top:1px solid var(--paper-line)} .ilha-bandeja { border-right: 0; border-bottom: 1px solid var(--paper-line); }
       .ilha-lista-midia { max-height: 220px; }
       .ilha-monitor { min-height: 320px; }
       .ilha-timeline { min-height: 340px; }
@@ -295,6 +320,7 @@
 
   <main class="ilha-palco">
     <aside class="ilha-bandeja">
+      <span class="ilha-painel-titulo">Bandeja de mídia</span>
       <div class="ilha-dropzone" id="ilhaDropzone" title="Clique para selecionar arquivos">
         <strong>Arraste seus vídeos e áudios aqui</strong><br>
         ou clique para selecionar (ou cole com Ctrl+V)
@@ -321,6 +347,10 @@
         <button type="button" class="ilha-btn" id="btnParar" title="Parar e voltar ao início" aria-label="Parar e voltar ao início">⏹</button>
       </div>
     </section>
+    <aside class="ilha-propriedades" id="ilhaPropriedades" aria-label="Propriedades">
+      <span class="ilha-painel-titulo">Propriedades</span>
+      <div id="ilhaPropConteudo"></div>
+    </aside>
   </main>
 
   <section class="ilha-timeline">
@@ -346,16 +376,17 @@
         e o clipe aparece aqui, com a onda sonora para cortar no ponto certo.
       </div>
     </div>
-  </section>
+   </section>
+  <div class="ilha-toast" id="ilhaToast" role="status"></div>
 
   <!-- Carregamento ordenado dos módulos -->
   <!-- ?v= fura o cache do navegador: sem isto, um JS antigo guardado
        continua a correr mesmo depois de subir o ficheiro novo. -->
-  <script src="chassi.js?v=20261222-ui"></script>
-  <script src="ondas.js?v=20261222-ui"></script>
-  <script src="timeline.js?v=20261222-ui"></script>
-  <script src="reprodutor.js?v=20261222-ui"></script>
-  <script src="motor-render.js?v=20261222-ui"></script>
+  <script src="chassi.js?v=20261222-visual-pro"></script>
+  <script src="ondas.js?v=20261222-visual-pro"></script>
+  <script src="timeline.js?v=20261222-visual-pro"></script>
+  <script src="reprodutor.js?v=20261222-visual-pro"></script>
+  <script src="motor-render.js?v=20261222-visual-pro"></script>
 
   <!-- Controlador da Bandeja e Atalhos -->
   <script>
@@ -386,6 +417,43 @@
       var linkBaixar = document.getElementById("ilhaBaixar");
       var monitorVazio = document.getElementById("ilhaMonitorVazio");
       var timelineVazia = document.getElementById("ilhaTimelineVazia");
+      var propConteudo = document.getElementById("ilhaPropConteudo");
+      var toastEl = document.getElementById("ilhaToast");
+      var toastTimer = null;
+      function aviso(texto) {
+        status(texto);
+        if (!toastEl) return;
+        toastEl.textContent = texto;
+        toastEl.classList.add("mostra");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.classList.remove("mostra"); }, 3200);
+      }
+      var midiaSelecionadaId = null;
+      var infoMidia = {}; // id -> {miniatura, resolucao} sondados na página, sem tocar no chassi
+      function sondarMidia(arq) {
+        if (!arq || infoMidia[arq.id]) return;
+        infoMidia[arq.id] = {};
+        if (arq.tipo !== "video") return;
+        var v = document.createElement("video");
+        v.muted = true; v.preload = "metadata"; v.src = arq.url;
+        v.addEventListener("loadedmetadata", function () {
+          if (v.videoWidth) infoMidia[arq.id].resolucao = v.videoWidth + "×" + v.videoHeight;
+          try { v.currentTime = Math.min(0.5, (v.duration || 1) / 2); } catch (e) {}
+          desenharBandeja(); atualizarPropriedades();
+        });
+        v.addEventListener("seeked", function () {
+          try {
+            var c = document.createElement("canvas"); c.width = 160; c.height = 116;
+            var ctx = c.getContext("2d");
+            var esc = Math.max(c.width / v.videoWidth, c.height / v.videoHeight);
+            var w = v.videoWidth * esc, h = v.videoHeight * esc;
+            ctx.drawImage(v, (c.width - w) / 2, (c.height - h) / 2, w, h);
+            infoMidia[arq.id].miniatura = c.toDataURL("image/jpeg", 0.72);
+          } catch (e) {}
+          v.removeAttribute("src");
+          desenharBandeja();
+        });
+      }
 
       // Alguns ficheiros chegam sem tipo e o chassi recusa; adivinha
       // pela extensão sem mexer no chassi dele.
@@ -472,43 +540,150 @@
           return;
         }
         arquivos.forEach(function (arq) {
+          sondarMidia(arq);
+          var info = infoMidia[arq.id] || {};
           var item = document.createElement("div");
-          item.className = "ilha-item-midia";
+          item.className = "ilha-item-midia" + (midiaSelecionadaId === arq.id ? " sel" : "");
+          item.addEventListener("click", function () {
+            midiaSelecionadaId = arq.id; desenharBandeja(); atualizarPropriedades();
+          });
+          if (info.miniatura) {
+            var img = document.createElement("img");
+            img.className = "ilha-thumb"; img.src = info.miniatura; img.alt = "";
+            item.appendChild(img);
+          } else {
+            var icone = document.createElement("span");
+            icone.className = "ilha-thumb";
+            icone.textContent = arq.tipo === "video" ? "🎬" : "♫";
+            item.appendChild(icone);
+          }
           var nome = document.createElement("span");
           nome.className = "nome"; nome.textContent = arq.nome; nome.title = arq.nome;
           item.appendChild(nome);
           var meta = document.createElement("span");
           meta.className = "meta";
           meta.textContent = (arq.tipo === "video" ? "🎬 Vídeo" : "🎙 Áudio") +
-            " · " + chassi.formatarTimecode(arq.duracaoTicks);
+            " · " + chassi.formatarTimecode(arq.duracaoTicks) +
+            (info.resolucao ? " · " + info.resolucao : "") +
+            (arq.blob && arq.blob.size ? " · " + (arq.blob.size / 1048576).toFixed(1) + " MB" : "");
           item.appendChild(meta);
+          var acoes = document.createElement("span"); acoes.className = "acoes";
           [["video", "＋ Vídeo"], ["narracao", "＋ Narração"], ["musica", "＋ Música"]]
             .forEach(function (par) {
               if (par[0] === "video" && arq.tipo !== "video") return;
               var bt = document.createElement("button");
               bt.type = "button"; bt.className = "ilha-btn"; bt.textContent = par[1];
               bt.title = "Pôr " + arq.nome + " na faixa " + par[1].slice(2);
-              bt.addEventListener("click", function () {
+              bt.addEventListener("click", function (ev) {
+                ev.stopPropagation();
+                midiaSelecionadaId = arq.id;
                 chassi.inserirNaFaixa(par[0], arq.id);
-                status(arq.nome + " entrou na faixa " + par[1].slice(2) + ".");
+                aviso(arq.nome + " entrou na faixa " + par[1].slice(2) + ".");
               });
-              item.appendChild(bt);
+              acoes.appendChild(bt);
             });
           var descartar = document.createElement("button");
           descartar.type = "button"; descartar.className = "ilha-btn";
           descartar.textContent = "Descartar";
           descartar.title = "Tirar da bandeja e libertar a memória";
-          descartar.addEventListener("click", function () {
+          descartar.addEventListener("click", function (ev) {
+            ev.stopPropagation();
             if (arquivoEmUso(arq.id)) {
-              status(arq.nome + " está em uso na linha do tempo. Apague os clipes dele antes de descartar.");
+              aviso(arq.nome + " está em uso na linha do tempo. Apague os clipes dele antes de descartar.");
               return;
             }
+            if (midiaSelecionadaId === arq.id) midiaSelecionadaId = null;
+            delete infoMidia[arq.id];
             chassi.removerMidia(arq.id);
-            status(arq.nome + " saiu da bandeja.");
+            aviso(arq.nome + " saiu da bandeja.");
           });
-          item.appendChild(descartar);
+          acoes.appendChild(descartar);
+          item.appendChild(acoes);
           listaMidia.appendChild(item);
         });
+      }
+
+
+      var NOMES_FAIXA = { video: "🎬 Vídeo (V1)", narracao: "🎙 Narração (A1)", musica: "♫ Música (A2)" };
+      function linhaProp(rotulo, valor) {
+        var d = document.createElement("div"); d.className = "ilha-prop-linha";
+        var a = document.createElement("span"); a.textContent = rotulo;
+        var b = document.createElement("span"); b.textContent = valor;
+        d.appendChild(a); d.appendChild(b); return d;
+      }
+      function controleAudio(rotulo, valor, min, max, passo, unidade, aplicar) {
+        var caixa = document.createElement("div"); caixa.className = "ilha-prop-controle";
+        var lab = document.createElement("label");
+        var nome = document.createElement("span"); nome.textContent = rotulo;
+        var saida = document.createElement("output"); saida.textContent = valor + unidade;
+        lab.appendChild(nome); lab.appendChild(saida);
+        var faixa = document.createElement("input");
+        faixa.type = "range"; faixa.min = min; faixa.max = max; faixa.step = passo; faixa.value = valor;
+        faixa.setAttribute("aria-label", rotulo);
+        faixa.addEventListener("input", function () { saida.textContent = faixa.value + unidade; });
+        faixa.addEventListener("change", function () { aplicar(parseFloat(faixa.value)); });
+        caixa.appendChild(lab); caixa.appendChild(faixa);
+        return caixa;
+      }
+      // Painel contextual: só mostra controles ligados ao motor real
+      // (ganho/fades valem na reprodução e na exportação).
+      function atualizarPropriedades() {
+        if (!propConteudo) return;
+        propConteudo.innerHTML = "";
+        var estado = chassi.obterEstado();
+        var sel = timeline.clipeSelecionado();
+        var clipe = null, faixaSel = null;
+        if (sel) {
+          var listas = { video: estado.timeline.faixaVideo, narracao: estado.timeline.faixaNarracao, musica: estado.timeline.faixaMusica };
+          clipe = (listas[sel.faixa] || []).find(function (c) { return c.idClip === sel.clipe.idClip; }) || null;
+          faixaSel = sel.faixa;
+        }
+        if (clipe) {
+          var arq = estado.arquivos[clipe.idArquivo];
+          if (arq) sondarMidia(arq);
+          var info = arq ? (infoMidia[arq.id] || {}) : {};
+          var nome = document.createElement("div"); nome.className = "ilha-prop-nome";
+          nome.textContent = arq ? arq.nome : "Trecho";
+          propConteudo.appendChild(nome);
+          propConteudo.appendChild(linhaProp("Faixa", NOMES_FAIXA[faixaSel] || faixaSel));
+          propConteudo.appendChild(linhaProp("Posição", chassi.formatarTimecode(clipe.timelineStartTicks)));
+          propConteudo.appendChild(linhaProp("Duração", chassi.formatarTimecode(clipe.durationTicks)));
+          propConteudo.appendChild(linhaProp("Origem", chassi.formatarTimecode(clipe.sourceInTicks) + " → " + chassi.formatarTimecode(clipe.sourceOutTicks)));
+          if (info.resolucao) propConteudo.appendChild(linhaProp("Resolução", info.resolucao));
+          function aplicar(campo) {
+            return function (valor) {
+              var ajuste = {}; ajuste[campo] = valor;
+              if (chassi.ajustarAudioClipe) chassi.ajustarAudioClipe(faixaSel, clipe.idClip, ajuste);
+              aviso("Áudio do clipe ajustado. Vale na reprodução e na exportação.");
+            };
+          }
+          propConteudo.appendChild(controleAudio("Ganho", clipe.ganhoDb || 0, -24, 12, 1, " dB", aplicar("ganhoDb")));
+          propConteudo.appendChild(controleAudio("Fade de entrada", clipe.fadeInMs || 0, 0, 3000, 50, " ms", aplicar("fadeInMs")));
+          propConteudo.appendChild(controleAudio("Fade de saída", clipe.fadeOutMs || 0, 0, 3000, 50, " ms", aplicar("fadeOutMs")));
+          var nota = document.createElement("p"); nota.className = "ilha-prop-nota";
+          nota.textContent = "Arraste as bordas do clipe para aparar; a lâmina [C] corta onde clicar.";
+          propConteudo.appendChild(nota);
+          return;
+        }
+        var arqSel = midiaSelecionadaId ? estado.arquivos[midiaSelecionadaId] : null;
+        if (arqSel) {
+          sondarMidia(arqSel);
+          var infoSel = infoMidia[arqSel.id] || {};
+          var nomeSel = document.createElement("div"); nomeSel.className = "ilha-prop-nome";
+          nomeSel.textContent = arqSel.nome;
+          propConteudo.appendChild(nomeSel);
+          propConteudo.appendChild(linhaProp("Tipo", arqSel.tipo === "video" ? "Vídeo" : "Áudio"));
+          propConteudo.appendChild(linhaProp("Duração", chassi.formatarTimecode(arqSel.duracaoTicks)));
+          if (infoSel.resolucao) propConteudo.appendChild(linhaProp("Resolução", infoSel.resolucao));
+          if (arqSel.blob && arqSel.blob.size) propConteudo.appendChild(linhaProp("Tamanho", (arqSel.blob.size / 1048576).toFixed(1) + " MB"));
+          var notaSel = document.createElement("p"); notaSel.className = "ilha-prop-nota";
+          notaSel.textContent = "Ponha-o numa faixa com os botões ＋ da bandeja; depois clique no clipe para ajustar ganho e fades aqui.";
+          propConteudo.appendChild(notaSel);
+          return;
+        }
+        var vazio = document.createElement("p"); vazio.className = "ilha-prop-vazio";
+        vazio.textContent = "Selecione um arquivo da bandeja ou um clipe da linha do tempo para ver as propriedades aqui.";
+        propConteudo.appendChild(vazio);
       }
 
       reprodutor.ligar(document.getElementById("previa"));
@@ -549,7 +724,7 @@
         timeline.definirLamina(!timeline.laminaAtiva()); sincronizarFerramentas();
       });
       document.getElementById("cortar").addEventListener("click", function () {
-        status(timeline.cortarNaAgulha()
+        aviso(timeline.cortarNaAgulha()
           ? "Corte feito na agulha."
           : "Ponha a agulha dentro de um clipe para cortar.");
       });
@@ -560,7 +735,7 @@
         if (!timeline.moverSelecionado(1)) status("Selecione um clipe que possa andar para depois.");
       });
       document.getElementById("btnApagar").addEventListener("click", function () {
-        status(timeline.apagarSelecionado() ? "Clipe apagado." : "Selecione um clipe para apagar.");
+        aviso(timeline.apagarSelecionado() ? "Clipe apagado." : "Selecione um clipe para apagar.");
       });
       document.getElementById("btnZoomMenos").addEventListener("click", function () { timeline.zoom(0.7); });
       document.getElementById("btnZoomMais").addEventListener("click", function () { timeline.zoom(1.4); });
@@ -601,7 +776,7 @@
           linkBaixar.href = r.url;
           linkBaixar.download = "ilha-de-edicao-" + Date.now() + "." + r.extensao;
           linkBaixar.style.display = "inline-block";
-          status(r.extensao === "mp4"
+          aviso(r.extensao === "mp4"
             ? "Emenda pronta em MP4. Clique em BAIXAR VÍDEO EMENDADO."
             : "Emenda pronta em WebM (este navegador não grava MP4). Clique em BAIXAR VÍDEO EMENDADO.");
         } catch (e) {
@@ -645,6 +820,7 @@
         sincronizarHistorico();
         var t = chassi.obterEstado().timeline;
         if (monitorVazio) monitorVazio.style.display = t.faixaVideo.length ? "none" : "";
+        atualizarPropriedades();
         if (timelineVazia) {
           var vazia = !t.faixaVideo.length && !t.faixaNarracao.length && !t.faixaMusica.length;
           timelineVazia.style.display = vazia ? "" : "none";
@@ -660,6 +836,7 @@
         sincronizarBotaoPlay();
       });
       linha.addEventListener("ilha:selecao", function () {
+        atualizarPropriedades();
         var s = timeline.clipeSelecionado();
         if (s) {
           var arq = chassi.obterEstado().arquivos[s.clipe.idArquivo];
