@@ -147,16 +147,21 @@
     adicionarMidia: async function (file) {
       const isVideo = file.type.startsWith("video/");
       const isAudio = file.type.startsWith("audio/");
-      if (!isVideo && !isAudio) return null;
+      const isImagem = file.type.startsWith("image/");
+      if (!isVideo && !isAudio && !isImagem) return null;
 
       const idArquivo = gerarId("arq");
       const url = URL.createObjectURL(file);
-      const duracaoTicks = await lerDuracaoMidia(url, isVideo);
+      // Imagem (capa/gravura do Estúdio de Artes) entra como clipe
+      // parado de 5 s na faixa Vídeo; aparar encurta, cortar divide.
+      const duracaoTicks = isImagem
+        ? quantizarParaFrame(5 * TICKS_POR_SEGUNDO)
+        : await lerDuracaoMidia(url, isVideo);
 
       const registro = {
         id: idArquivo,
         nome: file.name,
-        tipo: isVideo ? "video" : "audio",
+        tipo: isVideo ? "video" : (isImagem ? "imagem" : "audio"),
         blob: file,
         url: url,
         duracaoTicks: duracaoTicks,
