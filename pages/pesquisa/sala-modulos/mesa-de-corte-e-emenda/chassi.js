@@ -66,13 +66,45 @@
   function lerDuracaoMidia(url, isVideo) {
     return new Promise(function (resolve, reject) {
       const el = document.createElement(isVideo ? "video" : "audio");
+      let resolvido = false;
+      // Vídeo gravado pelo MediaRecorder (os pedaços do Estúdio, MP4
+      // fragmentado ou WebM) reporta duration = Infinity no Chrome até
+      // um seek para lá do fim revelar a duração verdadeira. Sem isto a
+      // duração registava 0 e o clipe nunca entrava na faixa.
+      const limite = setTimeout(function () {
+        fim(new Error("Falha ao ler metadados de mídia."));
+      }, 10000);
+      function fim(erro, ticks) {
+        if (resolvido) return;
+        resolvido = true;
+        clearTimeout(limite);
+        el.onloadedmetadata = null;
+        el.ondurationchange = null;
+        el.onseeked = null;
+        el.onerror = null;
+        if (erro) reject(erro);
+        else resolve(ticks);
+      }
+      function tentar() {
+        const seg = el.duration;
+        if (isFinite(seg) && seg > 0) {
+          fim(null, quantizarParaFrame(seg * TICKS_POR_SEGUNDO));
+        }
+      }
       el.preload = "metadata";
       el.onloadedmetadata = function () {
-        const seg = isFinite(el.duration) ? el.duration : 0;
-        resolve(quantizarParaFrame(seg * TICKS_POR_SEGUNDO));
+        if (el.duration === Infinity) {
+          el.ondurationchange = tentar;
+          el.onseeked = tentar;
+          try { el.currentTime = Number.MAX_SAFE_INTEGER; }
+          catch (e) { fim(new Error("Falha ao ler metadados de mídia.")); }
+        } else {
+          const seg = isFinite(el.duration) ? el.duration : 0;
+          fim(null, quantizarParaFrame(seg * TICKS_POR_SEGUNDO));
+        }
       };
       el.onerror = function () {
-        reject(new Error("Falha ao ler metadados de mídia."));
+        fim(new Error("Falha ao ler metadados de mídia."));
       };
       el.src = url;
     });
