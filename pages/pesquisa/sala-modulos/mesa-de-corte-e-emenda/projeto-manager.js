@@ -47,6 +47,9 @@
         };
       });
     });
+    out.legendas = (estado.timeline.legendas || []).map(function (b) {
+      return { inicioTicks: b.inicioTicks, fimTicks: b.fimTicks, texto: b.texto };
+    });
     var mc = estado.timeline.multicam;
     if (mc && mc.cameras && mc.cameras.length >= 2) {
       out.multicam = {
