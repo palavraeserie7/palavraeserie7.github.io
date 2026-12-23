@@ -36,10 +36,25 @@
           timelineStartTicks: c.timelineStartTicks,
           ganhoDb: c.ganhoDb || 0,
           fadeInMs: c.fadeInMs == null ? 20 : c.fadeInMs,
-          fadeOutMs: c.fadeOutMs == null ? 20 : c.fadeOutMs
+          fadeOutMs: c.fadeOutMs == null ? 20 : c.fadeOutMs,
+          mutado: Boolean(c.mutado),
+          audioDesvinculado: Boolean(c.audioDesvinculado),
+          idGrupoVinculo: c.idGrupoVinculo || null,
+          clipeVideoVinculadoId: c.clipeVideoVinculadoId || null,
+          indiceCamera: c.indiceCamera == null ? null : c.indiceCamera
         };
       });
     });
+    var mc = estado.timeline.multicam;
+    if (mc && mc.cameras && mc.cameras.length >= 2) {
+      out.multicam = {
+        inicioTicks: mc.inicioTicks,
+        cameras: mc.cameras.map(function (c) {
+          var arq = estado.arquivos[c.idArquivo];
+          return { nomeArquivo: arq ? arq.nome : "", offsetTicks: c.offsetTicks };
+        })
+      };
+    }
     return out;
   }
 
