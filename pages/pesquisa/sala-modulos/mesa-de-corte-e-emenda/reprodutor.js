@@ -240,16 +240,28 @@
     if (window.IlhaEfeitos && video.ativo.idClip) {
       window.IlhaEfeitos.desenhar(ctx, el, clipe ? clipe.cor : null, trans,
                                   monitor.width, monitor.height);
-      return;
+    } else {
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, monitor.width, monitor.height);
+      if (video.ativo.idClip && el.readyState >= 2 && el.videoWidth) {
+        var escala = Math.min(monitor.width / el.videoWidth, monitor.height / el.videoHeight);
+        var larg = Math.round(el.videoWidth * escala);
+        var alt = Math.round(el.videoHeight * escala);
+        ctx.drawImage(el, Math.round((monitor.width - larg) / 2),
+                          Math.round((monitor.height - alt) / 2), larg, alt);
+      }
     }
-    ctx.fillStyle = "#000000";
-    ctx.fillRect(0, 0, monitor.width, monitor.height);
-    if (!video.ativo.idClip || el.readyState < 2 || !el.videoWidth) return;
-    var escala = Math.min(monitor.width / el.videoWidth, monitor.height / el.videoHeight);
-    var larg = Math.round(el.videoWidth * escala);
-    var alt = Math.round(el.videoHeight * escala);
-    ctx.drawImage(el, Math.round((monitor.width - larg) / 2),
-                      Math.round((monitor.height - alt) / 2), larg, alt);
+    // Legenda do instante da agulha, por cima da imagem (ia-studio).
+    if (window.IlhaIA && estado().timeline.legendas) {
+      var blocos = estado().timeline.legendas.map(function (b) {
+        return { inicio: seg(b.inicioTicks), fim: seg(b.fimTicks), texto: b.texto };
+      });
+      var atual = window.IlhaIA.legendaEm(blocos, seg(tickAtual));
+      if (atual) {
+        window.IlhaIA.desenharLegenda(ctx, atual.texto,
+          monitor.width, monitor.height);
+      }
+    }
   }
 
   function sincronizarQuadro(tick, emReproducao) {
