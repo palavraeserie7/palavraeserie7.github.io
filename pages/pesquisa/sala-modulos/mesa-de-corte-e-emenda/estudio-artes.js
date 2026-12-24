@@ -19,6 +19,11 @@
   // do rato sobre o cursor; cor seletiva com conta-gotas (roupa/
   // cabelo) na GPU; pincel liquify com desfazer; estilo halftone.
   // Cada ajuste redesenha a prévia na hora, antes de enviar/baixar.
+  // Alças de transformação/corte: bordas arrastam e cortam a imagem
+  // (fração da fonte, vale na prévia e no PNG exportado — a parte
+  // cortada só aparece como fantasma esbatido enquanto a ferramenta
+  // está ligada), cantos arrastam e fazem zoom. Geometria segue a
+  // rotação/espelho da câmera, não um retângulo solto no ecrã.
   var PRESETS = {
     "1920x1080": { nome: "YouTube / Cena Vídeo (16:9 - 1920×1080)", w: 1920, h: 1080 },
     "1080x1920": { nome: "Reels / Shorts (9:16 - 1080×1920)", w: 1080, h: 1920 },
@@ -94,6 +99,9 @@
     var imaX = false, imaY = false, ferramenta = "mover";
     var corSel = { ativo: false, alvo: 0, tol: 35, deslocar: 0, sat: 0, luz: 0 };
     var historico = [], liqUltimo = null;
+    // Corte por alças: frações da imagem-fonte retiradas de cada lado.
+    var corte = { topo: 0, base: 0, esquerda: 0, direita: 0 };
+    var alcaArrastada = null, alcaDist0 = 0, alcaZoom0 = 1;
     // Buffer editável no tamanho natural: o liquify mexe aqui e a
     // câmera desenha daqui, sem perder qualidade ao enquadrar.
     var bufferImg = document.createElement("canvas");
@@ -137,6 +145,13 @@
       '<div><label style="font-size:11px;color:#a1a1aa;font-weight:600">ROTAÇÃO (<span id="ea-rot-txt">0°</span>)</label>' +
       '<input type="range" id="ea-rot" min="-45" max="45" step="0.5" value="0" style="width:100%;accent-color:#fbbf24"></div>' +
       '<label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:12px"><input type="checkbox" id="ea-espelho" style="accent-color:#fbbf24"> Espelhar horizontal</label>' +
+      '</div></details>' +
+      '<details style="border:1px solid #27272a;border-radius:6px;padding:8px"><summary style="cursor:pointer;font-size:12px;font-weight:700;color:#fbbf24">CORTAR — alças nas bordas da imagem</summary>' +
+      '<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">' +
+      '<button id="ea-cortar" style="padding:7px;background:#27272a;color:#fff;border:1px solid #3f3f46;border-radius:6px;cursor:pointer;font-size:12px">Ligar alças de corte (arrastar nas bordas)</button>' +
+      '<div style="font-size:11px;color:#a1a1aa">Barras nas bordas cortam esse lado; bolinhas nos cantos fazem zoom. A parte cortada fica esbatida só na prévia — no PNG e na bandeja ela sai de verdade. Para ver as bordas todas, usa Caber inteiro na Câmera.</div>' +
+      '<div id="ea-corte-txt" style="font-size:11px;color:#fde68a">Sem corte.</div>' +
+      '<button id="ea-corte-repor" style="padding:7px;background:#27272a;color:#fff;border:1px solid #3f3f46;border-radius:6px;cursor:pointer;font-size:12px">Repor corte (imagem inteira)</button>' +
       '</div></details>' +
       '<details style="border:1px solid #27272a;border-radius:6px;padding:8px"><summary style="cursor:pointer;font-size:12px;font-weight:700;color:#fbbf24">COR SELETIVA — roupa, cabelo</summary>' +
       '<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">' +
@@ -334,15 +349,38 @@
       return { esc: esc, w: bw * esc, h: bh * esc,
                cx: p.w / 2 + offX, cy: p.h / 2 + offY, bw: bw, bh: bh };
     }
-    function desenharCamera(c, p) {
+    function retanguloCorte(m) {
+      // Retângulo que sobra, em frações e em pixels da fonte/ecrã.
+      var fx = corte.esquerda, fy = corte.topo;
+      var fw = Math.max(0.05, 1 - corte.esquerda - corte.direita);
+      var fh = Math.max(0.05, 1 - corte.topo - corte.base);
+      return { fx: fx, fy: fy, fw: fw, fh: fh,
+               sx: fx * m.bw, sy: fy * m.bh, sw: fw * m.bw, sh: fh * m.bh,
+               dx: -m.w / 2 + fx * m.w, dy: -m.h / 2 + fy * m.h,
+               dw: fw * m.w, dh: fh * m.h };
+    }
+    function temCorte() {
+      return corte.topo > 0 || corte.base > 0 ||
+             corte.esquerda > 0 || corte.direita > 0;
+    }
+    function textoCorte() {
+      if (!temCorte()) return "Sem corte.";
+      function pc(v) { return Math.round(v * 100) + "%"; }
+      return "Corte: topo " + pc(corte.topo) + " · base " + pc(corte.base) +
+        " · esquerda " + pc(corte.esquerda) + " · direita " + pc(corte.direita) + ".";
+    }
+    function desenharCamera(c, p, fantasma) {
       var m = metricas(p), fonte = bufferImg.width ? bufferImg : imagem;
-      // Caber inteiro com sobra: fundo é a própria imagem desfocada.
+      var rc = retanguloCorte(m);
+      // Caber inteiro com sobra: fundo é a própria imagem já cortada,
+      // desfocada — a beirada cortada não volta pelo fundo.
       if (modoAjuste === "contain" && fundoBlur) {
-        var escB = Math.max(p.w / m.bw, p.h / m.bh) * 1.25;
+        var escB = Math.max(p.w / rc.sw, p.h / rc.sh) * 1.25;
         c.save();
         try { c.filter = "blur(" + Math.max(10, Math.round(p.w * 0.02)) + "px) brightness(0.65)"; } catch (e) {}
-        c.drawImage(fonte, (p.w - m.bw * escB) / 2, (p.h - m.bh * escB) / 2,
-                    m.bw * escB, m.bh * escB);
+        c.drawImage(fonte, rc.sx, rc.sy, rc.sw, rc.sh,
+                    (p.w - rc.sw * escB) / 2, (p.h - rc.sh * escB) / 2,
+                    rc.sw * escB, rc.sh * escB);
         c.restore();
         try { c.filter = "none"; } catch (e) {}
       }
@@ -350,8 +388,122 @@
       c.translate(m.cx, m.cy);
       c.rotate(rotacao * Math.PI / 180);
       c.scale(espelhar ? -1 : 1, 1);
-      c.drawImage(fonte, -m.w / 2, -m.h / 2, m.w, m.h);
+      if (fantasma && temCorte()) {
+        // Só prévia com a ferramenta ligada: o que vai sair, esbatido.
+        c.globalAlpha = 0.3;
+        c.drawImage(fonte, -m.w / 2, -m.h / 2, m.w, m.h);
+        c.globalAlpha = 1;
+      }
+      // Corte real: desenha só o sub-retângulo da fonte, no mesmo
+      // sítio/escala — vale igual na prévia, na bandeja e no PNG.
+      c.drawImage(fonte, rc.sx, rc.sy, rc.sw, rc.sh, rc.dx, rc.dy, rc.dw, rc.dh);
       c.restore();
+    }
+    function pontoLocalParaTela(m, lx, ly) {
+      var x = espelhar ? -lx : lx, y = ly;
+      if (rotacao) {
+        var rad = rotacao * Math.PI / 180;
+        var rx = x * Math.cos(rad) - y * Math.sin(rad);
+        y = x * Math.sin(rad) + y * Math.cos(rad); x = rx;
+      }
+      return { x: m.cx + x, y: m.cy + y };
+    }
+    function posicoesAlcas(p) {
+      var m = metricas(p), rc = retanguloCorte(m);
+      var x0 = rc.dx, y0 = rc.dy, x1 = rc.dx + rc.dw, y1 = rc.dy + rc.dh;
+      var defs = {
+        tl: [x0, y0, "canto", "nwse-resize"], tr: [x1, y0, "canto", "nesw-resize"],
+        bl: [x0, y1, "canto", "nesw-resize"], br: [x1, y1, "canto", "nwse-resize"],
+        t: [(x0 + x1) / 2, y0, "borda", "ns-resize"],
+        b: [(x0 + x1) / 2, y1, "borda", "ns-resize"],
+        l: [x0, (y0 + y1) / 2, "borda", "ew-resize"],
+        r: [x1, (y0 + y1) / 2, "borda", "ew-resize"]
+      };
+      var saida = {};
+      Object.keys(defs).forEach(function (k) {
+        var pt = pontoLocalParaTela(m, defs[k][0], defs[k][1]);
+        saida[k] = { x: pt.x, y: pt.y, tipo: defs[k][2], cursor: defs[k][3] };
+      });
+      return { alcas: saida, m: m, rc: rc };
+    }
+    function desenharAlcas(p) {
+      if (ferramenta !== "cortar" || !imagem) return;
+      var info = posicoesAlcas(p), a = info.alcas;
+      var escalaTela = canvas.width / Math.max(1, canvas.getBoundingClientRect().width || canvas.width);
+      var raio = 9 * escalaTela;
+      ctx.save();
+      ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = Math.max(2, 2 * escalaTela);
+      ctx.beginPath();
+      ctx.moveTo(a.tl.x, a.tl.y); ctx.lineTo(a.tr.x, a.tr.y);
+      ctx.lineTo(a.br.x, a.br.y); ctx.lineTo(a.bl.x, a.bl.y);
+      ctx.closePath(); ctx.stroke();
+      Object.keys(a).forEach(function (k) {
+        var pt = a[k];
+        ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#18181b";
+        ctx.lineWidth = Math.max(2, 2 * escalaTela);
+        if (pt.tipo === "canto") {
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, raio, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+        } else {
+          var bw = (k === "t" || k === "b") ? raio * 3.2 : raio * 1.1;
+          var bh = (k === "t" || k === "b") ? raio * 1.1 : raio * 3.2;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(pt.x - bw / 2, pt.y - bh / 2, bw, bh, raio * 0.5);
+          else ctx.rect(pt.x - bw / 2, pt.y - bh / 2, bw, bh);
+          ctx.fill(); ctx.stroke();
+        }
+      });
+      ctx.restore();
+    }
+    function pontoCanvas(e) {
+      var r = canvas.getBoundingClientRect();
+      return { x: (e.clientX - r.left) * (canvas.width / Math.max(1, r.width)),
+               y: (e.clientY - r.top) * (canvas.height / Math.max(1, r.height)),
+               escala: canvas.width / Math.max(1, r.width) };
+    }
+    function alcaSobCursor(e) {
+      if (ferramenta !== "cortar" || !imagem) return null;
+      var pt = pontoCanvas(e), a = posicoesAlcas(preset()).alcas;
+      var raio = 20 * pt.escala, melhor = null, melhorD = raio;
+      Object.keys(a).forEach(function (k) {
+        var d = Math.hypot(pt.x - a[k].x, pt.y - a[k].y);
+        if (d <= melhorD) { melhorD = d; melhor = k; }
+      });
+      return melhor;
+    }
+    function fracaoLocal(e) {
+      // Cursor -> fração da imagem-fonte, desfazendo rotação/espelho.
+      var p = preset(), m = metricas(p), pt = pontoCanvas(e);
+      var dx = pt.x - m.cx, dy = pt.y - m.cy;
+      if (rotacao) {
+        var rad = -rotacao * Math.PI / 180;
+        var rx = dx * Math.cos(rad) - dy * Math.sin(rad);
+        dy = dx * Math.sin(rad) + dy * Math.cos(rad); dx = rx;
+      }
+      if (espelhar) dx = -dx;
+      return { fx: (dx + m.w / 2) / m.w, fy: (dy + m.h / 2) / m.h,
+               distCentro: Math.hypot(pt.x - m.cx, pt.y - m.cy) };
+    }
+    function limitar(v, min, max) { return Math.min(max, Math.max(min, v)); }
+    function aplicarArrastoAlca(e) {
+      var f = fracaoLocal(e);
+      if (alcaArrastada === "l")
+        corte.esquerda = limitar(f.fx, 0, 0.85 - corte.direita);
+      else if (alcaArrastada === "r")
+        corte.direita = limitar(1 - f.fx, 0, 0.85 - corte.esquerda);
+      else if (alcaArrastada === "t")
+        corte.topo = limitar(f.fy, 0, 0.85 - corte.base);
+      else if (alcaArrastada === "b")
+        corte.base = limitar(1 - f.fy, 0, 0.85 - corte.topo);
+      else { // canto: zoom proporcional à distância ao centro
+        if (alcaDist0 > 1) {
+          zoom = limitar(alcaZoom0 * f.distCentro / alcaDist0, 0.1, 4);
+          q("#ea-zoom").value = String(zoom);
+          q("#ea-zoom-txt").textContent = Math.round(zoom * 100) + "%";
+        }
+      }
+      q("#ea-corte-txt").textContent = textoCorte();
+      renderizar();
     }
     function telaParaBuffer(e) {
       var p = preset(), r = canvas.getBoundingClientRect(), m = metricas(p);
@@ -433,7 +585,7 @@
       }
       base.width = p.w; base.height = p.h;
       bctx.fillStyle = "#18181b"; bctx.fillRect(0, 0, p.w, p.h);
-      desenharCamera(bctx, p);
+      desenharCamera(bctx, p, !exportando && ferramenta === "cortar");
       var estilo = parseInt(q("#ea-estilo").value, 10) || 0;
       var intensidade = parseFloat(q("#ea-intensidade").value) || 1;
       if (gl && estilo >= 0) {
@@ -472,6 +624,7 @@
           if (imaY) { ctx.moveTo(0, p.h / 2); ctx.lineTo(p.w, p.h / 2); }
           ctx.stroke(); ctx.restore();
         }
+        desenharAlcas(p); // só prévia: nunca entra no PNG exportado
       }
     }
     function carregarBlob(blob, nome) {
@@ -482,6 +635,10 @@
       img.onload = function () {
         imagem = img; zoom = 1; offX = 0; offY = 0;
         rotacao = 0; espelhar = false; ferramenta = "mover";
+        corte = { topo: 0, base: 0, esquerda: 0, direita: 0 };
+        alcaArrastada = null;
+        q("#ea-corte-txt").textContent = textoCorte();
+        q("#ea-cortar").textContent = "Ligar alças de corte (arrastar nas bordas)";
         q("#ea-rot").value = "0"; q("#ea-rot-txt").textContent = "0°";
         q("#ea-espelho").checked = false;
         bufferImg.width = img.naturalWidth; bufferImg.height = img.naturalHeight;
@@ -539,6 +696,8 @@
     });
     q("#ea-centralizar").addEventListener("click", function () {
       zoom = 1; offX = 0; offY = 0; rotacao = 0; espelhar = false;
+      corte = { topo: 0, base: 0, esquerda: 0, direita: 0 };
+      q("#ea-corte-txt").textContent = textoCorte();
       q("#ea-zoom").value = "1"; q("#ea-zoom-txt").textContent = "100%";
       q("#ea-rot").value = "0"; q("#ea-rot-txt").textContent = "0°";
       q("#ea-espelho").checked = false;
@@ -561,6 +720,22 @@
       q("#ea-rot-txt").textContent = rotacao + "°"; renderizar();
     });
     q("#ea-espelho").addEventListener("change", function (e) { espelhar = e.target.checked; renderizar(); });
+    q("#ea-cortar").addEventListener("click", function () {
+      ferramenta = ferramenta === "cortar" ? "mover" : "cortar";
+      canvas.style.cursor = ferramenta === "cortar" ? "default" : "grab";
+      q("#ea-cortar").textContent = ferramenta === "cortar" ?
+        "Desligar alças de corte" : "Ligar alças de corte (arrastar nas bordas)";
+      status(ferramenta === "cortar" ?
+        "Alças ligadas: arrasta as barras das bordas para cortar; cantos fazem zoom." :
+        "Alças desligadas. O corte fica aplicado: " + textoCorte());
+      renderizar();
+    });
+    q("#ea-corte-repor").addEventListener("click", function () {
+      corte = { topo: 0, base: 0, esquerda: 0, direita: 0 };
+      q("#ea-corte-txt").textContent = textoCorte();
+      status("Corte reposto: imagem inteira.");
+      renderizar();
+    });
     function ligarCor() {
       corSel.ativo = q("#ea-cor-ativo").checked;
       corSel.tol = parseFloat(q("#ea-cor-tol").value) || 35;
@@ -606,6 +781,16 @@
     canvas.addEventListener("pointerdown", function (e) {
       if (!imagem) return;
       if (ferramenta === "contagotas") { capturarCor(e); return; }
+      if (ferramenta === "cortar") {
+        var alca = alcaSobCursor(e);
+        if (alca) {
+          alcaArrastada = alca;
+          alcaDist0 = fracaoLocal(e).distCentro; alcaZoom0 = zoom;
+          canvas.setPointerCapture(e.pointerId);
+          canvas.style.cursor = posicoesAlcas(preset()).alcas[alca].cursor;
+          return;
+        }
+      }
       arrastando = true; inicioX = e.clientX; inicioY = e.clientY;
       baseOffX = offX; baseOffY = offY;
       if (ferramenta === "liquify") liqUltimo = telaParaBuffer(e);
@@ -613,7 +798,15 @@
       canvas.style.cursor = ferramenta === "liquify" ? "crosshair" : "grabbing";
     });
     canvas.addEventListener("pointermove", function (e) {
-      if (!arrastando) return;
+      if (alcaArrastada) { aplicarArrastoAlca(e); return; }
+      if (!arrastando) {
+        if (ferramenta === "cortar" && imagem) {
+          var sob = alcaSobCursor(e);
+          canvas.style.cursor = sob ?
+            posicoesAlcas(preset()).alcas[sob].cursor : "grab";
+        }
+        return;
+      }
       if (ferramenta === "liquify") {
         var pos = telaParaBuffer(e);
         if (liqUltimo) aplicarLiquify(liqUltimo.x, liqUltimo.y, pos.x, pos.y);
@@ -631,8 +824,12 @@
     ["pointerup", "pointercancel"].forEach(function (n) {
       canvas.addEventListener(n, function () {
         if (arrastando && ferramenta === "liquify") guardarHistorico();
+        if (alcaArrastada) status("Corte aplicado. " + textoCorte() +
+          " Sai assim no PNG e na bandeja.");
         arrastando = false; imaX = imaY = false; liqUltimo = null;
-        canvas.style.cursor = ferramenta === "mover" ? "grab" : "crosshair";
+        alcaArrastada = null;
+        canvas.style.cursor = ferramenta === "mover" || ferramenta === "cortar" ?
+          "grab" : "crosshair";
         renderizar();
       });
     });
@@ -672,6 +869,8 @@
     return { abrirModal: abrir, fecharModal: fechar,
              estaAberto: function () { return aberto; },
              presets: PRESETS, renderizar: renderizar,
+             corteAtual: function () { return { topo: corte.topo, base: corte.base,
+               esquerda: corte.esquerda, direita: corte.direita }; },
              pngCom300Dpi: pngCom300Dpi, fontes: FONTES };
   }
   window.IlhaEstudioArtes = { criar: criar, presets: PRESETS,
