@@ -338,7 +338,7 @@
       var m = metricas(p), fonte = bufferImg.width ? bufferImg : imagem;
       // Caber inteiro com sobra: fundo é a própria imagem desfocada.
       if (modoAjuste === "contain" && fundoBlur) {
-        var escB = Math.max(p.w / m.bw, p.h / m.bh) * 1.12;
+        var escB = Math.max(p.w / m.bw, p.h / m.bh) * 1.25;
         c.save();
         try { c.filter = "blur(" + Math.max(10, Math.round(p.w * 0.02)) + "px) brightness(0.65)"; } catch (e) {}
         c.drawImage(fonte, (p.w - m.bw * escB) / 2, (p.h - m.bh * escB) / 2,
@@ -514,8 +514,13 @@
       if (e.target.files[0]) carregarBlob(e.target.files[0], e.target.files[0].name);
       e.target.value = "";
     });
-    ["#ea-preset", "#ea-estilo", "#ea-pos", "#ea-cor", "#ea-moldura", "#ea-guias"].forEach(function (id) {
+    ["#ea-estilo", "#ea-pos", "#ea-cor", "#ea-moldura", "#ea-guias"].forEach(function (id) {
       q(id).addEventListener("change", function () { renderizar(); });
+    });
+    q("#ea-preset").addEventListener("change", function () {
+      zoom = 1; offX = 0; offY = 0;
+      q("#ea-zoom").value = "1"; q("#ea-zoom-txt").textContent = "100%";
+      renderizar();
     });
     q("#ea-fonte").addEventListener("change", function () {
       renderizar();
@@ -540,7 +545,12 @@
       renderizar();
     });
     q("#ea-modo").addEventListener("change", function (e) {
-      modoAjuste = e.target.value; renderizar();
+      modoAjuste = e.target.value;
+      // Trocar de modo recentra: zoom/deslocamento do modo anterior
+      // deixavam o caber inteiro pequeno e encostado num canto.
+      zoom = 1; offX = 0; offY = 0;
+      q("#ea-zoom").value = "1"; q("#ea-zoom-txt").textContent = "100%";
+      renderizar();
       status(modoAjuste === "contain" ?
         "Caber inteiro: nada cortado, sobra vira fundo desfocado." :
         "Preencher: corta o excesso, como antes.");
