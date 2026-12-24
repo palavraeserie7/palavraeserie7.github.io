@@ -13,6 +13,12 @@
   // URL do Google Fonts corrigida — a dela era só o domínio),
   // autor/selo, moldura editorial, guias de corte só na prévia
   // (nunca no PNG exportado) e PNG com pHYs de 300 DPI real.
+  // MotorEstudioPro (vinha cortado a meio do conta-gotas; só o nível
+  // elevado): câmera 2D — rotação, espelhar, preencher/caber inteiro
+  // (cover/contain), fundo desfocado, ímã de centro e zoom na roda
+  // do rato sobre o cursor; cor seletiva com conta-gotas (roupa/
+  // cabelo) na GPU; pincel liquify com desfazer; estilo halftone.
+  // Cada ajuste redesenha a prévia na hora, antes de enviar/baixar.
   var PRESETS = {
     "1920x1080": { nome: "YouTube / Cena Vídeo (16:9 - 1920×1080)", w: 1920, h: 1080 },
     "1080x1920": { nome: "Reels / Shorts (9:16 - 1080×1920)", w: 1080, h: 1920 },
@@ -83,6 +89,15 @@
     carregarFontes();
     var aberto = false, imagem = null, zoom = 1, offX = 0, offY = 0;
     var arrastando = false, inicioX = 0, inicioY = 0, baseOffX = 0, baseOffY = 0;
+    // Câmera 2D + ferramentas do MotorEstudioPro.
+    var rotacao = 0, espelhar = false, modoAjuste = "cover", fundoBlur = true;
+    var imaX = false, imaY = false, ferramenta = "mover";
+    var corSel = { ativo: false, alvo: 0, tol: 35, deslocar: 0, sat: 0, luz: 0 };
+    var historico = [], liqUltimo = null;
+    // Buffer editável no tamanho natural: o liquify mexe aqui e a
+    // câmera desenha daqui, sem perder qualidade ao enquadrar.
+    var bufferImg = document.createElement("canvas");
+    var bufctx = bufferImg.getContext("2d", { willReadFrequently: true });
     var modal = document.createElement("div");
     modal.id = "modal-estudio-artes";
     modal.style.cssText = "display:none;position:fixed;inset:0;z-index:9999;background:rgba(9,9,11,.94);color:#f4f4f5;font-family:system-ui,sans-serif";
@@ -103,13 +118,42 @@
       '<option value="1">Gravura Clássica (Bico de Pena + Sobel)</option>' +
       '<option value="2">Xilogravura Editorial (Alto Contraste)</option>' +
       '<option value="3">Pergaminho / Sépia Envelhecido</option>' +
-      '<option value="4">Preto &amp; Branco Cinematográfico</option></select>' +
+      '<option value="4">Preto &amp; Branco Cinematográfico</option>' +
+      '<option value="5">Halftone (Pontos de Jornal)</option></select>' +
       '<div id="ea-nota-gl" style="font-size:11px;color:#a1a1aa;margin-top:4px"></div></div>' +
       '<div><label style="font-size:11px;color:#a1a1aa;font-weight:600">INTENSIDADE DO TRAÇO / CONTRASTE</label>' +
       '<input type="range" id="ea-intensidade" min="0.5" max="2" step="0.05" value="1.15" style="width:100%;accent-color:#fbbf24"></div>' +
       '<div><label style="font-size:11px;color:#a1a1aa;font-weight:600">ZOOM (<span id="ea-zoom-txt">100%</span>)</label>' +
       '<input type="range" id="ea-zoom" min="0.1" max="4" step="0.05" value="1" style="width:100%;accent-color:#fbbf24">' +
-      '<button id="ea-centralizar" style="width:100%;margin-top:4px;padding:6px;background:#27272a;color:#fff;border:1px solid #3f3f46;border-radius:6px;cursor:pointer;font-size:12px">Ajustar Enquadramento</button></div>' +
+      '<button id="ea-centralizar" style="width:100%;margin-top:4px;padding:6px;background:#27272a;color:#fff;border:1px solid #3f3f46;border-radius:6px;cursor:pointer;font-size:12px">Ajustar Enquadramento</button>' +
+      '<div style="font-size:11px;color:#a1a1aa;margin-top:4px">Roda do rato sobre a imagem: zoom onde o cursor está. Arrastar perto do centro: ímã alinha.</div></div>' +
+      '<details style="border:1px solid #27272a;border-radius:6px;padding:8px"><summary style="cursor:pointer;font-size:12px;font-weight:700;color:#fbbf24">CÂMERA — rotação, espelho, caber inteiro</summary>' +
+      '<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">' +
+      '<div><label style="font-size:11px;color:#a1a1aa;font-weight:600">ENQUADRAMENTO</label>' +
+      '<select id="ea-modo" style="width:100%;padding:7px;background:#09090b;color:#fff;border:1px solid #3f3f46;border-radius:6px;margin-top:3px">' +
+      '<option value="cover">Preencher (corta o excesso)</option>' +
+      '<option value="contain">Caber inteiro (sem cortar)</option></select></div>' +
+      '<label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:12px"><input type="checkbox" id="ea-blur" checked style="accent-color:#fbbf24"> Fundo desfocado quando sobra espaço</label>' +
+      '<div><label style="font-size:11px;color:#a1a1aa;font-weight:600">ROTAÇÃO (<span id="ea-rot-txt">0°</span>)</label>' +
+      '<input type="range" id="ea-rot" min="-45" max="45" step="0.5" value="0" style="width:100%;accent-color:#fbbf24"></div>' +
+      '<label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:12px"><input type="checkbox" id="ea-espelho" style="accent-color:#fbbf24"> Espelhar horizontal</label>' +
+      '</div></details>' +
+      '<details style="border:1px solid #27272a;border-radius:6px;padding:8px"><summary style="cursor:pointer;font-size:12px;font-weight:700;color:#fbbf24">COR SELETIVA — roupa, cabelo</summary>' +
+      '<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">' +
+      '<button id="ea-contagotas" style="padding:7px;background:#27272a;color:#fff;border:1px solid #3f3f46;border-radius:6px;cursor:pointer;font-size:12px">Conta-gotas: clicar na cor da imagem</button>' +
+      '<label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:12px"><input type="checkbox" id="ea-cor-ativo" style="accent-color:#fbbf24"> Ligar cor seletiva</label>' +
+      '<div><label style="font-size:11px;color:#a1a1aa;font-weight:600">TOLERÂNCIA</label><input type="range" id="ea-cor-tol" min="5" max="90" step="1" value="35" style="width:100%;accent-color:#fbbf24"></div>' +
+      '<div><label style="font-size:11px;color:#a1a1aa;font-weight:600">MUDAR A COR (matiz)</label><input type="range" id="ea-cor-deslocar" min="-180" max="180" step="1" value="0" style="width:100%;accent-color:#fbbf24"></div>' +
+      '<div><label style="font-size:11px;color:#a1a1aa;font-weight:600">SATURAÇÃO DESSA COR</label><input type="range" id="ea-cor-sat" min="-100" max="100" step="1" value="0" style="width:100%;accent-color:#fbbf24"></div>' +
+      '<div><label style="font-size:11px;color:#a1a1aa;font-weight:600">LUZ DESSA COR</label><input type="range" id="ea-cor-luz" min="-100" max="100" step="1" value="0" style="width:100%;accent-color:#fbbf24"></div>' +
+      '</div></details>' +
+      '<details style="border:1px solid #27272a;border-radius:6px;padding:8px"><summary style="cursor:pointer;font-size:12px;font-weight:700;color:#fbbf24">LIQUIFY — empurrar a imagem</summary>' +
+      '<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">' +
+      '<button id="ea-liquify" style="padding:7px;background:#27272a;color:#fff;border:1px solid #3f3f46;border-radius:6px;cursor:pointer;font-size:12px">Ligar pincel liquify (arrastar na imagem)</button>' +
+      '<div><label style="font-size:11px;color:#a1a1aa;font-weight:600">TAMANHO DO PINCEL</label><input type="range" id="ea-liq-raio" min="15" max="220" step="1" value="60" style="width:100%;accent-color:#fbbf24"></div>' +
+      '<div><label style="font-size:11px;color:#a1a1aa;font-weight:600">FORÇA</label><input type="range" id="ea-liq-forca" min="0.1" max="0.9" step="0.05" value="0.45" style="width:100%;accent-color:#fbbf24"></div>' +
+      '<button id="ea-desfazer" style="padding:7px;background:#27272a;color:#fff;border:1px solid #3f3f46;border-radius:6px;cursor:pointer;font-size:12px">Desfazer liquify</button>' +
+      '</div></details>' +
       '<hr style="border:none;border-top:1px solid #27272a;margin:4px 0">' +
       '<div><label style="font-size:11px;color:#a1a1aa;font-weight:600">TÍTULO PRINCIPAL</label>' +
       '<input type="text" id="ea-titulo" placeholder="Ex: SALMO 21" style="width:100%;padding:8px;background:#09090b;color:#fff;border:1px solid #3f3f46;border-radius:6px;margin-top:4px;box-sizing:border-box"></div>' +
@@ -145,10 +189,27 @@
     try { gl = glCanvas.getContext("webgl2", { preserveDrawingBuffer: true }); } catch (e) { gl = null; }
     if (gl) {
       var vs = "#version 300 es\nin vec2 a_pos;in vec2 a_uv;out vec2 v_uv;void main(){gl_Position=vec4(a_pos,0.,1.);v_uv=a_uv;}";
-      var fs = "#version 300 es\nprecision highp float;uniform sampler2D u_tex;uniform vec2 u_res;uniform int u_estilo;uniform float u_int;in vec2 v_uv;out vec4 o;" +
+      var fs = "#version 300 es\nprecision highp float;uniform sampler2D u_tex;uniform vec2 u_res;uniform int u_estilo;uniform float u_int;" +
+        "uniform vec4 u_corSel;uniform vec2 u_corSel2;in vec2 v_uv;out vec4 o;" +
         "float luma(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}" +
-        "void main(){vec2 px=1./u_res;vec4 t=texture(u_tex,v_uv);vec3 cor=(t.rgb-.5)*u_int+.5;float lum=clamp(luma(cor),0.,1.);" +
+        "vec3 rgbHsl(vec3 c){float mx=max(max(c.r,c.g),c.b),mn=min(min(c.r,c.g),c.b),d=mx-mn,l=(mx+mn)*.5;" +
+        "if(d<1e-5)return vec3(0.,0.,l);float s=l>.5?d/(2.-mx-mn):d/(mx+mn);float h;" +
+        "if(mx==c.r)h=mod((c.g-c.b)/d,6.);else if(mx==c.g)h=(c.b-c.r)/d+2.;else h=(c.r-c.g)/d+4.;" +
+        "return vec3(h*60.,s,l);}" +
+        "vec3 hslRgb(vec3 hsl){float h=mod(hsl.x,360.)/60.,s=clamp(hsl.y,0.,1.),l=clamp(hsl.z,0.,1.);" +
+        "float c=(1.-abs(2.*l-1.))*s,x=c*(1.-abs(mod(h,2.)-1.)),m=l-c*.5;vec3 v;" +
+        "if(h<1.)v=vec3(c,x,0.);else if(h<2.)v=vec3(x,c,0.);else if(h<3.)v=vec3(0.,c,x);" +
+        "else if(h<4.)v=vec3(0.,x,c);else if(h<5.)v=vec3(x,0.,c);else v=vec3(c,0.,x);return v+m;}" +
+        "void main(){vec2 px=1./u_res;vec4 t=texture(u_tex,v_uv);vec3 cor=(t.rgb-.5)*u_int+.5;" +
+        "if(u_corSel.x>.5){vec3 hsl=rgbHsl(clamp(cor,0.,1.));float dh=abs(mod(hsl.x-u_corSel.y+540.,360.)-180.);" +
+        "float peso=smoothstep(u_corSel.z,u_corSel.z*.35,dh)*smoothstep(.04,.16,hsl.y);" +
+        "vec3 novo=hslRgb(vec3(hsl.x+u_corSel.w,hsl.y*(1.+u_corSel2.x),hsl.z+u_corSel2.y));" +
+        "cor=mix(cor,novo,peso);}" +
+        "float lum=clamp(luma(cor),0.,1.);" +
         "if(u_estilo==0){o=vec4(clamp(cor,0.,1.),t.a);return;}" +
+        "if(u_estilo==5){vec2 cel=vec2(9.);vec2 g=fract(v_uv*u_res/cel)-.5;" +
+        "float raio=sqrt(1.-lum)*.62;float ponto=smoothstep(raio,raio-.14,length(g));" +
+        "o=vec4(vec3(mix(.95,.08,ponto)),t.a);return;}" +
         "float tl=luma(texture(u_tex,v_uv+vec2(-px.x,-px.y)).rgb),tc=luma(texture(u_tex,v_uv+vec2(0.,-px.y)).rgb),tr=luma(texture(u_tex,v_uv+vec2(px.x,-px.y)).rgb);" +
         "float ml=luma(texture(u_tex,v_uv+vec2(-px.x,0.)).rgb),mr=luma(texture(u_tex,v_uv+vec2(px.x,0.)).rgb);" +
         "float bl=luma(texture(u_tex,v_uv+vec2(-px.x,px.y)).rgb),bc=luma(texture(u_tex,v_uv+vec2(0.,px.y)).rgb),br=luma(texture(u_tex,v_uv+vec2(px.x,px.y)).rgb);" +
@@ -178,11 +239,11 @@
           gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 16, par[1]);
         });
         tex = gl.createTexture();
-        ["u_tex", "u_res", "u_estilo", "u_int"].forEach(function (n) { uni[n] = gl.getUniformLocation(prog, n); });
+        ["u_tex", "u_res", "u_estilo", "u_int", "u_corSel", "u_corSel2"].forEach(function (n) { uni[n] = gl.getUniformLocation(prog, n); });
       } else gl = null;
     }
-    q("#ea-nota-gl").textContent = gl ? "Estilos na GPU (WebGL2)." :
-      "Sem WebGL2 neste navegador: estilos em aproximação 2D.";
+    q("#ea-nota-gl").textContent = gl ? "Estilos e cor seletiva na GPU (WebGL2)." :
+      "Sem WebGL2 neste navegador: estilos em aproximação 2D e cor seletiva não aplica.";
     function preset() { return PRESETS[q("#ea-preset").value] || PRESETS["1920x1080"]; }
     function status(t) { q("#ea-status").textContent = t || ""; }
     function quebrar(texto, maxLargura) {
@@ -264,6 +325,100 @@
       ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
       ctx.stroke(); ctx.restore();
     }
+    function metricas(p) {
+      var bw = bufferImg.width || imagem.naturalWidth;
+      var bh = bufferImg.height || imagem.naturalHeight;
+      var baseEsc = modoAjuste === "contain" ?
+        Math.min(p.w / bw, p.h / bh) : Math.max(p.w / bw, p.h / bh);
+      var esc = baseEsc * zoom;
+      return { esc: esc, w: bw * esc, h: bh * esc,
+               cx: p.w / 2 + offX, cy: p.h / 2 + offY, bw: bw, bh: bh };
+    }
+    function desenharCamera(c, p) {
+      var m = metricas(p), fonte = bufferImg.width ? bufferImg : imagem;
+      // Caber inteiro com sobra: fundo é a própria imagem desfocada.
+      if (modoAjuste === "contain" && fundoBlur) {
+        var escB = Math.max(p.w / m.bw, p.h / m.bh) * 1.12;
+        c.save();
+        try { c.filter = "blur(" + Math.max(10, Math.round(p.w * 0.02)) + "px) brightness(0.65)"; } catch (e) {}
+        c.drawImage(fonte, (p.w - m.bw * escB) / 2, (p.h - m.bh * escB) / 2,
+                    m.bw * escB, m.bh * escB);
+        c.restore();
+        try { c.filter = "none"; } catch (e) {}
+      }
+      c.save();
+      c.translate(m.cx, m.cy);
+      c.rotate(rotacao * Math.PI / 180);
+      c.scale(espelhar ? -1 : 1, 1);
+      c.drawImage(fonte, -m.w / 2, -m.h / 2, m.w, m.h);
+      c.restore();
+    }
+    function telaParaBuffer(e) {
+      var p = preset(), r = canvas.getBoundingClientRect(), m = metricas(p);
+      var x = (e.clientX - r.left) * (canvas.width / Math.max(1, r.width));
+      var y = (e.clientY - r.top) * (canvas.height / Math.max(1, r.height));
+      var dx = (x - m.cx) / m.esc, dy = (y - m.cy) / m.esc;
+      if (rotacao) {
+        var rad = -rotacao * Math.PI / 180;
+        var rx = dx * Math.cos(rad) - dy * Math.sin(rad);
+        dy = dx * Math.sin(rad) + dy * Math.cos(rad); dx = rx;
+      }
+      if (espelhar) dx = -dx;
+      return { x: Math.round(dx + m.bw / 2), y: Math.round(dy + m.bh / 2) };
+    }
+    function guardarHistorico() {
+      if (!bufferImg.width) return;
+      try {
+        historico.push(bufctx.getImageData(0, 0, bufferImg.width, bufferImg.height));
+        if (historico.length > 8) historico.shift();
+      } catch (e) { historico = []; }
+    }
+    function aplicarLiquify(x0, y0, x1, y1) {
+      var dx = x1 - x0, dy = y1 - y0;
+      if (!dx && !dy) return;
+      var raio = parseFloat(q("#ea-liq-raio").value) || 60;
+      var forca = parseFloat(q("#ea-liq-forca").value) || 0.45;
+      var minX = Math.max(0, Math.floor(Math.min(x0, x1) - raio));
+      var minY = Math.max(0, Math.floor(Math.min(y0, y1) - raio));
+      var maxX = Math.min(bufferImg.width - 1, Math.ceil(Math.max(x0, x1) + raio));
+      var maxY = Math.min(bufferImg.height - 1, Math.ceil(Math.max(y0, y1) + raio));
+      var w = maxX - minX + 1, h = maxY - minY + 1;
+      if (w <= 0 || h <= 0) return;
+      var dados = bufctx.getImageData(minX, minY, w, h);
+      var orig = new Uint8ClampedArray(dados.data), dest = dados.data;
+      for (var py = 0; py < h; py++) for (var px = 0; px < w; px++) {
+        var gx = minX + px - x1, gy = minY + py - y1;
+        var d2 = gx * gx + gy * gy;
+        if (d2 >= raio * raio) continue;
+        var queda = Math.pow(1 - Math.sqrt(d2) / raio, 2) * forca;
+        var sx = Math.min(w - 1, Math.max(0, Math.round(px - dx * queda)));
+        var sy = Math.min(h - 1, Math.max(0, Math.round(py - dy * queda)));
+        var id = (py * w + px) * 4, is = (sy * w + sx) * 4;
+        dest[id] = orig[is]; dest[id + 1] = orig[is + 1];
+        dest[id + 2] = orig[is + 2]; dest[id + 3] = orig[is + 3];
+      }
+      bufctx.putImageData(dados, minX, minY);
+    }
+    function capturarCor(e) {
+      var pos = telaParaBuffer(e);
+      if (pos.x < 0 || pos.y < 0 || pos.x >= bufferImg.width || pos.y >= bufferImg.height) {
+        status("Clica dentro da imagem para apanhar a cor."); return;
+      }
+      var px = bufctx.getImageData(pos.x, pos.y, 1, 1).data;
+      var r = px[0] / 255, g = px[1] / 255, b = px[2] / 255;
+      var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, hue = 0;
+      if (d > 0.001) {
+        if (mx === r) hue = ((g - b) / d) % 6;
+        else if (mx === g) hue = (b - r) / d + 2;
+        else hue = (r - g) / d + 4;
+        hue = (hue * 60 + 360) % 360;
+      }
+      corSel.alvo = hue; corSel.ativo = true;
+      q("#ea-cor-ativo").checked = true;
+      ferramenta = "mover"; canvas.style.cursor = "grab";
+      status("Cor apanhada. Agora mexe Mudar a cor e vê a prévia.");
+      renderizar();
+    }
     function renderizar(exportando) {
       var p = preset();
       canvas.width = p.w; canvas.height = p.h;
@@ -278,9 +433,7 @@
       }
       base.width = p.w; base.height = p.h;
       bctx.fillStyle = "#18181b"; bctx.fillRect(0, 0, p.w, p.h);
-      var esc = Math.max(p.w / imagem.naturalWidth, p.h / imagem.naturalHeight) * zoom;
-      var w = imagem.naturalWidth * esc, h = imagem.naturalHeight * esc;
-      bctx.drawImage(imagem, (p.w - w) / 2 + offX, (p.h - h) / 2 + offY, w, h);
+      desenharCamera(bctx, p);
       var estilo = parseInt(q("#ea-estilo").value, 10) || 0;
       var intensidade = parseFloat(q("#ea-intensidade").value) || 1;
       if (gl && estilo >= 0) {
@@ -294,6 +447,8 @@
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, base);
         gl.uniform1i(uni.u_tex, 0); gl.uniform2f(uni.u_res, p.w, p.h);
         gl.uniform1i(uni.u_estilo, estilo); gl.uniform1f(uni.u_int, intensidade);
+        gl.uniform4f(uni.u_corSel, corSel.ativo ? 1 : 0, corSel.alvo, corSel.tol, corSel.deslocar);
+        gl.uniform2f(uni.u_corSel2, corSel.sat / 100, corSel.luz / 200);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         ctx.drawImage(glCanvas, 0, 0);
       } else {
@@ -301,13 +456,23 @@
           "grayscale(1) contrast(" + (intensidade + 0.35) + ")",
           "grayscale(1) contrast(2.2) brightness(1.05)",
           "sepia(0.75) contrast(" + intensidade + ")",
-          "grayscale(1) contrast(1.25)"];
+          "grayscale(1) contrast(1.25)",
+          "grayscale(1) contrast(1.6)"];
         try { ctx.filter = filtros[estilo] || "none"; } catch (e) {}
         ctx.drawImage(base, 0, 0);
         try { ctx.filter = "none"; } catch (e) {}
       }
       desenharTexto(p.w, p.h); desenharMoldura(p.w, p.h);
-      if (!exportando) desenharGuias(p.w, p.h);
+      if (!exportando) {
+        desenharGuias(p.w, p.h);
+        if (imaX || imaY) { // ímã apanhou o centro: linha viva, só prévia
+          ctx.save(); ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 3;
+          ctx.beginPath();
+          if (imaX) { ctx.moveTo(p.w / 2, 0); ctx.lineTo(p.w / 2, p.h); }
+          if (imaY) { ctx.moveTo(0, p.h / 2); ctx.lineTo(p.w, p.h / 2); }
+          ctx.stroke(); ctx.restore();
+        }
+      }
     }
     function carregarBlob(blob, nome) {
       if (!blob || String(blob.type || "").indexOf("image/") !== 0) {
@@ -316,6 +481,13 @@
       var url = URL.createObjectURL(blob), img = new Image();
       img.onload = function () {
         imagem = img; zoom = 1; offX = 0; offY = 0;
+        rotacao = 0; espelhar = false; ferramenta = "mover";
+        q("#ea-rot").value = "0"; q("#ea-rot-txt").textContent = "0°";
+        q("#ea-espelho").checked = false;
+        bufferImg.width = img.naturalWidth; bufferImg.height = img.naturalHeight;
+        bufctx.clearRect(0, 0, bufferImg.width, bufferImg.height);
+        bufctx.drawImage(img, 0, 0);
+        historico = []; guardarHistorico();
         q("#ea-zoom").value = "1"; q("#ea-zoom-txt").textContent = "100%";
         status("Imagem carregada" + (nome ? ": " + nome : "") + ". Arraste para enquadrar.");
         renderizar();
@@ -361,24 +533,98 @@
       renderizar();
     });
     q("#ea-centralizar").addEventListener("click", function () {
-      zoom = 1; offX = 0; offY = 0;
+      zoom = 1; offX = 0; offY = 0; rotacao = 0; espelhar = false;
       q("#ea-zoom").value = "1"; q("#ea-zoom-txt").textContent = "100%";
+      q("#ea-rot").value = "0"; q("#ea-rot-txt").textContent = "0°";
+      q("#ea-espelho").checked = false;
       renderizar();
     });
+    q("#ea-modo").addEventListener("change", function (e) {
+      modoAjuste = e.target.value; renderizar();
+      status(modoAjuste === "contain" ?
+        "Caber inteiro: nada cortado, sobra vira fundo desfocado." :
+        "Preencher: corta o excesso, como antes.");
+    });
+    q("#ea-blur").addEventListener("change", function (e) { fundoBlur = e.target.checked; renderizar(); });
+    q("#ea-rot").addEventListener("input", function (e) {
+      rotacao = parseFloat(e.target.value) || 0;
+      q("#ea-rot-txt").textContent = rotacao + "°"; renderizar();
+    });
+    q("#ea-espelho").addEventListener("change", function (e) { espelhar = e.target.checked; renderizar(); });
+    function ligarCor() {
+      corSel.ativo = q("#ea-cor-ativo").checked;
+      corSel.tol = parseFloat(q("#ea-cor-tol").value) || 35;
+      corSel.deslocar = parseFloat(q("#ea-cor-deslocar").value) || 0;
+      corSel.sat = parseFloat(q("#ea-cor-sat").value) || 0;
+      corSel.luz = parseFloat(q("#ea-cor-luz").value) || 0;
+      renderizar();
+    }
+    ["#ea-cor-ativo", "#ea-cor-tol", "#ea-cor-deslocar", "#ea-cor-sat", "#ea-cor-luz"]
+      .forEach(function (id) { q(id).addEventListener("input", ligarCor); });
+    q("#ea-contagotas").addEventListener("click", function () {
+      ferramenta = "contagotas"; canvas.style.cursor = "crosshair";
+      status("Clica na cor que queres mudar, por exemplo a roupa.");
+    });
+    q("#ea-liquify").addEventListener("click", function () {
+      ferramenta = ferramenta === "liquify" ? "mover" : "liquify";
+      canvas.style.cursor = ferramenta === "liquify" ? "crosshair" : "grab";
+      status(ferramenta === "liquify" ?
+        "Liquify ligado: arrasta sobre a imagem para empurrar." : "Liquify desligado.");
+    });
+    q("#ea-desfazer").addEventListener("click", function () {
+      if (historico.length > 1) {
+        historico.pop();
+        bufctx.putImageData(historico[historico.length - 1], 0, 0);
+        status("Liquify desfeito um passo."); renderizar();
+      } else status("Nada para desfazer.");
+    });
+    // Zoom na roda do rato, ancorado onde o cursor está.
+    canvas.addEventListener("wheel", function (e) {
+      if (!imagem) return;
+      e.preventDefault();
+      var p = preset(), r = canvas.getBoundingClientRect();
+      var x = (e.clientX - r.left) * (canvas.width / Math.max(1, r.width));
+      var y = (e.clientY - r.top) * (canvas.height / Math.max(1, r.height));
+      var relX = x - p.w / 2 - offX, relY = y - p.h / 2 - offY;
+      var novo = Math.min(4, Math.max(0.1, zoom * (e.deltaY < 0 ? 1.08 : 0.92)));
+      var prop = novo / zoom;
+      offX -= relX * (prop - 1); offY -= relY * (prop - 1); zoom = novo;
+      q("#ea-zoom").value = String(zoom);
+      q("#ea-zoom-txt").textContent = Math.round(zoom * 100) + "%";
+      renderizar();
+    }, { passive: false });
     canvas.addEventListener("pointerdown", function (e) {
+      if (!imagem) return;
+      if (ferramenta === "contagotas") { capturarCor(e); return; }
       arrastando = true; inicioX = e.clientX; inicioY = e.clientY;
       baseOffX = offX; baseOffY = offY;
-      canvas.setPointerCapture(e.pointerId); canvas.style.cursor = "grabbing";
+      if (ferramenta === "liquify") liqUltimo = telaParaBuffer(e);
+      canvas.setPointerCapture(e.pointerId);
+      canvas.style.cursor = ferramenta === "liquify" ? "crosshair" : "grabbing";
     });
     canvas.addEventListener("pointermove", function (e) {
       if (!arrastando) return;
+      if (ferramenta === "liquify") {
+        var pos = telaParaBuffer(e);
+        if (liqUltimo) aplicarLiquify(liqUltimo.x, liqUltimo.y, pos.x, pos.y);
+        liqUltimo = pos; renderizar(); return;
+      }
       var r = canvas.getBoundingClientRect();
-      offX = baseOffX + (e.clientX - inicioX) * (canvas.width / Math.max(1, r.width));
-      offY = baseOffY + (e.clientY - inicioY) * (canvas.height / Math.max(1, r.height));
+      var brutoX = baseOffX + (e.clientX - inicioX) * (canvas.width / Math.max(1, r.width));
+      var brutoY = baseOffY + (e.clientY - inicioY) * (canvas.height / Math.max(1, r.height));
+      // Ímã de centro: perto de zero, alinha exato.
+      var limiar = Math.max(10, canvas.width * 0.012);
+      imaX = Math.abs(brutoX) < limiar; imaY = Math.abs(brutoY) < limiar;
+      offX = imaX ? 0 : brutoX; offY = imaY ? 0 : brutoY;
       renderizar();
     });
     ["pointerup", "pointercancel"].forEach(function (n) {
-      canvas.addEventListener(n, function () { arrastando = false; canvas.style.cursor = "grab"; });
+      canvas.addEventListener(n, function () {
+        if (arrastando && ferramenta === "liquify") guardarHistorico();
+        arrastando = false; imaX = imaY = false; liqUltimo = null;
+        canvas.style.cursor = ferramenta === "mover" ? "grab" : "crosshair";
+        renderizar();
+      });
     });
     // Ctrl+V só dentro do modal: fechado, quem ouve é a timeline.
     window.addEventListener("paste", function (e) {
