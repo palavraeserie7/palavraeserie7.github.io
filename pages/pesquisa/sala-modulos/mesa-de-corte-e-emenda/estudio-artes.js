@@ -19,19 +19,37 @@
   // do rato sobre o cursor; cor seletiva com conta-gotas (roupa/
   // cabelo) na GPU; pincel liquify com desfazer; estilo halftone.
   // Cada ajuste redesenha a prévia na hora, antes de enviar/baixar.
+  // Formatos e máscaras (só o nível elevado do que ele trouxe):
+  // banner YouTube com área segura só na prévia, panfletos/cartaz/
+  // convite em cm a 300 DPI, quadro que segue a imagem (sem
+  // letterbox forçado: a saída tem a proporção da imagem cortada)
+  // e quadro personalizado digitado. Máscaras de forma (círculo,
+  // oval, coração, estrela, losango, hexágono, cantos arredondados)
+  // com tamanho e borda: fora da forma fica transparente no PNG e
+  // na bandeja (xadrez na prévia), não um quadro escuro.
   // Alças de transformação/corte: bordas arrastam e cortam a imagem
   // (fração da fonte, vale na prévia e no PNG exportado — a parte
   // cortada só aparece como fantasma esbatido enquanto a ferramenta
   // está ligada), cantos arrastam e fazem zoom. Geometria segue a
   // rotação/espelho da câmera, não um retângulo solto no ecrã.
+  // Dimensões impressas: cm a 300 DPI (cm × 300 / 2,54), conferidas:
+  // A5 14,8×21 -> 1748×2480; A6 10,5×14,8 -> 1240×1748;
+  // A2 42×59,4 -> 4961×7016; convite 10×15 -> 1181×1772.
   var PRESETS = {
     "1920x1080": { nome: "YouTube / Cena Vídeo (16:9 - 1920×1080)", w: 1920, h: 1080 },
+    "imagem": { nome: "Quadro da imagem — sem sobra (segue a imagem)", w: 1920, h: 1080, segueImagem: true },
+    "personalizado": { nome: "Personalizado — digitar largura × altura", w: 1920, h: 1080, personalizado: true },
+    "2560x1440": { nome: "Capa do YouTube / Banner (2560×1440)", w: 2560, h: 1440, safeBanner: true },
     "1080x1920": { nome: "Reels / Shorts (9:16 - 1080×1920)", w: 1080, h: 1920 },
     "1080x1350": { nome: "Feed Instagram / Facebook (4:5 - 1080×1350)", w: 1080, h: 1350 },
-    "1080x1080": { nome: "Quadrado / Post (1:1 - 1080×1080)", w: 1080, h: 1080 },
+    "1080x1080": { nome: "Quadrado / Perfil / Post (1:1 - 1080×1080)", w: 1080, h: 1080 },
     "1600x2560": { nome: "Capa Livro E-book / Amazon KDP (1600×2560)", w: 1600, h: 2560 },
     "1875x2775": { nome: "Capa Livro Impresso 6×9\" 300DPI (1875×2775)", w: 1875, h: 2775 },
-    "2400x3200": { nome: "Gravura Editorial / Quadro (2400×3200)", w: 2400, h: 3200 }
+    "2400x3200": { nome: "Gravura Editorial / Quadro (2400×3200)", w: 2400, h: 3200 },
+    "1748x2480": { nome: "Panfleto A5 (14,8 × 21 cm - 1748×2480)", w: 1748, h: 2480 },
+    "1240x1748": { nome: "Panfleto A6 (10,5 × 14,8 cm - 1240×1748)", w: 1240, h: 1748 },
+    "4961x7016": { nome: "Cartaz A2 (42 × 59,4 cm - 4961×7016)", w: 4961, h: 7016 },
+    "1181x1772": { nome: "Convite (10 × 15 cm - 1181×1772)", w: 1181, h: 1772 }
   };
   var FONTES = {
     "Cinzel": "'Cinzel', Georgia, 'Times New Roman', serif",
@@ -102,6 +120,10 @@
     // Corte por alças: frações da imagem-fonte retiradas de cada lado.
     var corte = { topo: 0, base: 0, esquerda: 0, direita: 0 };
     var alcaArrastada = null, alcaDist0 = 0, alcaZoom0 = 1;
+    // Máscara de forma: raio em % do lado menor, escala em % do
+    // retângulo da imagem visível, borda opcional sobre a forma.
+    var mascara = { forma: "retangulo", raio: 0, escala: 1,
+                    borda: false, corBorda: "#fbbf24", espessura: 6 };
     // Buffer editável no tamanho natural: o liquify mexe aqui e a
     // câmera desenha daqui, sem perder qualidade ao enquadrar.
     var bufferImg = document.createElement("canvas");
@@ -119,7 +141,14 @@
       '<div style="border:1px dashed #fbbf24;background:#27272a;padding:8px;border-radius:6px;font-size:12px;color:#fde68a;text-align:center">Cole com <strong>Ctrl + V</strong> ou carregue uma imagem abaixo</div>' +
       '<input type="file" id="ea-arquivo" accept="image/*" style="font-size:12px;color:#a1a1aa">' +
       '<div><label style="font-size:11px;color:#a1a1aa;font-weight:600">FORMATO DE SAÍDA</label>' +
-      '<select id="ea-preset" style="width:100%;padding:8px;background:#09090b;color:#fff;border:1px solid #3f3f46;border-radius:6px;margin-top:4px">' + opcoes + "</select></div>" +
+      '<select id="ea-preset" style="width:100%;padding:8px;background:#09090b;color:#fff;border:1px solid #3f3f46;border-radius:6px;margin-top:4px">' + opcoes + "</select>" +
+      '<div id="ea-formato-info" style="font-size:11px;color:#fde68a;margin-top:4px"></div>' +
+      '<div id="ea-personalizado" style="display:none;gap:8px;margin-top:6px">' +
+      '<div style="flex:1"><label style="font-size:11px;color:#a1a1aa;font-weight:600">LARGURA (px)</label>' +
+      '<input type="number" id="ea-largura" min="16" max="8000" step="1" value="1920" style="width:100%;padding:7px;background:#09090b;color:#fff;border:1px solid #3f3f46;border-radius:6px;margin-top:3px;box-sizing:border-box"></div>' +
+      '<div style="flex:1"><label style="font-size:11px;color:#a1a1aa;font-weight:600">ALTURA (px)</label>' +
+      '<input type="number" id="ea-altura" min="16" max="8000" step="1" value="1080" style="width:100%;padding:7px;background:#09090b;color:#fff;border:1px solid #3f3f46;border-radius:6px;margin-top:3px;box-sizing:border-box"></div></div>' +
+      '<div style="font-size:11px;color:#a1a1aa;margin-top:4px">Quadro da imagem: a saída segue a proporção da imagem já cortada, sem faixas vazias (letterbox) nem corte forçado.</div></div>' +
       '<div><label style="font-size:11px;color:#a1a1aa;font-weight:600">ESTILO ARTÍSTICO</label>' +
       '<select id="ea-estilo" style="width:100%;padding:8px;background:#09090b;color:#fff;border:1px solid #3f3f46;border-radius:6px;margin-top:4px">' +
       '<option value="0">Original (Alta Nitidez)</option>' +
@@ -152,6 +181,28 @@
       '<div style="font-size:11px;color:#a1a1aa">Barras nas bordas cortam esse lado; bolinhas nos cantos fazem zoom. A parte cortada fica esbatida só na prévia — no PNG e na bandeja ela sai de verdade. Para ver as bordas todas, usa Caber inteiro na Câmera.</div>' +
       '<div id="ea-corte-txt" style="font-size:11px;color:#fde68a">Sem corte.</div>' +
       '<button id="ea-corte-repor" style="padding:7px;background:#27272a;color:#fff;border:1px solid #3f3f46;border-radius:6px;cursor:pointer;font-size:12px">Repor corte (imagem inteira)</button>' +
+      '</div></details>' +
+      '<details style="border:1px solid #27272a;border-radius:6px;padding:8px"><summary style="cursor:pointer;font-size:12px;font-weight:700;color:#fbbf24">MÁSCARA — forma do quadro</summary>' +
+      '<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">' +
+      '<div><label style="font-size:11px;color:#a1a1aa;font-weight:600">FORMA</label>' +
+      '<select id="ea-mascara-forma" style="width:100%;padding:7px;background:#09090b;color:#fff;border:1px solid #3f3f46;border-radius:6px;margin-top:3px">' +
+      '<option value="retangulo">Retângulo (sem máscara)</option>' +
+      '<option value="circulo">Círculo</option>' +
+      '<option value="oval">Oval</option>' +
+      '<option value="coracao">Coração</option>' +
+      '<option value="estrela">Estrela</option>' +
+      '<option value="losango">Losango</option>' +
+      '<option value="hexagono">Hexágono</option></select></div>' +
+      '<div><label style="font-size:11px;color:#a1a1aa;font-weight:600">TAMANHO DA FORMA (<span id="ea-mascara-escala-txt">100%</span>)</label>' +
+      '<input type="range" id="ea-mascara-escala" min="30" max="100" step="1" value="100" style="width:100%;accent-color:#fbbf24"></div>' +
+      '<div><label style="font-size:11px;color:#a1a1aa;font-weight:600">CANTOS ARREDONDADOS — só retângulo (<span id="ea-mascara-raio-txt">0%</span>)</label>' +
+      '<input type="range" id="ea-mascara-raio" min="0" max="50" step="1" value="0" style="width:100%;accent-color:#fbbf24"></div>' +
+      '<label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:12px"><input type="checkbox" id="ea-mascara-borda" style="accent-color:#fbbf24"> Borda na forma</label>' +
+      '<div style="display:flex;gap:8px;align-items:end"><div style="flex:1"><label style="font-size:11px;color:#a1a1aa;font-weight:600">COR DA BORDA</label>' +
+      '<input type="color" id="ea-mascara-cor" value="#fbbf24" style="width:100%;height:34px;padding:2px;background:#09090b;border:1px solid #3f3f46;border-radius:6px;margin-top:3px;box-sizing:border-box"></div>' +
+      '<div style="flex:2"><label style="font-size:11px;color:#a1a1aa;font-weight:600">ESPESSURA DA BORDA</label>' +
+      '<input type="range" id="ea-mascara-espessura" min="1" max="40" step="1" value="6" style="width:100%;accent-color:#fbbf24"></div></div>' +
+      '<div style="font-size:11px;color:#a1a1aa">Fora da forma fica transparente no PNG e na bandeja — na prévia aparece o xadrez. Título e moldura fora da forma também saem. Para foto de perfil, usa Quadrado + Círculo.</div>' +
       '</div></details>' +
       '<details style="border:1px solid #27272a;border-radius:6px;padding:8px"><summary style="cursor:pointer;font-size:12px;font-weight:700;color:#fbbf24">COR SELETIVA — roupa, cabelo</summary>' +
       '<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">' +
@@ -194,7 +245,7 @@
       '<button id="ea-enviar" style="padding:11px;background:#fbbf24;color:#18181b;font-weight:700;border:none;border-radius:6px;cursor:pointer">+ Enviar Arte para a Bandeja da Ilha</button>' +
       '<button id="ea-baixar" style="padding:9px;background:#27272a;color:#fff;border:1px solid #3f3f46;border-radius:6px;cursor:pointer">Baixar PNG Real 300 DPI</button></div>' +
       '<div style="flex:1;display:flex;align-items:center;justify-content:center;padding:24px;min-width:0">' +
-      '<canvas id="ea-canvas" width="1920" height="1080" style="max-width:100%;max-height:100%;box-shadow:0 20px 50px rgba(0,0,0,.85);cursor:grab;background:#18181b"></canvas></div>';
+      '<canvas id="ea-canvas" width="1920" height="1080" style="max-width:100%;max-height:100%;box-shadow:0 20px 50px rgba(0,0,0,.85);cursor:grab;background-color:#18181b;background-image:repeating-conic-gradient(#27272a 0% 25%,#18181b 0% 50%);background-size:24px 24px"></canvas></div>';
     document.body.appendChild(modal);
     function q(id) { return modal.querySelector(id); }
     var canvas = q("#ea-canvas"), ctx = canvas.getContext("2d");
@@ -259,7 +310,40 @@
     }
     q("#ea-nota-gl").textContent = gl ? "Estilos e cor seletiva na GPU (WebGL2)." :
       "Sem WebGL2 neste navegador: estilos em aproximação 2D e cor seletiva não aplica.";
-    function preset() { return PRESETS[q("#ea-preset").value] || PRESETS["1920x1080"]; }
+    function preset() {
+      var chave = q("#ea-preset").value;
+      var baseP = PRESETS[chave] || PRESETS["1920x1080"];
+      if (baseP.segueImagem && imagem) {
+        // Quadro personalizado pela imagem: saída no tamanho da
+        // imagem já cortada pelas alças — sem letterbox forçado.
+        var bw = bufferImg.width || imagem.naturalWidth;
+        var bh = bufferImg.height || imagem.naturalHeight;
+        var fw = Math.max(0.05, 1 - corte.esquerda - corte.direita);
+        var fh = Math.max(0.05, 1 - corte.topo - corte.base);
+        return { nome: baseP.nome, chave: chave, segueImagem: true,
+                 w: Math.max(16, Math.round(bw * fw)),
+                 h: Math.max(16, Math.round(bh * fh)) };
+      }
+      if (baseP.personalizado) {
+        return { nome: baseP.nome, chave: chave, personalizado: true,
+                 w: limitar(Math.round(parseFloat(q("#ea-largura").value) || 1920), 16, 8000),
+                 h: limitar(Math.round(parseFloat(q("#ea-altura").value) || 1080), 16, 8000) };
+      }
+      return { nome: baseP.nome, chave: chave, w: baseP.w, h: baseP.h,
+               safeBanner: !!baseP.safeBanner,
+               segueImagem: !!baseP.segueImagem };
+    }
+    function atualizarInfoFormato(p) {
+      q("#ea-personalizado").style.display = p.personalizado ? "flex" : "none";
+      function cm(px) { return (px * 2.54 / 300).toFixed(1).replace(".", ","); }
+      var t = p.w + "×" + p.h + " px · " + cm(p.w) + " × " + cm(p.h) + " cm a 300 DPI";
+      if (p.segueImagem)
+        t = (imagem ? "Segue a imagem: " : "Carrega uma imagem e o quadro segue ela: ") + t;
+      if (p.safeBanner) t += " · área segura do banner no centro (só prévia)";
+      if (p.w * p.h > 20000000) t += " · formato grande, pode demorar a desenhar";
+      var el = q("#ea-formato-info");
+      if (el.textContent !== t) el.textContent = t;
+    }
     function status(t) { q("#ea-status").textContent = t || ""; }
     function quebrar(texto, maxLargura) {
       var palavras = String(texto || "").split(/\s+/).filter(Boolean), linhas = [], atual = "";
@@ -338,11 +422,37 @@
       ctx.beginPath();
       ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
       ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
-      ctx.stroke(); ctx.restore();
+      ctx.stroke();
+      if (preset().safeBanner) {
+        // Área segura do banner YouTube (1235×338 no centro):
+        // texto/logo aqui dentro aparecem em todo o ecrã. Só prévia.
+        var sw = 1235, sh = 338;
+        ctx.setLineDash([]);
+        ctx.strokeStyle = "rgba(74,222,128,0.95)"; ctx.lineWidth = 3;
+        ctx.strokeRect((w - sw) / 2, (h - sh) / 2, sw, sh);
+        ctx.fillStyle = "rgba(74,222,128,0.95)";
+        ctx.font = "700 34px system-ui, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+        ctx.fillText("ÁREA SEGURA — texto e logo aqui dentro",
+                     w / 2, (h - sh) / 2 - 14);
+      }
+      ctx.restore();
     }
     function metricas(p) {
       var bw = bufferImg.width || imagem.naturalWidth;
       var bh = bufferImg.height || imagem.naturalHeight;
+      if (p.segueImagem) {
+        // O retângulo cortado enche o quadro exato (zoom 100%):
+        // escala pelo corte, centro deslocado para o corte ficar
+        // centrado no quadro. Sem sobra, sem corte forçado.
+        var fw = Math.max(0.05, 1 - corte.esquerda - corte.direita);
+        var fh = Math.max(0.05, 1 - corte.topo - corte.base);
+        var escI = (p.w / (bw * fw)) * zoom;
+        return { esc: escI, w: bw * escI, h: bh * escI,
+                 cx: p.w / 2 + offX - bw * escI * (corte.esquerda + fw / 2 - 0.5),
+                 cy: p.h / 2 + offY - bh * escI * (corte.topo + fh / 2 - 0.5),
+                 bw: bw, bh: bh };
+      }
       var baseEsc = modoAjuste === "contain" ?
         Math.min(p.w / bw, p.h / bh) : Math.max(p.w / bw, p.h / bh);
       var esc = baseEsc * zoom;
@@ -374,7 +484,7 @@
       var rc = retanguloCorte(m);
       // Caber inteiro com sobra: fundo é a própria imagem já cortada,
       // desfocada — a beirada cortada não volta pelo fundo.
-      if (modoAjuste === "contain" && fundoBlur) {
+      if (modoAjuste === "contain" && fundoBlur && !p.segueImagem) {
         var escB = Math.max(p.w / rc.sw, p.h / rc.sh) * 1.25;
         c.save();
         try { c.filter = "blur(" + Math.max(10, Math.round(p.w * 0.02)) + "px) brightness(0.65)"; } catch (e) {}
@@ -454,6 +564,115 @@
         }
       });
       ctx.restore();
+    }
+    function tracarForma(c, r) {
+      // Caminho da forma dentro do retângulo r (coords locais ou do
+      // ecrã, conforme a transformação ativa). Só traça; quem chama
+      // decide preencher (cortar) ou riscar (borda).
+      var cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+      var raioMin = Math.min(r.w, r.h) / 2;
+      c.beginPath();
+      if (mascara.forma === "circulo") {
+        c.arc(cx, cy, raioMin, 0, Math.PI * 2);
+      } else if (mascara.forma === "oval") {
+        c.ellipse(cx, cy, r.w / 2, r.h / 2, 0, 0, Math.PI * 2);
+      } else if (mascara.forma === "coracao") {
+        var topo = r.h * 0.3;
+        c.moveTo(cx, r.y + topo);
+        c.bezierCurveTo(cx, r.y, r.x, r.y, r.x, r.y + topo);
+        c.bezierCurveTo(r.x, r.y + (r.h + topo) / 2, cx,
+                        r.y + (r.h + topo) / 1.4, cx, r.y + r.h);
+        c.bezierCurveTo(cx, r.y + (r.h + topo) / 1.4, r.x + r.w,
+                        r.y + (r.h + topo) / 2, r.x + r.w, r.y + topo);
+        c.bezierCurveTo(r.x + r.w, r.y, cx, r.y, cx, r.y + topo);
+      } else if (mascara.forma === "estrela") {
+        var rot = -Math.PI / 2, passo = Math.PI / 5;
+        for (var i = 0; i < 10; i++) {
+          var raio = i % 2 === 0 ? raioMin : raioMin * 0.42;
+          var px = cx + Math.cos(rot) * raio, py = cy + Math.sin(rot) * raio;
+          if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+          rot += passo;
+        }
+      } else if (mascara.forma === "losango") {
+        c.moveTo(cx, r.y); c.lineTo(r.x + r.w, cy);
+        c.lineTo(cx, r.y + r.h); c.lineTo(r.x, cy);
+      } else if (mascara.forma === "hexagono") {
+        for (var j = 0; j < 6; j++) {
+          var ang = (Math.PI / 3) * j - Math.PI / 2;
+          var hx = cx + raioMin * Math.cos(ang), hy = cy + raioMin * Math.sin(ang);
+          if (j === 0) c.moveTo(hx, hy); else c.lineTo(hx, hy);
+        }
+      } else {
+        var rad = Math.min(mascara.raio / 100 * Math.min(r.w, r.h), raioMin);
+        if (rad > 0 && c.roundRect) c.roundRect(r.x, r.y, r.w, r.h, rad);
+        else c.rect(r.x, r.y, r.w, r.h);
+      }
+      c.closePath();
+    }
+    function retanguloMascara(p) {
+      // A forma segue a imagem visível (já cortada), limitada ao
+      // quadro: em Preencher é o quadro todo; em Caber inteiro é
+      // só a imagem, sem o letterbox à volta. Coords locais da
+      // câmera, para a forma rodar/espelhar com a imagem.
+      if (!imagem) return { r: escalarForma({ x: 0, y: 0, w: p.w, h: p.h }), m: null };
+      var m = metricas(p), rc = retanguloCorte(m);
+      var x0 = Math.max(0, m.cx + rc.dx), y0 = Math.max(0, m.cy + rc.dy);
+      var x1 = Math.min(p.w, m.cx + rc.dx + rc.dw);
+      var y1 = Math.min(p.h, m.cy + rc.dy + rc.dh);
+      if (x1 - x0 < 8 || y1 - y0 < 8) { x0 = 0; y0 = 0; x1 = p.w; y1 = p.h; }
+      return { r: escalarForma({ x: x0 - m.cx, y: y0 - m.cy,
+                                 w: x1 - x0, h: y1 - y0 }), m: m };
+    }
+    function escalarForma(r) {
+      var esc = mascara.escala;
+      if (esc >= 0.999) return r;
+      var w = r.w * esc, h = r.h * esc;
+      return { x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w: w, h: h };
+    }
+    function temMascaraCorte() {
+      return mascara.forma !== "retangulo" || mascara.raio > 0 ||
+             mascara.escala < 0.999;
+    }
+    function aplicarMascara(p) {
+      // Corte real da forma sobre a arte já composta (imagem, estilo,
+      // título, moldura): fora fica transparente, na prévia e no
+      // PNG/bandeja. Guias e alças desenham depois, nunca são cortadas.
+      if (!temMascaraCorte() && !mascara.borda) return;
+      var info = retanguloMascara(p);
+      function comTransformacao(desenhar) {
+        ctx.save();
+        if (info.m) {
+          ctx.translate(info.m.cx, info.m.cy);
+          ctx.rotate(rotacao * Math.PI / 180);
+          ctx.scale(espelhar ? -1 : 1, 1);
+        }
+        desenhar();
+        ctx.restore();
+      }
+      if (temMascaraCorte()) comTransformacao(function () {
+        tracarForma(ctx, info.r);
+        ctx.globalCompositeOperation = "destination-in";
+        ctx.fill();
+      });
+      if (mascara.borda) comTransformacao(function () {
+        tracarForma(ctx, info.r);
+        ctx.strokeStyle = mascara.corBorda;
+        ctx.lineWidth = mascara.espessura *
+          Math.max(1, Math.min(p.w, p.h) / 1080);
+        ctx.stroke();
+      });
+    }
+    function reporMascara() {
+      mascara = { forma: "retangulo", raio: 0, escala: 1,
+                  borda: false, corBorda: "#fbbf24", espessura: 6 };
+      q("#ea-mascara-forma").value = "retangulo";
+      q("#ea-mascara-escala").value = "100";
+      q("#ea-mascara-escala-txt").textContent = "100%";
+      q("#ea-mascara-raio").value = "0";
+      q("#ea-mascara-raio-txt").textContent = "0%";
+      q("#ea-mascara-borda").checked = false;
+      q("#ea-mascara-cor").value = "#fbbf24";
+      q("#ea-mascara-espessura").value = "6";
     }
     function pontoCanvas(e) {
       var r = canvas.getBoundingClientRect();
@@ -573,6 +792,7 @@
     }
     function renderizar(exportando) {
       var p = preset();
+      atualizarInfoFormato(p);
       canvas.width = p.w; canvas.height = p.h;
       ctx.fillStyle = "#18181b"; ctx.fillRect(0, 0, p.w, p.h);
       if (!imagem) {
@@ -580,6 +800,7 @@
         ctx.font = "400 " + Math.round(p.w * 0.026) + "px system-ui, sans-serif";
         ctx.fillText("Cole uma imagem com Ctrl+V ou carregue à esquerda", p.w / 2, p.h / 2);
         desenharTexto(p.w, p.h); desenharMoldura(p.w, p.h);
+        aplicarMascara(p);
         if (!exportando) desenharGuias(p.w, p.h);
         return;
       }
@@ -615,6 +836,7 @@
         try { ctx.filter = "none"; } catch (e) {}
       }
       desenharTexto(p.w, p.h); desenharMoldura(p.w, p.h);
+      aplicarMascara(p);
       if (!exportando) {
         desenharGuias(p.w, p.h);
         if (imaX || imaY) { // ímã apanhou o centro: linha viva, só prévia
@@ -637,6 +859,7 @@
         rotacao = 0; espelhar = false; ferramenta = "mover";
         corte = { topo: 0, base: 0, esquerda: 0, direita: 0 };
         alcaArrastada = null;
+        reporMascara();
         q("#ea-corte-txt").textContent = textoCorte();
         q("#ea-cortar").textContent = "Ligar alças de corte (arrastar nas bordas)";
         q("#ea-rot").value = "0"; q("#ea-rot-txt").textContent = "0°";
@@ -656,7 +879,8 @@
       var t = q("#ea-titulo").value.trim().toLowerCase()
         .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
         .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-      return (t ? "capa-" + t : "arte") + "-" + q("#ea-preset").value + ".png";
+      var p = preset();
+      return (t ? "capa-" + t : "arte") + "-" + p.w + "x" + p.h + ".png";
     }
     function gerarPNG(cb) {
       renderizar(true); // exportação sem guias de corte
@@ -678,6 +902,18 @@
       zoom = 1; offX = 0; offY = 0;
       q("#ea-zoom").value = "1"; q("#ea-zoom-txt").textContent = "100%";
       renderizar();
+      var p = preset();
+      if (p.segueImagem) status(imagem ?
+        "Quadro segue a imagem (" + p.w + "×" + p.h + "): sem sobra nem corte forçado. Cortar nas alças muda o quadro." :
+        "Carrega uma imagem: o quadro passa a seguir o tamanho dela.");
+      else if (p.safeBanner)
+        status("Banner 2560×1440: põe título e logo dentro da área segura verde (só prévia, não sai no PNG).");
+      else if (p.personalizado)
+        status("Digita largura e altura em px; a prévia muda na hora.");
+      else status("Formato " + p.w + "×" + p.h + ".");
+    });
+    ["#ea-largura", "#ea-altura"].forEach(function (id) {
+      q(id).addEventListener("input", function () { renderizar(); });
     });
     q("#ea-fonte").addEventListener("change", function () {
       renderizar();
@@ -697,6 +933,7 @@
     q("#ea-centralizar").addEventListener("click", function () {
       zoom = 1; offX = 0; offY = 0; rotacao = 0; espelhar = false;
       corte = { topo: 0, base: 0, esquerda: 0, direita: 0 };
+      reporMascara();
       q("#ea-corte-txt").textContent = textoCorte();
       q("#ea-zoom").value = "1"; q("#ea-zoom-txt").textContent = "100%";
       q("#ea-rot").value = "0"; q("#ea-rot-txt").textContent = "0°";
@@ -735,6 +972,29 @@
       q("#ea-corte-txt").textContent = textoCorte();
       status("Corte reposto: imagem inteira.");
       renderizar();
+    });
+    function ligarMascara() {
+      mascara.forma = q("#ea-mascara-forma").value;
+      mascara.escala = (parseFloat(q("#ea-mascara-escala").value) || 100) / 100;
+      mascara.raio = parseFloat(q("#ea-mascara-raio").value) || 0;
+      mascara.borda = q("#ea-mascara-borda").checked;
+      mascara.corBorda = q("#ea-mascara-cor").value || "#fbbf24";
+      mascara.espessura = parseFloat(q("#ea-mascara-espessura").value) || 6;
+      q("#ea-mascara-escala-txt").textContent =
+        Math.round(mascara.escala * 100) + "%";
+      q("#ea-mascara-raio-txt").textContent = Math.round(mascara.raio) + "%";
+      renderizar();
+    }
+    ["#ea-mascara-forma", "#ea-mascara-escala", "#ea-mascara-raio",
+     "#ea-mascara-borda", "#ea-mascara-cor", "#ea-mascara-espessura"]
+      .forEach(function (id) {
+        q(id).addEventListener("input", ligarMascara);
+        q(id).addEventListener("change", ligarMascara);
+      });
+    q("#ea-mascara-forma").addEventListener("change", function () {
+      status(mascara.forma === "retangulo" ?
+        "Sem máscara: quadro retangular normal." :
+        "Máscara ligada: fora da forma fica transparente no PNG (xadrez na prévia).");
     });
     function ligarCor() {
       corSel.ativo = q("#ea-cor-ativo").checked;
@@ -871,6 +1131,15 @@
              presets: PRESETS, renderizar: renderizar,
              corteAtual: function () { return { topo: corte.topo, base: corte.base,
                esquerda: corte.esquerda, direita: corte.direita }; },
+             mascaraAtual: function () { return { forma: mascara.forma,
+               raio: mascara.raio, escala: mascara.escala,
+               borda: mascara.borda, corBorda: mascara.corBorda,
+               espessura: mascara.espessura }; },
+             formatoAtual: function () { var p = preset();
+               return { chave: p.chave, nome: p.nome, w: p.w, h: p.h,
+                        segueImagem: !!p.segueImagem,
+                        personalizado: !!p.personalizado,
+                        safeBanner: !!p.safeBanner }; },
              pngCom300Dpi: pngCom300Dpi, fontes: FONTES };
   }
   window.IlhaEstudioArtes = { criar: criar, presets: PRESETS,
