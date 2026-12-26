@@ -8150,9 +8150,14 @@ body #f2Escolha{display:none!important}
      3) A saudação da vinheta podia usar outra voz.
 
      O que este bloco faz:
-     - Força TODOS os pedidos de narração e de saudação a usarem a
+     - Força os pedidos de narração e de saudação a usarem a
        "Voz profissional" escolhida (#f1Voz), exceto amostras de teste
        (amostra: true), que respeitam a voz da amostra.
+     - CORREÇÃO 2026-12-25: respeita a voz da tabela "Vozes por trecho".
+       Se o pedido já trouxer uma voz da tabela (Narrador, Deus, Jesus,
+       Espírito Santo, etc. — ex.: Achird, Orus, Enceladus), ela NÃO é
+       trocada pela Voz profissional. Só força a Voz profissional quando
+       o pedido não tem voz da tabela (voz do navegador, vazia ou f1/m1/n1).
      - Esconde o seletor "Voz do navegador" para acabar a confusão de
        duas escolhas. Ele continua no código (a prévia do passo 3 usa
        a voz do navegador por dentro), só não aparece.
@@ -8176,7 +8181,15 @@ body #f2Escolha{display:none!important}
   var $ = function(id){ return document.getElementById(id); };
   var URL_VOZ = "https://sala-escritor.palavraeserie.workers.dev/api/voz";
 
-  /* ---------- 1. toda narração/saudação usa a Voz profissional escolhida ---------- */
+  /* ---------- 1. narração/saudação usa a Voz profissional escolhida,
+     RESPEITANDO a voz da tabela "Vozes por trecho" ----------
+     CORREÇÃO 2026-12-25: antes este bloco trocava TODAS as vozes pela
+     Voz profissional, inclusive a voz de um papel marcado na tabela
+     (ex.: Jesus = Achird). Por isso, ao exportar, o narrador nunca
+     saía com a voz da tabela. Agora: se o pedido já traz uma voz da
+     tabela, ela é mantida. Só força a Voz profissional quando o pedido
+     não tem voz da tabela (voz do navegador, vazia ou f1/m1/n1). */
+  var VOZES_TABELA = {"Zephyr":1,"Puck":1,"Charon":1,"Kore":1,"Fenrir":1,"Leda":1,"Orus":1,"Aoede":1,"Autonoe":1,"Enceladus":1,"Iapetus":1,"Umbriel":1,"Algieba":1,"Despina":1,"Erinome":1,"Algenib":1,"Rasalgethi":1,"Laomedeia":1,"Achernar":1,"Alnilam":1,"Schedar":1,"Gacrux":1,"Pulcherrima":1,"Achird":1,"Zubenelgenubi":1,"Vindemiatrix":1,"Sadachbia":1,"Sadaltager":1,"Sulafat":1};
   var fetchOrig = window.fetch.bind(window);
   window.fetch = function(input, init){
     var u = typeof input === "string" ? input : ((input && input.url) || "");
@@ -8185,8 +8198,11 @@ body #f2Escolha{display:none!important}
         var c = JSON.parse(init.body);
         var sel = $("f1Voz");
         if(c && !c.amostra && sel && sel.value){
-          c.voz = sel.value;
-          init = Object.assign({}, init, {body: JSON.stringify(c)});
+          /* voz da tabela? mantém — não troca pela Voz profissional */
+          if(!c.voz || !VOZES_TABELA[c.voz]){
+            c.voz = sel.value;
+            init = Object.assign({}, init, {body: JSON.stringify(c)});
+          }
         }
       }catch(e){ /* corpo ilegível: manda como estava */ }
     }
