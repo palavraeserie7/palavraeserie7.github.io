@@ -5814,7 +5814,7 @@ sm.connect(gn); gn.connect(dest); sm.start(ac0 + tIni);
 #vtSec>details{grid-column:1/-1;grid-row:6}
 #vtSec>#vtDados{grid-column:1/-1;grid-row:7}
 #vtSec .vt-papel{display:grid;grid-template-columns:20px 130px minmax(250px,1fr) auto auto;gap:10px;align-items:center;flex-wrap:nowrap}
-#vtSec .vt-papel button[data-vt="aplicar"]{display:inline-block}
+#vtSec .vt-papel button[data-vt="aplicar"]{display:none}
 #vtSec .vt-papel button[data-vt="ouvir"]{grid-column:5;grid-row:1}
 #vtSec .vt-papel .vt-ped{grid-column:4;grid-row:1;order:0}
 #vtSec .vt-papel b{flex:initial}
@@ -5840,12 +5840,12 @@ sm.connect(gn); gn.connect(dest); sm.start(ac0 + tIni);
 #vtSec>#vtTexto{grid-column:2!important;grid-row:3 / span 2!important;width:100%!important;max-width:none!important;height:100%!important;min-height:340px!important;max-height:none!important}
  vtSec>#vtTexto{grid-column:2;grid-row:3 / span 2;width:100%;max-width:none;height:min(78vh,820px);min-height:340px;max-height:min(78vh,820px);overflow:auto;align-self:start}
 #vtSec>#vtMsg{grid-column:1/-1!important;grid-row:5!important}
-#vtSec .vt-papel{display:grid!important;grid-template-columns:20px 110px minmax(180px,1fr) auto auto auto!important;gap:8px!important;align-items:center!important;flex-wrap:nowrap!important} /* CORREÇÃO 2026-12-26: APLICAR À SELEÇÃO de volta, para separar o fechamento do Salmo */
+#vtSec .vt-papel{display:grid!important;grid-template-columns:20px 130px minmax(250px,1fr) auto auto!important;gap:10px!important;align-items:center!important;flex-wrap:nowrap!important}
 #vtSec .vt-papel b{flex:initial!important}
 #vtSec .vt-papel select{max-width:none!important;width:100%!important}
-#vtSec .vt-papel button[data-vt="aplicar"]{display:inline-block!important;grid-column:4!important;grid-row:1!important}
-#vtSec .vt-papel button[data-vt="ouvir"]{grid-column:6!important;grid-row:1!important}
-#vtSec .vt-papel .vt-ped{grid-column:5!important;grid-row:1!important}
+#vtSec .vt-papel button[data-vt="aplicar"]{display:none!important}
+#vtSec .vt-papel button[data-vt="ouvir"]{grid-column:5!important;grid-row:1!important}
+#vtSec .vt-papel .vt-ped{grid-column:4!important;grid-row:1!important}
 @media(max-width:1050px){#vtSec{display:flex!important;flex-direction:column!important;gap:12px!important}#vtSec>#vtTexto{width:100%!important;height:340px!important;min-height:0!important;max-height:340px!important}#vtSec .vt-papel{display:flex!important;gap:10px!important;flex-wrap:wrap!important}}
 </style>
 <script>
@@ -6459,7 +6459,7 @@ var BASE = window.location.origin + "/pages/pesquisa/sala-modulos/";
   /* ---------- prepara os três sons (chamado pelo exportador de MP4) ---------- */
   async function preparar(ac, det){
     var info = $("f1Info"); if(info) info.textContent = "Preparando a vinheta e a saudação…";
-    var voz = ($("vtV1") && $("vtV1").value) || ($("f1Voz") && $("f1Voz").value) || ""; /* CORREÇÃO 2026-12-25: antes era ("vtV1").value, que é sempre vazio, então a saudação caía sempre na Voz profissional feminina (f1). Agora usa a voz do Narrador da tabela. */
+    var voz = ($("vtV1") && ("vtV1").value)||(("f1Voz") && $("f1Voz").value) || "";
     var vel = det.velocidade || 1, chave = "saud|" + voz + "|" + vel;
     if(!cache[chave]) cache[chave] = pedirSaudacao(voz, vel).catch(function(e){ delete cache[chave]; throw e; });
     var b = await Promise.all([arquivo(URL_VINHETA), arquivo(URL_INSTR), cache[chave]]);
@@ -8150,14 +8150,9 @@ body #f2Escolha{display:none!important}
      3) A saudação da vinheta podia usar outra voz.
 
      O que este bloco faz:
-     - Força os pedidos de narração e de saudação a usarem a
+     - Força TODOS os pedidos de narração e de saudação a usarem a
        "Voz profissional" escolhida (#f1Voz), exceto amostras de teste
        (amostra: true), que respeitam a voz da amostra.
-     - CORREÇÃO 2026-12-25: respeita a voz da tabela "Vozes por trecho".
-       Se o pedido já trouxer uma voz da tabela (Narrador, Deus, Jesus,
-       Espírito Santo, etc. — ex.: Achird, Orus, Enceladus), ela NÃO é
-       trocada pela Voz profissional. Só força a Voz profissional quando
-       o pedido não tem voz da tabela (voz do navegador, vazia ou f1/m1/n1).
      - Esconde o seletor "Voz do navegador" para acabar a confusão de
        duas escolhas. Ele continua no código (a prévia do passo 3 usa
        a voz do navegador por dentro), só não aparece.
@@ -8181,15 +8176,7 @@ body #f2Escolha{display:none!important}
   var $ = function(id){ return document.getElementById(id); };
   var URL_VOZ = "https://sala-escritor.palavraeserie.workers.dev/api/voz";
 
-  /* ---------- 1. narração/saudação usa a Voz profissional escolhida,
-     RESPEITANDO a voz da tabela "Vozes por trecho" ----------
-     CORREÇÃO 2026-12-25: antes este bloco trocava TODAS as vozes pela
-     Voz profissional, inclusive a voz de um papel marcado na tabela
-     (ex.: Jesus = Achird). Por isso, ao exportar, o narrador nunca
-     saía com a voz da tabela. Agora: se o pedido já traz uma voz da
-     tabela, ela é mantida. Só força a Voz profissional quando o pedido
-     não tem voz da tabela (voz do navegador, vazia ou f1/m1/n1). */
-  var VOZES_TABELA = {"Zephyr":1,"Puck":1,"Charon":1,"Kore":1,"Fenrir":1,"Leda":1,"Orus":1,"Aoede":1,"Autonoe":1,"Enceladus":1,"Iapetus":1,"Umbriel":1,"Algieba":1,"Despina":1,"Erinome":1,"Algenib":1,"Rasalgethi":1,"Laomedeia":1,"Achernar":1,"Alnilam":1,"Schedar":1,"Gacrux":1,"Pulcherrima":1,"Achird":1,"Zubenelgenubi":1,"Vindemiatrix":1,"Sadachbia":1,"Sadaltager":1,"Sulafat":1};
+  /* ---------- 1. toda narração/saudação usa a Voz profissional escolhida ---------- */
   var fetchOrig = window.fetch.bind(window);
   window.fetch = function(input, init){
     var u = typeof input === "string" ? input : ((input && input.url) || "");
@@ -8198,11 +8185,8 @@ body #f2Escolha{display:none!important}
         var c = JSON.parse(init.body);
         var sel = $("f1Voz");
         if(c && !c.amostra && sel && sel.value){
-          /* voz da tabela? mantém — não troca pela Voz profissional */
-          if(!c.voz || !VOZES_TABELA[c.voz]){
-            c.voz = sel.value;
-            init = Object.assign({}, init, {body: JSON.stringify(c)});
-          }
+          c.voz = sel.value;
+          init = Object.assign({}, init, {body: JSON.stringify(c)});
         }
       }catch(e){ /* corpo ilegível: manda como estava */ }
     }
@@ -9900,4 +9884,5 @@ if(btBaixar){ btBaixar.href = urlPed; btBaixar.hidden = false; }
      ⛔ NÃO COLE NADA DEPOIS DESTA LINHA. Este é o último bloco do arquivo.
      Blocos novos entram ANTES de "INÍCIO: PLANO DA VOZ".
      ################################################################################ -->
+
 
