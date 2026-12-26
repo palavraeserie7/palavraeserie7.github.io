@@ -6459,7 +6459,7 @@ var BASE = window.location.origin + "/pages/pesquisa/sala-modulos/";
   /* ---------- prepara os três sons (chamado pelo exportador de MP4) ---------- */
   async function preparar(ac, det){
     var info = $("f1Info"); if(info) info.textContent = "Preparando a vinheta e a saudação…";
-    var voz = ($("vtV1") && ("vtV1").value)||(("f1Voz") && $("f1Voz").value) || "";
+    var voz = ($("vtV1") && $("vtV1").value) || ($("f1Voz") && $("f1Voz").value) || ""; /* CORREÇÃO 2026-12-25: antes era ("vtV1").value, que é sempre vazio, então a saudação caía sempre na Voz profissional feminina (f1). Agora usa a voz do Narrador da tabela. */
     var vel = det.velocidade || 1, chave = "saud|" + voz + "|" + vel;
     if(!cache[chave]) cache[chave] = pedirSaudacao(voz, vel).catch(function(e){ delete cache[chave]; throw e; });
     var b = await Promise.all([arquivo(URL_VINHETA), arquivo(URL_INSTR), cache[chave]]);
