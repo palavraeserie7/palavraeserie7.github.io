@@ -7788,10 +7788,15 @@ x
   function corrigirDescricao(){
     var d = $("ytDesc"); if(!d) return;
     var t = d.value.split("https://palavraeserie7.github.io").join(DOMINIO);
-    var tit = tituloFicha();
-    if(tit && t.indexOf("questionario.html?video=") < 0){
-      var convite = "Responda ao questionário deste vídeo e receba 1 consulta dirigida gratuita:\n" +
-        DOMINIO + "/pages/estudos-pastas/estudos/questionario.html?video=" + slug(tit);
+   var sim = $("fxQuestSim");
+var conviteGeral = "Quer aprofundar? Acesse os Estudos do Palavra e Série. Nos vídeos com questionário, responda e ganhe 1 consulta dirigida gratuita sobre a passagem:\n" + DOMINIO + "/";
+if(sim && sim.checked){
+  t = t.split("\n\n" + conviteGeral).join("");
+  t = t.split(conviteGeral).join("");
+}else if(t.indexOf(conviteGeral) < 0){
+  t = t.replace(/\n*🎁 Assistiu até o fim\? Responda o questionário deste vídeo[^\n]*\nhttps?:\/\/[^\s]*questionario\.html\?video=[^\s]*/g, "");
+  t = t.replace(/\n*Responda ao questionário deste vídeo e receba 1 consulta dirigida gratuita:\nhttps?:\/\/[^\s]*questionario\.html\?video=[^\s]*/g, "");
+  var convite = conviteGeral;
       var ass = t.lastIndexOf("\nPalavra & Série —");
       if(ass > 0) t = t.slice(0, ass) + "\n\n" + convite + t.slice(ass);
       else t = t.replace(/\s+$/, "") + "\n\n" + convite;
@@ -7928,7 +7933,7 @@ Cultivar o hábito diário de ouvir as Escrituras é um passo precioso de zelo e
 
 Lembre-se também de que este canal é um apoio para o seu devocional pessoal, mas a vida cristã floresce na comunhão. Por isso, congregue. Esteja firme em uma igreja local onde a verdade das Escrituras seja pregada com fidelidade, e onde Jesus Cristo seja adorado como o único Senhor e Salvador.
 
-Se desejar aprofundar ainda mais o que ouviu hoje, acesse o questionário de reflexão na descrição deste vídeo. E se esta leitura edificou a sua vida, compartilhe com alguém que também precisa dessa Palavra.
+Se desejar aprofundar ainda mais o que ouviu hoje, acesse a página de Estudos do Palavra e Série. Lá, nos vídeos que têm questionário, você poderá responder e fazer a sua pergunta sobre a passagem. E se esta leitura edificou a sua vida, compartilhe com alguém que também precisa dessa Palavra.
 
 Que a graça e a paz de Deus continuem guardando a sua alma. Até o próximo encontro.`;
 
@@ -8800,7 +8805,7 @@ function montar(){
 var TEMPOS={',':0.5,'—':0.8,'–':0.8,':':1.0,';':1.0,'.':1.5,'?':2.0,'!':2.0};
 var ALVO=90;
 var ENTRADA_TEXTO="Que a graça de Deus encha o seu coração de paz e renove a sua alma através da Sua Palavra.\n\nSeja muito bem-vindo ao canal.\n\nOuvir as Escrituras com respeito e reverência é uma forma preciosa de cultivar a comunhão com Deus e fortalecer a vida espiritual.\n\nO áudio também nos permite levar a Palavra para diferentes momentos da nossa rotina. Seja durante uma viagem de ônibus, com os fones de ouvido, ou em momentos de tranquilidade.\n\nPor isso, acalme o seu coração, deixe por alguns instantes as preocupações de lado e prepare-se para ouvir.\n\nVamos juntos meditar na Palavra de Deus.";
-var FECHAMENTO_TEXTO="Que esta Palavra permaneça viva em seu coração, trazendo paz, direção e santificação ao longo do seu dia.\n\nCultivar o hábito diário de ouvir as Escrituras é um passo precioso de zelo e constância diante de Deus. Volte sempre que precisar de um momento de recolhimento e edificação.\n\nLembre-se também de que este canal é um apoio para o seu devocional pessoal, mas a vida cristã floresce na comunhão. Por isso, congregue. Esteja firme em uma igreja local onde a verdade das Escrituras seja pregada com fidelidade, e onde Jesus Cristo seja adorado como o único Senhor e Salvador.\n\nSe desejar aprofundar ainda mais o que ouviu hoje, acesse o questionário de reflexão na descrição deste vídeo. E se esta leitura edificou a sua vida, compartilhe com alguém que também precisa dessa Palavra.\n\nQue a graça e a paz de Deus continuem guardando a sua alma. Até o próximo encontro.";
+var FECHAMENTO_TEXTO="Que esta Palavra permaneça viva em seu coração, trazendo paz, direção e santificação ao longo do seu dia.\n\nCultivar o hábito diário de ouvir as Escrituras é um passo precioso de zelo e constância diante de Deus. Volte sempre que precisar de um momento de recolhimento e edificação.\n\nLembre-se também de que este canal é um apoio para o seu devocional pessoal, mas a vida cristã floresce na comunhão. Por isso, congregue. Esteja firme em uma igreja local onde a verdade das Escrituras seja pregada com fidelidade, e onde Jesus Cristo seja adorado como o único Senhor e Salvador.\n\nSe desejar aprofundar ainda mais o que ouviu hoje, acesse a página de Estudos do Palavra e Série. Lá, nos vídeos que têm questionário, você poderá responder e fazer a sua pergunta sobre a passagem. E se esta leitura edificou a sua vida, compartilhe com alguém que também precisa dessa Palavra.\n\nQue a graça e a paz de Deus continuem guardando a sua alma. Até o próximo encontro.";
 var tokens=[],cortes={},temEntrada=true,temFechamento=true,ultimoTextoCortes=null;
 function fmt(s){s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function palavras(t){return t.split(/\s+/).filter(function(p){return /[\p{L}]/u.test(p);}).length;}
@@ -9538,7 +9543,7 @@ for(var kPed = 0; kPed < totalPed; kPed++){
   /*PURE-FIM*/
 
   var ENTRADA = "Que a graça de Deus encha o seu coração de paz e renove a sua alma através da Sua Palavra.\n\nSeja muito bem-vindo ao canal.\n\nOuvir as Escrituras com respeito e reverência é uma forma preciosa de cultivar a comunhão com Deus e fortalecer a vida espiritual.\n\nO áudio também nos permite levar a Palavra para diferentes momentos da nossa rotina. Seja durante uma viagem de ônibus, com os fones de ouvido, ou em momentos de tranquilidade.\n\nPor isso, acalme o seu coração, deixe por alguns instantes as preocupações de lado e prepare-se para ouvir.\n\nVamos juntos meditar na Palavra de Deus.";
-  var FECHAMENTO = "Que esta Palavra permaneça viva em seu coração, trazendo paz, direção e santificação ao longo do seu dia.\n\nCultivar o hábito diário de ouvir as Escrituras é um passo precioso de zelo e constância diante de Deus. Volte sempre que precisar de um momento de recolhimento e edificação.\n\nLembre-se também de que este canal é um apoio para o seu devocional pessoal, mas a vida cristã floresce na comunhão. Por isso, congregue. Esteja firme em uma igreja local onde a verdade das Escrituras seja pregada com fidelidade, e onde Jesus Cristo seja adorado como o único Senhor e Salvador.\n\nSe desejar aprofundar ainda mais o que ouviu hoje, acesse o questionário de reflexão na descrição deste vídeo. E se esta leitura edificou a sua vida, compartilhe com alguém que também precisa dessa Palavra.\n\nQue a graça e a paz de Deus continuem guardando a sua alma. Até o próximo encontro.";
+  var FECHAMENTO = "Que esta Palavra permaneça viva em seu coração, trazendo paz, direção e santificação ao longo do seu dia.\n\nCultivar o hábito diário de ouvir as Escrituras é um passo precioso de zelo e constância diante de Deus. Volte sempre que precisar de um momento de recolhimento e edificação.\n\nLembre-se também de que este canal é um apoio para o seu devocional pessoal, mas a vida cristã floresce na comunhão. Por isso, congregue. Esteja firme em uma igreja local onde a verdade das Escrituras seja pregada com fidelidade, e onde Jesus Cristo seja adorado como o único Senhor e Salvador.\n\nSe desejar aprofundar ainda mais o que ouviu hoje, acesse a página de Estudos do Palavra e Série. Lá, nos vídeos que têm questionário, você poderá responder e fazer a sua pergunta sobre a passagem. E se esta leitura edificou a sua vida, compartilhe com alguém que também precisa dessa Palavra.\n\nQue a graça e a paz de Deus continuem guardando a sua alma. Até o próximo encontro.";
 
   function aviso(t, erro){
     var m = $("esMsg4");
