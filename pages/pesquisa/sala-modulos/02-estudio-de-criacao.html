@@ -8961,9 +8961,15 @@ function desenhar(){
   });
   tempos.push(atual+(corteFechamento?0:(temFechamento?5+duracaoBloco(FECHAMENTO_TEXTO):0)));
   if(corteFechamento)tempos.push(5+duracaoBloco(FECHAMENTO_TEXTO));
+ var longos=tempos.filter(function(s){return s>100;}).length;
   document.getElementById('psCortesPedacos').innerHTML='<b>'+tempos.length+' pedaço(s):</b> '+
-    tempos.map(function(s,i){return 'Pedaço '+(i+1)+' cerca de <b>'+fmt(s)+'</b>';}).join(' · ')+
-    ' · total cerca de '+fmt(totalEstimado());
+    tempos.map(function(s,i){
+      var rotulo='Pedaço '+(i+1)+' cerca de <b>'+fmt(s)+'</b>';
+      return s>100?'<span style="color:#c0392b" title="Acima de 1:40 — só aviso, não impede gerar">'+rotulo+' ⚠</span>':rotulo;
+    }).join(' · ')+
+    ' · total cerca de '+fmt(totalEstimado())+
+    (longos?'<br><span style="color:#c0392b"><b>Aviso:</b> pedaço em vermelho passou de 1:40. Não impede gerar; é só alerta para a voz.</span>':'');
+
   document.getElementById('psCortesResumo').textContent='corte sugerido já marcado; clique em outro selo para mudar';
 }
 function textoPedacos(){
