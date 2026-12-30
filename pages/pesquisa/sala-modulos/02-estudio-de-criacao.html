@@ -8754,19 +8754,31 @@ body #f2Escolha{display:none!important}
 (function(){
   function ordenar(){
     var yt=document.getElementById("ytCard");
+    var ficha=document.getElementById("fxFicha");
     var qe=document.querySelector(".qe-secao");
     if(!yt||!qe||!qe.parentNode) return false;
-    if(qe.nextSibling!==yt) qe.parentNode.insertBefore(yt,qe.nextSibling);
+    if(ficha&&qe.nextSibling!==ficha) qe.parentNode.insertBefore(ficha,qe.nextSibling);
+    var depois=ficha||qe;
+    if(depois.nextSibling!==yt) qe.parentNode.insertBefore(yt,depois.nextSibling);
+    if(ficha) ficha.hidden=yt.hidden;
     return true;
   }
-  if(ordenar()) return;
   var tentativas=0;
   var relogio=setInterval(function(){
     tentativas++;
     if(ordenar()||tentativas>40) clearInterval(relogio);
   },500);
+  ordenar();
+  var vigia=setInterval(function(){
+    var yt=document.getElementById("ytCard");
+    if(yt&&ordenar()){
+      new MutationObserver(ordenar).observe(yt,{attributes:true,attributeFilter:["hidden"]});
+      clearInterval(vigia);
+    }
+  },500);
 })();
 </script>
+
 <!-- ===== FIM: ORDEM DO FINAL DO ESTÚDIO ===== -->
 <!-- ===== INÍCIO: FLUXO GUIADO SEMÁFORO (Estúdio de criação) =====
      Colar em 02-estudio-de-criacao.html ANTES da linha inteira:
