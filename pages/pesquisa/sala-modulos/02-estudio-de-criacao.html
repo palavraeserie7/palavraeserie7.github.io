@@ -471,15 +471,15 @@ st.versoes.unshift({
     var txt = t ? t.value.replace(/^##\s*/gm,"").replace(/^>\s?/gm,"").trim() : "";
     if(!txt){ msg(1,"O texto do Ateliê está vazio.",true); return; }
     if($("esTexto").value.trim() && !window.confirm("Substituir o texto desta tela pelo do Ateliê?")) return;
-    ("esTexto").value=txt;if(ti&&ti.value&&!("esTitulo").value) $("esTitulo").value = ti.value;
+    $("esTexto").value=txt;if(ti&&ti.value&&!$("esTitulo").value) $("esTitulo").value = ti.value;
     contar(); msg(1,"Texto do Ateliê trazido para cá.");
   });
  
   /* botões de IA: ficam prontos, mas só funcionam quando o Worker for ligado */
   painel.addEventListener("click", function(ev){
     var b = ev.target.closest("[data-ia]"); if(!b) return;
-    var det = {acao:b.dataset.ia, tipo:st.tipo, tom:("esTom").value,duracao:Number(("esDur").value),
-      assunto:("esAssunto").value.trim(),titulo:("esTitulo").value.trim(), texto:$("esTexto").value, tratado:false};
+    var det = {acao:b.dataset.ia, tipo:st.tipo, tom:$("esTom").value,duracao:Number($("esDur").value),
+      assunto:$("esAssunto").value.trim(),titulo:$("esTitulo").value.trim(), texto:$("esTexto").value, tratado:false};
     if(det.acao !== "criar" && !det.texto.trim()){ msg(1,"Escreva ou crie um texto antes de usar esta opção.",true); return; }
     document.dispatchEvent(new CustomEvent("estudio:ia", {detail:det}));
     if(!det.tratado) msg(1,"A IA ainda não está ligada. Isso será feito no próximo passo, junto com o Worker.",true);
@@ -526,7 +526,7 @@ st.versoes.unshift({
     tel.style.backgroundImage = fotos[0] ? 'url("'+fotos[0]+'")' : "";
     leg.textContent = ($("esTitulo").value.trim() || $("esTexto").value.trim().split(/\n/)[0] || "Sua mensagem aparece aqui.").slice(0,140);
     var p = $("esTexto").value.trim() ? $("esTexto").value.trim().split(/\s+/).length : 0;
-    ("esResumo").innerHTML='<b>'+esc(st.tipo)+'</b>·tom'+esc(("esTom").value).toLowerCase() + ' · ' + p + ' palavras · ' +
+    $("esResumo").innerHTML='<b>'+esc(st.tipo)+'</b>·tom'+esc($("esTom").value).toLowerCase() + ' · ' + p + ' palavras · ' +
       fotos.length + ' imagem(ns) · ' + ($("esMusica").value ? 'com música' : 'sem música');
   }
   function pararVoz(){
@@ -801,7 +801,7 @@ texto: $("esTexto").value
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
-  if(!("a1Usar")||!("a1ResTxt")) return;
+  if(!$("a1Usar")||!$("a1ResTxt")) return;
  
   var URL_ESCRITA = "https://sala-escritor.palavraeserie.workers.dev/api/escrita";
   var NOMES = {criar:"Criar com IA", reescrever:"Reescrever", aumentar:"Aumentar a duração", tom:"Adaptar o tom"};
@@ -1337,7 +1337,7 @@ var proj = montarProjeto(det), dims = TAM[det.formato] || TAM.f916, W = dims[0],
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var painel = $("esPainel");
-  if(!painel || !("f2Escolha")||!("f2Barra") || !$("esTexto")) return;
+  if(!painel || !$("f2Escolha")||!$("f2Barra") || !$("esTexto")) return;
  
   var CHAVE = "ps_projetos_v1";
   var NOMES = {redes:"Vídeos e mensagens", filme:"Filmes bíblicos", musica:"Louvores e letras", cortes:"Cortes"};
@@ -1644,7 +1644,7 @@ var proj = montarProjeto(det), dims = TAM[det.formato] || TAM.f916, W = dims[0],
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var painel = $("esPainel");
-  if(!painel || !("esTipos")||!("esTexto")) return;
+  if(!painel || !$("esTipos")||!$("esTexto")) return;
   var txt = $("esTexto");
   var norm = function(s){ return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(); };
 
@@ -1699,7 +1699,7 @@ var proj = montarProjeto(det), dims = TAM[det.formato] || TAM.f916, W = dims[0],
     });
   }
   async function capitulos(){
-    var s = ("f3Cap"),idx=Number(("f3Livro").value);
+    var s = $("f3Cap"),idx=Number($("f3Livro").value);
     s.innerHTML = '<option>Carregando…</option>';
     try{
       await loadPortuguese();
@@ -1711,7 +1711,7 @@ var proj = montarProjeto(det), dims = TAM[det.formato] || TAM.f916, W = dims[0],
   }
   function limitesVersiculos(){
     try{
-      var v = portugueseBible[Number(("f3Livro").value)].chapters[Number(("f3Cap").value) - 1].length;
+      var v = portugueseBible[Number($("f3Livro").value)].chapters[Number($("f3Cap").value) - 1].length;
       $("f3De").max = v; $("f3Ate").max = v;
       $("f3De").placeholder = "1"; $("f3Ate").placeholder = String(v);
     }catch(e){}
@@ -1747,7 +1747,7 @@ var proj = montarProjeto(det), dims = TAM[det.formato] || TAM.f916, W = dims[0],
 
   /* 4. trazer da Bíblia: reaproveita o BUSCAR PASSAGEM que já existe */
   $("f3Trazer").addEventListener("click", function(){
-    var nome = ("f3Livro").options[("f3Livro").selectedIndex];
+    var nome = $("f3Livro").options[$("f3Livro").selectedIndex];
     var cap = $("f3Cap").value, de = $("f3De").value.trim(), ate = $("f3Ate").value.trim();
     if(!nome || !cap){ msg("Escolha o livro e o capítulo.", true); return; }
     var ref = nome.textContent + " " + cap + (de ? ":" + de + (ate ? "-" + ate : "") : "");
@@ -1966,7 +1966,7 @@ var proj = montarProjeto(det), dims = TAM[det.formato] || TAM.f916, W = dims[0],
   function msg(t, erro){ var m = $("bsMsg"); m.textContent = t || ""; m.className = "es-msg" + (erro ? " erro" : ""); }
   function achar(id){ for(var i = 0; i < itens.length; i++){ if(itens[i].id === id) return itens[i]; } return null; }
   function url(it){ if(!it._url) it._url = URL.createObjectURL(it.blob); return it._url; }
-  function atualizarVer(){ ("bsVer").textContent=(("bsPainel").hidden ? "VER" : "FECHAR") + " BIBLIOTECA SONORA (" + itens.length + ")"; }
+  function atualizarVer(){ $("bsVer").textContent=($("bsPainel").hidden ? "VER" : "FECHAR") + " BIBLIOTECA SONORA (" + itens.length + ")"; }
 
   /* ---------- carregar o que já foi guardado ---------- */
   async function carregar(){
@@ -3043,7 +3043,7 @@ var proj = montarProjeto(det), dims = TAM[det.formato] || TAM.f916, W = dims[0],
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var painel = $("esPainel");
-  if(!painel || !("esTexto")||!("esDest")) return;
+  if(!painel || !$("esTexto")||!$("esDest")) return;
 
   var esc = function(t){ return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); };
   function msg(n, t, erro){ var el = $("esMsg" + n); if(!el) return; el.textContent = t || ""; el.className = "es-msg" + (erro ? " erro" : ""); }
@@ -3078,7 +3078,7 @@ texto: $("esTexto").value
     var tipo = document.querySelector('#esTipos [aria-pressed="true"]');
     var f = $("esFormato"), fNome = f && f.options[f.selectedIndex] ? f.options[f.selectedIndex].textContent : "";
     el.innerHTML = '<b>' + esc(tipo ? tipo.dataset.t : "") + '</b> · tom ' + esc($("esTom").value.toLowerCase()) + ' · ' + p + ' palavras · ' +
-     ("esFotos").querySelectorAll("img").length+'imagem(ns)·'+(("esMusica").value ? "com música" : "sem música") + ' · ' + esc(fNome);
+     $("esFotos").querySelectorAll("img").length+'imagem(ns)·'+($("esMusica").value ? "com música" : "sem música") + ' · ' + esc(fNome);
   }
   painel.addEventListener("click", function(ev){
     if(ev.target.closest && ev.target.closest('.es-passos [data-p="3"]')) setTimeout(resumo, 0);
@@ -4149,7 +4149,7 @@ texto: $("esTexto").value
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var painel = $("esPainel"), vel = $("esVel");
-  if(!painel || !vel || !("f1Info")||!("esMsg4")) return;
+  if(!painel || !vel || !$("f1Info")||!$("esMsg4")) return;
 
   var URL_VOZ = "https://sala-escritor.palavraeserie.workers.dev/api/voz";
   var BASE = 130;                                   /* palavras por minuto na velocidade Normal */
@@ -4427,8 +4427,8 @@ await trab();
   /* ---------- 9. renderização do MP4 ---------- */
   async function renderizar(det){
     var TAIL_FALA = 3, TAIL_SILENCIO = 5;     /* segundos com a marca-d'água depois da última palavra */
-    var cfg = {slot: Number(("sxImg").value)||0,zoom:Number(("sxZoom").value) || 0,
-      velMus: Number($("sxMus").value) || 1, preciso: ("sxSinc").value==="precisa",leg:Number(("sxLeg").value) || 140};
+    var cfg = {slot: Number($("sxImg").value)||0,zoom:Number($("sxZoom").value) || 0,
+      velMus: Number($("sxMus").value) || 1, preciso: $("sxSinc").value==="precisa",leg:Number($("sxLeg").value) || 140};
 
    var ac = new (window.AudioContext || window.webkitAudioContext)();
     if(ac.state === "suspended") await ac.resume();
@@ -5012,7 +5012,7 @@ sm.connect(gn); gn.connect(dest); sm.start(ac0 + tIni);
             method: "POST", headers: {"Content-Type": "application/json"},
             body: JSON.stringify({snippet: {playlistId: pl, resourceId: {kind: "youtube#video", videoId: video.id}}})
           });
-         extra = " Adicionado à playlist “" + ("ytPl").options[("ytPl").selectedIndex].textContent + "”.";
+         extra = " Adicionado à playlist “" + $("ytPl").options[$("ytPl").selectedIndex].textContent + "”.";
         }catch(e){ extra = " O vídeo foi enviado, mas não entrou na playlist: " + e.message; }
       }
       $("ytBarra").firstChild.style.width = "100%";
@@ -5240,7 +5240,7 @@ sm.connect(gn); gn.connect(dest); sm.start(ac0 + tIni);
     var m = modelo(); if(!m) return;
     var e = function(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); };
     var aOk = limpar($("fxAssunto").value).replace(/[.\s]+$/, "");
-    var tSem = traco(limpar(("fxTitulo").value).replace(/["“”]+|["“”]+/g, ""));
+    var tSem = traco(limpar($("fxTitulo").value).replace(/["“”]+|["“”]+/g, ""));
     var vt = '<span class="v' + (tSem ? '' : ' vazio') + '">' + e(tSem || m.tit) + '</span>';
     var va = '<span class="v' + (aOk ? '' : ' vazio') + '">' + e(aOk || m.apr) + '</span>';
     $("fxPrevTitulo").innerHTML = vt;
@@ -5289,7 +5289,7 @@ sm.connect(gn); gn.connect(dest); sm.start(ac0 + tIni);
     });
     if(faltou){ travar(); msg("Preencha o título e a apresentação para liberar a publicação.", true); faltou.focus(); return; }
 
-    ("ytTitulo").value=traco(limpar(("fxTitulo").value).replace(/^["“”]+|["“”]+$/g, "")).slice(0, 100);
+    $("ytTitulo").value=traco(limpar($("fxTitulo").value).replace(/^["“”]+|["“”]+$/g, "")).slice(0, 100);
     $("ytDesc").value = montar().slice(0, 5000);
     liberado = true; aplicarTrava();
 
@@ -6218,7 +6218,7 @@ pararAmostra();
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var painel = $("esPainel"), lista = $("cpLista"), baixar = $("f1Baixar");
-  if(!painel || !lista || !baixar || !("ytCard")||!("fxFicha")) return;
+  if(!painel || !lista || !baixar || !$("ytCard")||!$("fxFicha")) return;
   if(window.__rfBloco) return;
   window.__rfBloco = true;
 
@@ -6460,7 +6460,7 @@ var BASE = window.location.origin + "/pages/pesquisa/sala-modulos/";
   /* ---------- prepara os três sons (chamado pelo exportador de MP4) ---------- */
   async function preparar(ac, det){
     var info = $("f1Info"); if(info) info.textContent = "Preparando a vinheta e a saudação…";
-    var voz = ($("vtV1") && $("vtV1").value) || ($("f1Voz") && $("f1Voz").value) || ""; /* CORREÇÃO 2026-12-25: antes era ("vtV1").value, que é sempre vazio, então a saudação caía sempre na Voz profissional feminina (f1). Agora usa a voz do Narrador da tabela. */
+    var voz = ($("vtV1") && $("vtV1").value) || ($("f1Voz") && $("f1Voz").value) || ""; /* CORREÇÃO 2026-12-25: antes era $("vtV1").value, que é sempre vazio, então a saudação caía sempre na Voz profissional feminina (f1). Agora usa a voz do Narrador da tabela. */
     var vel = det.velocidade || 1, chave = "saud|" + voz + "|" + vel;
     if(!cache[chave]) cache[chave] = pedirSaudacao(voz, vel).catch(function(e){ delete cache[chave]; throw e; });
     var b = await Promise.all([arquivo(URL_VINHETA), arquivo(URL_INSTR), cache[chave]]);
@@ -6653,7 +6653,7 @@ var BASE = window.location.origin + "/pages/pesquisa/sala-modulos/";
 
   function montar(){
     var reg = $("qeRegistrar");
-    if(!reg || ("qeRespSec"))return!!("qeRespSec");
+    if(!reg || $("qeRespSec"))return!!$("qeRespSec");
     var linha = reg.closest(".qe-linha") || reg.parentElement;
     var sec = document.createElement("div");
     sec.id = "qeRespSec";
@@ -7476,7 +7476,7 @@ var BASE = window.location.origin + "/pages/pesquisa/sala-modulos/";
     if(!painel) return false;
     if(painel.querySelector(".qi-secao")) return true;
     var secaoQe = painel.querySelector(".qe-secao");
-    if(!secaoQe || !("qePerguntas")||!("qeAdicionar")) return false;
+    if(!secaoQe || !$("qePerguntas")||!$("qeAdicionar")) return false;
 
     var s = document.createElement("div");
     s.className = "qi-secao";
