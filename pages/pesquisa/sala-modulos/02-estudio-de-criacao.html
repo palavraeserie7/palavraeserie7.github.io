@@ -6459,6 +6459,11 @@ var BASE = window.location.origin + "/pages/pesquisa/sala-modulos/";
 
   /* ---------- prepara os três sons (chamado pelo exportador de MP4) ---------- */
   async function preparar(ac, det){
+    if(det.psSoInstrumental){
+      var ins0 = await decodificar(ac, await arquivo(URL_INSTR));
+      return {soInstrumental: true, ins: ins0, lead: 0,
+        nivel: Number($("idNivel").value) || 0.08};
+    }
     var info = $("f1Info"); if(info) info.textContent = "Preparando a vinheta e a saudação…";
     var voz = ($("vtV1") && $("vtV1").value) || ($("f1Voz") && $("f1Voz").value) || ""; /* CORREÇÃO 2026-12-25: antes era $("vtV1").value, que é sempre vazio, então a saudação caía sempre na Voz profissional feminina (f1). Agora usa a voz do Narrador da tabela. */
     var vel = det.velocidade || 1, chave = "saud|" + voz + "|" + vel;
@@ -6473,6 +6478,21 @@ var BASE = window.location.origin + "/pages/pesquisa/sala-modulos/";
 
   /* ---------- toca: vinheta, saudação e instrumental ---------- */
   function tocar(ac, dest, id, ac0, fimVoz, temEnc, total){
+    if(id.soInstrumental){
+      var s0 = ac.createBufferSource(), g0 = ac.createGain(), n0 = id.nivel;
+      s0.buffer = id.ins; s0.loop = true; s0.connect(g0); g0.connect(dest);
+      g0.gain.setValueAtTime(0, ac0);
+      g0.gain.linearRampToValueAtTime(n0, ac0 + 1.5);
+      var fv0 = ac0 + Math.max(fimVoz, 1.5), alto0 = Math.min(1, n0 * 1.6);
+      g0.gain.setValueAtTime(n0, fv0);
+      if(temEnc){
+        g0.gain.linearRampToValueAtTime(alto0, fv0 + 1.2);
+        g0.gain.setValueAtTime(alto0, ac0 + total - 1.5);
+      }
+      g0.gain.linearRampToValueAtTime(0, ac0 + total);
+      s0.start(ac0);
+      return;
+    }
     var g1 = ac.createGain(), s1 = ac.createBufferSource();
     s1.buffer = id.vin; s1.connect(g1); g1.connect(dest);
     g1.gain.setValueAtTime(VOL_VINHETA, ac0);
@@ -9693,6 +9713,7 @@ for(var kPed = 0; kPed < totalPed; kPed++){
     var blobs = [];
     var idUsar = $("idUsar"), idAntes = idUsar ? idUsar.checked : false;
     var dados = $("vtDados"), dadosAntes = dados ? dados.value : "";
+    window.__psGerandoPedacos = true;
     try{
       /* vtDados limpo durante a geração: a voz de cada pedaço vai no
          próprio pedido (det.voz), sem o interceptador de trechos dividir */
@@ -9701,7 +9722,7 @@ for(var kPed = 0; kPed < totalPed; kPed++){
       for(var k = 0; k < lista.length; k++){
         var dono = psDono(texto, segs, lista[k].a, lista[k].b);
         var voz = dono && $("vtV" + dono) ? $("vtV" + dono).value : det.voz;
-        if(idUsar) idUsar.checked = k === 0 ? idAntes : false;
+        if(idUsar) idUsar.checked = idAntes;
         var sub = Object.assign({}, det, {
           texto: textos[k],
           voz: voz,
@@ -9709,6 +9730,7 @@ for(var kPed = 0; kPed < totalPed; kPed++){
           encerramento: k === lista.length - 1 ? det.encerramento : null,
           fechoAplicado: true,
           psCorte: true,
+          psSoInstrumental: k > 0,
           tratado: false
         });
         aviso("Gerando o Pedaço " + (k + 1) + " de " + lista.length + "… mantenha esta aba aberta e visível.");
@@ -9725,6 +9747,7 @@ if(btBaixar){ btBaixar.href = urlPed; btBaixar.hidden = false; }
         if(detJan) detJan.open = true;
       }
     }finally{
+      window.__psGerandoPedacos = false;
       if(idUsar) idUsar.checked = idAntes;
       if(dados){ dados.value = dadosAntes; dados.dispatchEvent(new Event("input", {bubbles: true})); }
     }
@@ -9953,7 +9976,7 @@ if(btBaixar){ btBaixar.href = urlPed; btBaixar.hidden = false; }
   /* ---------- depois de pronto, volta para o gratuito (para não esquecer ligado) ---------- */
   var info = $("f1Info");
   if(info) new MutationObserver(function(){
-    if(/^(Vídeo|Áudio) pronto/.test(info.textContent || "") && $("plModo").value !== "gratis"){
+    if(!window.__psGerandoPedacos && /^(Vídeo|Áudio) pronto/.test(info.textContent || "") && $("plModo").value !== "gratis"){
       $("plModo").value = "gratis"; avisar();
     }
   }).observe(info, {childList: true, characterData: true, subtree: true});
