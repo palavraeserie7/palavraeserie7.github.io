@@ -9534,8 +9534,14 @@ for(var kPed = 0; kPed < totalPed; kPed++){
     var inicios = [0], ns = psNormalizar(texto), cursor = 0, pendente = false;
     for(var i = 0; i < nos.length; i++){
       var n = nos[i];
-      if(n.nodeType === 1){
-        if(n.classList && n.classList.contains("selo") && n.classList.contains("corte")) pendente = true;
+    if(n.nodeType === 1){
+        if(n.classList && n.classList.contains("selo") && n.classList.contains("corte")){
+          if(n.dataset && n.dataset.fronteira === "fechamento"){
+            var fraseFecho = "Que esta Palavra permaneça viva em seu coração";
+            var posFecho = ns.s.indexOf(fraseFecho, cursor);
+            if(posFecho >= 0){ inicios.push(ns.m[posFecho]); cursor = posFecho + fraseFecho.length; pendente = false; }
+          }else pendente = true;
+        }
         continue;
       }
       if(n.nodeType !== 3) continue;
